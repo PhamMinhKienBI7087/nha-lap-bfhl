@@ -127,8 +127,10 @@
       st.tableCard = document.createElement('div'); st.tableCard.className = 'data-card';
       side.appendChild(st.tableCard);
     }
-    const rows = st.rows.map(r => `<tr><td>${r.d} cm</td><td>${r.T}°C</td><td>${r.C}%</td><td>${r.em}</td><td>${r.real}</td></tr>`).join('') || '<tr><td colspan="5">Chưa có số liệu</td></tr>';
-    st.tableCard.innerHTML = `<table><tr><th>Đèn</th><th>T</th><th>NaHCO₃</th><th>Em đếm</th><th>Thực tế</th></tr>${rows}</table>`;
+    // "Lần" là thứ tự đo thật. Cột "Em đếm" chỉ hiện khi có lần em tự đếm (máy đếm thì số đếm = số bọt thật).
+    const manual = st.rows.some(r => !r.auto);
+    const rows = st.rows.map(r => `<tr><td>${r.n}</td><td>${r.d} cm</td><td>${r.T} °C</td><td>${r.C}%</td><td>${r.real}</td>${manual ? `<td>${r.auto ? '–' : r.em}</td>` : ''}</tr>`).join('') || '<tr><td colspan="5">Chưa có số liệu</td></tr>';
+    st.tableCard.innerHTML = `<table><tr><th>Lần</th><th>Đèn</th><th>T</th><th>NaHCO₃</th><th>Số bọt</th>${manual ? '<th>Em đếm</th>' : ''}</tr>${rows}</table>`;
   }
 
   const steps = [
@@ -237,7 +239,8 @@
       }
     },
     {
-      label: 'Kết quả', text: 'Biểu đồ số bọt khí theo khoảng cách đèn', hint: 'So cột xanh dương (em đếm) và cột xanh lá (thực tế)',
+      label: 'Kết quả', text: 'Biểu đồ số bọt khí ở các lần đo',
+      get hint() { return st.rows.some(r => !r.auto) ? 'Cột xanh dương là số đếm được, cột xanh lá là số bọt thực tế' : 'Mỗi cột là một lần đo. So các cột chỉ khác nhau một yếu tố'; },
       enter(api) {
         api.showChart(result());
         api.done('Trả lời câu hỏi ➜');
@@ -288,9 +291,9 @@
       else {
         bubbles.forEach(b => b.g.remove());
         if (st.T >= 45) st.cooked = st.T;
-        st.rows.push({ d: st.d, T: st.T, C: st.C, auto: st.auto, em, real }); st.rows.sort((a, b) => a.d - b.d);
+        st.rows.push({ n: st.rows.length + 1, d: st.d, T: st.T, C: st.C, auto: st.auto, em, real }); // giữ đúng thứ tự đo
         card.remove(); NL.audio.play('pop');
-        NL.game.toast(`Em đếm ${em} bọt, thực tế có ${real} bọt`);
+        NL.game.toast(st.auto ? `Máy đếm được ${real} bọt` : `Em đếm ${em} bọt, thực tế có ${real} bọt`);
         api.goto(S_REC);
       }
     };
@@ -298,13 +301,28 @@
   }
 
   function result() {
-    const rows = st.rows.slice().sort((a, b) => a.d - b.d);
+    const KEYS = ['d', 'T', 'C'], manual = st.rows.some(r => !r.auto);
+    const byRun = st.rows.slice().sort((a, b) => a.n - b.n);                                   // bảng: theo thứ tự đo
+    const rows = st.rows.slice().sort((a, b) => a.d - b.d || a.T - b.T || a.C - b.C || a.n - b.n); // biểu đồ: gom theo điều kiện đo
+    // Nhãn cột chỉ ghi yếu tố em đã đổi; yếu tố giữ nguyên ghi một lần ở đầu biểu đồ.
+    const vary = k => new Set(rows.map(r => r[k])).size > 1, vs = KEYS.filter(vary), fixed = KEYS.filter(k => !vary(k));
+    const fmt = { d: r => `${r.d} cm`, T: r => `${r.T} °C`, C: r => `${r.C}%` };
+    const fmtFix = { d: r => `đèn ${r.d} cm`, T: r => `${r.T} °C`, C: r => `NaHCO₃ ${r.C}%` };
+    const same = r => rows.filter(x => x.d === r.d && x.T === r.T && x.C === r.C).length > 1;
+    const label = r => {
+      const p = vs.map(k => k === 'C' && vs.length < 3 ? `NaHCO₃ ${r.C}%` : fmt[k](r));
+      if (!p.length) return `Lần ${r.n}`;
+      if (same(r)) p[0] += ` (lần ${r.n})`;
+      return p.length < 3 ? p.join('\n') : p[0] + '\n' + p[1] + ' · ' + p[2];
+    };
+    const fixedTxt = fixed.length && rows.length ? fixed.map(k => fmtFix[k](rows[0])).join(', ') : '';
     return {
       title: 'Đếm bọt khí rong', param: 'Khoảng cách đèn, nhiệt độ, NaHCO₃',
-      table: { head: ['Lần', 'Khoảng cách đèn (cm)', 'Nhiệt độ (°C)', 'NaHCO₃ (%)', 'Thời gian (giây)', 'Em đếm', 'Thực tế', 'Cách đếm'], rows: rows.map((r, i) => [i + 1, r.d, r.T, r.C, DUR, r.em, r.real, r.auto ? 'Máy' : 'Tự đếm']) },
+      table: { head: ['Lần', 'Khoảng cách đèn (cm)', 'Nhiệt độ (°C)', 'NaHCO₃ (%)', 'Thời gian (giây)', 'Số bọt đếm được', 'Số bọt thực tế', 'Cách đếm'], rows: byRun.map(r => [r.n, r.d, r.T, r.C, DUR, r.em, r.real, r.auto ? 'Máy' : 'Tự đếm']) },
       chart: {
-        labels: rows.map(r => `${r.d}cm·${r.T}°·${r.C}%`), yLabel: 'Số bọt / 15 giây',
-        series: [{ name: 'Em đếm', color: '#5BB4EA', values: rows.map(r => r.em) }, { name: 'Thực tế', color: '#3FB37F', values: rows.map(r => r.real) }]
+        labels: rows.map(label), yLabel: 'Số bọt / 15 giây' + (fixedTxt && !manual ? ` (${fixedTxt})` : ''),
+        series: manual ? [{ name: 'Đếm được', color: '#5BB4EA', values: rows.map(r => r.em) }, { name: 'Thực tế', color: '#3FB37F', values: rows.map(r => r.real) }]
+          : [{ name: 'Số bọt', color: '#3FB37F', values: rows.map(r => r.real) }]
       },
       conclusion: 'Trong một giới hạn: ánh sáng càng mạnh (đèn càng gần), nhiệt độ thích hợp (khoảng 25–35°C) và đủ CO₂ (NaHCO₃) thì càng nhiều bọt khí O₂, quang hợp càng mạnh',
       note: 'Quá điểm bão hoà ánh sáng thì quang hợp không tăng nữa. Trên 45°C enzyme bị biến tính nên quang hợp gần như dừng.'

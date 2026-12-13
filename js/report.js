@@ -23,7 +23,11 @@ NL.chartSVG = function (spec, W, H) {
       s += `<rect x="${x + 2}" y="${y}" width="${bw - 4}" height="${h}" rx="6" fill="${se.color}"><animate attributeName="height" from="0" to="${h}" dur=".6s"/><animate attributeName="y" from="${pad.t + ih}" to="${y}" dur=".6s"/></rect>`;
       s += `<text x="${x + bw / 2}" y="${y - 5}" font-size="13" font-weight="800" fill="#1F4E79" text-anchor="middle">${v}</text>`;
     });
-    s += `<text x="${gx}" y="${H - pad.b + 20}" font-size="14" font-weight="800" fill="#1F4E79" text-anchor="middle">${lb}</text>`;
+    // nhãn có thể xuống dòng bằng \n (dòng hai chữ nhỏ hơn)
+    const ls = String(lb).split('\n');
+    s += ls.length > 1
+      ? `<text x="${gx}" y="${H - pad.b + 16}" font-size="14" font-weight="800" fill="#1F4E79" text-anchor="middle">${ls.map((t, i) => `<tspan x="${gx}" dy="${i ? 14 : 0}"${i ? ' font-size="12"' : ''}>${t}</tspan>`).join('')}</text>`
+      : `<text x="${gx}" y="${H - pad.b + 20}" font-size="14" font-weight="800" fill="#1F4E79" text-anchor="middle">${lb}</text>`;
   });
   s += `<text x="${pad.l}" y="16" font-size="13" font-weight="800" fill="#6C88A3">${spec.yLabel || ''}</text>`;
   let lx = W - pad.r;

@@ -21,12 +21,15 @@
   // ----- Mô hình: số bọt trong 15 giây -----
   // ánh sáng: tăng theo cường độ sáng rồi chững lại; nhiệt độ: tối ưu khoảng 30 °C, từ 45 °C trở lên enzyme biến tính (fT = 0)
   function fT(T) { if (T <= 0 || T >= 45) return 0; const x = T / 30; let f = x * Math.exp(1 - x); if (T > 35) f *= (45 - T) / 10; return f; }
-  // NaHCO₃ cung cấp CO₂ cho quang hợp. Phương án A (thầy Kiên chọn 13/12/2026): tăng tuyến tính từ nước không có NaHCO₃ tới mức bão hoà.
-  // Mức bão hoà lấy từ số đo trên chính rong đuôi chó (Ceratophyllum demersum): ở pH 8, 30 °C, quang hợp bão hoà khi NaHCO₃ khoảng 35 mM,
-  // tức khoảng 0,3 g/100 ml (Van, Haller & Bowes 1976, Plant Physiology 58: 761–768, doi 10.1104/pp.58.6.761).
+  // NaHCO₃ cung cấp CO₂ cho quang hợp: đường cong bão hoà (Michaelis–Menten) dựng từ số đo trên chính rong đuôi chó
+  // (Ceratophyllum demersum): Km(CO₂) biểu kiến 95 µM ở pH 8, 30 °C; quang hợp bão hoà khi CO₂ tự do khoảng 0,5 mM, ứng với
+  // NaHCO₃ khoảng 35 mM (Van, Haller & Bowes 1976, Plant Physiology 58: 761–768, doi 10.1104/pp.58.6.761).
+  // Quy đổi: CO₂ tự do = 0,5/35 = 1,43% lượng NaHCO₃ ở pH 8, nên Km ứng với 6,65 mM NaHCO₃ = 0,056 g/100 ml.
   // Mức 0,15 ở nước không thêm NaHCO₃ giữ theo bản gốc (nước máy có sẵn một ít CO₂ hoà tan); chưa có số đo để hiệu chỉnh.
-  const C_SAT = 0.3;
-  function gC(C) { return 0.15 + 0.85 * Math.min(C, C_SAT) / C_SAT; }
+  // Học sinh chỉ thấy hiện tượng (số bọt), không thấy công thức này.
+  const C_KM = 0.056;              // % NaHCO₃ cho một nửa tốc độ tối đa
+  const C_MAX = 1, C_DEF = 0.3;    // thanh trượt 0–1%; mặc định 0,3% (35 mM, mức bão hoà theo bài báo)
+  function gC(C) { return 0.15 + 0.85 * C / (C_KM + C); }
   function rate() { const I = Math.pow(10 / st.d, 2); return 40 * I / (I + 0.35) * fT(st.T) * gC(st.C); }
   // Sai số ngẫu nhiên giữa các lần đo lặp: mỗi lần lệch quanh giá trị của công thức, độ lệch chuẩn bằng 8% giá trị đó
   // (ví dụ quanh 26 bọt thì hay gặp 23–28 bọt). Tốc độ bằng 0 thì luôn 0 bọt.
@@ -44,7 +47,7 @@
   const FACT = {
     d: { name: 'Khoảng cách đèn', low: 'khoảng cách đèn', short: 'Đèn', unit: 'cm', min: 10, max: 100, step: 1, fmt: v => `${v} cm`, fix: v => `đèn cách rong ${v} cm`, axis: 'Khoảng cách từ cành rong tới đèn (cm)', xMax: 100 },
     T: { name: 'Nhiệt độ nước', low: 'nhiệt độ nước', short: 'Nhiệt độ', unit: '°C', min: 0, max: 60, step: 1, fmt: v => `${v} °C`, fix: v => `nước ${v} °C`, axis: 'Nhiệt độ nước (°C)', xMax: 60 },
-    C: { name: 'NaHCO₃ (nguồn CO₂)', low: 'nồng độ NaHCO₃', short: 'NaHCO₃', unit: '%', min: 0, max: C_SAT, step: 0.05, fmt: v => `${v}%`, fix: v => `NaHCO₃ ${v}%`, axis: 'Nồng độ NaHCO₃ (%)', xMax: 0.4 }
+    C: { name: 'NaHCO₃ (nguồn CO₂)', low: 'nồng độ NaHCO₃', short: 'NaHCO₃', unit: '%', min: 0, max: C_MAX, step: 0.05, fmt: v => `${v}%`, fix: v => `NaHCO₃ ${v}%`, axis: 'Nồng độ NaHCO₃ (%)', xMax: 1 }
   };
   const KEYS = ['d', 'T', 'C'];
   const fixedTxt = () => KEYS.filter(k => k !== st.f).map(k => FACT[k].fix(st[k])).join(', ');
@@ -57,7 +60,7 @@
   const WHY = {
     d: 'trong một giới hạn, ánh sáng càng mạnh (đèn càng gần) thì quang hợp càng mạnh, nhưng tăng chậm dần',
     T: 'quang hợp mạnh nhất ở nhiệt độ thích hợp (trong bài này khoảng 25–35 °C); nước lạnh thì enzyme hoạt động chậm; từ 45 °C trở lên enzyme bị biến tính nên quang hợp dừng',
-    C: 'NaHCO₃ cung cấp CO₂ cho quang hợp; có thêm CO₂ thì quang hợp mạnh hơn, cũng chỉ trong một giới hạn'
+    C: 'NaHCO₃ cung cấp CO₂ cho quang hợp; có thêm CO₂ thì quang hợp mạnh hơn, nhưng tăng chậm dần và khi CO₂ đã đủ thì gần như không tăng nữa (bão hoà CO₂)'
   };
 
   // Cành rong vẽ dốc ngược: ngọn ở dưới, đầu cắt vát hướng lên (bọt khí giàu O₂ thoát ra từ vết cắt)
@@ -87,7 +90,7 @@
 
   function build(api) {
     const L = api.svg, el = api.el;
-    st = { f: 'd', d: 25, T: 25, C: C_SAT, auto: true, speed: 1, sets: [], cur: null, lampOn: false };
+    st = { f: 'd', d: 25, T: 25, C: C_DEF, auto: true, speed: 1, sets: [], cur: null, lampOn: false };
     const textL = (p, x, y, s, size, col, w) => { const t = api.text(p, x, y, s, size, col, w); t.setAttribute('text-anchor', 'start'); return t; };
     const defs = el('defs', {}, L);
     const lg = el('linearGradient', { id: 'lightGrad', x1: '1', y1: '0', x2: '0', y2: '0' }, defs);
@@ -467,7 +470,11 @@
     let rule;
     if (st.f === 'd') rule = p.down && p.monoDown ? 'đèn càng gần thì số bọt càng nhiều' : p.down ? 'đèn gần nhất cho nhiều bọt hơn đèn xa nhất, nhưng các giá trị ở giữa chưa theo đúng thứ tự' : 'chưa thấy đèn gần cho nhiều bọt hơn';
     else if (st.f === 'T') rule = p.peak ? `số bọt nhiều nhất ở ${p.best.v} °C, ít hơn ở cả nước lạnh hơn và nước nóng hơn` : p.up ? `trong khoảng em đo (${p.lo.v}–${p.hi.v} °C), nước ấm hơn thì số bọt nhiều hơn` : p.down ? `trong khoảng em đo (${p.lo.v}–${p.hi.v} °C), nước nóng hơn thì số bọt ít hơn` : 'số bọt gần như không đổi trong khoảng em đo';
-    else rule = p.up && p.monoUp ? 'càng nhiều NaHCO₃ thì số bọt càng nhiều' : p.up ? 'nồng độ NaHCO₃ cao nhất cho nhiều bọt hơn nồng độ thấp nhất, nhưng các giá trị ở giữa chưa theo đúng thứ tự' : 'chưa thấy thêm NaHCO₃ cho nhiều bọt hơn';
+    else {
+      // đường bão hoà: so độ dốc đoạn đầu với đoạn cuối để biết số liệu của em đã cho thấy "tăng chậm dần" chưa
+      const n = p.s.length, k1 = (p.s[1].mean - p.lo.mean) / (p.s[1].v - p.lo.v), k2 = (p.hi.mean - p.s[n - 2].mean) / (p.hi.v - p.s[n - 2].v);
+      rule = !p.up ? 'chưa thấy thêm NaHCO₃ cho nhiều bọt hơn' : 'có thêm NaHCO₃ thì số bọt nhiều hơn' + (n >= 3 && k2 < 0.5 * k1 ? ', nhưng càng thêm thì tăng càng chậm' : '');
+    }
     return `Số bọt trung bình trong 15 giây (mỗi giá trị đo ${REPS} lần), giữ nguyên ${fixedTxt()}: ${data}. Quy luật từ số liệu: ${rule}. Giải thích: ${WHY[st.f]}`;
   }
 
@@ -500,7 +507,7 @@
     const sub = got === P.right ? {
       d: 'Đèn gần hơn thì ánh sáng mạnh hơn nên bọt khí nhiều hơn. Nhưng không tăng mãi: ánh sáng càng mạnh thì số bọt tăng càng chậm, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.',
       T: 'Nước ấm lên thì enzyme hoạt động nhanh hơn nên bọt nhiều hơn; quá nóng thì enzyme bị biến tính nên bọt giảm rồi dừng hẳn.',
-      C: 'NaHCO₃ cung cấp CO₂, nguyên liệu của quang hợp, nên có thêm NaHCO₃ thì bọt khí nhiều hơn (trong một giới hạn).'
+      C: 'NaHCO₃ cung cấp CO₂, nguyên liệu của quang hợp, nên có thêm NaHCO₃ thì bọt khí nhiều hơn. Nhưng không tăng mãi: khi CO₂ đã đủ thì thêm nữa số bọt gần như không tăng (bão hoà CO₂).'
     }[st.f] : {
       d: 'Theo lý thuyết, đèn gần hơn thì bọt khí nhiều hơn. Số liệu của em chưa cho thấy điều đó: xem lại nước có quá nóng hay quá lạnh không, hoặc chọn các khoảng cách xa nhau hơn.',
       T: 'Theo lý thuyết, số bọt tăng khi nước ấm dần lên rồi giảm khi nước quá nóng. Muốn thấy cả hai phía, cần đo cả nước lạnh, nước ấm vừa và nước nóng trên 40 °C.',

@@ -237,25 +237,47 @@
       onNext(api) { if (st.moreCtl) { st.moreCtl.remove(); st.moreCtl = null; } api.goto(st.rows.length < MIN_RUNS ? S_SET : S_GAS); }
     },
     {
-      label: 'Thử khí', text: 'Khí thu được trong ống nghiệm là gì? Đưa que đóm còn tàn đỏ vào miệng ống', hint: 'Chạm vào que đóm rồi chạm vào miệng ống nghiệm',
+      label: 'Thử khí', text: 'Khí thu được trong ống nghiệm là gì?', hint: 'Chạm vào que đóm đang sáng để đưa đầu tàn đỏ vào miệng ống nghiệm',
       enter(api) {
-        st.gasH = Math.max(st.gasH || 0, 90); st.gas.setAttribute('height', st.gasH);
-        api.say('Nhấc ống nghiệm ra, lật miệng ống lên trên rồi đưa que đóm còn tàn đỏ vào');
-        const L = api.svg, el = api.el;
-        st.gas.setAttribute('y', -st.gasH); st.tube._extra = ' rotate(180)'; api.tween(st.tube, BX + 60, 150, 700);
-        const q = api.g(L, 760, 150);
-        el('rect', { x: -4, y: -70, width: 8, height: 140, rx: 3, fill: '#C99A6B' }, q);
-        st.ember = el('ellipse', { cx: 0, cy: -72, rx: 5, ry: 8, fill: '#E5534B' }, q);
-        api.text(q, 0, 92, 'Que đóm còn tàn đỏ', 12, '#6C88A3', 700);
-        api.setOn(q, true);
-        api.tapable(q, () => {
-          api.tween(q, BX + 60, 222, 500, () => {
-            const fl = api.g(L, BX + 60, 150);
-            el('path', { d: 'M0 0 C -14 -16, -10 -36, 0 -48 C 10 -36, 14 -16, 0 0 Z', fill: '#F7A531' }, fl);
-            el('path', { d: 'M0 -4 C -7 -14, -5 -26, 0 -32 C 5 -26, 7 -14, 0 -4 Z', fill: '#FFE37A' }, fl);
-            NL.audio.play('success');
-            api.card({ kicker: '🔥 Que đóm bùng cháy', text: 'Que đóm còn tàn đỏ đưa vào miệng ống thì bùng cháy thành ngọn lửa: khí trong ống là O₂, sản phẩm của quang hợp.', sub: 'O₂ duy trì sự cháy. Nếu là CO₂ thì que đóm sẽ tắt.', btn: 'Xem biểu đồ ➜' }, () => { fl.remove(); q.remove(); api.goto(S_CHART); });
+        const L = api.svg, el = api.el, best = Math.max(0, ...st.rows.map(r => r.real));
+        // Cả mấy lần đo rong gần như không tạo bọt (nhiều nhất 1 bọt): không thu được khí, không thử que đóm được
+        if (best <= 1) {
+          api.card({
+            kicker: '🫧 Chưa có khí để thử', text: 'Trong các lần đo của em, cành rong gần như không tạo bọt nên ống nghiệm không thu được khí để thử bằng que đóm.',
+            sub: 'Muốn thử khí, phải để rong quang hợp ở điều kiện thuận lợi đủ lâu để khí đẩy nước khỏi phần trên của ống nghiệm.', btn: 'Xem biểu đồ ➜'
+          }, () => api.goto(S_CHART));
+          return;
+        }
+        // Vài lần đếm 15 giây chỉ thu được rất ít khí: phải để bộ thí nghiệm dưới đèn lâu hơn nhiều (ở đây tua nhanh)
+        api.say('Vài lần đếm 15 giây chỉ thu được rất ít khí. Để đủ khí thử, phải để rong quang hợp dưới đèn lâu hơn nhiều (ở đây tua nhanh)');
+        const h0 = st.gasH || 0; let t = 0;
+        api.loop(dt => {
+          t += dt; const k = Math.min(1, t / 1.6);
+          st.gasH = h0 + (90 - h0) * k; st.gas.setAttribute('height', st.gasH);
+          if (k < 1) return;
+          api.wait(0.9, () => {
+            api.say('Bịt miệng ống dưới nước, nhấc ống ra, lật miệng ống lên trên rồi đưa đầu tàn đỏ của que đóm vào miệng ống');
+            // ống trở về giá, miệng hướng lên: khí nằm sát miệng ống, nước ở dưới
+            st.gas.setAttribute('y', -st.gasH); st.tube._extra = ' rotate(180)'; api.tween(st.tube, 330, TUBE_Y, 700);
+            const q = api.g(L, 235, 330);
+            el('rect', { x: -4, y: -140, width: 8, height: 140, rx: 3, fill: '#C99A6B' }, q); // thân que: tay cầm ở trên
+            el('ellipse', { cx: 0, cy: 3, rx: 5, ry: 8, fill: '#E5534B' }, q);               // đầu tàn đỏ ở dưới, đưa vào trong miệng ống
+            api.text(q, 0, -150, 'Que đóm còn tàn đỏ', 12, '#6C88A3', 700);
+            api.setOn(q, true);
+            api.tapable(q, () => {
+              api.tween(q, 330, TUBE_Y + 34, 500, () => {
+                const fl = api.g(L, 330, TUBE_Y + 36); // ngọn lửa bùng lên ở đầu tàn đỏ, bên trong miệng ống
+                el('path', { d: 'M0 0 C -14 -16, -10 -36, 0 -48 C 10 -36, 14 -16, 0 0 Z', fill: '#F7A531' }, fl);
+                el('path', { d: 'M0 -4 C -7 -14, -5 -26, 0 -32 C 5 -26, 7 -14, 0 -4 Z', fill: '#FFE37A' }, fl);
+                NL.audio.play('success');
+                api.card({
+                  kicker: '🔥 Que đóm bùng cháy', text: 'Đầu tàn đỏ đưa vào miệng ống thì bùng cháy trở lại: khí trong ống giàu O₂ hơn không khí. O₂ là sản phẩm của quang hợp.',
+                  sub: 'O₂ duy trì sự cháy. Khí thu được không phải O₂ tinh khiết, còn lẫn khí khác như N₂. Nếu chỉ là CO₂ thì que đóm sẽ tắt.', btn: 'Xem biểu đồ ➜'
+                }, () => { fl.remove(); q.remove(); api.goto(S_CHART); });
+              });
+            });
           });
+          return false;
         });
       }
     },
@@ -273,7 +295,7 @@
 
   function runCount(api) {
     const card = document.createElement('div'); card.className = 'slider-card';
-    card.innerHTML = `<div>⏱ còn <span id="tVal">${DUR}</span> giây</div><div class="big-num">${st.auto ? 'Máy đếm' : 'Em đếm'}: <span id="cVal">0</span></div>`;
+    card.innerHTML = `<div>⏱ còn <span id="tVal">${DUR}</span> giây</div><div class="big-num">${st.auto ? 'Máy đếm' : 'Em đếm'}: <span id="cVal">0</span></div><div style="font-size:12px;line-height:1.35;opacity:.8;margin-top:6px">Thực tế: chờ 2 phút sau khi đổi điều kiện, đếm 1 phút, đo lặp lại. Ở đây rút gọn còn 15 giây.</div>`;
     api.side.prepend(card);
     const L = api.svg, per = rate(st.d) * (0.92 + Math.random() * 0.16);
     // Số bọt của lần đo: trung bình đúng bằng per; per = 0 (rong ngừng quang hợp) thì không có bọt nào.

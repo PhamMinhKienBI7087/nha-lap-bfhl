@@ -1,5 +1,5 @@
 // Thí nghiệm 2A: đếm bọt khí của cành rong.
-// Mỗi lần làm, em khảo sát MỘT yếu tố (khoảng cách đèn, nhiệt độ nước hoặc NaHCO₃), các yếu tố khác giữ nguyên.
+// Mỗi lần làm, em khảo sát MỘT yếu tố (khoảng cách đèn, nhiệt độ nước hoặc NaHCO₃); hai yếu tố còn lại em tự chọn giá trị rồi giữ nguyên.
 // Mỗi giá trị được đo lặp lại 3 lần rồi lấy trung bình; đo từ 3 đến 6 giá trị để thấy quy luật.
 (function () {
   let st;                          // trạng thái riêng của lần làm này
@@ -175,7 +175,7 @@
     el('rect', { x: 34, y: TABLE - 26, width: 5, height: 22, fill: '#6B7B8B' }, lamp);
     el('rect', { x: 16, y: TABLE - 6, width: 42, height: 6, rx: 3, fill: '#4A5A6A' }, lamp);
     api.text(lamp, 27, TABLE - 32, 'Đèn', 11, '#fff', 800);
-    const sw = api.g(lamp, 30, TABLE - 80);
+    const sw = api.g(lamp, 35, TABLE - 80);
     el('circle', { cx: 0, cy: 0, r: 12, fill: '#E5534B', stroke: '#fff', 'stroke-width': 3 }, sw);
     api.text(sw, 0, 5, '⏻', 13, '#fff', 800);
     st.lamp = lamp; st.sw = sw;
@@ -236,16 +236,36 @@
       }
     },
     {
-      label: 'Lập kế hoạch', text: 'Em muốn khảo sát yếu tố nào? Mỗi lần làm chỉ đổi một yếu tố, các yếu tố khác giữ nguyên', hint: 'Chọn một yếu tố ở bên phải rồi bấm nút ở góc dưới',
+      label: 'Lập kế hoạch', text: 'Em chọn yếu tố muốn khảo sát. Hai yếu tố còn lại em tự chọn giá trị rồi giữ nguyên suốt thí nghiệm', hint: 'Chọn yếu tố khảo sát, kéo hai thanh trượt "Giữ nguyên" tới giá trị em muốn, rồi bấm nút ở góc dưới',
       enter(api) {
+        // Học sinh là người làm thí nghiệm: tự chọn yếu tố thay đổi và tự đặt giá trị cho hai yếu tố giữ nguyên.
+        // Sau bước này hai giá trị giữ nguyên bị khoá, không đổi được nữa cho tới khi làm lại bài.
+        const clear = () => { (st.fixCtls || []).forEach(c => c.remove()); st.fixCtls = []; };
+        const draw = () => {
+          clear();
+          st.fixCtls = KEYS.filter(k => k !== st.f).map(k => {
+            const F = FACT[k];
+            return api.slider({
+              label: `Giữ nguyên: ${F.low}`, min: F.min, max: F.max, step: F.step, value: st[k], unit: F.unit, onInput(v, c) {
+                st[k] = v;
+                if (k === 'd') api.tween(st.lamp, LX(v), 0, 60, updateLight); else updateLight();
+                if (k === 'T') {
+                  c.warn(tWarn(v) + (v >= 45 ? '. Giữ mức này thì mọi lần đo đều không có bọt' : ''));
+                  if (v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
+                }
+              }
+            });
+          });
+        };
         st.pick = api.choices({
-          label: 'Yếu tố khảo sát', value: st.f, onPick(v) { st.f = v; },
+          label: 'Yếu tố khảo sát (sẽ thay đổi)', value: st.f, onPick(v) { st.f = v; draw(); },
           items: [{ t: '💡 Khoảng cách đèn', v: 'd' }, { t: '🌡 Nhiệt độ nước', v: 'T' }, { t: '🫧 NaHCO₃ (nguồn CO₂)', v: 'C' }]
         });
+        draw();
         api.done('Chọn xong ➜');
       },
       onNext(api) {
-        st.pick.remove(); st.pick = null;
+        st.pick.remove(); st.pick = null; (st.fixCtls || []).forEach(c => c.remove()); st.fixCtls = [];
         const P = PRED[st.f];
         api.ask({ predict: true, q: P.q, options: P.options.map(t => ({ t })) }, () => api.goto(S_SET));
       }
@@ -267,7 +287,7 @@
           st.ctls[0].warn(dup ? `Giá trị này em đã đo đủ ${REPS} lần. Chọn giá trị khác để thấy quy luật` : st.f === 'T' ? tWarn(st.T) : '');
           if (dup) api.hideNext(); else api.done(`Đo ${REPS} lần ➜`);
         };
-        const fixed = api.panel(`<div>Giữ nguyên</div><div style="font-size:14px;font-weight:700;color:#6C88A3">${fixedTxt()}</div>`);
+        const fixed = api.panel(`<div>Giữ nguyên (em đã chọn)</div><div style="font-size:14px;font-weight:700;color:#6C88A3">${fixedTxt()}</div>`);
         st.ctls = null;
         const ctls = [
           api.slider({
@@ -417,7 +437,7 @@
       if (cur.reps.length < REPS) { sideCards(api); api.wait(0.8, () => runCount(api)); return; }
       cur.mean = Math.round(cur.reps.reduce((a, r) => a + r.real, 0) / REPS * 10) / 10; // trung bình cộng 3 lần, làm tròn 1 chữ số thập phân
       st.sets.push(cur); st.cur = null;
-      if (cur.T >= 45) st.cooked = cur.T;
+      if (cur.T >= 45 && st.f === 'T') st.cooked = cur.T; // chỉ thay cành rong khi nhiệt độ là yếu tố đang khảo sát; nếu em chọn giữ nguyên nước nóng thì mọi lần đo đều không có bọt
       api.goto(S_REC);
     };
     st.raf = requestAnimationFrame(tick);

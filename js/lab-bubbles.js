@@ -1,29 +1,60 @@
-// Thí nghiệm 2A: đếm bọt khí của cành rong theo khoảng cách đèn.
+// Thí nghiệm 2A: đếm bọt khí của cành rong.
+// Mỗi lần làm, em khảo sát MỘT yếu tố (khoảng cách đèn, nhiệt độ nước hoặc NaHCO₃), các yếu tố khác giữ nguyên.
+// Mỗi giá trị được đo lặp lại 3 lần rồi lấy trung bình; đo từ 3 đến 6 giá trị để thấy quy luật.
 (function () {
-  const BX = 440;                 // tâm cốc
-  const RX = 300;                 // giá ống nghiệm
   let st;                          // trạng thái riêng của lần làm này
 
-  // số bọt trong 15 giây: tăng theo cường độ sáng rồi chững lại (điểm bão hoà ánh sáng)
-  // nhiệt độ: tối ưu khoảng 30 °C, từ 45 °C trở lên enzyme quang hợp bị biến tính (fT = 0)
+  // ----- Hình vẽ: bàn thí nghiệm ĐÚNG TỈ LỆ (phía dưới) + khung phóng to 3 lần cốc thí nghiệm (phía trên) -----
+  const U = 6;                     // trên bàn: 6 đơn vị vẽ = 1 cm
+  const TABLE = 452;               // mặt bàn
+  const PX = 70;                   // cành rong trên bàn = vạch 0 của thước
+  const LX = cm => PX + cm * U;    // mặt trước bóng đèn, cách cành rong đúng số cm trên thước
+  const FY = 328;                  // khung phóng to (18 đơn vị = 1 cm): đáy cốc
+  const BX = 105;                  // khung phóng to: tâm cốc
+  const JX = 300, FX0 = 425, RX = 560; // khay dụng cụ trong khung: lọ rong, phễu, giá ống nghiệm
+  const TL = 198;                  // ống nghiệm dài 11 cm
+  const CONE = 90;                 // phễu: nón cao 5 cm, cuống cao 4 cm
+  const FUN_Y = FY - 87;           // tâm phễu khi đã úp trong cốc (miệng phễu cách đáy 6 đơn vị)
+  const TUBE_ON = FY - 6 - CONE;   // miệng ống nghiệm khi úp lên cuống phễu (ngang vai phễu)
+  const TUBE_RACK = FY - 6 - TL;   // miệng ống nghiệm khi cắm trong giá, miệng hướng lên
+
+  // ----- Mô hình: số bọt trong 15 giây -----
+  // ánh sáng: tăng theo cường độ sáng rồi chững lại; nhiệt độ: tối ưu khoảng 30 °C, từ 45 °C trở lên enzyme biến tính (fT = 0)
   function fT(T) { if (T <= 0 || T >= 45) return 0; const x = T / 30; let f = x * Math.exp(1 - x); if (T > 35) f *= (45 - T) / 10; return f; }
   // NaHCO₃ cung cấp CO₂ cho quang hợp
   function gC(C) { return 0.15 + 0.85 * C / (C + 0.8); }
-  function rate(d, T, C) {
-    const I = Math.pow(10 / d, 2);
-    return 40 * I / (I + 0.35) * fT(T === undefined ? st.T : T) * gC(C === undefined ? st.C : C);
-  }
-  // Vị trí vẽ đèn theo số trên thước. Hình vẽ KHÔNG theo tỉ lệ thật (cốc và bình chắn nhiệt chiếm chỗ),
-  // được thu gọn để bóng đèn không đè lên bình chắn nhiệt (10 cm) và không chui xuống dưới các thẻ bên phải (100 cm).
-  const LX = cm => 588 + cm * 2.2;
-  const DUR = 15; // mỗi lần đếm 15 giây
-  const TUBE_Y = 230; // ống nghiệm cắm trong giá, miệng hướng lên: miệng ống ở y = 230, đáy ở y = 430
-  const MIN_RUNS = 3, MAX_RUNS = 6; // ít nhất 3 lần đo, được đo thêm tới 6 lần (kể cả đo lặp lại)
-  // thứ tự các bước trong mảng steps
-  const S_SET = 4, S_COUNT = 5, S_REC = 6, S_GAS = 7, S_CHART = 8;
+  function rate() { const I = Math.pow(10 / st.d, 2); return 40 * I / (I + 0.35) * fT(st.T) * gC(st.C); }
+  // Sai số ngẫu nhiên giữa các lần đo lặp: mỗi lần lệch quanh giá trị của công thức, độ lệch chuẩn bằng 8% giá trị đó
+  // (ví dụ quanh 26 bọt thì hay gặp 23–28 bọt). Tốc độ bằng 0 thì luôn 0 bọt.
+  const CV = 0.08;
+  function gauss() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * Math.random()); }
+  function drawCount(r) { if (r <= 0) return 0; const x = Math.max(0, r * (1 + CV * gauss())); return Math.floor(x) + (Math.random() < x - Math.floor(x) ? 1 : 0); }
+
+  const DUR = 15;                  // mỗi lần đếm 15 giây
+  const REPS = 3;                  // mỗi giá trị đo lặp 3 lần rồi lấy trung bình
+  const MIN_SETS = 3, MAX_SETS = 6; // đo ít nhất 3 giá trị (nên 4), nhiều nhất 6
+  const S_PICK = 4, S_SET = 5, S_COUNT = 6, S_REC = 7, S_GAS = 8, S_CHART = 9; // thứ tự các bước trong mảng steps
   // Bài rút gọn thời gian. Quy trình thật (Practical Biology, Nuffield/RSB): chờ 2 phút sau khi đổi điều kiện, đếm 1 phút, đo lặp lại.
-  const METHOD = 'Ngoài thực tế: sau khi đổi điều kiện, chờ khoảng 2 phút cho rong ổn định, đếm trong 1 phút và đo lặp lại để lấy trung bình. Ở đây rút gọn còn 15 giây.';
-  const runLabel = n => n <= MIN_RUNS ? `Lần đo ${n}/${MIN_RUNS}` : `Lần đo ${n} (đo thêm)`;
+  const METHOD = 'Ngoài thực tế: sau khi đổi điều kiện, chờ khoảng 2 phút cho rong ổn định, mỗi lần đếm 1 phút. Ở đây mỗi lần đếm rút gọn còn 15 giây.';
+
+  const FACT = {
+    d: { name: 'Khoảng cách đèn', low: 'khoảng cách đèn', short: 'Đèn', unit: 'cm', min: 10, max: 100, step: 1, fmt: v => `${v} cm`, fix: v => `đèn cách rong ${v} cm`, axis: 'Khoảng cách từ cành rong tới đèn (cm)', xMax: 100 },
+    T: { name: 'Nhiệt độ nước', low: 'nhiệt độ nước', short: 'Nhiệt độ', unit: '°C', min: 0, max: 60, step: 1, fmt: v => `${v} °C`, fix: v => `nước ${v} °C`, axis: 'Nhiệt độ nước (°C)', xMax: 60 },
+    C: { name: 'NaHCO₃ (nguồn CO₂)', low: 'nồng độ NaHCO₃', short: 'NaHCO₃', unit: '%', min: 0, max: 5, step: 0.5, fmt: v => `${v}%`, fix: v => `NaHCO₃ ${v}%`, axis: 'Nồng độ NaHCO₃ (%)', xMax: 5 }
+  };
+  const KEYS = ['d', 'T', 'C'];
+  const fixedTxt = () => KEYS.filter(k => k !== st.f).map(k => FACT[k].fix(st[k])).join(', ');
+  // Câu dự đoán theo yếu tố em chọn
+  const PRED = {
+    d: { q: 'Đèn càng gần cốc nước thì bọt khí sẽ…?', options: ['Nhiều hơn', 'Ít hơn', 'Không thay đổi'], right: 'Nhiều hơn' },
+    T: { q: 'Nước ấm dần lên, từ rất lạnh tới rất nóng, thì số bọt khí sẽ…?', options: ['Tăng mãi', 'Tăng rồi lại giảm', 'Giảm dần'], right: 'Tăng rồi lại giảm' },
+    C: { q: 'Hoà thêm NaHCO₃ vào nước thì bọt khí sẽ…?', options: ['Nhiều hơn', 'Ít hơn', 'Không thay đổi'], right: 'Nhiều hơn' }
+  };
+  const WHY = {
+    d: 'trong một giới hạn, ánh sáng càng mạnh (đèn càng gần) thì quang hợp càng mạnh, nhưng tăng chậm dần',
+    T: 'quang hợp mạnh nhất ở nhiệt độ thích hợp (trong bài này khoảng 25–35 °C); nước lạnh thì enzyme hoạt động chậm; từ 45 °C trở lên enzyme bị biến tính nên quang hợp dừng',
+    C: 'NaHCO₃ cung cấp CO₂ cho quang hợp; có thêm CO₂ thì quang hợp mạnh hơn, cũng chỉ trong một giới hạn'
+  };
 
   // Cành rong vẽ dốc ngược: ngọn ở dưới, đầu cắt vát hướng lên (bọt khí giàu O₂ thoát ra từ vết cắt)
   function drawElodea(api, g) {
@@ -52,104 +83,130 @@
 
   function build(api) {
     const L = api.svg, el = api.el;
-    st = { d: 25, T: 25, C: 2, auto: true, rows: [], lampOn: false, bubbles: [], timer: null };
-    // thước đo
-    const ruler = api.g(L, 0, 0);
-    el('rect', { x: LX(10) - 14, y: 470, width: LX(100) - LX(10) + 28, height: 26, rx: 6, fill: '#FFF3C9', stroke: '#E2C779', 'stroke-width': 2 }, ruler);
-    for (let cm = 10; cm <= 100; cm += 5) {
-      const x = LX(cm);
-      el('line', { x1: x, y1: 470, x2: x, y2: cm % 10 ? 478 : 484, stroke: '#8A6D1E', 'stroke-width': 2 }, ruler);
-      if (cm % 20 === 0 || cm === 10) api.text(ruler, x, 494, cm + '', 13, '#8A6D1E', 700);
-    }
-    api.text(ruler, (LX(10) + LX(100)) / 2, 512, 'Khoảng cách đèn (cm) · hình không theo tỉ lệ', 11, '#8A6D1E', 700);
-
-    // ánh sáng (vẽ trước cốc)
-    st.light = el('polygon', { points: '', fill: 'url(#lightGrad)', opacity: 0 }, L);
+    st = { f: 'd', d: 25, T: 25, C: 2, auto: true, speed: 1, sets: [], cur: null, lampOn: false };
+    const textL = (p, x, y, s, size, col, w) => { const t = api.text(p, x, y, s, size, col, w); t.setAttribute('text-anchor', 'start'); return t; };
     const defs = el('defs', {}, L);
     const lg = el('linearGradient', { id: 'lightGrad', x1: '1', y1: '0', x2: '0', y2: '0' }, defs);
     el('stop', { offset: '0', 'stop-color': '#FFE680', 'stop-opacity': '.9' }, lg);
     el('stop', { offset: '1', 'stop-color': '#FFE680', 'stop-opacity': '0' }, lg);
 
-    // cốc nước
-    const bk = api.g(L, BX, 0);
-    el('rect', { x: -75, y: 240, width: 150, height: 210, rx: 10, fill: 'rgba(150,210,245,.55)' }, bk);
-    el('rect', { x: -78, y: 215, width: 156, height: 238, rx: 12, fill: 'none', stroke: '#9CC7E3', 'stroke-width': 5 }, bk);
-    el('rect', { x: -60, y: 250, width: 10, height: 180, rx: 5, fill: 'rgba(255,255,255,.6)' }, bk);
-    api.text(bk, 0, 525, 'Cốc nước có NaHCO₃', 15, '#6C88A3', 700);
-    st.beaker = bk;
-    // phễu thủy tinh (SGK Sinh học 11, Bài 5): lúc đầu để trên bàn; đặt cành rong vào cốc trước rồi mới úp phễu lên, sau đó úp ống nghiệm lên cuống phễu
-    // gốc toạ độ của phễu ở giữa thân phễu (y = 350 khi đã úp trong cốc)
-    st.funnel = api.g(L, 70, 364);
-    el('path', { d: 'M-64 88 L-10 -18 L-10 -88 L10 -88 L10 -18 L64 88 Z', fill: 'rgba(225,240,250,.35)', stroke: '#8FBBD8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, st.funnel);
-    el('line', { x1: -6, y1: -82, x2: -6, y2: -20, stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2 }, st.funnel);
-    st.funnelLbl = api.text(st.funnel, 0, 161, 'Phễu', 15, '#6C88A3', 700);
-    // bình nước chắn nhiệt giữa đèn và cốc: hấp thụ bớt tia nhiệt để nước trong cốc không nóng lên
-    const shield = api.g(L, BX + 98, 0);
-    el('rect', { x: -14, y: 246, width: 28, height: 204, rx: 8, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 3 }, shield);
-    el('rect', { x: -9, y: 232, width: 18, height: 16, rx: 3, fill: '#9CC7E3' }, shield);
-    el('rect', { x: -9, y: 258, width: 4, height: 180, rx: 2, fill: 'rgba(255,255,255,.6)' }, shield);
-    api.text(shield, 0, 205, 'Chắn nhiệt', 11, '#6C88A3', 700);
+    // ===== Khung phóng to 3 lần: nơi em lắp dụng cụ và đếm bọt =====
+    const panel = api.g(L, 0, 0);
+    el('rect', { x: 10, y: 6, width: 610, height: 332, rx: 18, fill: 'rgba(255,255,255,.62)', stroke: '#9CC7E3', 'stroke-width': 2.5 }, panel);
+    el('rect', { x: 18, y: FY, width: 594, height: 6, rx: 3, fill: '#D9C49A' }, panel); // mặt kệ
+    textL(panel, 150, 28, '🔍 Phóng to 3 lần: cốc nước có NaHCO₃', 14, '#6C88A3', 800);
+    // hai nét đứt nối cốc nhỏ trên bàn với khung phóng to
+    el('path', { d: `M${PX - 25.5} ${TABLE - 74} L${PX - 25.5} 338 M${PX + 25.5} ${TABLE - 74} L${PX + 25.5} 338`, stroke: '#9CC7E3', 'stroke-width': 1.5, 'stroke-dasharray': '4 4', fill: 'none' }, panel);
 
-    // cành rong đuôi chó (Ceratophyllum demersum): thân mảnh, lá dạng sợi xẻ nhánh mọc vòng quanh đốt, ngọn xếp dày
-    const jar = api.g(L, 185, 0);
-    el('rect', { x: -40, y: 380, width: 80, height: 72, rx: 10, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 4 }, jar);
-    api.text(jar, 0, 525, 'Cành rong', 15, '#6C88A3', 700);
-    const rong = api.g(L, 185, 445);
+    // ánh sáng đi vào cốc từ phía đèn (bên phải)
+    st.lightZ = el('polygon', { points: `${BX + 128},${FY - 214} ${BX + 128},${FY - 8} ${BX - 72},${FY - 8} ${BX - 72},${FY - 188}`, fill: 'url(#lightGrad)', opacity: 0 }, L);
+    st.lightLbl = api.g(L, BX + 112, FY - 232);
+    api.text(st.lightLbl, 0, 0, 'Ánh sáng từ đèn', 11, '#B8860B', 700);
+    el('path', { d: 'M22 10 L-22 10 M-14 5 L-22 10 L-14 15', stroke: '#E0B030', 'stroke-width': 2.5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, st.lightLbl);
+    st.lightLbl.setAttribute('opacity', 0);
+
+    // cốc nước (đường kính 8,5 cm, cao 12 cm)
+    const bk = api.g(L, BX, 0);
+    el('rect', { x: -73, y: FY - 189, width: 146, height: 186, rx: 8, fill: 'rgba(150,210,245,.55)' }, bk);
+    el('path', { d: `M-76.5 ${FY - 216} L-76.5 ${FY - 12} Q-76.5 ${FY} -64 ${FY} L64 ${FY} Q76.5 ${FY} 76.5 ${FY - 12} L76.5 ${FY - 216}`, fill: 'none', stroke: '#9CC7E3', 'stroke-width': 5, 'stroke-linecap': 'round' }, bk);
+    el('rect', { x: -62, y: FY - 180, width: 9, height: 150, rx: 4.5, fill: 'rgba(255,255,255,.6)' }, bk);
+    st.beaker = bk;
+
+    // cành rong đuôi chó (Ceratophyllum demersum) trong lọ ở khay dụng cụ
+    const jar = api.g(L, JX, 0);
+    el('rect', { x: -40, y: FY - 72, width: 80, height: 72, rx: 10, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 4 }, jar);
+    api.text(jar, 0, FY - 108, 'Cành rong', 14, '#6C88A3', 700);
+    st.jar = jar;
+    const rong = api.g(L, JX, FY - 7);
+    rong._extra = ' scale(.82)'; api.place(rong); // cành dài khoảng 4,5 cm, nằm gọn trong nón phễu
     st.rong = rong; drawElodea(api, rong);
 
-    // ống nghiệm đầy nước trong giá: miệng ống hướng lên, đáy tròn ở dưới. Khi dùng mới bịt miệng, úp ngược lên cuống phễu.
+    // phễu thủy tinh (SGK Sinh học 11, Bài 5): lúc đầu để ở khay; đặt rong vào cốc trước rồi mới úp phễu lên. Gốc toạ độ ở giữa thân phễu.
+    st.funnel = api.g(L, FX0, FY - 81);
+    el('path', { d: 'M-63 81 L-10 -9 L-10 -81 L10 -81 L10 -9 L63 81 Z', fill: 'rgba(225,240,250,.35)', stroke: '#8FBBD8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, st.funnel);
+    el('line', { x1: -6, y1: -75, x2: -6, y2: -12, stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2 }, st.funnel);
+    st.funnelLbl = api.text(st.funnel, 0, -92, 'Phễu', 14, '#6C88A3', 700);
+
+    // ống nghiệm đầy nước trong giá: miệng hướng lên, đáy tròn ở dưới. Khi dùng mới bịt miệng, úp ngược lên cuống phễu.
     // Hình ống vẽ sẵn ở tư thế úp (miệng ở gốc toạ độ, đáy tròn phía trên); trong giá thì xoay 180° để miệng hướng lên.
     const rack = api.g(L, RX, 0);
-    el('rect', { x: -40, y: 420, width: 80, height: 34, rx: 6, fill: '#C99A6B' }, rack);
-    api.text(rack, 0, 525, 'Ống nghiệm', 15, '#6C88A3', 700);
-    const tube = api.g(L, RX, TUBE_Y);
-    el('path', { d: 'M-20 -2 L-20 -200 A20 20 0 0 1 20 -200 L20 -2 Z', fill: 'rgba(150,210,245,.55)' }, tube); // nước đầy ống
-    el('path', { d: 'M-22 0 L-22 -200 A22 22 0 0 1 22 -200 L22 0', fill: 'none', stroke: '#8FBBD8', 'stroke-width': 4 }, tube);
-    el('rect', { x: -14, y: -190, width: 6, height: 170, rx: 3, fill: 'rgba(255,255,255,.7)' }, tube);
-    st.gas = el('rect', { x: -18, y: -210, width: 36, height: 0, rx: 14, fill: 'rgba(255,255,255,.95)' }, tube);
+    el('rect', { x: -40, y: FY - 34, width: 80, height: 34, rx: 6, fill: '#C99A6B' }, rack);
+    st.tubeLbl = api.text(rack, 0, TUBE_RACK - 12, 'Ống nghiệm', 14, '#6C88A3', 700);
+    const tube = api.g(L, RX, TUBE_RACK);
+    el('path', { d: `M-16 -2 L-16 ${-(TL - 18)} A16 16 0 0 1 16 ${-(TL - 18)} L16 -2 Z`, fill: 'rgba(150,210,245,.55)' }, tube); // nước đầy ống
+    el('path', { d: `M-18 0 L-18 ${-(TL - 18)} A18 18 0 0 1 18 ${-(TL - 18)} L18 0`, fill: 'none', stroke: '#8FBBD8', 'stroke-width': 4 }, tube);
+    el('rect', { x: -11, y: -(TL - 14), width: 5, height: TL - 40, rx: 2.5, fill: 'rgba(255,255,255,.7)' }, tube);
+    st.gas = el('rect', { x: -14, y: -(TL - 5), width: 28, height: 0, rx: 11, fill: 'rgba(255,255,255,.95)' }, tube);
     tube._extra = ' rotate(180)'; api.place(tube);
     st.tube = tube;
 
-    // đèn
+    // ===== Bàn thí nghiệm vẽ đúng tỉ lệ: 1 cm = 6 đơn vị, vạch 0 của thước nằm ngay dưới cành rong =====
+    const bench = api.g(L, 0, 0);
+    el('rect', { x: PX - 10, y: 466, width: 100 * U + 20, height: 24, rx: 6, fill: '#FFF3C9', stroke: '#E2C779', 'stroke-width': 2 }, bench);
+    for (let cm = 0; cm <= 100; cm += 5) {
+      const x = LX(cm);
+      el('line', { x1: x, y1: 466, x2: x, y2: cm % 10 ? 471 : 475, stroke: '#8A6D1E', 'stroke-width': cm % 10 ? 1.5 : 2 }, bench);
+      if (cm % 10 === 0) api.text(bench, x, 487, cm + '', 11, '#8A6D1E', 700);
+    }
+    api.text(bench, LX(100) + 24, 484, 'cm', 12, '#8A6D1E', 700);
+    api.text(bench, LX(50), 507, 'Khoảng cách từ cành rong (vạch 0) tới bóng đèn · bàn thí nghiệm vẽ đúng tỉ lệ', 11, '#8A6D1E', 700);
+
+    // chùm sáng trên bàn (vẽ trước cốc và bình chắn nhiệt)
+    st.lightB = el('polygon', { points: '', fill: '#FFE680', opacity: 0 }, L);
+
+    // cốc thí nghiệm nhỏ, đúng tỉ lệ: cốc 8,5 × 12 cm, phễu rộng 7 cm, ống nghiệm 2 × 11 cm
+    const mini = api.g(L, PX, 0);
+    el('rect', { x: -24, y: TABLE - 63, width: 48, height: 62, rx: 3, fill: 'rgba(150,210,245,.6)' }, mini);
+    el('path', { d: `M-25.5 ${TABLE - 72} L-25.5 ${TABLE} L25.5 ${TABLE} L25.5 ${TABLE - 72}`, fill: 'none', stroke: '#9CC7E3', 'stroke-width': 2, 'stroke-linejoin': 'round' }, mini);
+    st.mRong = el('path', { d: `M0 ${TABLE - 3} L0 ${TABLE - 28}`, stroke: '#2E9E5B', 'stroke-width': 5, 'stroke-linecap': 'round', opacity: 0 }, mini);
+    st.mFunnel = el('path', { d: `M-21 ${TABLE - 2} L-3.3 ${TABLE - 32} L-3.3 ${TABLE - 56} L3.3 ${TABLE - 56} L3.3 ${TABLE - 32} L21 ${TABLE - 2} Z`, fill: 'rgba(225,240,250,.35)', stroke: '#8FBBD8', 'stroke-width': 1.5, 'stroke-linejoin': 'round', opacity: 0 }, mini);
+    st.mTube = el('path', { d: `M-6 ${TABLE - 32} L-6 ${TABLE - 92} A6 6 0 0 1 6 ${TABLE - 92} L6 ${TABLE - 32}`, fill: 'rgba(150,210,245,.5)', stroke: '#8FBBD8', 'stroke-width': 1.5, opacity: 0 }, mini);
+
+    // bình nước chắn nhiệt dày 4 cm, đặt cách cành rong 5–9 cm: hấp thụ bớt tia nhiệt để nước trong cốc không nóng lên
+    const shield = api.g(L, PX + 7 * U, 0);
+    el('rect', { x: -12, y: TABLE - 78, width: 24, height: 78, rx: 4, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 2 }, shield);
+    el('rect', { x: -8, y: TABLE - 72, width: 3, height: 62, rx: 1.5, fill: 'rgba(255,255,255,.6)' }, shield);
+    api.text(shield, 9, TABLE - 84, 'Chắn nhiệt', 10, '#6C88A3', 700);
+
+    // đèn: gốc toạ độ ở mặt trước bóng đèn. Chao đèn sâu 7 cm, miệng cao 8 cm; tâm bóng cao 6 cm so với mặt bàn.
     const lamp = api.g(L, LX(st.d), 0);
-    el('rect', { x: -30, y: 440, width: 60, height: 14, rx: 7, fill: '#4A5A6A' }, lamp);
-    el('rect', { x: -4, y: 250, width: 8, height: 192, fill: '#6B7B8B' }, lamp);
-    el('path', { d: 'M4 236 L-46 216 L-46 300 L4 280 Z', fill: '#2F80C0' }, lamp);
-    st.bulb = el('ellipse', { cx: -46, cy: 258, rx: 10, ry: 40, fill: '#DDD' }, lamp);
-    const sw = api.g(lamp, 0, 0);
-    el('circle', { cx: 0, cy: 425, r: 16, fill: '#E5534B', stroke: '#fff', 'stroke-width': 4 }, sw);
-    api.text(sw, 0, 431, '⏻', 16, '#fff', 800);
-    api.text(lamp, 0, 205, 'Đèn', 15, '#6C88A3', 700);
+    el('path', { d: `M4 ${TABLE - 60} L44 ${TABLE - 48} L44 ${TABLE - 24} L4 ${TABLE - 12} Z`, fill: '#2F80C0' }, lamp);
+    st.bulb = el('ellipse', { cx: 5, cy: TABLE - 36, rx: 5, ry: 22, fill: '#DDD' }, lamp);
+    el('rect', { x: 34, y: TABLE - 26, width: 5, height: 22, fill: '#6B7B8B' }, lamp);
+    el('rect', { x: 16, y: TABLE - 6, width: 42, height: 6, rx: 3, fill: '#4A5A6A' }, lamp);
+    api.text(lamp, 27, TABLE - 32, 'Đèn', 11, '#fff', 800);
+    const sw = api.g(lamp, 30, TABLE - 80);
+    el('circle', { cx: 0, cy: 0, r: 12, fill: '#E5534B', stroke: '#fff', 'stroke-width': 3 }, sw);
+    api.text(sw, 0, 5, '⏻', 13, '#fff', 800);
     st.lamp = lamp; st.sw = sw;
   }
 
   function updateLight() {
-    const lx = st.lamp._x - 46;
-    st.light.setAttribute('points', `${lx},218 ${lx},298 ${BX + 30},460 ${BX + 30},120`);
-    // độ đậm của chùm sáng chỉ phụ thuộc đèn (khoảng cách), không phụ thuộc nhiệt độ hay NaHCO₃
-    st.light.setAttribute('opacity', st.lampOn ? 0.2 + 0.7 * (10 / st.d) : 0);
+    const lx = st.lamp._x, k = 0.2 + 0.7 * (10 / st.d); // độ đậm chỉ phụ thuộc khoảng cách đèn
+    st.lightB.setAttribute('points', `${lx},${TABLE - 56} ${lx},${TABLE - 16} ${PX + 25},${TABLE - 3} ${PX + 25},${TABLE - 70}`);
+    st.lightB.setAttribute('opacity', st.lampOn ? k * 0.6 : 0);
+    st.lightZ.setAttribute('opacity', st.lampOn ? k : 0);
+    st.lightLbl.setAttribute('opacity', st.lampOn ? 1 : 0);
     st.bulb.setAttribute('fill', st.lampOn ? '#FFE680' : '#DDD');
   }
 
+  // Bảng bên phải: mỗi hàng là một giá trị của yếu tố khảo sát, ba lần đo và trung bình
   function sideCards(api) {
-    const side = api.side;
-    if (!st.tableCard) {
-      st.tableCard = document.createElement('div'); st.tableCard.className = 'data-card';
-      side.appendChild(st.tableCard);
-    }
-    // "Lần" là thứ tự đo thật. Cột "Em đếm" chỉ hiện khi có lần em tự đếm (máy đếm thì số đếm = số bọt thật).
-    const manual = st.rows.some(r => !r.auto);
-    const rows = st.rows.map(r => `<tr><td>${r.n}</td><td>${r.d} cm</td><td>${r.T} °C</td><td>${r.C}%</td><td>${r.real}</td>${manual ? `<td>${r.auto ? '–' : r.em}</td>` : ''}</tr>`).join('') || '<tr><td colspan="5">Chưa có số liệu</td></tr>';
-    st.tableCard.innerHTML = `<table><tr><th>Lần</th><th>Đèn</th><th>T</th><th>NaHCO₃</th><th>Số bọt</th>${manual ? '<th>Em đếm</th>' : ''}</tr>${rows}</table>`;
+    const side = api.side, F = FACT[st.f];
+    if (!st.tableCard) { st.tableCard = document.createElement('div'); st.tableCard.className = 'data-card'; side.appendChild(st.tableCard); }
+    const all = st.sets.concat(st.cur && st.cur.reps.length ? [st.cur] : []);
+    const cell = (s, i) => !s.reps[i] ? '' : s.auto ? s.reps[i].real : `${s.reps[i].real}<small style="opacity:.6;font-size:11px"> (em ${s.reps[i].em})</small>`;
+    const rows = all.map(s => `<tr><td>${F.fmt(s.v)}</td><td>${cell(s, 0)}</td><td>${cell(s, 1)}</td><td>${cell(s, 2)}</td><td>${s.mean === undefined ? '' : '<b>' + s.mean + '</b>'}</td></tr>`).join('') || '<tr><td colspan="5">Chưa có số liệu</td></tr>';
+    st.tableCard.innerHTML = `<table><tr><th>${F.short}</th><th>Lần 1</th><th>Lần 2</th><th>Lần 3</th><th>TB</th></tr>${rows}</table>`;
   }
+  const tWarn = v => v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v <= 0 ? 'Nước 0 °C: quang hợp gần như dừng' : v < 5 ? 'Nước lạnh: enzyme hoạt động chậm, quang hợp yếu hẳn' : '';
 
   const steps = [
     {
-      label: 'Chuẩn bị 1/4', text: 'Đặt cành rong vào cốc nước, đầu cắt vát hướng lên', hint: 'Giữ cành rong đang sáng, kéo thả vào giữa cốc nước',
+      label: 'Chuẩn bị 1/4', text: 'Đặt cành rong vào cốc nước, đầu cắt vát hướng lên', hint: 'Giữ cành rong đang sáng, kéo thả vào giữa cốc nước trong khung phóng to',
       enter(api) {
-        sideCards(api);
         api.setOn(st.rong, true);
-        api.draggable(st.rong, { target: { x: BX, y: 445, r: 110 }, onDrop: () => api.done() });
+        api.draggable(st.rong, { target: { x: BX, y: FY - 8, r: 110 }, onDrop: () => { st.mRong.setAttribute('opacity', 1); st.jar.setAttribute('opacity', 0); api.done(); } }); // lấy rong ra thì cất lọ đi
       }
     },
     {
@@ -157,8 +214,8 @@
       enter(api) {
         api.setOn(st.funnel, true);
         api.draggable(st.funnel, {
-          target: { x: BX, y: 350, r: 120 }, onDrop: () => {
-            st.funnelLbl.remove(); api.text(st.funnel, 46, -52, 'Phễu', 13, '#6C88A3', 700); // nhãn nằm trong cốc, bên phải cuống phễu, không chạm giá ống nghiệm
+          target: { x: BX, y: FUN_Y, r: 120 }, onDrop: () => {
+            st.funnelLbl.remove(); st.mFunnel.setAttribute('opacity', 1);
             api.done();
           }
         });
@@ -168,111 +225,132 @@
       label: 'Chuẩn bị 3/4', text: 'Bịt miệng ống nghiệm đầy nước, úp ngược vào cốc rồi trùm lên cuống phễu', hint: 'Kéo ống nghiệm đang sáng vào cốc, trùm lên cuống phễu. Ống phải đầy nước, không lọt bọt khí',
       enter(api) {
         api.setOn(st.tube, true);
-        api.draggable(st.tube, { target: { x: BX, y: 332, r: 150 }, onDrop: () => { st.tube._extra = ''; api.place(st.tube); api.done(); } });
+        api.draggable(st.tube, { target: { x: BX, y: TUBE_ON, r: 150 }, onDrop: () => { st.tube._extra = ''; api.place(st.tube); st.tubeLbl.setAttribute('opacity', 0); st.mTube.setAttribute('opacity', 1); api.done(); } });
       }
     },
     {
-      label: 'Chuẩn bị 4/4', text: 'Bật đèn', hint: 'Chạm vào nút đỏ ở chân đèn',
+      label: 'Chuẩn bị 4/4', text: 'Bật đèn', hint: 'Chạm vào nút đỏ phía trên đèn, ở bàn thí nghiệm bên dưới',
       enter(api) {
         api.setOn(st.sw, true);
         api.tapable(st.sw, () => { st.lampOn = true; NL.audio.play('hum'); updateLight(); api.done(); });
       }
     },
     {
-      label: () => runLabel(st.rows.length + 1),
-      text: 'Chọn khoảng cách đèn, nhiệt độ và lượng NaHCO₃', hint: 'Mỗi lần đo chỉ đổi một yếu tố để so sánh, ví dụ chỉ đổi khoảng cách đèn',
+      label: 'Lập kế hoạch', text: 'Em muốn khảo sát yếu tố nào? Mỗi lần làm chỉ đổi một yếu tố, các yếu tố khác giữ nguyên', hint: 'Chọn một yếu tố ở bên phải rồi bấm nút ở góc dưới',
       enter(api) {
+        st.pick = api.choices({
+          label: 'Yếu tố khảo sát', value: st.f, onPick(v) { st.f = v; },
+          items: [{ t: '💡 Khoảng cách đèn', v: 'd' }, { t: '🌡 Nhiệt độ nước', v: 'T' }, { t: '🫧 NaHCO₃ (nguồn CO₂)', v: 'C' }]
+        });
+        api.done('Chọn xong ➜');
+      },
+      onNext(api) {
+        st.pick.remove(); st.pick = null;
+        const P = PRED[st.f];
+        api.ask({ predict: true, q: P.q, options: P.options.map(t => ({ t })) }, () => api.goto(S_SET));
+      }
+    },
+    {
+      label: () => `Giá trị ${st.sets.length + 1}`,
+      get text() { return `Chọn giá trị thứ ${st.sets.length + 1} của ${FACT[st.f].low}. Mỗi giá trị sẽ được đo ${REPS} lần rồi lấy trung bình`; },
+      hint: 'Kéo thanh trượt ở bên phải. Chọn các giá trị cách xa nhau để dễ thấy quy luật',
+      enter(api) {
+        sideCards(api);
         // Lần đo trước nước từ 45 °C trở lên: enzyme đã biến tính, phải thay cành rong mới rồi mới đo tiếp
         if (st.cooked) {
           const hot = st.cooked; st.cooked = 0; st.T = 25; // cành mới, nước mới ở 25 °C
-          api.card({ kicker: '🥵 Cành rong đã hỏng vì nóng', text: `Lần đo vừa rồi nước nóng ${hot} °C. Enzyme đã biến tính thì thường không hồi phục khi nước nguội lại, nên cành rong này không dùng tiếp được.`, sub: 'Em được phát một cành rong mới, cốc được thay nước 25 °C để đo tiếp.', btn: 'Thay cành rong mới ➜' });
+          api.card({ kicker: '🥵 Cành rong đã hỏng vì nóng', text: `Giá trị vừa đo có nước nóng ${hot} °C. Enzyme đã biến tính thì thường không hồi phục khi nước nguội lại, nên cành rong này không dùng tiếp được.`, sub: 'Em được phát một cành rong mới, cốc được thay nước 25 °C để đo tiếp.', btn: 'Thay cành rong mới ➜' });
         }
-        if (!st.rows.length && !api.prediction) api.ask({
-          predict: true, q: 'Đèn càng gần cốc nước thì bọt khí sẽ…?',
-          options: [{ t: 'Nhiều hơn' }, { t: 'Ít hơn' }, { t: 'Không thay đổi' }]
-        });
+        const F = FACT[st.f];
         const check = () => {
-          // Cho phép đo lặp lại cùng điều kiện: số bọt mỗi lần dao động nhẹ, đo lặp để thấy sai số ngẫu nhiên
-          const dup = st.rows.some(x => x.d === st.d && x.T === st.T && x.C === st.C);
-          st.ctls[0].warn(dup ? 'Điều kiện này em đã đo rồi. Đo lặp lại cũng được: so các lần để thấy sai số ngẫu nhiên' : '');
-          api.done('Bắt đầu đếm ➜');
+          const dup = st.sets.some(s => s.v === st[st.f]);
+          st.ctls[0].warn(dup ? `Giá trị này em đã đo đủ ${REPS} lần. Chọn giá trị khác để thấy quy luật` : st.f === 'T' ? tWarn(st.T) : '');
+          if (dup) api.hideNext(); else api.done(`Đo ${REPS} lần ➜`);
         };
-        st.ctls = [
-          api.slider({ label: 'Khoảng cách đèn', min: 10, max: 100, value: st.d, unit: 'cm', onInput(v) { st.d = v; api.tween(st.lamp, LX(v), 0, 60, updateLight); st.ctls && check(); } }),
+        const fixed = api.panel(`<div>Giữ nguyên</div><div style="font-size:14px;font-weight:700;color:#6C88A3">${fixedTxt()}</div>`);
+        st.ctls = null;
+        const ctls = [
           api.slider({
-            label: 'Nhiệt độ nước', min: 0, max: 60, value: st.T, unit: '°C', onInput(v, c) {
-              st.T = v; updateLight();
-              c.warn(v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v <= 0 ? 'Nước 0 °C: quang hợp gần như dừng' : v < 5 ? 'Nước lạnh: enzyme hoạt động chậm, quang hợp yếu hẳn' : '');
-              if (v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
+            label: F.name, min: F.min, max: F.max, step: F.step, value: st[st.f], unit: F.unit, onInput(v) {
+              st[st.f] = v;
+              if (st.f === 'd') api.tween(st.lamp, LX(v), 0, 60, updateLight); else updateLight();
+              if (st.f === 'T' && v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
               st.ctls && check();
             }
           }),
-          api.slider({ label: 'NaHCO₃ (nguồn CO₂)', min: 0, max: 5, step: 0.5, value: st.C, unit: '%', onInput(v) { st.C = v; updateLight(); st.ctls && check(); } }),
-          api.choices({ label: 'Cách đếm', items: [{ t: '🤖 Máy đếm', v: true }, { t: '👆 Tự đếm (thử thách)', v: false }], value: st.auto, onPick(v) { st.auto = v; } })
+          { remove() { fixed.remove(); } },
+          api.choices({ label: 'Cách đếm', items: [{ t: '🤖 Máy đếm', v: true }, { t: '👆 Tự đếm (thử thách)', v: false }], value: st.auto, onPick(v) { st.auto = v; } }),
+          api.choices({ label: 'Tốc độ khi máy đếm', items: [{ t: 'Bình thường', v: 1 }, { t: '⏩ Nhanh gấp 3', v: 3 }], value: st.speed, onPick(v) { st.speed = v; } })
         ];
-        check();
+        ctls[0].card.parentNode.insertBefore(ctls[0].card, fixed); // thanh trượt nằm trên dòng "Giữ nguyên"
+        st.ctls = ctls; check();
       },
-      onNext(api) { (st.ctls || []).forEach(c => c.remove()); st.ctls = null; api.goto(S_COUNT); }
+      onNext(api) {
+        (st.ctls || []).forEach(c => c.remove()); st.ctls = null;
+        st.cur = { v: st[st.f], d: st.d, T: st.T, C: st.C, auto: st.auto, reps: [] };
+        api.goto(S_COUNT);
+      }
     },
     {
-      label: () => runLabel(st.rows.length + 1),
-      get text() { return st.auto ? 'Máy đang đếm bọt khí trong 15 giây' : 'Chạm vào từng bọt khí để đếm!'; }, get hint() { return (st.auto ? 'Quan sát bọt khí nổi lên. ' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng. ') + METHOD; },
+      label: () => `Giá trị ${st.sets.length + 1} · lần đo ${st.cur.reps.length + 1}/${REPS}`,
+      get text() { return (st.auto ? 'Máy đang đếm bọt khí trong 15 giây' : 'Chạm vào từng bọt khí để đếm!') + `. Đo ${REPS} lần liên tiếp ở ${FACT[st.f].fmt(st.cur.v)}`; },
+      get hint() { return (st.auto ? 'Quan sát bọt khí nổi lên trong khung phóng to. ' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng. ') + METHOD; },
       enter(api) { runCount(api); }
     },
     {
-      label: () => runLabel(st.rows.length),
+      label: () => `Giá trị ${st.sets.length}`,
       text: '', hint: 'Bấm nút ở góc dưới để đi tiếp',
       enter(api) {
         sideCards(api);
-        const n = st.rows.length, need = MIN_RUNS - n;
-        document.getElementById('stepText').textContent = need > 0 ? `Đã ghi vào bảng. Đo thêm ${need} lần nữa, mỗi lần chỉ đổi một yếu tố`
-          : n < MAX_RUNS ? `Đủ ${MIN_RUNS} lần đo rồi! Em có thể đo thêm (tối đa ${MAX_RUNS} lần) để thử yếu tố khác hoặc đo lặp lại`
-            : `Đã đo ${MAX_RUNS} lần`;
-        if (need <= 0 && n < MAX_RUNS) st.moreCtl = api.choices({
-          label: 'Muốn có thêm số liệu?', items: [{ t: '➕ Đo thêm một lần', v: 'more' }],
+        const n = st.sets.length, s = st.sets[n - 1], F = FACT[st.f], need = MIN_SETS - n;
+        document.getElementById('stepText').textContent = `Ở ${F.fmt(s.v)}: ba lần đo được ${s.reps.map(r => r.real).join(', ')} bọt, trung bình ${s.mean} bọt. `
+          + (need > 0 ? `Đo thêm ${need} giá trị khác nữa để thấy quy luật` : n < MAX_SETS ? 'Em có thể đo thêm giá trị (nên có khoảng 4 giá trị) hoặc sang bước thử khí' : `Đã đo ${MAX_SETS} giá trị`);
+        if (need <= 0 && n < MAX_SETS) st.moreCtl = api.choices({
+          label: 'Muốn thấy quy luật rõ hơn?', items: [{ t: '➕ Đo thêm một giá trị', v: 'more' }],
           onPick() { st.moreCtl.remove(); st.moreCtl = null; api.goto(S_SET); }
         });
-        api.done(need > 0 ? 'Đo lần nữa ➜' : 'Thử khí trong ống ➜');
+        api.done(need > 0 ? 'Chọn giá trị khác ➜' : 'Thử khí trong ống ➜', true); // chờ em đọc trung bình rồi tự bấm
       },
-      onNext(api) { if (st.moreCtl) { st.moreCtl.remove(); st.moreCtl = null; } api.goto(st.rows.length < MIN_RUNS ? S_SET : S_GAS); }
+      onNext(api) { if (st.moreCtl) { st.moreCtl.remove(); st.moreCtl = null; } api.goto(st.sets.length < MIN_SETS ? S_SET : S_GAS); }
     },
     {
       label: 'Thử khí', text: 'Khí thu được trong ống nghiệm là gì?', hint: 'Chạm vào que đóm đang sáng để đưa đầu tàn đỏ vào miệng ống nghiệm',
       enter(api) {
-        const L = api.svg, el = api.el, best = Math.max(0, ...st.rows.map(r => r.real));
-        // Cả mấy lần đo rong gần như không tạo bọt (nhiều nhất 1 bọt): không thu được khí, không thử que đóm được
+        const L = api.svg, el = api.el, best = Math.max(0, ...st.sets.map(s => Math.max(...s.reps.map(r => r.real))));
+        // Mọi lần đo rong gần như không tạo bọt (nhiều nhất 1 bọt): không thu được khí, không thử que đóm được
         if (best <= 1) {
           api.card({
             kicker: '🫧 Chưa có khí để thử', text: 'Trong các lần đo của em, cành rong gần như không tạo bọt nên ống nghiệm không thu được khí để thử bằng que đóm.',
-            sub: 'Muốn thử khí, phải để rong quang hợp ở điều kiện thuận lợi đủ lâu để khí đẩy nước khỏi phần trên của ống nghiệm.', btn: 'Xem biểu đồ ➜'
+            sub: 'Muốn thử khí, phải để rong quang hợp ở điều kiện thuận lợi đủ lâu để khí đẩy nước khỏi phần trên của ống nghiệm.', btn: 'Xem đồ thị ➜'
           }, () => api.goto(S_CHART));
           return;
         }
-        // Vài lần đếm 15 giây chỉ thu được rất ít khí: phải để bộ thí nghiệm dưới đèn lâu hơn nhiều (ở đây tua nhanh)
-        api.say('Vài lần đếm 15 giây chỉ thu được rất ít khí. Để đủ khí thử, phải để rong quang hợp dưới đèn lâu hơn nhiều (ở đây tua nhanh)');
+        // Các lần đếm 15 giây chỉ thu được rất ít khí: phải để bộ thí nghiệm dưới đèn lâu hơn nhiều (ở đây tua nhanh)
+        api.say('Các lần đếm 15 giây chỉ thu được rất ít khí. Để đủ khí thử, phải để rong quang hợp dưới đèn lâu hơn nhiều (ở đây tua nhanh)');
         const h0 = st.gasH || 0; let t = 0;
         api.loop(dt => {
           t += dt; const k = Math.min(1, t / 1.6);
-          st.gasH = h0 + (90 - h0) * k; st.gas.setAttribute('height', st.gasH);
+          st.gasH = h0 + (80 - h0) * k; st.gas.setAttribute('height', st.gasH);
           if (k < 1) return;
           api.wait(0.9, () => {
             api.say('Bịt miệng ống dưới nước, nhấc ống ra, lật miệng ống lên trên rồi đưa đầu tàn đỏ của que đóm vào miệng ống');
             // ống trở về giá, miệng hướng lên: khí nằm sát miệng ống, nước ở dưới
-            st.gas.setAttribute('y', -st.gasH); st.tube._extra = ' rotate(180)'; api.tween(st.tube, RX, TUBE_Y, 700);
-            const q = api.g(L, RX - 95, 330);
+            st.gas.setAttribute('y', -st.gasH); st.tube._extra = ' rotate(180)'; api.tween(st.tube, RX, TUBE_RACK, 700);
+            st.mTube.setAttribute('opacity', 0);
+            const q = api.g(L, FX0, FY - 30);
             el('rect', { x: -4, y: -140, width: 8, height: 140, rx: 3, fill: '#C99A6B' }, q); // thân que: tay cầm ở trên
             el('ellipse', { cx: 0, cy: 3, rx: 5, ry: 8, fill: '#E5534B' }, q);               // đầu tàn đỏ ở dưới, đưa vào trong miệng ống
-            api.text(q, 0, -150, 'Que đóm còn tàn đỏ', 12, '#6C88A3', 700);
+            api.text(q, -12, -100, 'Que đóm còn tàn đỏ', 12, '#6C88A3', 700).setAttribute('text-anchor', 'end'); // nhãn nằm bên trái que, không bị thanh tiêu đề che
             api.setOn(q, true);
             api.tapable(q, () => {
-              api.tween(q, RX, TUBE_Y + 34, 500, () => {
-                const fl = api.g(L, RX, TUBE_Y + 36); // ngọn lửa bùng lên ở đầu tàn đỏ, bên trong miệng ống
-                el('path', { d: 'M0 0 C -14 -16, -10 -36, 0 -48 C 10 -36, 14 -16, 0 0 Z', fill: '#F7A531' }, fl);
-                el('path', { d: 'M0 -4 C -7 -14, -5 -26, 0 -32 C 5 -26, 7 -14, 0 -4 Z', fill: '#FFE37A' }, fl);
+              api.tween(q, RX, TUBE_RACK + 34, 500, () => {
+                const fl = api.g(L, RX, TUBE_RACK + 36); // ngọn lửa bùng lên ở đầu tàn đỏ, bên trong miệng ống
+                el('path', { d: 'M0 0 C -12 -16, -9 -36, 0 -48 C 9 -36, 12 -16, 0 0 Z', fill: '#F7A531' }, fl);
+                el('path', { d: 'M0 -4 C -6 -14, -4 -26, 0 -32 C 4 -26, 6 -14, 0 -4 Z', fill: '#FFE37A' }, fl);
                 NL.audio.play('success');
                 api.card({
                   kicker: '🔥 Que đóm bùng cháy', text: 'Đầu tàn đỏ đưa vào miệng ống thì bùng cháy trở lại: khí trong ống giàu O₂ hơn không khí. O₂ là sản phẩm của quang hợp.',
-                  sub: 'O₂ duy trì sự cháy. Khí thu được không phải O₂ tinh khiết, còn lẫn khí khác như N₂. Nếu chỉ là CO₂ thì que đóm sẽ tắt.', btn: 'Xem biểu đồ ➜'
+                  sub: 'O₂ duy trì sự cháy. Khí thu được không phải O₂ tinh khiết, còn lẫn khí khác như N₂. Nếu chỉ là CO₂ thì que đóm sẽ tắt.', btn: 'Xem đồ thị ➜'
                 }, () => { fl.remove(); q.remove(); api.goto(S_CHART); });
               });
             });
@@ -282,134 +360,130 @@
       }
     },
     {
-      label: 'Kết quả', text: 'Biểu đồ số bọt khí ở các lần đo',
-      get hint() { return st.rows.some(r => !r.auto) ? 'Cột xanh dương là số đếm được, cột xanh lá là số bọt thực tế' : 'Mỗi cột là một lần đo. So các cột chỉ khác nhau một yếu tố'; },
+      label: 'Kết quả', get text() { return `Đồ thị số bọt khí theo ${FACT[st.f].low}`; },
+      hint: 'Chấm nhạt là từng lần đo, đường xanh nối các giá trị trung bình',
       enter(api) {
-        if (st.tableCard) st.tableCard.style.display = 'none'; // biểu đồ đã có đủ số liệu; ẩn bảng để không che chú thích biểu đồ
+        if (st.tableCard) st.tableCard.style.display = 'none'; // đồ thị và tệp Excel đã có đủ số liệu; ẩn bảng để không che chú thích
         api.showChart(result());
-        api.done('Trả lời câu hỏi ➜', true); // chờ em xem biểu đồ, tải tệp xong rồi tự bấm
+        api.done('Trả lời câu hỏi ➜', true); // chờ em xem đồ thị, tải tệp xong rồi tự bấm
       },
       onNext(api) { afterChart(api); }
     }
   ];
 
+  // Một giá trị = 3 lần đếm liên tiếp; mỗi lần có sai số ngẫu nhiên riêng
   function runCount(api) {
+    const cur = st.cur, j = cur.reps.length + 1, fast = st.auto ? st.speed : 1;
+    document.getElementById('stepNo').textContent = `Giá trị ${st.sets.length + 1} · lần đo ${j}/${REPS}`;
     const card = document.createElement('div'); card.className = 'slider-card';
-    card.innerHTML = `<div>⏱ còn <span id="tVal">${DUR}</span> giây</div><div class="big-num">${st.auto ? 'Máy đếm' : 'Em đếm'}: <span id="cVal">0</span></div><div style="font-size:12px;line-height:1.35;opacity:.8;margin-top:6px">Thực tế: chờ 2 phút sau khi đổi điều kiện, đếm 1 phút, đo lặp lại. Ở đây rút gọn còn 15 giây.</div>`;
+    card.innerHTML = `<div>⏱ Lần đo ${j}/${REPS}: còn <span id="tVal">${DUR}</span> giây${fast > 1 ? ' ⏩' : ''}</div><div class="big-num">${st.auto ? 'Máy đếm' : 'Em đếm'}: <span id="cVal">0</span></div><div style="font-size:12px;line-height:1.35;opacity:.8;margin-top:6px">Thực tế: chờ 2 phút sau khi đổi điều kiện, mỗi lần đếm 1 phút. Ở đây rút gọn còn 15 giây.</div>`;
     api.side.prepend(card);
-    const L = api.svg, per = rate(st.d) * (0.92 + Math.random() * 0.16);
-    // Số bọt của lần đo: trung bình đúng bằng per; per = 0 (rong ngừng quang hợp) thì không có bọt nào.
-    const nB = Math.floor(per) + (Math.random() < per - Math.floor(per) ? 1 : 0);
+    const L = api.svg, nB = drawCount(rate());
     const times = []; for (let i = 0; i < nB; i++) times.push(DUR * (i + 0.15 + Math.random() * 0.7) / nB);
     let t = 0, kB = 0, em = 0, real = 0, last = performance.now(); st.gasH = st.gasH || 0;
-    const bubbles = [];
+    const bubbles = [], topY = TUBE_ON - TL + 8; // mặt trong của đáy ống (phía trên)
     const tick = now => {
-      const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
-      if (t < DUR) {
-        if (kB < times.length && t >= times[kB]) {
-          kB++;
-          real++;
-          if (st.auto) { em++; card.querySelector('#cVal').textContent = em; }
-          // bọt nhỏ hơn lòng cuống phễu (rộng khoảng 16); vùng chạm vẫn rộng để dễ bấm
-          const gB = api.g(L, BX + (Math.random() * 4 - 2), 340);
-          const r = 4 + Math.random() * 1.5;
-          api.el('circle', { r: 32, fill: 'transparent' }, gB);
-          api.el('circle', { r, fill: 'rgba(255,255,255,.85)', stroke: '#7FB9DC', 'stroke-width': 2 }, gB);
-          api.el('circle', { r: r * 0.3, cx: -r * 0.3, cy: -r * 0.3, fill: '#fff' }, gB);
-          gB.style.cursor = 'pointer';
-          const b = { g: gB, vy: 70 + Math.random() * 30, wob: Math.random() * 6 };
-          if (!st.auto) gB.addEventListener('pointerdown', e => {
-            e.stopPropagation(); if (b.dead) return; b.dead = true; em++;
-            NL.audio.play('bubble'); card.querySelector('#cVal').textContent = em;
-            gB.style.transition = 'opacity .15s'; gB.style.opacity = 0; setTimeout(() => gB.remove(), 160);
-          });
-          bubbles.push(b);
-        }
+      const dt = Math.min(0.05, (now - last) / 1000) * fast; last = now; t += dt;
+      while (t < DUR && kB < times.length && t >= times[kB]) {
+        kB++; real++;
+        if (st.auto) { em++; card.querySelector('#cVal').textContent = em; }
+        // bọt nhỏ hơn lòng cuống phễu (rộng khoảng 16); vùng chạm vẫn rộng để dễ bấm
+        const gB = api.g(L, BX + (Math.random() * 4 - 2), TUBE_ON - 6);
+        const r = 4 + Math.random() * 1.5;
+        api.el('circle', { r: 30, fill: 'transparent' }, gB);
+        api.el('circle', { r, fill: 'rgba(255,255,255,.85)', stroke: '#7FB9DC', 'stroke-width': 2 }, gB);
+        api.el('circle', { r: r * 0.3, cx: -r * 0.3, cy: -r * 0.3, fill: '#fff' }, gB);
+        gB.style.cursor = 'pointer';
+        const b = { g: gB, vy: 70 + Math.random() * 30, wob: Math.random() * 6 };
+        if (!st.auto) gB.addEventListener('pointerdown', e => {
+          e.stopPropagation(); if (b.dead) return; b.dead = true; em++;
+          NL.audio.play('bubble'); card.querySelector('#cVal').textContent = em;
+          gB.style.transition = 'opacity .15s'; gB.style.opacity = 0; setTimeout(() => gB.remove(), 160);
+        });
+        bubbles.push(b);
       }
       bubbles.forEach(b => {
         if (b.dead && !b.g.parentNode) return;
         b.g._y -= b.vy * dt; b.g._x += Math.sin(t * 6 + b.wob) * 0.1; api.place(b.g);
-        // mỗi bọt chỉ góp một lượng khí rất nhỏ: 15 giây đếm bọt chưa thể thu được nhiều khí
-        if (b.g._y < 126 + st.gasH && !b.dead) { b.dead = true; b.g.remove(); st.gasH = Math.min(150, st.gasH + 0.3); st.gas.setAttribute('height', st.gasH); }
+        // mỗi bọt chỉ góp một lượng khí rất nhỏ: vài lần đếm 15 giây chưa thể thu được nhiều khí
+        if (b.g._y < topY + st.gasH && !b.dead) { b.dead = true; b.g.remove(); st.gasH = Math.min(60, st.gasH + 0.15); st.gas.setAttribute('height', st.gasH); }
       });
       card.querySelector('#tVal').textContent = Math.max(0, Math.ceil(DUR - t));
-      if (t < DUR + 2.5) st.raf = requestAnimationFrame(tick);
-      else {
-        bubbles.forEach(b => b.g.remove());
-        if (st.T >= 45) st.cooked = st.T;
-        st.rows.push({ n: st.rows.length + 1, d: st.d, T: st.T, C: st.C, auto: st.auto, em, real }); // giữ đúng thứ tự đo
-        card.remove(); NL.audio.play('pop');
-        NL.game.toast(st.auto ? `Máy đếm được ${real} bọt` : `Em đếm ${em} bọt, thực tế có ${real} bọt`);
-        api.goto(S_REC);
-      }
+      if (t < DUR + 2.6) { st.raf = requestAnimationFrame(tick); return; }
+      bubbles.forEach(b => b.g.remove());
+      cur.reps.push({ em, real });
+      card.remove(); NL.audio.play('pop');
+      NL.game.toast(st.auto ? `Lần ${j}: máy đếm được ${real} bọt` : `Lần ${j}: em đếm ${em} bọt, thực tế có ${real} bọt`);
+      if (cur.reps.length < REPS) { sideCards(api); api.wait(0.8, () => runCount(api)); return; }
+      cur.mean = Math.round(cur.reps.reduce((a, r) => a + r.real, 0) / REPS * 10) / 10; // trung bình cộng 3 lần, làm tròn 1 chữ số thập phân
+      st.sets.push(cur); st.cur = null;
+      if (cur.T >= 45) st.cooked = cur.T;
+      api.goto(S_REC);
     };
     st.raf = requestAnimationFrame(tick);
   }
 
-  // So sánh "sạch": hai lần đo chỉ khác nhau đúng một yếu tố (key). Lấy cặp có yếu tố đó chênh nhau nhiều nhất.
-  function cleanPair(key) {
-    const others = ['d', 'T', 'C'].filter(k => k !== key); let best = null;
-    st.rows.forEach(a => st.rows.forEach(b => {
-      if (a[key] < b[key] && others.every(k => a[k] === b[k]) && (!best || b[key] - a[key] > best[1][key] - best[0][key])) best = [a, b];
-    }));
-    return best; // [lần có giá trị nhỏ, lần có giá trị lớn]
+  // Quy luật đọc từ các giá trị trung bình, xếp theo giá trị của yếu tố khảo sát tăng dần
+  function pattern() {
+    const s = st.sets.slice().sort((a, b) => a.v - b.v), lo = s[0], hi = s[s.length - 1];
+    const best = s.reduce((a, b) => b.mean > a.mean ? b : a, s[0]), diff = hi.mean - lo.mean;
+    const mono = sign => s.every((x, i) => !i || sign * (x.mean - s[i - 1].mean) >= -0.5); // cho phép lệch nhỏ do sai số ngẫu nhiên
+    return { s, lo, hi, best, flat: Math.abs(diff) <= 0.5, up: diff > 0.5, down: diff < -0.5, monoUp: mono(1), monoDown: mono(-1), peak: best !== lo && best !== hi && best.mean - Math.max(lo.mean, hi.mean) > 0.5 };
   }
-  // Kết luận viết từ chính số liệu em đo: chỉ nói về yếu tố mà em đã so sánh được.
+  // Điều số liệu cho thấy, theo cách hỏi của câu dự đoán
+  function observed(p) {
+    if (st.f === 'd') return p.down ? 'Nhiều hơn' : p.up ? 'Ít hơn' : 'Không thay đổi'; // đèn gần = giá trị nhỏ
+    if (st.f === 'T') return p.peak ? 'Tăng rồi lại giảm' : p.up ? 'Tăng mãi' : p.down ? 'Giảm dần' : 'Không thay đổi';
+    return p.up ? 'Nhiều hơn' : p.down ? 'Ít hơn' : 'Không thay đổi';
+  }
+  // Kết luận viết từ chính số liệu em đo
   function findings() {
-    const data = [], why = [], pd = cleanPair('d'), pT = cleanPair('T'), pC = cleanPair('C');
-    if (pd) { data.push(`đèn ở ${pd[0].d} cm cho ${pd[0].real} bọt, ở ${pd[1].d} cm cho ${pd[1].real} bọt`); why.push('trong một giới hạn, ánh sáng càng mạnh (đèn càng gần) thì quang hợp càng mạnh, nhưng tăng chậm dần'); }
-    if (pT) { data.push(`nước ${pT[0].T} °C cho ${pT[0].real} bọt, nước ${pT[1].T} °C cho ${pT[1].real} bọt`); why.push('quang hợp mạnh nhất ở nhiệt độ thích hợp (trong bài này khoảng 25–35 °C), nước lạnh thì chậm, từ 45 °C trở lên thì dừng vì enzyme bị biến tính'); }
-    if (pC) { data.push(`NaHCO₃ ${pC[0].C}% cho ${pC[0].real} bọt, ${pC[1].C}% cho ${pC[1].real} bọt`); why.push('có thêm CO₂ (từ NaHCO₃) thì quang hợp mạnh hơn, cũng chỉ trong một giới hạn'); }
-    if (!data.length) return 'Các lần đo của em chưa có hai lần nào chỉ khác nhau đúng một yếu tố, nên chưa so sánh riêng được từng yếu tố. Lần sau, mỗi lần đo chỉ đổi một yếu tố';
-    const s = data.join('; ');
-    return 'Số liệu của em: ' + s + '. Giải thích: ' + why.join('; ');
+    const F = FACT[st.f], p = pattern();
+    const data = p.s.map(x => `${F.fmt(x.v)}: ${x.mean}`).join('; ');
+    let rule;
+    if (st.f === 'd') rule = p.down && p.monoDown ? 'đèn càng gần thì số bọt càng nhiều' : p.down ? 'đèn gần nhất cho nhiều bọt hơn đèn xa nhất, nhưng các giá trị ở giữa chưa theo đúng thứ tự' : 'chưa thấy đèn gần cho nhiều bọt hơn';
+    else if (st.f === 'T') rule = p.peak ? `số bọt nhiều nhất ở ${p.best.v} °C, ít hơn ở cả nước lạnh hơn và nước nóng hơn` : p.up ? `trong khoảng em đo (${p.lo.v}–${p.hi.v} °C), nước ấm hơn thì số bọt nhiều hơn` : p.down ? `trong khoảng em đo (${p.lo.v}–${p.hi.v} °C), nước nóng hơn thì số bọt ít hơn` : 'số bọt gần như không đổi trong khoảng em đo';
+    else rule = p.up && p.monoUp ? 'càng nhiều NaHCO₃ thì số bọt càng nhiều' : p.up ? 'nồng độ NaHCO₃ cao nhất cho nhiều bọt hơn nồng độ thấp nhất, nhưng các giá trị ở giữa chưa theo đúng thứ tự' : 'chưa thấy thêm NaHCO₃ cho nhiều bọt hơn';
+    return `Số bọt trung bình trong 15 giây (mỗi giá trị đo ${REPS} lần), giữ nguyên ${fixedTxt()}: ${data}. Quy luật từ số liệu: ${rule}. Giải thích: ${WHY[st.f]}`;
   }
 
   function result() {
-    const KEYS = ['d', 'T', 'C'], manual = st.rows.some(r => !r.auto);
-    const byRun = st.rows.slice().sort((a, b) => a.n - b.n);                                   // bảng: theo thứ tự đo
-    const rows = st.rows.slice().sort((a, b) => a.d - b.d || a.T - b.T || a.C - b.C || a.n - b.n); // biểu đồ: gom theo điều kiện đo
-    // Nhãn cột chỉ ghi yếu tố em đã đổi; yếu tố giữ nguyên ghi một lần ở đầu biểu đồ.
-    const vary = k => new Set(rows.map(r => r[k])).size > 1, vs = KEYS.filter(vary), fixed = KEYS.filter(k => !vary(k));
-    const fmt = { d: r => `${r.d} cm`, T: r => `${r.T} °C`, C: r => `${r.C}%` };
-    const fmtFix = { d: r => `đèn ${r.d} cm`, T: r => `${r.T} °C`, C: r => `NaHCO₃ ${r.C}%` };
-    const same = r => rows.filter(x => x.d === r.d && x.T === r.T && x.C === r.C).length > 1;
-    const label = r => {
-      const p = vs.map(k => k === 'C' && vs.length < 3 ? `NaHCO₃ ${r.C}%` : fmt[k](r));
-      if (!p.length) return `Lần ${r.n}`;
-      if (same(r)) p[0] += ` (L${r.n})`; // đo lặp lại: ghi thêm số thứ tự lần đo
-      return p.length < 3 ? p.join('\n') : p[0] + '\n' + p[1] + ' · ' + p[2];
-    };
-    const fixedTxt = fixed.length && rows.length ? fixed.map(k => fmtFix[k](rows[0])).join(', ') : '';
+    const F = FACT[st.f], manual = st.sets.some(s => !s.auto);
+    const sorted = st.sets.slice().sort((a, b) => a.v - b.v);
+    const head = ['STT', 'Khoảng cách đèn (cm)', 'Nhiệt độ (°C)', 'NaHCO₃ (%)', 'Thời gian mỗi lần (giây)', 'Lần 1', 'Lần 2', 'Lần 3', 'Trung bình', 'Cách đếm'].concat(manual ? ['Em đếm (3 lần)'] : []);
+    const rows = st.sets.map((s, i) => [i + 1, s.d, s.T, s.C, DUR, s.reps[0].real, s.reps[1].real, s.reps[2].real, s.mean, s.auto ? 'Máy' : 'Tự đếm'].concat(manual ? [s.auto ? '' : s.reps.map(r => r.em).join('; ')] : []));
     return {
-      title: 'Đếm bọt khí rong', param: 'Khoảng cách đèn, nhiệt độ, NaHCO₃',
-      table: { head: ['Lần', 'Khoảng cách đèn (cm)', 'Nhiệt độ (°C)', 'NaHCO₃ (%)', 'Thời gian (giây)', 'Số bọt đếm được', 'Số bọt thực tế', 'Cách đếm'], rows: byRun.map(r => [r.n, r.d, r.T, r.C, DUR, r.em, r.real, r.auto ? 'Máy' : 'Tự đếm']) },
+      title: 'Đếm bọt khí rong', param: `${F.name}; giữ nguyên ${fixedTxt()}`,
+      table: { head, rows }, // STT là thứ tự đo thật
       chart: {
-        labels: rows.map(label), yLabel: 'Số bọt / 15 giây' + (fixedTxt && !manual ? ` (${fixedTxt})` : ''),
-        series: manual ? [{ name: 'Đếm được', color: '#5BB4EA', values: rows.map(r => r.em) }, { name: 'Thực tế', color: '#3FB37F', values: rows.map(r => r.real) }]
-          : [{ name: 'Số bọt', color: '#3FB37F', values: rows.map(r => r.real) }]
+        type: 'line', xMax: F.xMax, xLabel: F.axis, yLabel: 'Số bọt / 15 giây',
+        yMax: Math.max(...st.sets.flatMap(x => x.reps.map(r => r.real))) < 4 ? 4 : undefined, // gần như không có bọt: trục tung vẫn chia 0–4 cho dễ đọc
+        series: [
+          { name: 'Từng lần đo', color: '#9CC7E3', dots: true, points: sorted.flatMap(s => s.reps.map(r => [s.v, r.real])) },
+          { name: 'Trung bình 3 lần', color: '#3FB37F', points: sorted.map(s => [s.v, s.mean]) }
+        ]
       },
       conclusion: findings(),
-      note: 'Ánh sáng càng mạnh thì số bọt tăng càng chậm; tới điểm bão hoà ánh sáng thì quang hợp không tăng nữa (trong khoảng 10–100 cm của bài chưa tới điểm này). Từ 45 °C trở lên enzyme bị biến tính nên quang hợp dừng. ' + METHOD
+      note: (st.f === 'd' ? 'Ánh sáng càng mạnh thì số bọt tăng càng chậm; tới điểm bão hoà ánh sáng thì quang hợp không tăng nữa (trong khoảng 10–100 cm của bài chưa tới điểm này). ' : '') + 'Các lần đo lặp cho số bọt lệch nhau một chút vì sai số ngẫu nhiên, nên phải lấy trung bình. ' + METHOD
     };
   }
 
-  // Sau biểu đồ: so với điều em đã đoán (dựa trên số liệu thật của em), hỏi vì sao, rồi 3 câu kiểm tra.
+  // Sau đồ thị: so với điều em đã đoán (dựa trên số liệu thật của em), rồi các câu kiểm tra.
   function afterChart(api) {
-    // Dự đoán hỏi về khoảng cách đèn: chỉ đối chiếu khi em có hai lần đo chỉ khác nhau khoảng cách đèn.
-    const pred = api.prediction, right = 'Nhiều hơn', pd = cleanPair('d');
-    let text, sub;
-    if (pd) {
-      const got = pd[0].real > pd[1].real ? 'Nhiều hơn' : pd[0].real < pd[1].real ? 'Ít hơn' : 'Không thay đổi';
-      const data = `Số liệu của em: đèn ở ${pd[0].d} cm cho ${pd[0].real} bọt, ở ${pd[1].d} cm cho ${pd[1].real} bọt.`;
-      text = (pred ? `Em đoán "${pred}". ` : '') + data + (pred && pred === got && got === right ? ' Đúng như em đoán! 🎯' : '');
-      sub = got === right ? 'Đèn gần hơn thì ánh sáng mạnh hơn nên bọt khí nhiều hơn. Nhưng không tăng mãi: ánh sáng càng mạnh thì số bọt tăng càng chậm, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.'
-        : 'Theo lý thuyết, đèn gần hơn thì bọt khí nhiều hơn. Hai lần đo này của em chưa cho thấy điều đó: xem lại nước có quá nóng hay quá lạnh không, hoặc đo lặp lại.';
-    } else {
-      text = (pred ? `Em đoán "${pred}". ` : '') + 'Em chưa có hai lần đo nào chỉ khác nhau về khoảng cách đèn, nên số liệu chưa kiểm tra được dự đoán này.';
-      sub = 'Theo lý thuyết: đèn gần hơn thì ánh sáng mạnh hơn, bọt khí nhiều hơn; nhưng tăng chậm dần, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.';
-    }
-    api.card({ kicker: '🔁 So với điều em đoán', text, sub }, () => api.askAll(QUIZ.concat(api.bank(3)), () => api.finish(result())));
+    const pred = api.prediction, P = PRED[st.f], F = FACT[st.f], p = pattern(), got = observed(p);
+    const data = `Số liệu của em: trung bình ${p.lo.mean} bọt ở ${F.fmt(p.lo.v)}` + (st.f === 'T' && p.best !== p.lo && p.best !== p.hi ? `, ${p.best.mean} bọt ở ${F.fmt(p.best.v)}` : '') + ` và ${p.hi.mean} bọt ở ${F.fmt(p.hi.v)}.`;
+    const text = (pred ? `Em đoán "${pred}". ` : '') + data + (pred && pred === got && got === P.right ? ' Đúng như em đoán! 🎯' : '');
+    const sub = got === P.right ? {
+      d: 'Đèn gần hơn thì ánh sáng mạnh hơn nên bọt khí nhiều hơn. Nhưng không tăng mãi: ánh sáng càng mạnh thì số bọt tăng càng chậm, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.',
+      T: 'Nước ấm lên thì enzyme hoạt động nhanh hơn nên bọt nhiều hơn; quá nóng thì enzyme bị biến tính nên bọt giảm rồi dừng hẳn.',
+      C: 'NaHCO₃ cung cấp CO₂, nguyên liệu của quang hợp, nên có thêm NaHCO₃ thì bọt khí nhiều hơn (trong một giới hạn).'
+    }[st.f] : {
+      d: 'Theo lý thuyết, đèn gần hơn thì bọt khí nhiều hơn. Số liệu của em chưa cho thấy điều đó: xem lại nước có quá nóng hay quá lạnh không, hoặc chọn các khoảng cách xa nhau hơn.',
+      T: 'Theo lý thuyết, số bọt tăng khi nước ấm dần lên rồi giảm khi nước quá nóng. Muốn thấy cả hai phía, cần đo cả nước lạnh, nước ấm vừa và nước nóng trên 40 °C.',
+      C: 'Theo lý thuyết, có thêm NaHCO₃ thì bọt khí nhiều hơn. Số liệu của em chưa cho thấy điều đó: hãy đo cả nước không có NaHCO₃ và nước có nhiều NaHCO₃.'
+    }[st.f];
+    const quiz = st.f === 'd' ? QUIZ.concat(api.bank(3)) : QUIZ.slice(1).concat(api.bank(4)); // câu "vì sao đèn gần…" chỉ hỏi khi em khảo sát ánh sáng
+    api.card({ kicker: '🔁 So với điều em đoán', text, sub }, () => api.askAll(quiz, () => api.finish(result())));
   }
   const QUIZ = [
     {
@@ -428,5 +502,5 @@
     }
   ];
 
-  NL.lab.register('2A', { goal: 'Ánh sáng mạnh hay yếu ảnh hưởng thế nào tới quang hợp của cành rong? Nhiệt độ và lượng CO₂ (NaHCO₃) thì sao?', build, steps, cleanup() { if (st && st.raf) cancelAnimationFrame(st.raf); } });
+  NL.lab.register('2A', { goal: 'Ánh sáng, nhiệt độ và lượng CO₂ (NaHCO₃) ảnh hưởng thế nào tới quang hợp của cành rong? Em chọn một yếu tố để khảo sát.', build, steps, cleanup() { if (st && st.raf) cancelAnimationFrame(st.raf); } });
 })();

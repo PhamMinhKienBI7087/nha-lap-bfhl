@@ -184,14 +184,13 @@
       enter(api) {
         // Lần đo trước nước từ 45 °C trở lên: enzyme đã biến tính, phải thay cành rong mới rồi mới đo tiếp
         if (st.cooked) {
-          const hot = st.cooked; st.cooked = 0;
-          api.card({ kicker: '🥵 Cành rong đã hỏng vì nóng', text: `Lần đo vừa rồi nước nóng ${hot} °C. Enzyme đã biến tính thì thường không hồi phục khi nước nguội lại, nên cành rong này không dùng tiếp được.`, sub: 'Em được phát một cành rong mới để đo tiếp.', btn: 'Thay cành rong mới ➜' });
+          const hot = st.cooked; st.cooked = 0; st.T = 25; // cành mới, nước mới ở 25 °C
+          api.card({ kicker: '🥵 Cành rong đã hỏng vì nóng', text: `Lần đo vừa rồi nước nóng ${hot} °C. Enzyme đã biến tính thì thường không hồi phục khi nước nguội lại, nên cành rong này không dùng tiếp được.`, sub: 'Em được phát một cành rong mới, cốc được thay nước 25 °C để đo tiếp.', btn: 'Thay cành rong mới ➜' });
         }
         if (!st.rows.length && !api.prediction) api.ask({
           predict: true, q: 'Đèn càng gần cốc nước thì bọt khí sẽ…?',
           options: [{ t: 'Nhiều hơn' }, { t: 'Ít hơn' }, { t: 'Không thay đổi' }]
         });
-        let tWarned = false;
         const check = () => {
           // Cho phép đo lặp lại cùng điều kiện: số bọt mỗi lần dao động nhẹ, đo lặp để thấy sai số ngẫu nhiên
           const dup = st.rows.some(x => x.d === st.d && x.T === st.T && x.C === st.C);
@@ -204,7 +203,7 @@
             label: 'Nhiệt độ nước', min: 0, max: 60, value: st.T, unit: '°C', onInput(v, c) {
               st.T = v; updateLight();
               c.warn(v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v <= 0 ? 'Nước 0 °C: quang hợp gần như dừng' : v < 5 ? 'Nước lạnh: enzyme hoạt động chậm, quang hợp yếu hẳn' : '');
-              if (v >= 45 && !tWarned) { tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
+              if (v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
               st.ctls && check();
             }
           }),

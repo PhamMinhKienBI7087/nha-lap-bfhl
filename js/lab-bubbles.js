@@ -1,6 +1,7 @@
 // Thí nghiệm 2A: đếm bọt khí của cành rong theo khoảng cách đèn.
 (function () {
-  const BX = 480;                 // tâm cốc
+  const BX = 440;                 // tâm cốc
+  const RX = 300;                 // giá ống nghiệm
   let st;                          // trạng thái riêng của lần làm này
 
   // số bọt trong 15 giây: tăng theo cường độ sáng rồi chững lại (điểm bão hoà ánh sáng)
@@ -14,7 +15,7 @@
   }
   // Vị trí vẽ đèn theo số trên thước. Hình vẽ KHÔNG theo tỉ lệ thật (cốc và bình chắn nhiệt chiếm chỗ),
   // được thu gọn để bóng đèn không đè lên bình chắn nhiệt (10 cm) và không chui xuống dưới các thẻ bên phải (100 cm).
-  const LX = cm => 629.5 + cm * 2.05;
+  const LX = cm => 588 + cm * 2.2;
   const DUR = 15; // mỗi lần đếm 15 giây
   const TUBE_Y = 230; // ống nghiệm cắm trong giá, miệng hướng lên: miệng ống ở y = 230, đáy ở y = 430
   const MIN_RUNS = 3, MAX_RUNS = 6; // ít nhất 3 lần đo, được đo thêm tới 6 lần (kể cả đo lặp lại)
@@ -60,7 +61,7 @@
       el('line', { x1: x, y1: 470, x2: x, y2: cm % 10 ? 478 : 484, stroke: '#8A6D1E', 'stroke-width': 2 }, ruler);
       if (cm % 20 === 0 || cm === 10) api.text(ruler, x, 494, cm + '', 13, '#8A6D1E', 700);
     }
-    api.text(ruler, (LX(10) + LX(100)) / 2, 512, 'Khoảng cách đèn – cành rong (cm), hình không theo tỉ lệ', 11, '#8A6D1E', 700);
+    api.text(ruler, (LX(10) + LX(100)) / 2, 512, 'Khoảng cách đèn (cm) · hình không theo tỉ lệ', 11, '#8A6D1E', 700);
 
     // ánh sáng (vẽ trước cốc)
     st.light = el('polygon', { points: '', fill: 'url(#lightGrad)', opacity: 0 }, L);
@@ -78,30 +79,30 @@
     st.beaker = bk;
     // phễu thủy tinh (SGK Sinh học 11, Bài 5): lúc đầu để trên bàn; đặt cành rong vào cốc trước rồi mới úp phễu lên, sau đó úp ống nghiệm lên cuống phễu
     // gốc toạ độ của phễu ở giữa thân phễu (y = 350 khi đã úp trong cốc)
-    st.funnel = api.g(L, 85, 364);
+    st.funnel = api.g(L, 70, 364);
     el('path', { d: 'M-64 88 L-10 -18 L-10 -88 L10 -88 L10 -18 L64 88 Z', fill: 'rgba(225,240,250,.35)', stroke: '#8FBBD8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, st.funnel);
     el('line', { x1: -6, y1: -82, x2: -6, y2: -20, stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2 }, st.funnel);
     st.funnelLbl = api.text(st.funnel, 0, 161, 'Phễu', 15, '#6C88A3', 700);
     // bình nước chắn nhiệt giữa đèn và cốc: hấp thụ bớt tia nhiệt để nước trong cốc không nóng lên
-    const shield = api.g(L, 578, 0);
+    const shield = api.g(L, BX + 98, 0);
     el('rect', { x: -14, y: 246, width: 28, height: 204, rx: 8, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 3 }, shield);
     el('rect', { x: -9, y: 232, width: 18, height: 16, rx: 3, fill: '#9CC7E3' }, shield);
     el('rect', { x: -9, y: 258, width: 4, height: 180, rx: 2, fill: 'rgba(255,255,255,.6)' }, shield);
     api.text(shield, 0, 205, 'Chắn nhiệt', 11, '#6C88A3', 700);
 
     // cành rong đuôi chó (Ceratophyllum demersum): thân mảnh, lá dạng sợi xẻ nhánh mọc vòng quanh đốt, ngọn xếp dày
-    const jar = api.g(L, 200, 0);
+    const jar = api.g(L, 185, 0);
     el('rect', { x: -40, y: 380, width: 80, height: 72, rx: 10, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 4 }, jar);
     api.text(jar, 0, 525, 'Cành rong', 15, '#6C88A3', 700);
-    const rong = api.g(L, 200, 445);
+    const rong = api.g(L, 185, 445);
     st.rong = rong; drawElodea(api, rong);
 
     // ống nghiệm đầy nước trong giá: miệng ống hướng lên, đáy tròn ở dưới. Khi dùng mới bịt miệng, úp ngược lên cuống phễu.
     // Hình ống vẽ sẵn ở tư thế úp (miệng ở gốc toạ độ, đáy tròn phía trên); trong giá thì xoay 180° để miệng hướng lên.
-    const rack = api.g(L, 330, 0);
+    const rack = api.g(L, RX, 0);
     el('rect', { x: -40, y: 420, width: 80, height: 34, rx: 6, fill: '#C99A6B' }, rack);
     api.text(rack, 0, 525, 'Ống nghiệm', 15, '#6C88A3', 700);
-    const tube = api.g(L, 330, TUBE_Y);
+    const tube = api.g(L, RX, TUBE_Y);
     el('path', { d: 'M-20 -2 L-20 -200 A20 20 0 0 1 20 -200 L20 -2 Z', fill: 'rgba(150,210,245,.55)' }, tube); // nước đầy ống
     el('path', { d: 'M-22 0 L-22 -200 A22 22 0 0 1 22 -200 L22 0', fill: 'none', stroke: '#8FBBD8', 'stroke-width': 4 }, tube);
     el('rect', { x: -14, y: -190, width: 6, height: 170, rx: 3, fill: 'rgba(255,255,255,.7)' }, tube);
@@ -258,15 +259,15 @@
           api.wait(0.9, () => {
             api.say('Bịt miệng ống dưới nước, nhấc ống ra, lật miệng ống lên trên rồi đưa đầu tàn đỏ của que đóm vào miệng ống');
             // ống trở về giá, miệng hướng lên: khí nằm sát miệng ống, nước ở dưới
-            st.gas.setAttribute('y', -st.gasH); st.tube._extra = ' rotate(180)'; api.tween(st.tube, 330, TUBE_Y, 700);
-            const q = api.g(L, 235, 330);
+            st.gas.setAttribute('y', -st.gasH); st.tube._extra = ' rotate(180)'; api.tween(st.tube, RX, TUBE_Y, 700);
+            const q = api.g(L, RX - 95, 330);
             el('rect', { x: -4, y: -140, width: 8, height: 140, rx: 3, fill: '#C99A6B' }, q); // thân que: tay cầm ở trên
             el('ellipse', { cx: 0, cy: 3, rx: 5, ry: 8, fill: '#E5534B' }, q);               // đầu tàn đỏ ở dưới, đưa vào trong miệng ống
             api.text(q, 0, -150, 'Que đóm còn tàn đỏ', 12, '#6C88A3', 700);
             api.setOn(q, true);
             api.tapable(q, () => {
-              api.tween(q, 330, TUBE_Y + 34, 500, () => {
-                const fl = api.g(L, 330, TUBE_Y + 36); // ngọn lửa bùng lên ở đầu tàn đỏ, bên trong miệng ống
+              api.tween(q, RX, TUBE_Y + 34, 500, () => {
+                const fl = api.g(L, RX, TUBE_Y + 36); // ngọn lửa bùng lên ở đầu tàn đỏ, bên trong miệng ống
                 el('path', { d: 'M0 0 C -14 -16, -10 -36, 0 -48 C 10 -36, 14 -16, 0 0 Z', fill: '#F7A531' }, fl);
                 el('path', { d: 'M0 -4 C -7 -14, -5 -26, 0 -32 C 5 -26, 7 -14, 0 -4 Z', fill: '#FFE37A' }, fl);
                 NL.audio.play('success');

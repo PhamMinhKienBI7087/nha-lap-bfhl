@@ -169,7 +169,7 @@
           api.slider({
             label: 'Nhiệt độ nước', min: 0, max: 60, value: st.T, unit: '°C', onInput(v, c) {
               st.T = v; updateLight();
-              c.warn(v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v < 5 ? 'Quá lạnh: quang hợp gần như dừng' : '');
+              c.warn(v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v <= 0 ? 'Nước 0 °C: quang hợp gần như dừng' : v < 5 ? 'Nước lạnh: enzyme hoạt động chậm, quang hợp yếu hẳn' : '');
               if (v >= 45 && !tWarned) { tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
               st.ctls && check();
             }

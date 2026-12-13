@@ -12,7 +12,9 @@
     const I = Math.pow(10 / d, 2);
     return 40 * I / (I + 0.35) * fT(T === undefined ? st.T : T) * gC(C === undefined ? st.C : C);
   }
-  const LX = cm => 605 + cm * 3.2;
+  // Vị trí vẽ đèn theo số trên thước. Hình vẽ KHÔNG theo tỉ lệ thật (cốc và bình chắn nhiệt chiếm chỗ),
+  // được thu gọn để bóng đèn không đè lên bình chắn nhiệt (10 cm) và không chui xuống dưới các thẻ bên phải (100 cm).
+  const LX = cm => 629.5 + cm * 2.05;
   const DUR = 15; // mỗi lần đếm 15 giây
   const MIN_RUNS = 3, MAX_RUNS = 6; // ít nhất 3 lần đo, được đo thêm tới 6 lần (kể cả đo lặp lại)
   // thứ tự các bước trong mảng steps
@@ -51,13 +53,13 @@
     st = { d: 25, T: 25, C: 2, auto: true, rows: [], lampOn: false, bubbles: [], timer: null };
     // thước đo
     const ruler = api.g(L, 0, 0);
-    el('rect', { x: 592, y: 470, width: 352, height: 26, rx: 6, fill: '#FFF3C9', stroke: '#E2C779', 'stroke-width': 2 }, ruler);
+    el('rect', { x: LX(10) - 14, y: 470, width: LX(100) - LX(10) + 28, height: 26, rx: 6, fill: '#FFF3C9', stroke: '#E2C779', 'stroke-width': 2 }, ruler);
     for (let cm = 10; cm <= 100; cm += 5) {
       const x = LX(cm);
       el('line', { x1: x, y1: 470, x2: x, y2: cm % 10 ? 478 : 484, stroke: '#8A6D1E', 'stroke-width': 2 }, ruler);
       if (cm % 20 === 0 || cm === 10) api.text(ruler, x, 494, cm + '', 13, '#8A6D1E', 700);
     }
-    api.text(ruler, 592, 512, 'cm', 13, '#8A6D1E', 700);
+    api.text(ruler, (LX(10) + LX(100)) / 2, 512, 'Khoảng cách đèn – cành rong (cm), hình không theo tỉ lệ', 11, '#8A6D1E', 700);
 
     // ánh sáng (vẽ trước cốc)
     st.light = el('polygon', { points: '', fill: 'url(#lightGrad)', opacity: 0 }, L);
@@ -79,11 +81,11 @@
     el('line', { x1: -6, y1: 268, x2: -6, y2: 330, stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2 }, st.funnel);
     api.text(st.funnel, -96, 300, 'Phễu', 13, '#6C88A3', 700);
     // bình nước chắn nhiệt giữa đèn và cốc: hấp thụ bớt tia nhiệt để nước trong cốc không nóng lên
-    const shield = api.g(L, 582, 0);
+    const shield = api.g(L, 578, 0);
     el('rect', { x: -14, y: 246, width: 28, height: 204, rx: 8, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 3 }, shield);
     el('rect', { x: -9, y: 232, width: 18, height: 16, rx: 3, fill: '#9CC7E3' }, shield);
     el('rect', { x: -9, y: 258, width: 4, height: 180, rx: 2, fill: 'rgba(255,255,255,.6)' }, shield);
-    api.text(shield, 0, 225, 'Chắn nhiệt', 11, '#6C88A3', 700);
+    api.text(shield, 0, 205, 'Chắn nhiệt', 11, '#6C88A3', 700);
 
     // cành rong đuôi chó (Ceratophyllum demersum): thân mảnh, lá dạng sợi xẻ nhánh mọc vòng quanh đốt, ngọn xếp dày
     const jar = api.g(L, 200, 0);

@@ -112,7 +112,8 @@
   function updateLight() {
     const lx = st.lamp._x - 46;
     st.light.setAttribute('points', `${lx},218 ${lx},298 ${BX + 30},460 ${BX + 30},120`);
-    st.light.setAttribute('opacity', st.lampOn ? Math.min(1, 0.25 + rate(st.d) / 60) : 0);
+    // độ đậm của chùm sáng chỉ phụ thuộc đèn (khoảng cách), không phụ thuộc nhiệt độ hay NaHCO₃
+    st.light.setAttribute('opacity', st.lampOn ? 0.2 + 0.7 * (10 / st.d) : 0);
     st.bulb.setAttribute('fill', st.lampOn ? '#FFE680' : '#DDD');
   }
 

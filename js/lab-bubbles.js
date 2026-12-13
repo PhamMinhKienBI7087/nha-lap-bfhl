@@ -25,11 +25,13 @@
   // (Ceratophyllum demersum): Km(CO₂) biểu kiến 95 µM ở pH 8, 30 °C; quang hợp bão hoà khi CO₂ tự do khoảng 0,5 mM, ứng với
   // NaHCO₃ khoảng 35 mM (Van, Haller & Bowes 1976, Plant Physiology 58: 761–768, doi 10.1104/pp.58.6.761).
   // Quy đổi: CO₂ tự do = 0,5/35 = 1,43% lượng NaHCO₃ ở pH 8, nên Km ứng với 6,65 mM NaHCO₃ = 0,056 g/100 ml.
-  // Mức 0,15 ở nước không thêm NaHCO₃ giữ theo bản gốc (nước máy có sẵn một ít CO₂ hoà tan); chưa có số đo để hiệu chỉnh.
+  // Mức nền ở nước không thêm NaHCO₃: C_BASE = 0,03 (gần 0) theo quyết định của thầy Kiên ngày 13/12/2026;
+  // bản gốc dùng 0,15. Cả hai số đều chưa có số đo để hiệu chỉnh.
   // Học sinh chỉ thấy hiện tượng (số bọt), không thấy công thức này.
   const C_KM = 0.056;              // % NaHCO₃ cho một nửa tốc độ tối đa
   const C_MAX = 1, C_DEF = 0.3;    // thanh trượt 0–1%; mặc định 0,3% (35 mM, mức bão hoà theo bài báo)
-  function gC(C) { return 0.15 + 0.85 * C / (C_KM + C); }
+  const C_BASE = 0.03;
+  function gC(C) { return C_BASE + (1 - C_BASE) * C / (C_KM + C); }
   function rate() { const I = Math.pow(10 / st.d, 2); return 40 * I / (I + 0.35) * fT(st.T) * gC(st.C); }
   // Sai số ngẫu nhiên giữa các lần đo lặp: mỗi lần lệch quanh giá trị của công thức, độ lệch chuẩn bằng 8% giá trị đó
   // (ví dụ quanh 26 bọt thì hay gặp 23–28 bọt). Tốc độ bằng 0 thì luôn 0 bọt.

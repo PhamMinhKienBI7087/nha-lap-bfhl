@@ -158,7 +158,7 @@
         api.setOn(st.funnel, true);
         api.draggable(st.funnel, {
           target: { x: BX, y: 350, r: 120 }, onDrop: () => {
-            st.funnelLbl.remove(); api.text(st.funnel, -96, -50, 'Phễu', 13, '#6C88A3', 700);
+            st.funnelLbl.remove(); api.text(st.funnel, 46, -52, 'Phễu', 13, '#6C88A3', 700); // nhãn nằm trong cốc, bên phải cuống phễu, không chạm giá ống nghiệm
             api.done();
           }
         });

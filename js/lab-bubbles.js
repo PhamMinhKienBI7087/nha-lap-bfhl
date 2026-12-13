@@ -363,7 +363,7 @@
       text = (pred ? `Em đoán "${pred}". ` : '') + 'Em chưa có hai lần đo nào chỉ khác nhau về khoảng cách đèn, nên số liệu chưa kiểm tra được dự đoán này.';
       sub = 'Theo lý thuyết: đèn gần hơn thì ánh sáng mạnh hơn, bọt khí nhiều hơn; nhưng tăng chậm dần, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.';
     }
-    api.card({ kicker: '🔁 So với điều em đoán', text, sub }, () => api.askAll(QUIZ.slice(0, 2).concat(api.bank(3)), () => api.finish(result())));
+    api.card({ kicker: '🔁 So với điều em đoán', text, sub }, () => api.askAll(QUIZ.concat(api.bank(3)), () => api.finish(result())));
   }
   const QUIZ = [
     {
@@ -379,20 +379,6 @@
       q: 'Khi quang hợp, cành rong thải khí gì vào các bọt khí nổi lên?',
       options: [{ t: 'Khí O₂', ok: true }, { t: 'Khí CO₂', why: 'CO₂ là khí cây lấy vào để quang hợp. Cây thải ra khí nào?' }, { t: 'Hơi nước', why: 'Hơi nước không tạo bọt trong nước lạnh. Nhớ lại sản phẩm khí của quang hợp nhé.' }],
       explain: 'Quang hợp lấy CO₂, thải ra O₂. Bọt khí giàu O₂ hơn không khí nhưng không phải O₂ tinh khiết: còn lẫn các khí khác như N₂.'
-    },
-    {
-      q: 'Nếu cứ đưa đèn sát hơn nữa, số bọt khí sẽ thế nào?',
-      options: [
-        { t: 'Tăng mãi không ngừng', why: 'Quang hợp có tăng mãi được không? Nhớ lại điểm bão hoà ánh sáng.' },
-        { t: 'Tăng tới một mức rồi gần như không tăng nữa', ok: true },
-        { t: 'Giảm ngay về 0', why: 'Đèn gần hơn thì ánh sáng mạnh hơn, quang hợp không thể dừng ngay được.' }
-      ],
-      explain: 'Đến điểm bão hoà ánh sáng thì quang hợp không tăng nữa. Đèn quá gần còn làm nóng nước, có hại cho rong.'
-    },
-    {
-      q: 'Trong thí nghiệm này, em đã thay đổi yếu tố nào?',
-      options: [{ t: 'Khoảng cách từ đèn tới cốc', ok: true }, { t: 'Loại cây rong', why: 'Em dùng một cành rong suốt cả bài. Em đã kéo thanh trượt để đổi gì?' }, { t: 'Lượng nước trong cốc', why: 'Cốc nước giữ nguyên. Em đã kéo thanh trượt để đổi gì?' }],
-      explain: 'Chỉ thay đổi một yếu tố (khoảng cách đèn), giữ nguyên các yếu tố khác thì mới so sánh được.'
     }
   ];
 

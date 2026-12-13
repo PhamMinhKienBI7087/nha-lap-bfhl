@@ -377,7 +377,7 @@
     const label = r => {
       const p = vs.map(k => k === 'C' && vs.length < 3 ? `NaHCO₃ ${r.C}%` : fmt[k](r));
       if (!p.length) return `Lần ${r.n}`;
-      if (same(r)) p[0] += ` (lần ${r.n})`;
+      if (same(r)) p[0] += ` (L${r.n})`; // đo lặp lại: ghi thêm số thứ tự lần đo
       return p.length < 3 ? p.join('\n') : p[0] + '\n' + p[1] + ' · ' + p[2];
     };
     const fixedTxt = fixed.length && rows.length ? fixed.map(k => fmtFix[k](rows[0])).join(', ') : '';

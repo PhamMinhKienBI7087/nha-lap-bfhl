@@ -17,6 +17,8 @@
   const MIN_RUNS = 3, MAX_RUNS = 6; // ít nhất 3 lần đo, được đo thêm tới 6 lần (kể cả đo lặp lại)
   // thứ tự các bước trong mảng steps
   const S_SET = 3, S_COUNT = 4, S_REC = 5, S_GAS = 6, S_CHART = 7;
+  // Bài rút gọn thời gian. Quy trình thật (Practical Biology, Nuffield/RSB): chờ 2 phút sau khi đổi điều kiện, đếm 1 phút, đo lặp lại.
+  const METHOD = 'Ngoài thực tế: sau khi đổi điều kiện, chờ khoảng 2 phút cho rong ổn định, đếm trong 1 phút và đo lặp lại để lấy trung bình. Ở đây rút gọn còn 15 giây.';
   const runLabel = n => n <= MIN_RUNS ? `Lần đo ${n}/${MIN_RUNS}` : `Lần đo ${n} (đo thêm)`;
 
   // Cành rong vẽ dốc ngược: ngọn ở dưới, đầu cắt vát hướng lên (bọt khí giàu O₂ thoát ra từ vết cắt)
@@ -195,7 +197,7 @@
     },
     {
       label: () => runLabel(st.rows.length + 1),
-      get text() { return st.auto ? 'Máy đang đếm bọt khí trong 15 giây' : 'Chạm vào từng bọt khí để đếm!'; }, get hint() { return st.auto ? 'Quan sát bọt khí nổi lên. Đèn càng gần, bọt càng nhiều?' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng'; },
+      get text() { return st.auto ? 'Máy đang đếm bọt khí trong 15 giây' : 'Chạm vào từng bọt khí để đếm!'; }, get hint() { return (st.auto ? 'Quan sát bọt khí nổi lên. ' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng. ') + METHOD; },
       enter(api) { runCount(api); }
     },
     {
@@ -344,7 +346,7 @@
           : [{ name: 'Số bọt', color: '#3FB37F', values: rows.map(r => r.real) }]
       },
       conclusion: findings(),
-      note: 'Ánh sáng càng mạnh thì số bọt tăng càng chậm; tới điểm bão hoà ánh sáng thì quang hợp không tăng nữa (trong khoảng 10–100 cm của bài chưa tới điểm này). Từ 45 °C trở lên enzyme bị biến tính nên quang hợp dừng.'
+      note: 'Ánh sáng càng mạnh thì số bọt tăng càng chậm; tới điểm bão hoà ánh sáng thì quang hợp không tăng nữa (trong khoảng 10–100 cm của bài chưa tới điểm này). Từ 45 °C trở lên enzyme bị biến tính nên quang hợp dừng. ' + METHOD
     };
   }
 

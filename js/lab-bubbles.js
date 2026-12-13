@@ -268,8 +268,9 @@
           kB++;
           real++;
           if (st.auto) { em++; card.querySelector('#cVal').textContent = em; }
-          const gB = api.g(L, BX + (Math.random() * 8 - 4), 340);
-          const r = 9 + Math.random() * 4;
+          // bọt nhỏ hơn lòng cuống phễu (rộng khoảng 16); vùng chạm vẫn rộng để dễ bấm
+          const gB = api.g(L, BX + (Math.random() * 4 - 2), 340);
+          const r = 4 + Math.random() * 1.5;
           api.el('circle', { r: 32, fill: 'transparent' }, gB);
           api.el('circle', { r, fill: 'rgba(255,255,255,.85)', stroke: '#7FB9DC', 'stroke-width': 2 }, gB);
           api.el('circle', { r: r * 0.3, cx: -r * 0.3, cy: -r * 0.3, fill: '#fff' }, gB);
@@ -285,8 +286,9 @@
       }
       bubbles.forEach(b => {
         if (b.dead && !b.g.parentNode) return;
-        b.g._y -= b.vy * dt; b.g._x += Math.sin(t * 6 + b.wob) * 0.3; api.place(b.g);
-        if (b.g._y < 150 + st.gasH && !b.dead) { b.dead = true; b.g.remove(); st.gasH = Math.min(150, st.gasH + 1.2); st.gas.setAttribute('height', st.gasH); }
+        b.g._y -= b.vy * dt; b.g._x += Math.sin(t * 6 + b.wob) * 0.1; api.place(b.g);
+        // mỗi bọt chỉ góp một lượng khí rất nhỏ: 15 giây đếm bọt chưa thể thu được nhiều khí
+        if (b.g._y < 126 + st.gasH && !b.dead) { b.dead = true; b.g.remove(); st.gasH = Math.min(150, st.gasH + 0.3); st.gas.setAttribute('height', st.gasH); }
       });
       card.querySelector('#tVal').textContent = Math.max(0, Math.ceil(DUR - t));
       if (t < DUR + 2.5) st.raf = requestAnimationFrame(tick);

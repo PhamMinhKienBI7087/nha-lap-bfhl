@@ -58,7 +58,7 @@ NL.learn = (function () {
     },
     o2: {
       words: ['O₂', 'khí oxi'], name: 'Khí O₂ (oxygen)',
-      text: 'Khí do cây thải ra khi quang hợp. Bọt khí nổi lên từ cành rong chủ yếu là O₂.',
+      text: 'Khí do cây thải ra khi quang hợp. Bọt khí nổi lên từ cành rong giàu O₂ hơn không khí.',
       pic: P('<circle cx="40" cy="50" r="10" fill="#fff" stroke="#7FB9DC" stroke-width="3"/><circle cx="62" cy="34" r="7" fill="#fff" stroke="#7FB9DC" stroke-width="3"/><circle cx="78" cy="18" r="5" fill="#fff" stroke="#7FB9DC" stroke-width="3"/><text x="86" y="60" font-size="16" font-weight="800" fill="#2F80C0">O₂</text>')
     },
     kimmac: {

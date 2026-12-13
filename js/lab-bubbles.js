@@ -19,7 +19,7 @@
   const S_SET = 3, S_COUNT = 4, S_REC = 5, S_GAS = 6, S_CHART = 7;
   const runLabel = n => n <= MIN_RUNS ? `Lần đo ${n}/${MIN_RUNS}` : `Lần đo ${n} (đo thêm)`;
 
-  // Cành rong vẽ dốc ngược: ngọn ở dưới, đầu cắt vát hướng lên (bọt O₂ thoát ra từ vết cắt)
+  // Cành rong vẽ dốc ngược: ngọn ở dưới, đầu cắt vát hướng lên (bọt khí giàu O₂ thoát ra từ vết cắt)
   function drawElodea(api, g) {
     const el = api.el;
     const stemD = 'M0 0 C 3 -20, -4 -45, 1 -70 C 4 -85, -2 -95, 0 -100';
@@ -195,7 +195,7 @@
     },
     {
       label: () => runLabel(st.rows.length + 1),
-      get text() { return st.auto ? 'Máy đang đếm bọt khí O₂ trong 15 giây' : 'Chạm vào từng bọt khí O₂ để đếm!'; }, get hint() { return st.auto ? 'Quan sát bọt khí nổi lên. Đèn càng gần, bọt càng nhiều?' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng'; },
+      get text() { return st.auto ? 'Máy đang đếm bọt khí trong 15 giây' : 'Chạm vào từng bọt khí để đếm!'; }, get hint() { return st.auto ? 'Quan sát bọt khí nổi lên. Đèn càng gần, bọt càng nhiều?' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng'; },
       enter(api) { runCount(api); }
     },
     {
@@ -371,14 +371,14 @@
       options: [
         { t: 'Ánh sáng mạnh hơn nên rong quang hợp mạnh hơn, thải nhiều O₂ hơn', ok: true },
         { t: 'Đèn làm nước nóng lên và sôi ra bọt', why: 'Nước trong cốc chỉ ấm lên chút ít, chưa thể sôi. Bọt khí này sinh ra từ lá rong.' },
-        { t: 'Rong hô hấp mạnh hơn nên thải nhiều CO₂', why: 'Khí thu được trong ống làm que đóm còn tàn đỏ bùng cháy. Khí nào giúp sự cháy?' }
+        { t: 'Rong hô hấp mạnh hơn nên thải nhiều CO₂', why: 'Khí trong ống làm que đóm còn tàn đỏ bùng cháy. Khí nào giúp sự cháy?' }
       ],
       explain: 'Ánh sáng là nguồn năng lượng cho quang hợp. Sáng mạnh hơn thì quang hợp nhanh hơn, thải nhiều O₂ hơn (trong một giới hạn).'
     },
     {
-      q: 'Bọt khí nổi lên từ cành rong chủ yếu là khí gì?',
+      q: 'Khi quang hợp, cành rong thải khí gì vào các bọt khí nổi lên?',
       options: [{ t: 'Khí O₂', ok: true }, { t: 'Khí CO₂', why: 'CO₂ là khí cây lấy vào để quang hợp. Cây thải ra khí nào?' }, { t: 'Hơi nước', why: 'Hơi nước không tạo bọt trong nước lạnh. Nhớ lại sản phẩm khí của quang hợp nhé.' }],
-      explain: 'Quang hợp lấy CO₂, thải ra O₂.'
+      explain: 'Quang hợp lấy CO₂, thải ra O₂. Bọt khí giàu O₂ hơn không khí nhưng không phải O₂ tinh khiết: còn lẫn các khí khác như N₂.'
     },
     {
       q: 'Nếu cứ đưa đèn sát hơn nữa, số bọt khí sẽ thế nào?',

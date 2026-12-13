@@ -300,6 +300,25 @@
     st.raf = requestAnimationFrame(tick);
   }
 
+  // So sánh "sạch": hai lần đo chỉ khác nhau đúng một yếu tố (key). Lấy cặp có yếu tố đó chênh nhau nhiều nhất.
+  function cleanPair(key) {
+    const others = ['d', 'T', 'C'].filter(k => k !== key); let best = null;
+    st.rows.forEach(a => st.rows.forEach(b => {
+      if (a[key] < b[key] && others.every(k => a[k] === b[k]) && (!best || b[key] - a[key] > best[1][key] - best[0][key])) best = [a, b];
+    }));
+    return best; // [lần có giá trị nhỏ, lần có giá trị lớn]
+  }
+  // Kết luận viết từ chính số liệu em đo: chỉ nói về yếu tố mà em đã so sánh được.
+  function findings() {
+    const data = [], why = [], pd = cleanPair('d'), pT = cleanPair('T'), pC = cleanPair('C');
+    if (pd) { data.push(`đèn ở ${pd[0].d} cm cho ${pd[0].real} bọt, ở ${pd[1].d} cm cho ${pd[1].real} bọt`); why.push('ánh sáng càng mạnh (đèn càng gần) thì quang hợp càng mạnh, nhưng tăng chậm dần'); }
+    if (pT) { data.push(`nước ${pT[0].T} °C cho ${pT[0].real} bọt, nước ${pT[1].T} °C cho ${pT[1].real} bọt`); why.push('quang hợp mạnh nhất ở nhiệt độ thích hợp (trong bài này khoảng 25–35 °C), nước lạnh thì chậm, từ 45 °C trở lên thì dừng vì enzyme bị biến tính'); }
+    if (pC) { data.push(`NaHCO₃ ${pC[0].C}% cho ${pC[0].real} bọt, ${pC[1].C}% cho ${pC[1].real} bọt`); why.push('có thêm CO₂ (từ NaHCO₃) thì quang hợp mạnh hơn'); }
+    if (!data.length) return 'Các lần đo của em chưa có hai lần nào chỉ khác nhau đúng một yếu tố, nên chưa so sánh riêng được từng yếu tố. Lần sau, mỗi lần đo chỉ đổi một yếu tố';
+    const s = data.join('; ');
+    return 'Số liệu của em: ' + s + '. Giải thích: trong một giới hạn, ' + why.join('; ');
+  }
+
   function result() {
     const KEYS = ['d', 'T', 'C'], manual = st.rows.some(r => !r.auto);
     const byRun = st.rows.slice().sort((a, b) => a.n - b.n);                                   // bảng: theo thứ tự đo
@@ -324,19 +343,27 @@
         series: manual ? [{ name: 'Đếm được', color: '#5BB4EA', values: rows.map(r => r.em) }, { name: 'Thực tế', color: '#3FB37F', values: rows.map(r => r.real) }]
           : [{ name: 'Số bọt', color: '#3FB37F', values: rows.map(r => r.real) }]
       },
-      conclusion: 'Trong một giới hạn: ánh sáng càng mạnh (đèn càng gần), nhiệt độ thích hợp (khoảng 25–35°C) và đủ CO₂ (NaHCO₃) thì càng nhiều bọt khí O₂, quang hợp càng mạnh',
-      note: 'Quá điểm bão hoà ánh sáng thì quang hợp không tăng nữa. Trên 45°C enzyme bị biến tính nên quang hợp gần như dừng.'
+      conclusion: findings(),
+      note: 'Ánh sáng càng mạnh thì số bọt tăng càng chậm; tới điểm bão hoà ánh sáng thì quang hợp không tăng nữa (trong khoảng 10–100 cm của bài chưa tới điểm này). Từ 45 °C trở lên enzyme bị biến tính nên quang hợp dừng.'
     };
   }
 
-  // Sau biểu đồ: so với điều em đã đoán, hỏi vì sao, rồi 3 câu kiểm tra.
+  // Sau biểu đồ: so với điều em đã đoán (dựa trên số liệu thật của em), hỏi vì sao, rồi 3 câu kiểm tra.
   function afterChart(api) {
-    const pred = api.prediction, right = 'Nhiều hơn';
-    api.card({
-      kicker: '🔁 So với điều em đoán',
-      text: pred ? (pred === right ? `Em đoán "${pred}". Kết quả đo: đúng như em đoán! 🎯` : `Em đoán "${pred}". Kết quả đo: đèn gần thì bọt khí nhiều hơn.`) : 'Kết quả đo: đèn gần thì bọt khí nhiều hơn.',
-      sub: 'Nhưng chỉ tăng trong một giới hạn: tới điểm bão hoà ánh sáng thì gần như không tăng nữa.'
-    }, () => api.askAll(QUIZ.slice(0, 2).concat(api.bank(3)), () => api.finish(result())));
+    // Dự đoán hỏi về khoảng cách đèn: chỉ đối chiếu khi em có hai lần đo chỉ khác nhau khoảng cách đèn.
+    const pred = api.prediction, right = 'Nhiều hơn', pd = cleanPair('d');
+    let text, sub;
+    if (pd) {
+      const got = pd[0].real > pd[1].real ? 'Nhiều hơn' : pd[0].real < pd[1].real ? 'Ít hơn' : 'Không thay đổi';
+      const data = `Số liệu của em: đèn ở ${pd[0].d} cm cho ${pd[0].real} bọt, ở ${pd[1].d} cm cho ${pd[1].real} bọt.`;
+      text = (pred ? `Em đoán "${pred}". ` : '') + data + (pred && pred === got && got === right ? ' Đúng như em đoán! 🎯' : '');
+      sub = got === right ? 'Đèn gần hơn thì ánh sáng mạnh hơn nên bọt khí nhiều hơn. Nhưng không tăng mãi: ánh sáng càng mạnh thì số bọt tăng càng chậm, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.'
+        : 'Theo lý thuyết, đèn gần hơn thì bọt khí nhiều hơn. Hai lần đo này của em chưa cho thấy điều đó: xem lại nước có quá nóng hay quá lạnh không, hoặc đo lặp lại.';
+    } else {
+      text = (pred ? `Em đoán "${pred}". ` : '') + 'Em chưa có hai lần đo nào chỉ khác nhau về khoảng cách đèn, nên số liệu chưa kiểm tra được dự đoán này.';
+      sub = 'Theo lý thuyết: đèn gần hơn thì ánh sáng mạnh hơn, bọt khí nhiều hơn; nhưng tăng chậm dần, tới điểm bão hoà ánh sáng thì gần như không tăng nữa.';
+    }
+    api.card({ kicker: '🔁 So với điều em đoán', text, sub }, () => api.askAll(QUIZ.slice(0, 2).concat(api.bank(3)), () => api.finish(result())));
   }
   const QUIZ = [
     {
@@ -369,5 +396,5 @@
     }
   ];
 
-  NL.lab.register('2A', { goal: 'Ánh sáng mạnh hay yếu ảnh hưởng thế nào tới quang hợp của cành rong?', build, steps, cleanup() { if (st && st.raf) cancelAnimationFrame(st.raf); } });
+  NL.lab.register('2A', { goal: 'Ánh sáng mạnh hay yếu ảnh hưởng thế nào tới quang hợp của cành rong? Nhiệt độ và lượng CO₂ (NaHCO₃) thì sao?', build, steps, cleanup() { if (st && st.raf) cancelAnimationFrame(st.raf); } });
 })();

@@ -16,9 +16,10 @@
   // được thu gọn để bóng đèn không đè lên bình chắn nhiệt (10 cm) và không chui xuống dưới các thẻ bên phải (100 cm).
   const LX = cm => 629.5 + cm * 2.05;
   const DUR = 15; // mỗi lần đếm 15 giây
+  const TUBE_Y = 230; // ống nghiệm cắm trong giá, miệng hướng lên: miệng ống ở y = 230, đáy ở y = 430
   const MIN_RUNS = 3, MAX_RUNS = 6; // ít nhất 3 lần đo, được đo thêm tới 6 lần (kể cả đo lặp lại)
   // thứ tự các bước trong mảng steps
-  const S_SET = 3, S_COUNT = 4, S_REC = 5, S_GAS = 6, S_CHART = 7;
+  const S_SET = 4, S_COUNT = 5, S_REC = 6, S_GAS = 7, S_CHART = 8;
   // Bài rút gọn thời gian. Quy trình thật (Practical Biology, Nuffield/RSB): chờ 2 phút sau khi đổi điều kiện, đếm 1 phút, đo lặp lại.
   const METHOD = 'Ngoài thực tế: sau khi đổi điều kiện, chờ khoảng 2 phút cho rong ổn định, đếm trong 1 phút và đo lặp lại để lấy trung bình. Ở đây rút gọn còn 15 giây.';
   const runLabel = n => n <= MIN_RUNS ? `Lần đo ${n}/${MIN_RUNS}` : `Lần đo ${n} (đo thêm)`;
@@ -75,11 +76,12 @@
     el('rect', { x: -60, y: 250, width: 10, height: 180, rx: 5, fill: 'rgba(255,255,255,.6)' }, bk);
     api.text(bk, 0, 525, 'Cốc nước có NaHCO₃', 15, '#6C88A3', 700);
     st.beaker = bk;
-    // phễu thủy tinh úp ngược trong cốc (SGK Sinh học 11, Bài 5): cành rong đặt trong phễu, ống nghiệm úp lên cuống phễu
-    st.funnel = api.g(L, BX, 0);
-    el('path', { d: 'M-64 438 L-10 332 L-10 262 L10 262 L10 332 L64 438 Z', fill: 'rgba(225,240,250,.35)', stroke: '#8FBBD8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, st.funnel);
-    el('line', { x1: -6, y1: 268, x2: -6, y2: 330, stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2 }, st.funnel);
-    api.text(st.funnel, -96, 300, 'Phễu', 13, '#6C88A3', 700);
+    // phễu thủy tinh (SGK Sinh học 11, Bài 5): lúc đầu để trên bàn; đặt cành rong vào cốc trước rồi mới úp phễu lên, sau đó úp ống nghiệm lên cuống phễu
+    // gốc toạ độ của phễu ở giữa thân phễu (y = 350 khi đã úp trong cốc)
+    st.funnel = api.g(L, 85, 364);
+    el('path', { d: 'M-64 88 L-10 -18 L-10 -88 L10 -88 L10 -18 L64 88 Z', fill: 'rgba(225,240,250,.35)', stroke: '#8FBBD8', 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, st.funnel);
+    el('line', { x1: -6, y1: -82, x2: -6, y2: -20, stroke: 'rgba(255,255,255,.7)', 'stroke-width': 2 }, st.funnel);
+    st.funnelLbl = api.text(st.funnel, 0, 161, 'Phễu', 15, '#6C88A3', 700);
     // bình nước chắn nhiệt giữa đèn và cốc: hấp thụ bớt tia nhiệt để nước trong cốc không nóng lên
     const shield = api.g(L, 578, 0);
     el('rect', { x: -14, y: 246, width: 28, height: 204, rx: 8, fill: 'rgba(150,210,245,.5)', stroke: '#9CC7E3', 'stroke-width': 3 }, shield);
@@ -94,14 +96,17 @@
     const rong = api.g(L, 200, 445);
     st.rong = rong; drawElodea(api, rong);
 
-    // ống nghiệm trong giá (đầy nước, sẽ úp lên cuống phễu)
+    // ống nghiệm đầy nước trong giá: miệng ống hướng lên, đáy tròn ở dưới. Khi dùng mới bịt miệng, úp ngược lên cuống phễu.
+    // Hình ống vẽ sẵn ở tư thế úp (miệng ở gốc toạ độ, đáy tròn phía trên); trong giá thì xoay 180° để miệng hướng lên.
     const rack = api.g(L, 330, 0);
     el('rect', { x: -40, y: 420, width: 80, height: 34, rx: 6, fill: '#C99A6B' }, rack);
     api.text(rack, 0, 525, 'Ống nghiệm', 15, '#6C88A3', 700);
-    const tube = api.g(L, 330, 430);
-    el('path', { d: 'M-22 0 L-22 -200 A22 22 0 0 1 22 -200 L22 0', fill: 'rgba(200,235,255,.35)', stroke: '#8FBBD8', 'stroke-width': 4 }, tube);
+    const tube = api.g(L, 330, TUBE_Y);
+    el('path', { d: 'M-20 -2 L-20 -200 A20 20 0 0 1 20 -200 L20 -2 Z', fill: 'rgba(150,210,245,.55)' }, tube); // nước đầy ống
+    el('path', { d: 'M-22 0 L-22 -200 A22 22 0 0 1 22 -200 L22 0', fill: 'none', stroke: '#8FBBD8', 'stroke-width': 4 }, tube);
     el('rect', { x: -14, y: -190, width: 6, height: 170, rx: 3, fill: 'rgba(255,255,255,.7)' }, tube);
     st.gas = el('rect', { x: -18, y: -210, width: 36, height: 0, rx: 14, fill: 'rgba(255,255,255,.95)' }, tube);
+    tube._extra = ' rotate(180)'; api.place(tube);
     st.tube = tube;
 
     // đèn
@@ -139,22 +144,34 @@
 
   const steps = [
     {
-      label: 'Chuẩn bị 1/3', text: 'Đặt cành rong (đầu cắt vát hướng lên) vào trong phễu úp ngược', hint: 'Giữ cành rong đang sáng, kéo thả vào giữa cốc nước, dưới phễu',
+      label: 'Chuẩn bị 1/4', text: 'Đặt cành rong vào cốc nước, đầu cắt vát hướng lên', hint: 'Giữ cành rong đang sáng, kéo thả vào giữa cốc nước',
       enter(api) {
         sideCards(api);
         api.setOn(st.rong, true);
-        api.draggable(st.rong, { target: { x: BX, y: 445, r: 110 }, onDrop: () => { st.funnel.parentNode.appendChild(st.funnel); api.done(); } });
+        api.draggable(st.rong, { target: { x: BX, y: 445, r: 110 }, onDrop: () => api.done() });
       }
     },
     {
-      label: 'Chuẩn bị 2/3', text: 'Úp ống nghiệm đầy nước lên cuống phễu', hint: 'Kéo ống nghiệm đang sáng vào cốc, trùm lên cuống phễu',
+      label: 'Chuẩn bị 2/4', text: 'Úp phễu thủy tinh trùm lên cành rong, cuống phễu hướng lên', hint: 'Kéo phễu đang sáng vào cốc, úp trùm lên cành rong',
+      enter(api) {
+        api.setOn(st.funnel, true);
+        api.draggable(st.funnel, {
+          target: { x: BX, y: 350, r: 120 }, onDrop: () => {
+            st.funnelLbl.remove(); api.text(st.funnel, -96, -50, 'Phễu', 13, '#6C88A3', 700);
+            api.done();
+          }
+        });
+      }
+    },
+    {
+      label: 'Chuẩn bị 3/4', text: 'Bịt miệng ống nghiệm đầy nước, úp ngược vào cốc rồi trùm lên cuống phễu', hint: 'Kéo ống nghiệm đang sáng vào cốc, trùm lên cuống phễu. Ống phải đầy nước, không lọt bọt khí',
       enter(api) {
         api.setOn(st.tube, true);
-        api.draggable(st.tube, { target: { x: BX, y: 332, r: 120 }, onDrop: () => api.done() });
+        api.draggable(st.tube, { target: { x: BX, y: 332, r: 150 }, onDrop: () => { st.tube._extra = ''; api.place(st.tube); api.done(); } });
       }
     },
     {
-      label: 'Chuẩn bị 3/3', text: 'Bật đèn', hint: 'Chạm vào nút đỏ ở chân đèn',
+      label: 'Chuẩn bị 4/4', text: 'Bật đèn', hint: 'Chạm vào nút đỏ ở chân đèn',
       enter(api) {
         api.setOn(st.sw, true);
         api.tapable(st.sw, () => { st.lampOn = true; NL.audio.play('hum'); updateLight(); api.done(); });

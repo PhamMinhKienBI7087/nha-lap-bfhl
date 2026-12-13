@@ -501,7 +501,8 @@ NL.w3 = (function () {
         add(mesh(new T.BoxGeometry(o.w - 0.08, h - 0.06, o.d - 0.08), mat('#E8EEF3', { roughness: 0.6 }), g, [cx, (h - 0.06) / 2, cz]));
         add(mesh(new T.BoxGeometry(o.w, 0.06, o.d), mat('#3A4652', { roughness: 0.35 }), g, [cx, h - 0.03, cz]));
         for (let k = 0; k < 3; k++) mesh(new T.BoxGeometry(o.w / 3 - 0.08, h * 0.7, 0.02), mat('#F7FAFC'), g, [o.x + o.w / 6 + k * o.w / 3, h * 0.42, o.y + o.d - 0.03]);
-        benchProps(g, o, h, an);
+        if (o.code) label(o.code, { parent: g, pos: [cx, h + 0.95, cz], h: 0.22, bg: o.open ? o.zoneColor : '#9AA9B7', color: '#fff' });
+        if (!o.code || o.open) benchProps(g, o, h, an);
         if (o.glow) {
           const e = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(o.w + 0.04, 0.08, o.d + 0.04)), new T.LineBasicMaterial({ color: 0xFFD54A, transparent: true }));
           e.position.set(cx, h - 0.02, cz); g.add(e); an.push(t => { e.material.opacity = 0.45 + 0.5 * Math.abs(Math.sin(t * 3)); });

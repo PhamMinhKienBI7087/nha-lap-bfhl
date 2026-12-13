@@ -483,9 +483,9 @@
   $('btnLab').addEventListener('click', () => { const s = NL.scenes[g.scene]; if (!s.lab) return; const b = s.objects.find(o => o.kind === 'bench'); g.x = b.x + b.w / 2; g.y = b.y + b.d + 0.6; openLab(s.lab); });
 
   // ---------- bàn thí nghiệm ----------
-  function benchPrompt(on, exp) {
+  function benchPrompt(on, exp, label) {
     const el = $('guide');
-    if (on) { el.innerHTML = ''; const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = '🔬 Làm thí nghiệm'; b.onclick = () => openLab(exp); el.appendChild(b); el.style.pointerEvents = 'auto'; el.classList.remove('hidden'); clearTimeout(guideTimer); }
+    if (on) { el.innerHTML = ''; const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = label || '🔬 Làm thí nghiệm'; b.onclick = () => openLab(exp); el.appendChild(b); el.style.pointerEvents = 'auto'; el.classList.remove('hidden'); clearTimeout(guideTimer); }
     else { el.style.pointerEvents = 'none'; }
     $('btnLab').classList.toggle('hidden', !!on || !NL.scenes[g.scene].lab || g.teacher);
   }
@@ -687,7 +687,7 @@
       if (g.path && (tr.type === 'goto' || tr.type === 'locked') && tr !== g.pathDoor) return;
       const inside = inRect(tr, g.x, g.y), was = insideTrig.has(tr);
       if (inside && !was) { insideTrig.add(tr); onTrigger(tr); }
-      if (!inside && was) { insideTrig.delete(tr); if (tr.type === 'bench' || tr.type === 'model') { benchPrompt(false); setGuide(null); } if (tr.type === 'npc' && $('npcTalk')) $('npcTalk').classList.add('hidden'); }
+      if (!inside && was) { insideTrig.delete(tr); if (tr.type === 'bench' || tr.type === 'model' || tr.type === 'soon') { benchPrompt(false); setGuide(null); } if (tr.type === 'npc' && $('npcTalk')) $('npcTalk').classList.add('hidden'); }
     });
 
     // học sinh ảo
@@ -711,7 +711,8 @@
     if (tr.type === 'goto') { NL.audio.play('door'); goScene(tr.to, tr.spawn); }
     else if (tr.type === 'elevator') { enterElevator(); }
     else if (tr.type === 'locked') { toast('Phòng này chưa mở, em thử phòng khác nhé'); }
-    else if (tr.type === 'bench' && !g.teacher) { if (!g.pendingBench) benchPrompt(true, tr.exp); }
+    else if (tr.type === 'bench' && !g.teacher) { if (!g.pendingBench) benchPrompt(true, tr.exp, tr.label); }
+    else if (tr.type === 'soon' && !g.teacher) { setGuide('🚧 ' + tr.text); }
     else if (tr.type === 'model' && !g.teacher) { if (!g.pendingModel) modelPrompt(tr.model); else { g.pendingModel = null; openModel(tr.model); } }
     else if (tr.type === 'balcony') { if (!g.teacher) toast('🌤 Gió mát quá!', 1500); }
     else if (tr.type === 'npc') { npcTalk(); }

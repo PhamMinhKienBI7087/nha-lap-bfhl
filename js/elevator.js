@@ -3,8 +3,10 @@ window.NL = window.NL || {};
 NL.elevator = (function () {
   const SVGNS = 'http://www.w3.org/2000/svg';
   const $ = id => document.getElementById(id);
-  const NAMES = { 1: 'Sảnh', 2: 'Vật lí', 3: 'Hóa học', 4: 'Sinh học' };
-  const COLS = { 1: '#5BB4EA', 2: '#3FB37F', 3: '#9B6BD6', 4: '#3D8BD9' };
+  const NAMES = { 1: 'Sảnh', 2: 'Vật lí', 3: 'Hóa học', 4: 'Sinh học', 5: 'Sinh học' };
+  const L = f => (NL.floorLabel ? NL.floorLabel(f) : String(f));   // tầng 5 trong mã hiện là 4′
+  const FLOORS = NL.SUBJECTS[5] ? [5, 4, 3, 2, 1] : [4, 3, 2, 1];
+  const COLS = { 1: '#5BB4EA', 2: '#3FB37F', 3: '#9B6BD6', 4: '#3D8BD9', 5: '#2E9E6B' };
   let svg, busy = false, cur = 1, opts = null, hand, screen, outsideSign, outsideWall;
 
   function el(tag, a, p) { const e = document.createElementNS(SVGNS, tag); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
@@ -43,12 +45,12 @@ NL.elevator = (function () {
     screen = txt(cab, 500, 117, '1', 20, '#7CF29A');
     // bảng nút bên phải
     el('polygon', { points: '740,150 880,120 880,410 740,390', fill: '#E7ECF0', stroke: '#A9B6C2', 'stroke-width': 3 }, cab);
-    [4, 3, 2, 1].forEach((f, k) => {
-      const y = 180 + k * 58, ready = f === 1 || NL.SUBJECTS[f].ready || (opts && opts.allowAll);
+    FLOORS.forEach((f, k) => {
+      const y = FLOORS.length > 4 ? 170 + k * 50 : 180 + k * 58, ready = f === 1 || NL.SUBJECTS[f].ready || (opts && opts.allowAll);
       const b = el('g', { class: 'fbtn', 'data-f': f }, cab);
       el('circle', { cx: 778, cy: y, r: 22, fill: 'transparent' }, b);
       el('circle', { cx: 778, cy: y, r: 19, fill: '#F7F9FB', stroke: ready ? COLS[f] : '#B5C0CA', 'stroke-width': 4, class: 'face' }, b);
-      txt(b, 778, y + 7, String(f), 20, ready ? '#1F4E79' : '#9AA9B7');
+      txt(b, 778, y + 7, L(f), 20, ready ? '#1F4E79' : '#9AA9B7');
       if (ready) txt(b, 806, y + 6, NAMES[f], 14, '#1F4E79', 'start');
       else { txt(b, 806, y - 1, NAMES[f], 13, '#9AA9B7', 'start'); txt(b, 806, y + 15, 'Sắp có', 12, '#E0A100', 'start'); }
       b._ready = ready; b._y = y;
@@ -123,14 +125,15 @@ NL.elevator = (function () {
     scrTex = canvasText(256, 96, () => {}); const scr = new T.Mesh(new T.PlaneGeometry(0.5, 0.19), new T.MeshBasicMaterial({ map: scrTex.t })); scr.position.set(0, 2.3, FZ - 0.03); scr.rotation.y = Math.PI; scene3.add(scr);
     const scrF = new T.Mesh(new T.BoxGeometry(0.56, 0.24, 0.03), new T.MeshStandardMaterial({ color: 0x14273A })); scrF.position.set(0, 2.3, FZ - 0.0); scene3.add(scrF);
     // bảng nút bấm tầng trên vách phải, gần cửa
-    const panel = new T.Mesh(new T.BoxGeometry(0.04, 0.9, 0.46), new T.MeshStandardMaterial({ color: 0xEDF1F4, metalness: 0.2, roughness: 0.5 })); panel.position.set(-W / 2 + 0.02, 1.3, FZ - 0.45); scene3.add(panel);
+    const five = FLOORS.length > 4;   // 5 nút: bảng cao hơn một chút để nút dưới cùng không bị tay vịn che
+    const panel = new T.Mesh(new T.BoxGeometry(0.04, five ? 1.0 : 0.9, 0.46), new T.MeshStandardMaterial({ color: 0xEDF1F4, metalness: 0.2, roughness: 0.5 })); panel.position.set(-W / 2 + 0.02, five ? 1.4 : 1.3, FZ - 0.45); scene3.add(panel);
     btn3 = [];
-    [4, 3, 2, 1].forEach((f, k) => {
+    FLOORS.forEach((f, k) => {
       const ready = f === 1 || NL.SUBJECTS[f].ready || (opts && opts.allowAll);
-      const g = new T.Group(); g.position.set(-W / 2 + 0.045, 1.6 - k * 0.2, FZ - 0.58); scene3.add(g);
+      const g = new T.Group(); g.position.set(-W / 2 + 0.045, five ? 1.78 - k * 0.17 : 1.6 - k * 0.2, FZ - 0.58); scene3.add(g);
       const b = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.02, 24), new T.MeshStandardMaterial({ color: ready ? 0xF7F9FB : 0xD5DCE2, emissive: 0x000000, emissiveIntensity: 1, metalness: 0.3, roughness: 0.4 })); b.rotation.z = Math.PI / 2; g.add(b);
       const ring = new T.Mesh(new T.TorusGeometry(0.052, 0.009, 8, 24), new T.MeshStandardMaterial({ color: ready ? parseInt(COLS[f].slice(1), 16) : 0xB5C0CA, emissive: ready ? parseInt(COLS[f].slice(1), 16) : 0x000000, emissiveIntensity: 0.25 })); ring.rotation.y = Math.PI / 2; g.add(ring);
-      const lab = canvasText(256, 96, x => { x.font = "800 64px 'Baloo 2', sans-serif"; x.textAlign = 'center'; x.fillStyle = ready ? '#1F4E79' : '#9AA9B7'; x.fillText(String(f), 128, 70); });
+      const lab = canvasText(256, 96, x => { x.font = "800 64px 'Baloo 2', sans-serif"; x.textAlign = 'center'; x.fillStyle = ready ? '#1F4E79' : '#9AA9B7'; x.fillText(L(f), 128, 70); });
       const tm = new T.Mesh(new T.PlaneGeometry(0.1, 0.0375), new T.MeshBasicMaterial({ map: lab.t, transparent: true })); tm.position.set(0.012, 0, 0); tm.rotation.y = Math.PI / 2; g.add(tm);
       const nm = canvasText(512, 96, x => { x.font = "800 58px 'Baloo 2', sans-serif"; x.textAlign = 'left'; x.fillStyle = ready ? '#1F4E79' : '#9AA9B7'; x.fillText(NAMES[f] + (ready ? '' : ' · Sắp có'), 8, 62); });
       const nmM = new T.Mesh(new T.PlaneGeometry(0.32, 0.06), new T.MeshBasicMaterial({ map: nm.t, transparent: true })); nmM.position.set(0.012, -0.012, 0.17); nmM.rotation.y = Math.PI / 2; g.add(nmM);
@@ -164,7 +167,7 @@ NL.elevator = (function () {
     raf3 = requestAnimationFrame(loop3);
   }
   function drawScreen(txt) { if (!scrTex) return; const { x, c, t } = scrTex; x.fillStyle = '#14273A'; x.fillRect(0, 0, c.width, c.height); x.font = "800 64px 'Baloo 2', sans-serif"; x.textAlign = 'center'; x.fillStyle = '#7CF29A'; x.fillText(txt, c.width / 2, 72); t.needsUpdate = true; }
-  function drawSign(f) { if (!signTex) return; const { x, c, t } = signTex; x.clearRect(0, 0, c.width, c.height); x.fillStyle = COLS[f]; x.beginPath(); x.roundRect ? x.roundRect(8, 16, c.width - 16, c.height - 32, 48) : x.rect(8, 16, c.width - 16, c.height - 32); x.fill(); x.font = "800 52px 'Baloo 2', sans-serif"; x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText('Tầng ' + f + ' · ' + NAMES[f], c.width / 2, 82); t.needsUpdate = true; }
+  function drawSign(f) { if (!signTex) return; const { x, c, t } = signTex; x.clearRect(0, 0, c.width, c.height); x.fillStyle = COLS[f]; x.beginPath(); x.roundRect ? x.roundRect(8, 16, c.width - 16, c.height - 32, 48) : x.rect(8, 16, c.width - 16, c.height - 32); x.fill(); x.font = "800 52px 'Baloo 2', sans-serif"; x.textAlign = 'center'; x.fillStyle = '#fff'; x.fillText('Tầng ' + L(f) + ' · ' + NAMES[f], c.width / 2, 82); t.needsUpdate = true; }
   function press3(f, g) {
     if (busy) return;
     NL.audio.play('click');
@@ -180,13 +183,13 @@ NL.elevator = (function () {
     setTimeout(() => {
       moving3 = true;
       (function stepF() {
-        f += dir; drawScreen(f + (f === to ? '' : dir > 0 ? ' ▲' : ' ▼'));
+        f += dir; drawScreen(L(f) + (f === to ? '' : dir > 0 ? ' ▲' : ' ▼'));
         if (f !== to) { setTimeout(stepF, 700); return; }
         setTimeout(() => {
           moving3 = false; NL.audio.play('ting');
-          cur = to; drawSign(to); drawScreen(String(to)); setBtnLit(g, 0);
+          cur = to; drawSign(to); drawScreen(L(to)); setBtnLit(g, 0);
           doorTarget = 1;
-          $('elevTip').textContent = 'Tới tầng ' + to + ' rồi!';
+          $('elevTip').textContent = 'Tới tầng ' + L(to) + ' rồi!';
           setTimeout(() => { busy = false; close(); opts.onArrive(to); }, 1300);
         }, 500);
       })();
@@ -195,12 +198,12 @@ NL.elevator = (function () {
   const use3d = () => !!window.THREE && !/[?&]2d\b/.test(location.search);
 
   function setOutside(f) {
-    if (use3d()) { drawSign(f); drawScreen(String(f)); return; }
+    if (use3d()) { drawSign(f); drawScreen(L(f)); return; }
     outsideSign.innerHTML = '';
     const col = COLS[f];
     el('rect', { x: 410, y: 190, width: 140, height: 40, rx: 20, fill: col }, outsideSign);
-    txt(outsideSign, 480, 217, 'Tầng ' + f + ' · ' + NAMES[f], 17, '#fff');
-    screen.textContent = f;
+    txt(outsideSign, 480, 217, 'Tầng ' + L(f) + ' · ' + NAMES[f], 17, '#fff');
+    screen.textContent = L(f);
   }
 
   function press(f, b) {
@@ -223,7 +226,7 @@ NL.elevator = (function () {
     setTimeout(() => {
       box.classList.add('moving');
       (function stepF() {
-        f += dir; screen.textContent = f + (f === to ? '' : dir > 0 ? ' ▲' : ' ▼');
+        f += dir; screen.textContent = L(f) + (f === to ? '' : dir > 0 ? ' ▲' : ' ▼');
         if (f !== to) { setTimeout(stepF, 700); return; }
         setTimeout(() => {
           box.classList.remove('moving');
@@ -231,7 +234,7 @@ NL.elevator = (function () {
           cur = to; setOutside(to);
           b.querySelector('.face').setAttribute('fill', '#F7F9FB');
           box.classList.remove('closed');
-          $('elevTip').textContent = 'Tới tầng ' + to + ' rồi!';
+          $('elevTip').textContent = 'Tới tầng ' + L(to) + ' rồi!';
           setTimeout(() => { busy = false; close(); opts.onArrive(to); }, 1300);
         }, 500);
       })();

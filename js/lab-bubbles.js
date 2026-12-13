@@ -25,13 +25,12 @@
   // (Ceratophyllum demersum): Km(CO₂) biểu kiến 95 µM ở pH 8, 30 °C; quang hợp bão hoà khi CO₂ tự do khoảng 0,5 mM, ứng với
   // NaHCO₃ khoảng 35 mM (Van, Haller & Bowes 1976, Plant Physiology 58: 761–768, doi 10.1104/pp.58.6.761).
   // Quy đổi: CO₂ tự do = 0,5/35 = 1,43% lượng NaHCO₃ ở pH 8, nên Km ứng với 6,65 mM NaHCO₃ = 0,056 g/100 ml.
-  // Mức nền ở nước không thêm NaHCO₃: C_BASE = 0,03 (gần 0) theo quyết định của thầy Kiên ngày 13/12/2026;
-  // bản gốc dùng 0,15. Cả hai số đều chưa có số đo để hiệu chỉnh.
+  // CHỐT 13/12/2026: đường Michaelis–Menten thuần C / (Km + C), không cộng mức nền tự đặt. Hằng số duy nhất (Km) lấy từ bài báo trên.
+  // Nước không thêm NaHCO₃ (0%) coi như không có nguồn CO₂ nên không có bọt.
   // Học sinh chỉ thấy hiện tượng (số bọt), không thấy công thức này.
   const C_KM = 0.056;              // % NaHCO₃ cho một nửa tốc độ tối đa
   const C_MAX = 1, C_DEF = 0.3;    // thanh trượt 0–1%; mặc định 0,3% (35 mM, mức bão hoà theo bài báo)
-  const C_BASE = 0.03;
-  function gC(C) { return C_BASE + (1 - C_BASE) * C / (C_KM + C); }
+  function gC(C) { return C / (C_KM + C); }
   function rate() { const I = Math.pow(10 / st.d, 2); return 40 * I / (I + 0.35) * fT(st.T) * gC(st.C); }
   // Sai số ngẫu nhiên giữa các lần đo lặp: mỗi lần lệch quanh giá trị của công thức, độ lệch chuẩn bằng 8% giá trị đó
   // (ví dụ quanh 26 bọt thì hay gặp 23–28 bọt). Tốc độ bằng 0 thì luôn 0 bọt.
@@ -266,12 +265,13 @@
               label: vary ? `Thay đổi: ${F.low}` : `Giữ nguyên: ${F.low}`, min: F.min, max: F.max, step: F.step, value: st[k], unit: F.unit, onInput(v, ctl) {
                 st[k] = v;
                 if (k === 'd') api.tween(st.lamp, LX(v), 0, 60, updateLight); else updateLight();
+                if (k === 'C') ctl.warn(v === 0 && k !== st.f ? 'Không có NaHCO₃: rong thiếu CO₂, mọi lần đo sẽ không có bọt' : '');
                 if (k === 'T') {
                   ctl.warn(v >= 45 && k !== st.f ? 'Quá nóng: rong ngừng quang hợp, mọi lần đo sẽ không có bọt' : tWarn(v));
                   if (v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
                 }
               }
-            }), k === 'T');
+            }), k !== 'd');
             if (vary) c.card.style.outline = '3px solid #5BB4EA';
             return c;
           });
@@ -523,7 +523,7 @@
       T: 'Nước ấm lên thì enzyme hoạt động nhanh hơn nên bọt nhiều hơn; quá nóng thì enzyme bị biến tính nên bọt giảm rồi dừng hẳn.',
       C: 'NaHCO₃ cung cấp CO₂, nguyên liệu của quang hợp, nên có thêm NaHCO₃ thì bọt khí nhiều hơn. Nhưng không tăng mãi: khi CO₂ đã đủ thì thêm nữa số bọt gần như không tăng (bão hoà CO₂).'
     }[st.f] : {
-      d: 'Theo lý thuyết, đèn gần hơn thì bọt khí nhiều hơn. Số liệu của em chưa cho thấy điều đó: xem lại nước có quá nóng hay quá lạnh không, hoặc chọn các khoảng cách xa nhau hơn.',
+      d: 'Theo lý thuyết, đèn gần hơn thì bọt khí nhiều hơn. Số liệu của em chưa cho thấy điều đó: xem lại nước có quá nóng, quá lạnh hoặc thiếu NaHCO₃ không, hoặc chọn các khoảng cách xa nhau hơn.',
       T: 'Theo lý thuyết, số bọt tăng khi nước ấm dần lên rồi giảm khi nước quá nóng. Muốn thấy cả hai phía, cần đo cả nước lạnh, nước ấm vừa và nước nóng trên 40 °C.',
       C: 'Theo lý thuyết, có thêm NaHCO₃ thì bọt khí nhiều hơn. Số liệu của em chưa cho thấy điều đó: hãy đo cả nước không có NaHCO₃ và nước có nhiều NaHCO₃.'
     }[st.f];

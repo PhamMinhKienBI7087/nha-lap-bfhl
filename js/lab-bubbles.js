@@ -154,6 +154,11 @@
       label: () => `Lần đo ${Math.min(3, st.rows.length + 1)}/3`,
       text: 'Chọn khoảng cách đèn, nhiệt độ và lượng NaHCO₃', hint: 'Mỗi lần đo chỉ đổi một yếu tố để so sánh, ví dụ chỉ đổi khoảng cách đèn',
       enter(api) {
+        // Lần đo trước nước từ 45 °C trở lên: enzyme đã biến tính, phải thay cành rong mới rồi mới đo tiếp
+        if (st.cooked) {
+          const hot = st.cooked; st.cooked = 0;
+          api.card({ kicker: '🥵 Cành rong đã hỏng vì nóng', text: `Lần đo vừa rồi nước nóng ${hot} °C. Enzyme đã biến tính thì thường không hồi phục khi nước nguội lại, nên cành rong này không dùng tiếp được.`, sub: 'Em được phát một cành rong mới để đo tiếp.', btn: 'Thay cành rong mới ➜' });
+        }
         if (!st.rows.length && !api.prediction) api.ask({
           predict: true, q: 'Đèn càng gần cốc nước thì bọt khí sẽ…?',
           options: [{ t: 'Nhiều hơn' }, { t: 'Ít hơn' }, { t: 'Không thay đổi' }]
@@ -271,6 +276,7 @@
       if (t < DUR + 2.5) st.raf = requestAnimationFrame(tick);
       else {
         bubbles.forEach(b => b.g.remove());
+        if (st.T >= 45) st.cooked = st.T;
         st.rows.push({ d: st.d, T: st.T, C: st.C, auto: st.auto, em, real }); st.rows.sort((a, b) => a.d - b.d);
         card.remove(); NL.audio.play('pop');
         NL.game.toast(`Em đếm ${em} bọt, thực tế có ${real} bọt`);

@@ -4,8 +4,8 @@
   let st;                          // trạng thái riêng của lần làm này
 
   // số bọt trong 15 giây: tăng theo cường độ sáng rồi chững lại (điểm bão hoà ánh sáng)
-  // nhiệt độ: tối ưu khoảng 30 °C, trên 45 °C enzyme quang hợp bị biến tính
-  function fT(T) { if (T <= 0 || T > 45) return 0; const x = T / 30; let f = x * Math.exp(1 - x); if (T > 35) f *= (45 - T) / 10; return f; }
+  // nhiệt độ: tối ưu khoảng 30 °C, từ 45 °C trở lên enzyme quang hợp bị biến tính (fT = 0)
+  function fT(T) { if (T <= 0 || T >= 45) return 0; const x = T / 30; let f = x * Math.exp(1 - x); if (T > 35) f *= (45 - T) / 10; return f; }
   // NaHCO₃ cung cấp CO₂ cho quang hợp
   function gC(C) { return 0.15 + 0.85 * C / (C + 0.8); }
   function rate(d, T, C) {
@@ -168,8 +168,8 @@
           api.slider({
             label: 'Nhiệt độ nước', min: 0, max: 60, value: st.T, unit: '°C', onInput(v, c) {
               st.T = v; updateLight();
-              c.warn(v > 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v < 5 ? 'Quá lạnh: quang hợp gần như dừng' : '');
-              if (v > 45 && !tWarned) { tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Trên 45°C, enzyme tham gia quang hợp bị biến tính nên rong gần như không thải O₂ nữa.' }); }
+              c.warn(v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v < 5 ? 'Quá lạnh: quang hợp gần như dừng' : '');
+              if (v >= 45 && !tWarned) { tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
               st.ctls && check();
             }
           }),
@@ -234,14 +234,16 @@
     card.innerHTML = `<div>⏱ còn <span id="tVal">${DUR}</span> giây</div><div class="big-num">${st.auto ? 'Máy đếm' : 'Em đếm'}: <span id="cVal">0</span></div>`;
     api.side.prepend(card);
     const L = api.svg, per = rate(st.d) * (0.92 + Math.random() * 0.16);
-    let t = 0, next = 0.6, em = 0, real = 0, last = performance.now(); st.gasH = st.gasH || 0;
+    // Số bọt của lần đo: trung bình đúng bằng per; per = 0 (rong ngừng quang hợp) thì không có bọt nào.
+    const nB = Math.floor(per) + (Math.random() < per - Math.floor(per) ? 1 : 0);
+    const times = []; for (let i = 0; i < nB; i++) times.push(DUR * (i + 0.15 + Math.random() * 0.7) / nB);
+    let t = 0, kB = 0, em = 0, real = 0, last = performance.now(); st.gasH = st.gasH || 0;
     const bubbles = [];
     const tick = now => {
       const dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
       if (t < DUR) {
-        next -= dt;
-        if (next <= 0) {
-          next = (DUR / per) * (0.6 + Math.random() * 0.8);
+        if (kB < times.length && t >= times[kB]) {
+          kB++;
           real++;
           if (st.auto) { em++; card.querySelector('#cVal').textContent = em; }
           const gB = api.g(L, BX + (Math.random() * 8 - 4), 340);

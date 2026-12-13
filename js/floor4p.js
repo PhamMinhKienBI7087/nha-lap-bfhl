@@ -23,32 +23,32 @@ window.NL = window.NL || {};
   const ZONE_COLORS = ['#4FA8E0', '#F2A93B', '#E86A92', '#9B6BD6', '#2BB6A8', '#3FB37F'];
 
   // Danh mục thí nghiệm. zone: số thứ tự khu (1, 2, …). name: tên đầy đủ theo bảng thống kê (24 thí nghiệm lab Hóa sinh, thầy Kiên duyệt 14/12/2026).
-  // short: tên ngắn để hiện trên bàn. src: 'SGK' hoặc 'Đề xuất'. exp: id thí nghiệm đã có trên web (bỏ trống nếu chưa làm).
+  // short: tên ngắn hiện trên thẻ của bàn (nên dưới 24 kí tự). icon: biểu tượng đặt trên bàn. src: 'SGK' hoặc 'Đề xuất'. exp: id thí nghiệm đã có trên web (bỏ trống nếu chưa làm).
   NL.LAB_ITEMS = [
-    { lab: 'hs', zone: 1, code: '1.1', short: 'Ion khoáng trong tro', name: 'Nhận biết ion khoáng trong tro thực vật bằng phản ứng tạo tủa hoặc màu đặc trưng', src: 'Đề xuất' },
-    { lab: 'hs', zone: 1, code: '1.2', short: 'Tính chất của nước', name: 'Tính chất của nước: sức căng bề mặt, mao dẫn, dung môi của chất phân cực', src: 'Đề xuất' },
-    { lab: 'hs', zone: 1, code: '1.3', short: 'Nhiệt dung riêng của nước', name: 'Nhiệt dung riêng cao của nước: đun nóng nước và dầu ăn cùng khối lượng, cùng nhiệt lượng', src: 'Đề xuất' },
-    { lab: 'hs', zone: 1, code: '1.4', short: 'Nguyên tố C, H, N', name: 'Nhận biết các nguyên tố C, H, N trong chất hữu cơ của mẫu sinh học (đốt, nung với vôi tôi xút)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 2, code: '2.1', short: 'Phép thử Benedict', name: 'Nhận biết đường khử bằng phép thử Benedict: glucose, fructose, galactose, maltose; sucrose trước và sau thuỷ phân bằng acid; tinh bột', src: 'SGK' },
-    { lab: 'hs', zone: 2, code: '2.2', short: 'Tinh bột và iodine', name: 'Nhận biết tinh bột bằng dung dịch iodine', src: 'Đề xuất' },
-    { lab: 'hs', zone: 2, code: '2.3', short: 'Thuỷ phân tinh bột', name: 'Thuỷ phân tinh bột bằng acid, theo dõi bằng iodine và Benedict theo thời gian', src: 'Đề xuất' },
-    { lab: 'hs', zone: 2, code: '2.4', short: 'Phép thử Seliwanoff', name: 'Phân biệt glucose và fructose bằng phép thử Seliwanoff (resorcinol + HCl)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 3, code: '3.1', short: 'Phép thử nhũ tương', name: 'Nhận biết lipid bằng phép thử nhũ tương', src: 'SGK' },
-    { lab: 'hs', zone: 3, code: '3.2', short: 'Vết trong mờ trên giấy', name: 'Vết trong mờ trên giấy', src: 'Đề xuất' },
-    { lab: 'hs', zone: 3, code: '3.3', short: 'Nhuộm Sudan III', name: 'Nhuộm lipid bằng Sudan III', src: 'Đề xuất' },
-    { lab: 'hs', zone: 3, code: '3.4', short: 'Xà phòng hoá', name: 'Xà phòng hoá chất béo: đun dầu ăn với dung dịch NaOH', src: 'Đề xuất' },
-    { lab: 'hs', zone: 4, code: '4.1', short: 'Tách chiết DNA', name: 'Tách chiết DNA từ gan gà hoặc gan lợn', src: 'SGK' },
-    { lab: 'hs', zone: 4, code: '4.2', short: 'Phân biệt DNA và RNA', name: 'Phân biệt DNA và RNA bằng phản ứng diphenylamine (Dische) và orcinol (Bial)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 4, code: '4.3', short: 'Methyl green – pyronin', name: 'Nhuộm kép methyl green – pyronin: xác định vị trí DNA và RNA trong tế bào (biểu bì vảy hành hoặc niêm mạc miệng)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 4, code: '4.4', short: 'Nhiệt độ nóng chảy của DNA', name: 'Đo nhiệt độ nóng chảy (Tm) của DNA bằng đường cong hấp thụ ánh sáng 260 nm; dựng đường chuẩn Tm theo % G–C rồi suy ra % G–C của mẫu chưa biết', src: 'Đề xuất' },
-    { lab: 'hs', zone: 5, code: '5.1', short: 'Phép thử Biuret', name: 'Nhận biết protein bằng phép thử Biuret', src: 'SGK' },
-    { lab: 'hs', zone: 5, code: '5.2', short: 'Biến tính protein', name: 'Biến tính protein bởi nhiệt độ, acid, cồn', src: 'Đề xuất' },
-    { lab: 'hs', zone: 5, code: '5.3', short: 'Ninhydrin', name: 'Nhận biết amino acid bằng ninhydrin', src: 'Đề xuất' },
-    { lab: 'hs', zone: 5, code: '5.4', short: 'Kết tủa protein bằng muối', name: 'Kết tủa protein bằng muối (NH₄)₂SO₄ bão hoà và hoà tan lại khi thêm nước', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.1', short: 'Amylase: nhiệt độ và pH', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK', exp: '2C', note: 'hiện mới có phần nhiệt độ' },
-    { lab: 'hs', zone: 6, code: '6.2', short: 'Nồng độ enzyme và cơ chất', name: 'Ảnh hưởng của nồng độ enzyme và nồng độ cơ chất đến tốc độ phản ứng', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.3', short: 'Chất ức chế, chất hoạt hoá', name: 'Chất ức chế và chất hoạt hoá enzyme (Cu²⁺ ức chế, Cl⁻ hoạt hoá amylase nước bọt)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.4', short: 'Enzyme trong bột giặt', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' }
+    { lab: 'hs', zone: 1, code: '1.1', icon: '🍃', short: 'Ion khoáng trong tro', name: 'Nhận biết ion khoáng trong tro thực vật bằng phản ứng tạo tủa hoặc màu đặc trưng', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.2', icon: '💧', short: 'Tính chất của nước', name: 'Tính chất của nước: sức căng bề mặt, mao dẫn, dung môi của chất phân cực', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.3', icon: '🌡️', short: 'Nhiệt dung riêng', name: 'Nhiệt dung riêng cao của nước: đun nóng nước và dầu ăn cùng khối lượng, cùng nhiệt lượng', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.4', icon: '⚛️', short: 'Nguyên tố C, H, N', name: 'Nhận biết các nguyên tố C, H, N trong chất hữu cơ của mẫu sinh học (đốt, nung với vôi tôi xút)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 2, code: '2.1', icon: '🍬', short: 'Phép thử Benedict', name: 'Nhận biết đường khử bằng phép thử Benedict: glucose, fructose, galactose, maltose; sucrose trước và sau thuỷ phân bằng acid; tinh bột', src: 'SGK' },
+    { lab: 'hs', zone: 2, code: '2.2', icon: '🥔', short: 'Tinh bột và iodine', name: 'Nhận biết tinh bột bằng dung dịch iodine', src: 'Đề xuất' },
+    { lab: 'hs', zone: 2, code: '2.3', icon: '⏱️', short: 'Thuỷ phân tinh bột', name: 'Thuỷ phân tinh bột bằng acid, theo dõi bằng iodine và Benedict theo thời gian', src: 'Đề xuất' },
+    { lab: 'hs', zone: 2, code: '2.4', icon: '🍯', short: 'Phép thử Seliwanoff', name: 'Phân biệt glucose và fructose bằng phép thử Seliwanoff (resorcinol + HCl)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 3, code: '3.1', icon: '🥛', short: 'Phép thử nhũ tương', name: 'Nhận biết lipid bằng phép thử nhũ tương', src: 'SGK' },
+    { lab: 'hs', zone: 3, code: '3.2', icon: '📄', short: 'Vết trong mờ', name: 'Vết trong mờ trên giấy', src: 'Đề xuất' },
+    { lab: 'hs', zone: 3, code: '3.3', icon: '🔴', short: 'Nhuộm Sudan III', name: 'Nhuộm lipid bằng Sudan III', src: 'Đề xuất' },
+    { lab: 'hs', zone: 3, code: '3.4', icon: '🧼', short: 'Xà phòng hoá', name: 'Xà phòng hoá chất béo: đun dầu ăn với dung dịch NaOH', src: 'Đề xuất' },
+    { lab: 'hs', zone: 4, code: '4.1', icon: '🧬', short: 'Tách chiết DNA', name: 'Tách chiết DNA từ gan gà hoặc gan lợn', src: 'SGK' },
+    { lab: 'hs', zone: 4, code: '4.2', icon: '🧪', short: 'Phân biệt DNA và RNA', name: 'Phân biệt DNA và RNA bằng phản ứng diphenylamine (Dische) và orcinol (Bial)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 4, code: '4.3', icon: '🔬', short: 'Methyl green–pyronin', name: 'Nhuộm kép methyl green – pyronin: xác định vị trí DNA và RNA trong tế bào (biểu bì vảy hành hoặc niêm mạc miệng)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 4, code: '4.4', icon: '📈', short: 'Nóng chảy DNA (Tm)', name: 'Đo nhiệt độ nóng chảy (Tm) của DNA bằng đường cong hấp thụ ánh sáng 260 nm; dựng đường chuẩn Tm theo % G–C rồi suy ra % G–C của mẫu chưa biết', src: 'Đề xuất' },
+    { lab: 'hs', zone: 5, code: '5.1', icon: '🥚', short: 'Phép thử Biuret', name: 'Nhận biết protein bằng phép thử Biuret', src: 'SGK' },
+    { lab: 'hs', zone: 5, code: '5.2', icon: '🍳', short: 'Biến tính protein', name: 'Biến tính protein bởi nhiệt độ, acid, cồn', src: 'Đề xuất' },
+    { lab: 'hs', zone: 5, code: '5.3', icon: '🟣', short: 'Phép thử ninhydrin', name: 'Nhận biết amino acid bằng ninhydrin', src: 'Đề xuất' },
+    { lab: 'hs', zone: 5, code: '5.4', icon: '🧂', short: 'Kết tủa bằng muối', name: 'Kết tủa protein bằng muối (NH₄)₂SO₄ bão hoà và hoà tan lại khi thêm nước', src: 'Đề xuất' },
+    { lab: 'hs', zone: 6, code: '6.1', icon: '🍚', short: 'Amylase: nhiệt độ, pH', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK', exp: '2C', note: 'hiện mới có phần nhiệt độ' },
+    { lab: 'hs', zone: 6, code: '6.2', icon: '⚗️', short: 'Nồng độ enzyme, cơ chất', name: 'Ảnh hưởng của nồng độ enzyme và nồng độ cơ chất đến tốc độ phản ứng', src: 'Đề xuất' },
+    { lab: 'hs', zone: 6, code: '6.3', icon: '🚦', short: 'Ức chế và hoạt hoá', name: 'Chất ức chế và chất hoạt hoá enzyme (Cu²⁺ ức chế, Cl⁻ hoạt hoá amylase nước bọt)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 6, code: '6.4', icon: '🧺', short: 'Enzyme trong bột giặt', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' }
   ];
 
   const S = NL.scenes;
@@ -97,8 +97,10 @@ window.NL = window.NL || {};
     return s;
   }
 
-  // ---------- phòng lab: mỗi hàng 3 khu, mỗi khu xếp 2 bàn một dãy ----------
-  const ZW = 5, GAP = 1, GAP_Y = 2, TOP = 3, BW = 1.8, BD = 1, ROW = 2.2, PER_ROW = 3;   // GAP_Y: lối đi giữa hai hàng khu, cũng là chỗ đặt biển tên khu
+  // ---------- phòng lab: một dãy dài, các khu xếp nối tiếp nhau dọc tường bắc, cuối dãy là khu mô hình ----------
+  // Mỗi khu có biển tên treo trên tường ngay phía trên khu và thảm màu riêng. Trong khu, bàn xếp 2 bàn một hàng.
+  // Khoảng cách bàn (PX, PY) được chọn để thẻ tên của các bàn không đè lên nhau ở góc nhìn chéo của bản 2D.
+  const X0 = 2, ZW = 6, ZP = 7, PX = 3, PY = 3.5, BW = 1.8, BD = 1, TOP = 2, MODEL_W = 9, MODEL_COLS = 4;
   function labRoom(L) {
     const items = NL.LAB_ITEMS.filter(it => it.lab === L.id), nz = L.zones.length;
     const base = {
@@ -123,50 +125,48 @@ window.NL = window.NL || {};
       s.mats.push({ x: 6, y: 8.2, w: 2, label: 'Ra hành lang' });
       return s;
     }
-    const zoneRows = Math.ceil(nz / PER_ROW), cols = Math.min(nz, PER_ROW);
-    const zh = z => Math.max(2, Math.ceil(items.filter(it => it.zone === z + 1).length / 2)) * ROW + 0.6;
-    const rowH = r => Math.ceil(Math.max(...L.zones.map((_, z) => Math.floor(z / PER_ROW) === r ? zh(z) : 0)));
-    const rowY = r => { let y = TOP; for (let k = 0; k < r; k++) y += rowH(k) + GAP_Y; return y; };
-    const zonesW = 1 + cols * ZW + (cols - 1) * GAP, w = zonesW + 3, d = rowY(zoneRows - 1) + rowH(zoneRows - 1) + 2;
-    const rects = L.zones.map((nm, z) => ({ no: z + 1, name: nm, color: ZONE_COLORS[z % ZONE_COLORS.length], x: 1 + (z % PER_ROW) * (ZW + GAP), y: rowY(Math.floor(z / PER_ROW)), w: ZW, d: rowH(Math.floor(z / PER_ROW)) }));
+    const maxRows = Math.max(1, ...L.zones.map((_, z) => Math.ceil(items.filter(it => it.zone === z + 1).length / 2)));
+    const zd = Math.ceil(1 + (maxRows - 1) * PY + BD + 1.3), mx0 = X0 + nz * ZP, w = mx0 + MODEL_W + 1, d = TOP + zd + 2;
+    const rects = L.zones.map((nm, z) => ({ no: z + 1, name: nm.replace(/^\d+\.\s*/, ''), color: ZONE_COLORS[z % ZONE_COLORS.length], x: X0 + z * ZP, y: TOP, w: ZW, d: zd }));
+    const mArea = { x: mx0, y: TOP, w: MODEL_W, d: zd };
+    const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.d;
     const s = Object.assign(base, {
-      w, d, zones: rects, camZoom: 0.82,
+      w, d, zones: rects, modelArea: mArea, camZoom: 0.82,
       floorColor(x, y) {
-        const zn = rects.find(r => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.d);
-        if (zn) return tint(zn.color, (x + y) % 2 ? 0.72 : 0.8);
-        return (x + y) % 2 ? '#F2F6F9' : '#E6EDF2';
+        const zn = rects.find(r => inR(r, x, y));
+        if (zn) return tint(zn.color, (x + y) % 2 ? 0.78 : 0.85);
+        if (inR(mArea, x, y)) return (x + y) % 2 ? '#DCEAF7' : '#CFE2F3';
+        return (x + y) % 2 ? '#F4F7F9' : '#EAF0F4';
       },
       deco: [
-        { kind: 'window', side: 'N', a: 1, b: 3.6 },
-        { kind: 'board', side: 'N', a: 4.6, b: 10.4, lines: [L.icon + ' ' + L.name, nz + ' khu · ' + items.length + ' thí nghiệm', 'Bàn sáng viền vàng: làm được ngay'], head: L.color },
-        { kind: 'window', side: 'N', a: 11.4, b: 14 },
-        { kind: 'window', side: 'N', a: 15, b: 17.6 },
-        { kind: 'board', side: 'W', a: 2.2, b: 5.6, lines: ['🥽 An toàn', 'Đeo kính bảo hộ', 'Làm theo từng bước'], head: '#E5534B' },
-        { kind: 'window', side: 'W', a: 7, b: 9.6 }
+        { kind: 'board', side: 'W', a: 3.6, b: 7, lines: [L.icon + ' ' + L.name, nz + ' khu · ' + items.length + ' thí nghiệm', 'Bàn viền vàng: làm được ngay'], head: L.color },
+        { kind: 'board', side: 'W', a: 7.6, b: 10.4, lines: ['🥽 An toàn', 'Đeo kính bảo hộ', 'Làm theo từng bước'], head: '#E5534B' },
+        { kind: 'board', side: 'N', a: mx0 + 1.5, b: mx0 + MODEL_W - 1.5, lines: ['🧊 Khu mô hình', 'Mô hình phân tử của ' + L.name.replace('Lab ', 'lab ')], head: '#2F80C0' }
       ],
-      spawns: { default: { x: zonesW / 2, y: d - 1.3 } },
+      spawns: { default: { x: Math.round(w / 2), y: d - 1.3 } },
       guide: null
     });
-    rects.forEach(zn => {
-      s.tags.push({ x: zn.x + zn.w / 2, y: zn.y - 1.5, label: 'Khu ' + zn.name });
+    rects.forEach((zn, z) => {
+      // biển tên khu trên tường, ngay phía trên khu
+      s.deco.push({ kind: 'board', side: 'N', a: zn.x + 0.6, b: zn.x + ZW - 0.6, lines: ['Khu ' + zn.no, zn.name], head: zn.color });
+      if (z < rects.length - 1) s.deco.push({ kind: 'window', side: 'N', a: zn.x + ZW - 0.35, b: zn.x + ZP + 0.35 });
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
-        const x = zn.x + 0.4 + (k % 2) * 2.4, y = zn.y + 0.5 + Math.floor(k / 2) * ROW, open = isOpen(it);
-        s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, zoneColor: zn.color, open, glow: open, solid: true });
+        const x = zn.x + 0.6 + (k % 2) * PX, y = zn.y + 1 + Math.floor(k / 2) * PY, open = isOpen(it);   // toạ độ chọn sao cho điểm đứng trước bàn rơi gọn vào lưới tìm đường 0,5 ô
+        s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
         const tr = { x1: x - 0.1, y1: y + BD + 0.25, x2: x + BW + 0.1, y2: y + BD + 0.95, code: CODE(it.code) };
         s.triggers.push(open ? Object.assign(tr, { type: 'bench', exp: it.exp, label: `🔬 ${CODE(it.code)} · ${it.short}` + (it.note ? ` (${it.note})` : '') })
           : Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.short}: thí nghiệm đang được xây dựng` }));
       });
     });
-    // dải phía đông: tủ mô hình của lab, kệ và bồn rửa
-    const ex = zonesW + 0.9;
+    // khu mô hình: lưới bục MODEL_COLS cột; thêm id mô hình vào L.models là có thêm bục, chỗ còn lại để trống cho mô hình sau này
     (L.models || []).map(id => NL.MODELS && NL.MODELS.find(m => m.id === id)).filter(Boolean).forEach((m, k) => {
-      const y = TOP + 0.4 + k * 2.6;
-      s.objects.push({ kind: 'stand', x: ex, y, w: 1, d: 1, h: 26, icon: m.icon, no: m.no, short: m.short, model: m.id, solid: true });
-      s.triggers.push({ x1: ex - 0.35, y1: y + 1, x2: ex + 1.35, y2: y + 1.8, type: 'model', model: m.id });
+      const x = mx0 + 0.9 + (k % MODEL_COLS) * 2.1, y = TOP + 0.9 + Math.floor(k / MODEL_COLS) * 3.2;
+      s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: m.icon, no: m.no, short: m.short, model: m.id, solid: true });
+      s.triggers.push({ x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, type: 'model', model: m.id });
     });
-    s.objects.push({ kind: 'sink', x: ex - 0.2, y: d - 5.2, w: 1.4, d: 1, h: 42, solid: true }, { kind: 'shelf', x: w - 0.95, y: d - 3.6, w: 0.7, d: 2.6, h: 100, solid: true },
-      { kind: 'plant', x: 0.2, y: 0.3, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: 0.3, w: 0.7, d: 0.7, solid: true });
-    const mx = Math.round(zonesW / 2) - 1;
+    s.objects.push({ kind: 'plant', x: 0.2, y: 0.3, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: 0.3, w: 0.7, d: 0.7, solid: true },
+      { kind: 'plant', x: 0.2, y: d - 1.1, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: d - 1.1, w: 0.7, d: 0.7, solid: true });
+    const mx = Math.round(w / 2) - 1;
     s.triggers.push({ x1: mx, y1: d - 0.5, x2: mx + 2, y2: d, type: 'goto', to: 'f' + F, spawn: 'from-' + L.id });
     s.mats.push({ x: mx, y: d - 0.8, w: 2, label: 'Ra hành lang' });
     return s;
@@ -175,15 +175,17 @@ window.NL = window.NL || {};
   S['f' + F] = corridor();
   NL.LABS7.forEach(L => { S[sceneId(L)] = labRoom(L); });
 
-  // Bản 2D: bàn chưa làm vẽ mờ; mỗi bàn có thẻ mã thí nghiệm (1.1, 2.3, …) theo màu khu.
+  // Bản 2D: mỗi bàn có biểu tượng thí nghiệm và thẻ "mã · tên". Thẻ mang màu của khu. Bàn làm được ngay có viền sáng vàng.
   const drawBase = NL.drawObject;
   NL.drawObject = function (c, o, t) {
     if (!o.code) { drawBase(c, o, t); return; }
-    const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2);
-    if (o.open) { drawBase(c, o, t); NL.pill(c, p.x, p.y - o.h - 36, o.code, o.zoneColor, '#fff', 13); return; }
-    // bàn chưa làm: chỉ vẽ bàn trống, mờ, kèm thẻ mã màu xám
-    c.save(); c.globalAlpha = 0.55; NL.box(c, o.x, o.y, o.w, o.d, o.h, '#E8EEF3', { top: '#FFFFFF' }); c.restore();
-    NL.pill(c, p.x, p.y - o.h - 10, o.code, '#9AA9B7', '#fff', 12);
+    const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2), top = p.y - o.h, text = o.code + ' · ' + o.short;
+    if (o.open) drawBase(c, o, t);
+    else {
+      NL.box(c, o.x, o.y, o.w, o.d, o.h, '#E8EEF3', { top: '#FFFFFF' });
+      c.font = "26px 'Segoe UI Emoji','Apple Color Emoji',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(o.icon || '🧪', p.x, top - 4);
+    }
+    NL.pill(c, p.x, top - 46, text, o.zoneColor, '#fff', 12);
   };
 
   // Tên ngắn của các cảnh mới cho màn hình giáo viên

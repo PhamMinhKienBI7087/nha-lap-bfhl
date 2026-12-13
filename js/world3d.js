@@ -352,7 +352,7 @@ NL.w3 = (function () {
     const linked = !!LINK[s.id], interior = s.walls && !balcony && !linked;
     if (!s.walls) campus(g, s, an, { keep: [-1, -10, s.w + 1, s.d + 1] });
     else if (balcony) { const cg = new T.Group(); cg.position.y = -(f - 1) * STOREY - 0.12; g.add(cg); campus(cg, s, an, { keep: [-2, -2, s.w + 2, s.d + 8] }); }
-    else if (interior) { const fl0 = mesh(new T.PlaneGeometry(80, 80), mat('#EFE6D4', { roughness: 1 }), g, [s.w / 2, -0.14, s.d / 2], false); fl0.rotation.x = -Math.PI / 2; }
+    else if (interior) { const fl0 = mesh(new T.PlaneGeometry(400, 400), mat('#EFE6D4', { roughness: 1 }), g, [s.w / 2, -0.14, s.d / 2], false); fl0.rotation.x = -Math.PI / 2; }
     // sàn: sân ngoài trời vẽ cỏ + gạch lát, trong nhà vẽ gạch men
     const R = s.walls ? 32 : 64, ft = canvasTex(s.w * R, s.d * R, (x) => {
       for (let yy = 0; yy < s.d; yy++) for (let xx = 0; xx < s.w; xx++) {
@@ -501,8 +501,8 @@ NL.w3 = (function () {
         add(mesh(new T.BoxGeometry(o.w - 0.08, h - 0.06, o.d - 0.08), mat('#E8EEF3', { roughness: 0.6 }), g, [cx, (h - 0.06) / 2, cz]));
         add(mesh(new T.BoxGeometry(o.w, 0.06, o.d), mat('#3A4652', { roughness: 0.35 }), g, [cx, h - 0.03, cz]));
         for (let k = 0; k < 3; k++) mesh(new T.BoxGeometry(o.w / 3 - 0.08, h * 0.7, 0.02), mat('#F7FAFC'), g, [o.x + o.w / 6 + k * o.w / 3, h * 0.42, o.y + o.d - 0.03]);
-        if (o.code) label(o.code, { parent: g, pos: [cx, h + 0.95, cz], h: 0.22, bg: o.open ? o.zoneColor : '#9AA9B7', color: '#fff' });
-        if (!o.code || o.open) benchProps(g, o, h, an);
+        if (o.code) label(o.code + ' · ' + o.short, { parent: g, pos: [cx, h + 0.95, cz], h: 0.2, bg: o.zoneColor, color: '#fff' });
+        if (!o.code || o.open) benchProps(g, o, h, an); else emojiSprite(o.icon || '🧪', 0.36, g, [cx, h + 0.32, cz]);
         if (o.glow) {
           const e = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(o.w + 0.04, 0.08, o.d + 0.04)), new T.LineBasicMaterial({ color: 0xFFD54A, transparent: true }));
           e.position.set(cx, h - 0.02, cz); g.add(e); an.push(t => { e.material.opacity = 0.45 + 0.5 * Math.abs(Math.sin(t * 3)); });
@@ -703,6 +703,8 @@ NL.w3 = (function () {
     // camera: nhìn chéo từ phía +x +z giống bản 2D, bám theo nhân vật
     const f0 = st.focus, oo = offOf(curId), f = { x: f0.x + oo[0], y: f0.y + oo[1] };
     const dist = (s.walls ? 7.3 : 11.8) * zoomK * (st.zoomRel || 1), elev = s.walls ? 0.62 : 0.48;
+    // Sương mù trong nhà chỉ để che đường chân trời. Đẩy nó ra xa hơn cả phòng lẫn khoảng lùi của máy quay, nếu không khi thu nhỏ khung nhìn cả phòng bị phủ một lớp mờ.
+    if (scene.fog && scene.fog !== skyFog) { const sp = Math.hypot(s.w, s.d); scene.fog.near = dist + sp + 6; scene.fog.far = dist + sp + 60; }
     const tgt = new T.Vector3(f.x, s.walls ? 1.0 : 0.7, f.y);
     const pos = new T.Vector3(f.x + dist * Math.cos(elev) * 0.7071, 0.9 + dist * Math.sin(elev), f.y + dist * Math.cos(elev) * 0.7071);
     if (!camPos || st.snap) { camPos = pos.clone(); camTgt = tgt.clone(); }

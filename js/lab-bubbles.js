@@ -311,12 +311,12 @@
   // Kết luận viết từ chính số liệu em đo: chỉ nói về yếu tố mà em đã so sánh được.
   function findings() {
     const data = [], why = [], pd = cleanPair('d'), pT = cleanPair('T'), pC = cleanPair('C');
-    if (pd) { data.push(`đèn ở ${pd[0].d} cm cho ${pd[0].real} bọt, ở ${pd[1].d} cm cho ${pd[1].real} bọt`); why.push('ánh sáng càng mạnh (đèn càng gần) thì quang hợp càng mạnh, nhưng tăng chậm dần'); }
+    if (pd) { data.push(`đèn ở ${pd[0].d} cm cho ${pd[0].real} bọt, ở ${pd[1].d} cm cho ${pd[1].real} bọt`); why.push('trong một giới hạn, ánh sáng càng mạnh (đèn càng gần) thì quang hợp càng mạnh, nhưng tăng chậm dần'); }
     if (pT) { data.push(`nước ${pT[0].T} °C cho ${pT[0].real} bọt, nước ${pT[1].T} °C cho ${pT[1].real} bọt`); why.push('quang hợp mạnh nhất ở nhiệt độ thích hợp (trong bài này khoảng 25–35 °C), nước lạnh thì chậm, từ 45 °C trở lên thì dừng vì enzyme bị biến tính'); }
-    if (pC) { data.push(`NaHCO₃ ${pC[0].C}% cho ${pC[0].real} bọt, ${pC[1].C}% cho ${pC[1].real} bọt`); why.push('có thêm CO₂ (từ NaHCO₃) thì quang hợp mạnh hơn'); }
+    if (pC) { data.push(`NaHCO₃ ${pC[0].C}% cho ${pC[0].real} bọt, ${pC[1].C}% cho ${pC[1].real} bọt`); why.push('có thêm CO₂ (từ NaHCO₃) thì quang hợp mạnh hơn, cũng chỉ trong một giới hạn'); }
     if (!data.length) return 'Các lần đo của em chưa có hai lần nào chỉ khác nhau đúng một yếu tố, nên chưa so sánh riêng được từng yếu tố. Lần sau, mỗi lần đo chỉ đổi một yếu tố';
     const s = data.join('; ');
-    return 'Số liệu của em: ' + s + '. Giải thích: trong một giới hạn, ' + why.join('; ');
+    return 'Số liệu của em: ' + s + '. Giải thích: ' + why.join('; ');
   }
 
   function result() {

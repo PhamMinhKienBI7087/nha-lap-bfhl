@@ -206,6 +206,13 @@
     const rows = all.map(s => `<tr><td>${F.fmt(s.v)}</td><td>${cell(s, 0)}</td><td>${cell(s, 1)}</td><td>${cell(s, 2)}</td><td>${s.mean === undefined ? '' : '<b>' + s.mean + '</b>'}</td></tr>`).join('') || '<tr><td colspan="5">Chưa có số liệu</td></tr>';
     st.tableCard.innerHTML = `<table><tr><th>${F.short}</th><th>Lần 1</th><th>Lần 2</th><th>Lần 3</th><th>TB</th></tr>${rows}</table>`;
   }
+  // Thẻ thanh trượt có bề rộng cố định; nếu thẻ có thể hiện cảnh báo thì luôn chừa sẵn hai dòng cho nó.
+  // Nhờ vậy chữ cảnh báo hiện hay ẩn không làm thẻ co giãn, thanh trượt không nhảy khỏi tay khi đang kéo.
+  function steady(ctl, reserve) {
+    ctl.card.style.width = 'min(300px, 46vw)'; ctl.card.style.boxSizing = 'border-box';
+    if (reserve) { const w = ctl.card.querySelector('.warn-line'); w.style.display = 'block'; w.style.minHeight = '36px'; w.style.lineHeight = '18px'; }
+    return ctl;
+  }
   const tWarn = v => v >= 45 ? 'Quá nóng: enzyme bị biến tính, rong ngừng quang hợp' : v <= 0 ? 'Nước 0 °C: quang hợp gần như dừng' : v < 5 ? 'Nước lạnh: enzyme hoạt động chậm, quang hợp yếu hẳn' : '';
 
   const steps = [
@@ -243,25 +250,28 @@
       }
     },
     {
-      label: 'Lập kế hoạch', text: 'Em chọn yếu tố muốn khảo sát. Hai yếu tố còn lại em tự chọn giá trị rồi giữ nguyên suốt thí nghiệm', hint: 'Chọn yếu tố khảo sát, kéo hai thanh trượt "Giữ nguyên" tới giá trị em muốn, rồi bấm nút ở góc dưới',
+      label: 'Lập kế hoạch', text: 'Em chọn yếu tố muốn khảo sát. Hai yếu tố còn lại em tự chọn giá trị rồi giữ nguyên suốt thí nghiệm', hint: 'Chọn yếu tố khảo sát rồi kéo ba thanh trượt: thanh viền xanh là giá trị đầu tiên của yếu tố sẽ thay đổi, hai thanh "Giữ nguyên" sẽ bị khoá sau bước này',
       enter(api) {
         // Học sinh là người làm thí nghiệm: tự chọn yếu tố thay đổi và tự đặt giá trị cho hai yếu tố giữ nguyên.
         // Sau bước này hai giá trị giữ nguyên bị khoá, không đổi được nữa cho tới khi làm lại bài.
         const clear = () => { (st.fixCtls || []).forEach(c => c.remove()); st.fixCtls = []; };
         const draw = () => {
           clear();
-          st.fixCtls = KEYS.filter(k => k !== st.f).map(k => {
-            const F = FACT[k];
-            return api.slider({
-              label: `Giữ nguyên: ${F.low}`, min: F.min, max: F.max, step: F.step, value: st[k], unit: F.unit, onInput(v, c) {
+          // Luôn hiện đủ ba thanh trượt: yếu tố khảo sát (em chọn giá trị đầu tiên) và hai yếu tố giữ nguyên.
+          st.fixCtls = KEYS.map(k => {
+            const F = FACT[k], vary = k === st.f;
+            const c = steady(api.slider({
+              label: vary ? `Thay đổi: ${F.low}` : `Giữ nguyên: ${F.low}`, min: F.min, max: F.max, step: F.step, value: st[k], unit: F.unit, onInput(v, ctl) {
                 st[k] = v;
                 if (k === 'd') api.tween(st.lamp, LX(v), 0, 60, updateLight); else updateLight();
                 if (k === 'T') {
-                  c.warn(tWarn(v) + (v >= 45 ? '. Giữ mức này thì mọi lần đo đều không có bọt' : ''));
+                  ctl.warn(v >= 45 && k !== st.f ? 'Quá nóng: rong ngừng quang hợp, mọi lần đo sẽ không có bọt' : tWarn(v));
                   if (v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
                 }
               }
-            });
+            }), k === 'T');
+            if (vary) c.card.style.outline = '3px solid #5BB4EA';
+            return c;
           });
         };
         st.pick = api.choices({
@@ -291,20 +301,22 @@
         const F = FACT[st.f];
         const check = () => {
           const dup = st.sets.some(s => s.v === st[st.f]);
-          st.ctls[0].warn(dup ? `Giá trị này em đã đo đủ ${REPS} lần. Chọn giá trị khác để thấy quy luật` : st.f === 'T' ? tWarn(st.T) : '');
+          st.ctls[0].warn(dup ? `Giá trị này em đã đo đủ ${REPS} lần. Kéo sang giá trị khác nhé` : st.f === 'T' ? tWarn(st.T) : '');
           if (dup) api.hideNext(); else api.done(`Đo ${REPS} lần ➜`);
         };
-        const fixed = api.panel(`<div>Giữ nguyên (em đã chọn)</div><div style="font-size:14px;font-weight:700;color:#6C88A3">${fixedTxt()}</div>`);
+        const done = st.sets.map(x => F.fmt(x.v)).join(', ');
+        const fixed = api.panel(`<div>Giữ nguyên (em đã chọn)</div><div style="font-size:14px;font-weight:700;color:#6C88A3">${fixedTxt()}</div>` + (done ? `<div style="font-size:14px;font-weight:700;color:#6C88A3">Đã đo: ${done}</div>` : ''));
+        fixed.style.width = 'min(300px, 46vw)'; fixed.style.boxSizing = 'border-box';
         st.ctls = null;
         const ctls = [
-          api.slider({
+          steady(api.slider({
             label: F.name, min: F.min, max: F.max, step: F.step, value: st[st.f], unit: F.unit, onInput(v) {
               st[st.f] = v;
               if (st.f === 'd') api.tween(st.lamp, LX(v), 0, 60, updateLight); else updateLight();
               if (st.f === 'T' && v >= 45 && !st.tWarned) { st.tWarned = true; api.card({ kicker: '⚠️ Cảnh báo khoa học', text: 'Từ 45 °C trở lên, enzyme tham gia quang hợp bị biến tính nên rong không thải O₂ nữa.' }); }
               st.ctls && check();
             }
-          }),
+          }), true),
           { remove() { fixed.remove(); } },
           api.choices({ label: 'Cách đếm', items: [{ t: '🤖 Máy đếm', v: true }, { t: '👆 Tự đếm (thử thách)', v: false }], value: st.auto, onPick(v) { st.auto = v; } }),
           api.choices({ label: 'Tốc độ khi máy đếm', items: [{ t: 'Bình thường', v: 1 }, { t: '⏩ Nhanh gấp 3', v: 3 }], value: st.speed, onPick(v) { st.speed = v; } })

@@ -21,8 +21,12 @@
   // ----- Mô hình: số bọt trong 15 giây -----
   // ánh sáng: tăng theo cường độ sáng rồi chững lại; nhiệt độ: tối ưu khoảng 30 °C, từ 45 °C trở lên enzyme biến tính (fT = 0)
   function fT(T) { if (T <= 0 || T >= 45) return 0; const x = T / 30; let f = x * Math.exp(1 - x); if (T > 35) f *= (45 - T) / 10; return f; }
-  // NaHCO₃ cung cấp CO₂ cho quang hợp
-  function gC(C) { return 0.15 + 0.85 * C / (C + 0.8); }
+  // NaHCO₃ cung cấp CO₂ cho quang hợp. Phương án A (thầy Kiên chọn 13/12/2026): tăng tuyến tính từ nước không có NaHCO₃ tới mức bão hoà.
+  // Mức bão hoà lấy từ số đo trên chính rong đuôi chó (Ceratophyllum demersum): ở pH 8, 30 °C, quang hợp bão hoà khi NaHCO₃ khoảng 35 mM,
+  // tức khoảng 0,3 g/100 ml (Van, Haller & Bowes 1976, Plant Physiology 58: 761–768, doi 10.1104/pp.58.6.761).
+  // Mức 0,15 ở nước không thêm NaHCO₃ giữ theo bản gốc (nước máy có sẵn một ít CO₂ hoà tan); chưa có số đo để hiệu chỉnh.
+  const C_SAT = 0.3;
+  function gC(C) { return 0.15 + 0.85 * Math.min(C, C_SAT) / C_SAT; }
   function rate() { const I = Math.pow(10 / st.d, 2); return 40 * I / (I + 0.35) * fT(st.T) * gC(st.C); }
   // Sai số ngẫu nhiên giữa các lần đo lặp: mỗi lần lệch quanh giá trị của công thức, độ lệch chuẩn bằng 8% giá trị đó
   // (ví dụ quanh 26 bọt thì hay gặp 23–28 bọt). Tốc độ bằng 0 thì luôn 0 bọt.
@@ -40,7 +44,7 @@
   const FACT = {
     d: { name: 'Khoảng cách đèn', low: 'khoảng cách đèn', short: 'Đèn', unit: 'cm', min: 10, max: 100, step: 1, fmt: v => `${v} cm`, fix: v => `đèn cách rong ${v} cm`, axis: 'Khoảng cách từ cành rong tới đèn (cm)', xMax: 100 },
     T: { name: 'Nhiệt độ nước', low: 'nhiệt độ nước', short: 'Nhiệt độ', unit: '°C', min: 0, max: 60, step: 1, fmt: v => `${v} °C`, fix: v => `nước ${v} °C`, axis: 'Nhiệt độ nước (°C)', xMax: 60 },
-    C: { name: 'NaHCO₃ (nguồn CO₂)', low: 'nồng độ NaHCO₃', short: 'NaHCO₃', unit: '%', min: 0, max: 5, step: 0.5, fmt: v => `${v}%`, fix: v => `NaHCO₃ ${v}%`, axis: 'Nồng độ NaHCO₃ (%)', xMax: 5 }
+    C: { name: 'NaHCO₃ (nguồn CO₂)', low: 'nồng độ NaHCO₃', short: 'NaHCO₃', unit: '%', min: 0, max: C_SAT, step: 0.05, fmt: v => `${v}%`, fix: v => `NaHCO₃ ${v}%`, axis: 'Nồng độ NaHCO₃ (%)', xMax: 0.4 }
   };
   const KEYS = ['d', 'T', 'C'];
   const fixedTxt = () => KEYS.filter(k => k !== st.f).map(k => FACT[k].fix(st[k])).join(', ');
@@ -83,7 +87,7 @@
 
   function build(api) {
     const L = api.svg, el = api.el;
-    st = { f: 'd', d: 25, T: 25, C: 2, auto: true, speed: 1, sets: [], cur: null, lampOn: false };
+    st = { f: 'd', d: 25, T: 25, C: C_SAT, auto: true, speed: 1, sets: [], cur: null, lampOn: false };
     const textL = (p, x, y, s, size, col, w) => { const t = api.text(p, x, y, s, size, col, w); t.setAttribute('text-anchor', 'start'); return t; };
     const defs = el('defs', {}, L);
     const lg = el('linearGradient', { id: 'lightGrad', x1: '1', y1: '0', x2: '0', y2: '0' }, defs);

@@ -244,8 +244,9 @@
       label: 'Kết quả', text: 'Biểu đồ số bọt khí ở các lần đo',
       get hint() { return st.rows.some(r => !r.auto) ? 'Cột xanh dương là số đếm được, cột xanh lá là số bọt thực tế' : 'Mỗi cột là một lần đo. So các cột chỉ khác nhau một yếu tố'; },
       enter(api) {
+        if (st.tableCard) st.tableCard.style.display = 'none'; // biểu đồ đã có đủ số liệu; ẩn bảng để không che chú thích biểu đồ
         api.showChart(result());
-        api.done('Trả lời câu hỏi ➜');
+        api.done('Trả lời câu hỏi ➜', true); // chờ em xem biểu đồ, tải tệp xong rồi tự bấm
       },
       onNext(api) { afterChart(api); }
     }

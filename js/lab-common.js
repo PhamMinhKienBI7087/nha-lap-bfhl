@@ -275,11 +275,12 @@ NL.lab = (function () {
     get side() { return $('labSide'); },
     // Xong thao tác: tự sang bước sau, không bắt bấm xác nhận.
     // Chỉ giữ nút khi bên phải đang có thanh trượt / lựa chọn để em còn chỉnh tiếp.
-    done(label) {
+    // manual = true: luôn chờ em bấm nút (ví dụ đang xem biểu đồ), không tự chuyển bước.
+    done(label, manual) {
       const b = $('btnNext');
       b.textContent = label || 'Bước tiếp theo ➜';
       clearTimeout(autoT);
-      if ($('labSide').querySelector('input, select, .seg button, .choice')) { b.classList.remove('hidden'); return; }
+      if (manual || $('labSide').querySelector('input, select, .seg button, .choice')) { b.classList.remove('hidden'); return; }
       const at = stepIdx, who = cur;
       $('labHint').textContent = '✅ Xong! Sang bước tiếp…'; $('labHint').classList.remove('hidden');
       autoT = setTimeout(() => { if (cur === who && stepIdx === at && !NL.learn.busy) b.click(); else if (cur === who && stepIdx === at) b.classList.remove('hidden'); }, 1100);

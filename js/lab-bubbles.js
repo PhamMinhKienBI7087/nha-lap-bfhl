@@ -32,7 +32,7 @@
     for (let k = 0; k < 9; k++) {
       const y = -8 - k * 11, n = k < 3 ? 10 : 8, len = k < 3 ? 14 + k * 3 : 22 + (k % 2) * 3, cx = sx(y);
       for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + k * 0.4, dx = Math.cos(a), dy = Math.sin(a) * 0.45 - 0.55; // lá hơi hướng lên theo thân (ngọn xuống dưới)
+        const a = (i / n) * Math.PI * 2 + k * 0.4, dx = Math.cos(a), dy = Math.sin(a) * 0.45 + 0.55; // lá xuôi về phía ngọn; cành đặt ngược nên ngọn ở dưới, lá chĩa xuống
         const x1 = cx + dx * len, y1 = y + dy * len, mx = cx + dx * len * 0.55, my = y + dy * len * 0.55;
         const col = i % 3 === 0 ? '#2E9E5B' : i % 3 === 1 ? '#49B873' : '#7FD39A';
         el('path', { d: `M${cx} ${y} Q${mx + dy * 3} ${my - dx * 3} ${x1} ${y1}`, stroke: col, 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, g);

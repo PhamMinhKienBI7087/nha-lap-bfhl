@@ -1,0 +1,17 @@
+// Câu hỏi ôn tập của học liệu H4. Tách từ quiz-hoa.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi phòng Hóa H1–H10, lấy từ bản đặc tả "Môn Hoá" Linh gửi ngày 30/10/2026.
+// Phần giải thích (e) Soobin viết thêm và kiểm lại số liệu. Câu 7 phòng H8 đổi benzene thành nến theo bản đề xuất đã duyệt.
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["H4"] = [
+  {"q":"Mở rộng (điều chế O₂ từ KClO₃): Phương trình nhiệt phân KClO₃ có xúc tác MnO₂ là gì?","o":["KClO₃ → KClO + O₂","2KClO₃ → 2KCl + 3O₂","KClO₃ → KCl + O₃","2KClO₃ → K₂O + Cl₂ + O₂"],"a":1,"e":"2KClO₃ → 2KCl + 3O₂ (xúc tác MnO₂, đun nóng). Phòng H₄ dùng KMnO₄ cho an toàn hơn, cũng tạo ra O₂."},
+  {"q":"Mở rộng (điều chế O₂ từ KClO₃): Vai trò của MnO₂ trong phản ứng nhiệt phân KClO₃ là gì?","o":["Chất oxi hóa tạo ra khí","Chất làm tăng khối lượng KClO₃","Chất xúc tác làm giảm nhiệt độ phân hủy","Chất tham gia phản ứng và bị tiêu hao hoàn toàn"],"a":2,"e":"MnO₂ làm phản ứng xảy ra nhanh ở nhiệt độ thấp hơn và không bị tiêu hao sau phản ứng."},
+  {"q":"Vì sao có thể thu khí O₂ bằng phương pháp đẩy nước?","o":["O₂ tan rất tốt trong nước","O₂ phản ứng với nước tạo khí khác","O₂ nhẹ hơn không khí","O₂ ít tan trong nước"],"a":3,"e":"O₂ ít tan trong nước nên đẩy được nước ra khỏi bình mà không bị hao hụt nhiều."},
+  {"q":"Trong thí nghiệm điều chế O₂, vì sao phải tháo ống dẫn khí khỏi chậu nước trước khi tắt đèn cồn?","o":["Để nước không bị hút ngược vào ống nghiệm nóng","Để tiết kiệm nhiên liệu đèn cồn cho lần thí nghiệm sau","Để khí O₂ tiếp tục sinh ra thêm một lúc sau khi tắt đèn","Để nước trong chậu không bị đun sôi bởi ống nghiệm nóng"],"a":0,"e":"Tắt đèn trước thì khí trong ống nguội và co lại, nước bị hút ngược vào làm nứt ống nghiệm nóng."},
+  {"q":"Que đóm còn tàn đỏ đưa vào bình chứa O₂ tinh khiết có hiện tượng gì?","o":["Đổi màu xanh","Bùng cháy sáng","Tắt ngay","Không thay đổi"],"a":1,"e":"O₂ duy trì sự cháy nên que đóm còn tàn đỏ bùng cháy trở lại."},
+  {"q":"Mở rộng (điều chế O₂ từ KClO₃): Với 0,0245 mol KClO₃ phân hủy hoàn toàn ở 25 °C và 1 bar, thể tích O₂ thu được gần nhất là bao nhiêu?","o":["1820 mL","91 mL","910 mL","549 mL"],"a":2,"e":"n(O₂) = 0,0245 × 3 ÷ 2 = 0,03675 mol, V = 0,03675 × 24,79 L ≈ 0,91 L = 910 mL."},
+  {"q":"Mở rộng (điều chế O₂ từ KClO₃): Vì sao nên bỏ qua các bọt khí đầu tiên khi bắt đầu thu khí O₂?","o":["Vì đó là khí chlorine thoát ra trước","Vì đó là khí hydrogen","Vì đó là hơi nước","Vì đó là không khí có sẵn trong ống nghiệm"],"a":3,"e":"Những bọt đầu là không khí có sẵn trong ống, thu vào sẽ làm O₂ không tinh khiết."},
+  {"q":"Khí CO₂ được thu bằng cách nào là phù hợp nhất?","o":["Đẩy không khí, đặt bình ở tư thế ngửa","Đẩy nước","Đẩy không khí, đặt bình ở tư thế úp ngược","Đun nóng bình thu"],"a":0,"e":"CO₂ nặng hơn không khí (44 so với 29) nên đặt ngửa bình để khí chìm xuống đáy."},
+  {"q":"Dẫn khí CO₂ vào nước vôi trong, hiện tượng đầu tiên là gì?","o":["Không có hiện tượng","Nước vôi trong bị vẩn đục","Nước vôi trong chuyển màu hồng","Có khí thoát ra"],"a":1,"e":"CO₂ + Ca(OH)₂ → CaCO₃↓ + H₂O, CaCO₃ không tan làm nước vôi vẩn đục."},
+  {"q":"Khi tiếp tục dẫn dư CO₂ vào nước vôi trong đã vẩn đục, vì sao dung dịch trở lại trong?","o":["CaCO₃ bị nhiệt phân thành CaO và CO₂ ngay ở nhiệt độ thường","CaCO₃ bị CO₂ dư oxi hóa thành muối tan không màu","CaCO₃ tan do tạo Ca(HCO₃)₂ tan","CaCO₃ bay hơi cùng với dòng khí CO₂ dư thoát ra khỏi dung dịch"],"a":2,"e":"CaCO₃ + CO₂ + H₂O → Ca(HCO₃)₂, chất này tan nên dung dịch trong trở lại."}
+];

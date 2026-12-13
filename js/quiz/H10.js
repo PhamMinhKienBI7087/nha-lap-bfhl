@@ -1,0 +1,17 @@
+// Câu hỏi ôn tập của học liệu H10. Tách từ quiz-hoa.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi phòng Hóa H1–H10, lấy từ bản đặc tả "Môn Hoá" Linh gửi ngày 30/10/2026.
+// Phần giải thích (e) Soobin viết thêm và kiểm lại số liệu. Câu 7 phòng H8 đổi benzene thành nến theo bản đề xuất đã duyệt.
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["H10"] = [
+  {"q":"Hiện tượng nào quan sát được khi ngâm đinh sắt sạch vào dung dịch CuSO₄?","o":["Có khí thoát ra, dung dịch không đổi màu, đinh nhẹ đi","Có lớp đỏ bám ngoài đinh, dung dịch nhạt màu dần","Đinh tan hết ngay, dung dịch chuyển sang nâu đỏ","Xuất hiện kết tủa trắng lắng xuống đáy, dung dịch vẫn xanh"],"a":1,"e":"Fe đẩy Cu ra khỏi muối: đồng đỏ bám lên đinh, Cu²⁺ màu xanh ít dần."},
+  {"q":"Vì sao màu xanh lam của dung dịch CuSO₄ nhạt dần khi ngâm đinh sắt?","o":["Vì CuSO₄ bay hơi dần ra khỏi dung dịch trong lúc ngâm","Vì dung dịch bị pha loãng bởi nước tạo ra từ phản ứng","Vì Cu²⁺ bị khử thành Cu bám vào đinh","Vì Fe làm mất màu CuSO₄ bằng cách hấp thụ ánh sáng xanh"],"a":2,"e":"Cu²⁺ nhận electron từ Fe thành Cu kim loại, nồng độ Cu²⁺ giảm nên màu xanh nhạt đi."},
+  {"q":"Phương trình ion rút gọn nào sau đây biểu diễn đúng phản ứng giữa sắt và dung dịch CuSO₄?","o":["Fe + Cu²⁺ → Fe²⁺ + Cu","2Fe + 3Cu²⁺ → 2Fe³⁺ + 3Cu","Fe + Cu²⁺ → Fe³⁺ + Cu","Cu + Fe²⁺ → Cu²⁺ + Fe"],"a":0,"e":"Fe + Cu²⁺ → Fe²⁺ + Cu, sắt chỉ lên Fe²⁺ khi phản ứng với muối đồng."},
+  {"q":"Trong phản ứng giữa Fe và dung dịch CuSO₄, chất nào đóng vai trò chất oxi hóa?","o":["Fe","Fe²⁺","SO₄²⁻","Cu²⁺"],"a":3,"e":"Cu²⁺ nhận electron (bị khử) nên là chất oxi hóa, Fe là chất khử."},
+  {"q":"Kết luận nào sau đây được rút ra từ thí nghiệm ngâm đinh sắt vào dung dịch CuSO₄?","o":["Cu có tính khử mạnh hơn Fe","Fe có tính khử mạnh hơn Cu","Fe và Cu có tính khử như nhau","Cu²⁺ không có tính oxi hóa"],"a":1,"e":"Fe khử được Cu²⁺ thành Cu nên tính khử của Fe mạnh hơn Cu."},
+  {"q":"Khi CuSO₄ đã phản ứng hết với đinh sắt dư, dung dịch có màu gì?","o":["Lục nhạt do còn Fe²⁺","Xanh lam đậm","Vàng nâu","Không màu hoàn toàn"],"a":0,"e":"Cu²⁺ hết, trong dung dịch còn Fe²⁺ có màu lục nhạt."},
+  {"q":"Ngâm đinh sắt vào dung dịch CuSO₄, sau khi 0,50 mmol Cu²⁺ phản ứng thì khối lượng đinh thay đổi như thế nào?","o":["Giảm 4,0 mg","Tăng 32,0 mg","Tăng 4,0 mg","Không đổi"],"a":2,"e":"Mỗi mol phản ứng, đinh nặng thêm 64 − 56 = 8 g. 0,5 mmol thì tăng 4,0 mg."},
+  {"q":"Vì sao đinh sắt còn gỉ phản ứng với dung dịch CuSO₄ chậm hơn đinh đã chà sạch?","o":["Vì lớp gỉ là chất xúc tác làm phản ứng đi theo hướng khác","Vì lớp gỉ làm tăng nồng độ CuSO₄ ở sát bề mặt đinh","Vì lớp gỉ làm tăng khối lượng đinh nên khó phản ứng","Vì lớp gỉ cản trở Fe tiếp xúc với Cu²⁺"],"a":3,"e":"Lớp gỉ và dầu bọc ngoài làm Cu²⁺ không chạm được vào sắt, nên phải đánh nhám trước."},
+  {"q":"Thay đinh sắt bằng thanh kẽm thì khối lượng thanh thay đổi như thế nào khi phản ứng với dung dịch CuSO₄?","o":["Tăng vì Cu bám vào","Giảm nhẹ vì M(Zn) = 65 lớn hơn M(Cu) = 64","Không đổi","Tăng mạnh"],"a":1,"e":"Mỗi 65 g Zn tan ra chỉ có 64 g Cu bám vào nên thanh nhẹ đi một chút."},
+  {"q":"Nhúng lá đồng vào dung dịch FeSO₄ thì hiện tượng nào xảy ra?","o":["Không phản ứng vì Cu khử yếu hơn Fe","Lá đồng tan dần, dung dịch chuyển sang màu xanh lam","Có lớp sắt màu xám bám ngoài lá đồng, dung dịch nhạt màu","Có khí không màu thoát ra trên bề mặt lá đồng"],"a":0,"e":"Cu đứng sau Fe trong dãy hoạt động nên không đẩy được Fe ra khỏi muối."}
+];

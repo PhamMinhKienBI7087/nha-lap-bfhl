@@ -1,0 +1,17 @@
+// Câu hỏi ôn tập của học liệu L1. Tách từ quiz-li.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi phòng Lí L1–L10 (tầng 2). Soobin soạn lại ngày 01/11/2026 theo đúng thao tác trong từng phòng,
+// giữ các ý hay của file "Môn Lí" Linh gửi, bỏ các câu nói về giao diện 3D không có trong game, đã sửa các lỗi ghi trong bản đề xuất.
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["L1"] = [
+  {"q":"Muốn đo cường độ dòng điện chạy qua lõi điện trở, ampe kế phải mắc thế nào?","o":["Song song với lõi","Nối tiếp với lõi","Mắc thẳng vào hai cực nguồn","Mắc thế nào cũng được"],"a":1,"e":"Ampe kế có điện trở rất nhỏ, phải mắc nối tiếp để cả dòng điện đi qua nó. Mắc song song thì dòng điện đi tắt qua ampe kế, gây đoản mạch như em đã thấy trong phòng."},
+  {"q":"Vôn kế dùng để đo hiệu điện thế giữa hai đầu lõi điện trở phải mắc thế nào?","o":["Song song với lõi","Nối tiếp với lõi","Nối tiếp với ampe kế","Thay cho cầu chì"],"a":0,"e":"Vôn kế có điện trở rất lớn, mắc song song với đoạn mạch cần đo để gần như không làm thay đổi dòng điện trong mạch."},
+  {"q":"Định luật Ohm đối với đoạn mạch chỉ có điện trở R được viết là?","o":["I = U·R","I = R/U","I = U/R","I = U²/R"],"a":2,"e":"Cường độ dòng điện tỉ lệ thuận với hiệu điện thế hai đầu đoạn mạch và tỉ lệ nghịch với điện trở: I = U/R."},
+  {"q":"Giữ lõi R = 10 Ω, tăng U từ 2 V lên 10 V. Cường độ dòng điện thay đổi thế nào?","o":["Không đổi","Tăng từ 0,2 A lên 1 A","Giảm từ 1 A xuống 0,2 A","Tăng từ 2 A lên 10 A"],"a":1,"e":"I = U/R: với U = 2 V thì I = 0,2 A, với U = 10 V thì I = 1 A. U tăng 5 lần thì I cũng tăng 5 lần."},
+  {"q":"Đồ thị I theo U của một điện trở không đổi có dạng gì?","o":["Đường cong parabol","Đường thẳng song song trục U","Đường thẳng đi qua gốc tọa độ","Đường hyperbol"],"a":2,"e":"I = U/R với R không đổi là hàm bậc nhất dạng y = ax, đồ thị là đường thẳng đi qua gốc O, hệ số góc bằng 1/R."},
+  {"q":"Cánh tay robot cần dòng 1,5 A, lõi điện trở là 10 Ω. Phải chỉnh nguồn tới bao nhiêu vôn?","o":["1,5 V","6,7 V","11,5 V","15 V"],"a":3,"e":"U = I·R = 1,5 × 10 = 15 V."},
+  {"q":"Vẽ đồ thị I(U) của hai lõi trên cùng hệ trục. Đường nào dốc hơn thì lõi đó có điện trở thế nào?","o":["Nhỏ hơn","Lớn hơn","Bằng nhau","Không so sánh được"],"a":0,"e":"Hệ số góc của đường I(U) là 1/R. Cùng một U, lõi có R nhỏ cho I lớn hơn nên đường dốc hơn."},
+  {"q":"Mạch có lõi 5 Ω và cầu chì chịu tối đa 3 A. Tăng U tới khoảng bao nhiêu thì cầu chì đứt?","o":["3 V","8 V","15 V","24 V"],"a":2,"e":"Cầu chì đứt khi I vượt 3 A, tức U vượt I·R = 3 × 5 = 15 V."},
+  {"q":"Một bạn nói: \"R = U/I nên tăng U gấp đôi thì R cũng tăng gấp đôi\". Bạn sai ở đâu?","o":["Bạn nói đúng, vì R luôn tỉ lệ thuận với U theo công thức R = U/I","R đặc trưng cho lõi, không phụ thuộc U; tăng U thì I tăng theo","Tăng U thì R giảm một nửa vì dòng điện lớn làm dây dẫn tốt hơn","R chỉ thay đổi khi đổi chiều dòng điện chạy qua lõi điện trở"],"a":1,"e":"R phụ thuộc vật liệu, chiều dài, tiết diện và nhiệt độ của lõi. Công thức R = U/I chỉ là cách tính R từ số đo, không phải R phụ thuộc vào U."},
+  {"q":"Vì sao nên ngắt khóa K sau mỗi lần đọc số, không để dòng điện chạy liên tục quá lâu?","o":["Để tiết kiệm điện","Dòng điện làm lõi nóng lên, điện trở thay đổi làm sai kết quả","Để electron trong dây khỏi bị hết","Để kim đồng hồ khỏi mỏi"],"a":1,"e":"Dòng điện tỏa nhiệt Q = I²Rt làm lõi nóng lên, điện trở kim loại tăng theo nhiệt độ. Khi R không còn không đổi, các điểm đo sẽ lệch khỏi đường thẳng."}
+];

@@ -1,0 +1,17 @@
+// Câu hỏi ôn tập của học liệu LM8. Tách từ quiz-li-mh.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi mô hình 3D Lí LM1–LM10. Soobin soạn theo đúng những gì học sinh làm được trong từng mô hình
+// (câu hỏi trong đặc tả "Môn Lí" gắn với giao diện khác nên chỉ giữ lại ý kiến thức). Đã soát số liệu.
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["LM8"] = [
+  {"q":"Trong sóng điện từ, vectơ điện trường E và vectơ cảm ứng từ B","o":["Song song với nhau và cùng song song với phương truyền sóng","Vuông góc với nhau và cùng vuông góc với phương truyền","Cùng hướng theo phương truyền sóng nhưng lệch pha nhau một phần tư","Ngược chiều nhau trên cùng một đường thẳng vuông góc với phương truyền"],"a":1,"e":"Sóng điện từ là sóng ngang: E ⊥ B ⊥ phương truyền, và E, B dao động cùng pha."},
+  {"q":"Sóng điện từ có truyền được trong chân không không?","o":["Không, cần không khí","Chỉ truyền được trong chân không","Chỉ truyền trong kim loại","Có, với tốc độ c = 3·10⁸ m/s"],"a":3,"e":"Khác sóng âm, sóng điện từ không cần môi trường. Ánh sáng Mặt Trời tới Trái Đất qua khoảng chân không."},
+  {"q":"Sóng FM 100 MHz có bước sóng khoảng","o":["3 m","30 m","0,3 m","300 m"],"a":0,"e":"λ = c/f = 3·10⁸/10⁸ = 3 m."},
+  {"q":"Sắp xếp theo thứ tự bước sóng giảm dần:","o":["Tia X, tử ngoại, ánh sáng nhìn thấy, sóng vô tuyến","Ánh sáng nhìn thấy, sóng vô tuyến, tia X, tử ngoại","Sóng vô tuyến, hồng ngoại, ánh sáng nhìn thấy, tia X","Hồng ngoại, sóng vô tuyến, tia X, tử ngoại"],"a":2,"e":"Bước sóng giảm dần (tần số tăng dần): vô tuyến, vi sóng, hồng ngoại, nhìn thấy, tử ngoại, X, gamma."},
+  {"q":"Điều khiển từ xa của tivi dùng loại bức xạ nào?","o":["Tia tử ngoại","Tia X","Tia gamma","Tia hồng ngoại"],"a":3,"e":"Đèn LED ở đầu điều khiển phát tia hồng ngoại, mắt không thấy nhưng camera điện thoại thường thấy được."},
+  {"q":"Bức xạ nào có khả năng ion hóa, phá hủy tế bào nên phải hạn chế tiếp xúc?","o":["Sóng vô tuyến","Tia X và tia gamma","Ánh sáng nhìn thấy","Vi sóng của wifi"],"a":1,"e":"Photon tia X, gamma có năng lượng rất lớn, đủ bứt electron khỏi nguyên tử (ion hóa), gây hại DNA."},
+  {"q":"Khi sóng điện từ đi từ chân không vào nước, đại lượng nào không đổi?","o":["Tần số","Bước sóng","Tốc độ","Cả ba đều thay đổi"],"a":0,"e":"Tần số do nguồn quyết định. Vào nước tốc độ giảm (v = c/n) nên bước sóng ngắn lại (λ = v/f)."},
+  {"q":"Ăng-ten phát đặt thẳng đứng. Muốn thu tín hiệu tốt nhất, ăng-ten thu nên đặt","o":["Nằm ngang, vuông góc với ăng-ten phát để đón sóng từ hai phía","Nghiêng 45° so với ăng-ten phát để thu được cả hai thành phần","Thẳng đứng, song song với ăng-ten phát","Hướng nào cũng như nhau vì sóng điện từ lan ra mọi hướng"],"a":2,"e":"Điện trường của sóng dao động cùng phương ăng-ten phát. Ăng-ten thu song song phương đó thì electron trong thanh dao động mạnh nhất."},
+  {"q":"Khoảng cách từ ăng-ten phát tăng gấp đôi thì cường độ sóng thu được (không bị cản) giảm còn","o":["1/2","Không đổi","1/8","1/4"],"a":3,"e":"Năng lượng trải ra trên mặt cầu có diện tích tỉ lệ r², nên cường độ tỉ lệ 1/r²."},
+  {"q":"Lò vi sóng làm nóng thức ăn bằng loại sóng điện từ nào?","o":["Tia X có năng lượng cao xuyên qua thức ăn","Vi sóng, khoảng 2,45 GHz","Tia tử ngoại làm nóng bề mặt thức ăn","Sóng âm tần số cao làm rung các phân tử"],"a":1,"e":"Vi sóng làm các phân tử nước phân cực quay qua lại liên tục theo điện trường, va chạm nhau và sinh nhiệt."}
+];

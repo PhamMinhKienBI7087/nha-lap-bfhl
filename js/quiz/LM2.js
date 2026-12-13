@@ -1,0 +1,17 @@
+// Câu hỏi ôn tập của học liệu LM2. Tách từ quiz-li-mh.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi mô hình 3D Lí LM1–LM10. Soobin soạn theo đúng những gì học sinh làm được trong từng mô hình
+// (câu hỏi trong đặc tả "Môn Lí" gắn với giao diện khác nên chỉ giữ lại ý kiến thức). Đã soát số liệu.
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["LM2"] = [
+  {"q":"Nguyên tử carbon (Z = 6) trung hòa về điện có bao nhiêu electron?","o":["12","6","8","3"],"a":1,"e":"Nguyên tử trung hòa có số electron bằng số proton, bằng Z = 6."},
+  {"q":"Theo Rutherford, phần lớn khối lượng nguyên tử tập trung ở đâu?","o":["Ở hạt nhân rất nhỏ ở tâm","Ở các electron","Phân bố đều khắp nguyên tử","Ở lớp vỏ ngoài cùng"],"a":0,"e":"Thí nghiệm bắn hạt α qua lá vàng cho thấy hạt nhân rất nhỏ nhưng chứa gần như toàn bộ khối lượng và điện tích dương."},
+  {"q":"Mẫu nguyên tử Rutherford gặp khó khăn gì mà Bohr đã giải quyết?","o":["Không giải thích được vì sao hạt nhân mang điện dương mà không bị các electron hút vào","Không giải thích được vì sao trong hạt nhân lại có neutron không mang điện","Theo điện từ học cổ điển, electron quay tròn phải bức xạ năng lượng, rơi vào hạt nhân","Không tính được khối lượng nguyên tử vì chưa biết khối lượng của proton"],"a":2,"e":"Bohr đưa ra tiên đề: electron chỉ ở trên các quỹ đạo dừng có năng lượng xác định, khi ở đó nó không bức xạ."},
+  {"q":"Nguyên tử đồng ⁶³Cu có 29 proton. Số neutron là","o":["29","63","92","34"],"a":3,"e":"N = A − Z = 63 − 29 = 34."},
+  {"q":"Sắt (Z = 26) có cấu hình lớp electron theo mô hình Bohr là 2, 8, 14, 2. Lớp ngoài cùng có bao nhiêu electron?","o":["2","8","14","26"],"a":0,"e":"Lớp ngoài cùng (lớp N) của sắt có 2 electron. Lớp thứ ba chưa đầy (14 trên tối đa 18)."},
+  {"q":"Khi electron của nguyên tử hydrogen chuyển từ mức n = 3 xuống mức n = 2, nó","o":["Hấp thụ một photon","Phát ra một photon có năng lượng bằng E₃ − E₂","Phát ra một electron khác","Không phát ra gì"],"a":1,"e":"Chuyển từ mức cao xuống mức thấp thì phát photon, năng lượng photon đúng bằng hiệu hai mức năng lượng. Vạch 3 → 2 là vạch đỏ Hα, λ ≈ 656 nm."},
+  {"q":"Vì sao quang phổ phát xạ của hydrogen là các vạch riêng lẻ chứ không phải dải màu liên tục?","o":["Vì hydrogen chỉ có một electron nên chỉ phát được một màu duy nhất mỗi lần","Vì mắt người không nhìn thấy hết các màu nên dải liên tục trông như các vạch","Vì các mức năng lượng rời rạc, năng lượng photon chỉ nhận một số giá trị","Vì ánh sáng bị lăng kính tách thành các vạch khi đi qua máy quang phổ"],"a":2,"e":"Mỗi vạch ứng với một cặp mức năng lượng. Mức rời rạc nên vạch rời rạc."},
+  {"q":"Các vạch Balmer nhìn thấy được của hydrogen ứng với electron chuyển về mức nào?","o":["n = 1","n = 3","n = 4","n = 2"],"a":3,"e":"Dãy Balmer: chuyển từ n = 3, 4, 5, 6... về n = 2. Dãy về n = 1 (Lyman) nằm trong vùng tử ngoại."},
+  {"q":"Năng lượng mức n của nguyên tử hydrogen là Eₙ = −13,6/n² eV. Photon phát ra khi electron chuyển từ n = 2 về n = 1 có năng lượng","o":["10,2 eV","3,4 eV","13,6 eV","1,9 eV"],"a":0,"e":"ε = E₂ − E₁ = −3,4 − (−13,6) = 10,2 eV, thuộc vùng tử ngoại."},
+  {"q":"Công thức năng lượng Eₙ = −13,6/n² eV áp dụng đúng cho nguyên tử nào?","o":["Mọi nguyên tử","Chỉ hydrogen (và ion chỉ còn 1 electron)","Chỉ các khí hiếm","Chỉ kim loại"],"a":1,"e":"Mẫu Bohr tính chính xác cho nguyên tử chỉ có một electron. Nguyên tử nhiều electron cần cơ học lượng tử để tính."}
+];

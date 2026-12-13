@@ -1,0 +1,18 @@
+// Câu hỏi ôn tập của học liệu M1. Tách từ quiz-data.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi thí nghiệm, lấy nguyên văn từ bản đặc tả "Môn Sinh" Linh gửi ngày 29/10/2026.
+// a: vị trí đáp án đúng (0 = A). Mỗi lần chơi game rút ngẫu nhiên vài câu và đảo thứ tự đáp án.
+// 10 câu hỏi cho mỗi mô hình 3D (M1–M10), lấy nguyên văn từ bản đặc tả "Môn Sinh".
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["M1"] = [
+  {"q":"Cấu trúc sinh học nào dưới đây có ở tế bào thịt lá nhưng không tồn tại ở tế bào động vật?","o":["Thành cellulose và lục lạp","Ti thể và lưới nội chất trơn","Màng sinh chất và ribosome","Bộ máy Golgi và nhân"],"a":0,"e":"Thành cellulose và lục lạp chỉ có ở tế bào thực vật; ti thể, ribosome, Golgi, nhân thì cả hai đều có."},
+  {"q":"Bào quan nào đóng vai trò là trung tâm cung cấp năng lượng cho tế bào nhân thực thông qua quá trình hô hấp tế bào để tổng hợp ATP?","o":["Lục lạp","Ti thể","Ribosome","Lysosome"],"a":1,"e":"Ti thể là nơi hô hấp tế bào, tạo phần lớn ATP."},
+  {"q":"Trong tế bào nhân thực, cấu trúc nào chứa hầu hết vật chất di truyền dưới dạng phân tử DNA và điều khiển mọi hoạt động sống của tế bào?","o":["Bộ máy Golgi","Nhân tế bào","Lưới nội chất hạt","Peroxisome"],"a":1,"e":"Nhân chứa gần hết DNA của tế bào nên điều khiển mọi hoạt động sống."},
+  {"q":"Bào quan nào trực tiếp thực hiện quá trình dịch mã để tổng hợp chuỗi polypeptide từ thông tin trên phân tử RNA?","o":["Ribosome","Không bào","Trung thể","Tế bào chất"],"a":0,"e":"Ribosome đọc mRNA và nối amino acid thành chuỗi polypeptide."},
+  {"q":"Chức năng chính của bộ máy Golgi bên trong tế bào nhân thực là gì?","o":["Hấp thụ ánh sáng mặt trời để tổng hợp glucose","Chỉnh sửa, đóng gói, gửi protein đi","Chứa nước và chất thải, giữ tế bào căng","Phân hủy bào quan già và bị tổn thương"],"a":1,"e":"Golgi nhận protein từ lưới nội chất, chỉnh sửa, đóng gói vào túi rồi chuyển đi."},
+  {"q":"Bào quan chứa các enzyme thủy phân acid giúp tiêu hóa nội bào và phân hủy các bào quan bị tổn thương ở tế bào động vật là bào quan nào?","o":["Ti thể","Lưới nội chất trơn","Lysosome","Lục lạp"],"a":2,"e":"Lysosome chứa enzyme thủy phân, tiêu hóa chất lạ và bào quan già hỏng."},
+  {"q":"Không bào trung tâm ở tế bào thực vật trưởng thành đảm nhận vai trò sinh học chính nào sau đây?","o":["Tổng hợp lipid và khử chất độc cho tế bào","Giữ tế bào căng nước và dự trữ chất","Tạo thoi phân bào khi tế bào phân chia","Chứa DNA và tự nhân đôi khi tế bào lớn"],"a":1,"e":"Không bào trung tâm chứa nhiều nước, giữ tế bào căng và dự trữ chất, sắc tố."},
+  {"q":"Sự khác biệt căn bản về đặc điểm cấu trúc và chức năng giữa lưới nội chất hạt và lưới nội chất trơn là gì?","o":["Lưới hạt có ribosome tạo protein; lưới trơn tạo lipid","Lưới hạt nằm ngoài màng tế bào; lưới trơn nằm bên trong nhân","Lưới hạt tổng hợp DNA; lưới trơn tổng hợp RNA cho tế bào","Lưới hạt chỉ có ở thực vật; lưới trơn chỉ có ở động vật"],"a":0,"e":"Lưới nội chất hạt có ribosome bám nên tổng hợp protein; lưới trơn không có ribosome, tổng hợp lipid và khử độc."},
+  {"q":"Cấu trúc trung thể có vai trò quan trọng trong việc hình thành thoi phân bào để phân chia nhiễm sắc thể xuất hiện ở loại tế bào nào?","o":["Tế bào thực vật bậc cao","Tế bào động vật","Tế bào vi khuẩn nhân sơ","Tế bào nấm men"],"a":1,"e":"Tế bào động vật có trung thể; thực vật bậc cao vẫn tạo được thoi phân bào mà không cần trung thể."},
+  {"q":"Sắc tố diệp lục tham gia trực tiếp vào quá trình hấp thụ năng lượng ánh sáng trong quang hợp nằm tại vị trí cấu trúc nào bên trong lục lạp?","o":["Màng thylakoid","Chất nền stroma","Màng ngoài lục lạp","Màng trong lục lạp"],"a":0,"e":"Diệp lục nằm trên màng thylakoid, nơi diễn ra pha sáng."}
+];

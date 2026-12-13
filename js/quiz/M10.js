@@ -1,0 +1,18 @@
+// Câu hỏi ôn tập của học liệu M10. Tách từ quiz-data.js ngày 13/12/2026 để mỗi người sửa một file riêng.
+// 10 câu hỏi cho mỗi thí nghiệm, lấy nguyên văn từ bản đặc tả "Môn Sinh" Linh gửi ngày 29/10/2026.
+// a: vị trí đáp án đúng (0 = A). Mỗi lần chơi game rút ngẫu nhiên vài câu và đảo thứ tự đáp án.
+// 10 câu hỏi cho mỗi mô hình 3D (M1–M10), lấy nguyên văn từ bản đặc tả "Môn Sinh".
+window.NL = window.NL || {};
+NL.QUIZ = NL.QUIZ || {};
+NL.QUIZ["M10"] = [
+  {"q":"Dạng đột biến cấu trúc nhiễm sắc thể nào sau đây làm giảm số lượng gene trên một nhiễm sắc thể?","o":["Lặp đoạn","Mất đoạn","Đảo đoạn","Chuyển đoạn tương hỗ"],"a":1,"e":"Mất đoạn làm NST mất một số gene."},
+  {"q":"Dạng đột biến cấu trúc nhiễm sắc thể nào làm thay đổi trật tự sắp xếp các gene nhưng không làm thay đổi chiều dài và số lượng gene trên nhiễm sắc thể đó?","o":["Mất đoạn","Lặp đoạn","Đảo đoạn","Chuyển đoạn không tương hỗ"],"a":2,"e":"Đảo đoạn quay ngược một đoạn 180°, đổi trật tự gene nhưng không đổi số gene."},
+  {"q":"Khi quan sát mô phỏng dạng đột biến Lặp đoạn, hậu quả nổi bật nhất đối với nhiễm sắc thể là gì?","o":["NST ngắn lại vì mất một đoạn","NST dài ra, gene có thêm bản sao","NST cuộn thành hình vòng tròn","NST mất hẳn tâm động"],"a":1,"e":"Lặp đoạn làm một đoạn có thêm bản sao, NST dài ra."},
+  {"q":"Hiện tượng một đoạn nhiễm sắc thể đứt ra từ NST số 1 và gắn vào NST số 2 (không tương đồng) được gọi là dạng đột biến nào?","o":["Chuyển đoạn","Trao đổi chéo giữa hai NST tương đồng","Đảo đoạn có chứa tâm động","Lặp đoạn trên cùng một NST"],"a":0,"e":"Đoạn NST chuyển sang NST không tương đồng gọi là chuyển đoạn."},
+  {"q":"Ở người, mất một đoạn nhỏ ở nhánh ngắn của nhiễm sắc thể số 5 gây ra hội chứng nào sau đây?","o":["Hội chứng Down","Hội chứng Turner","Hội chứng mèo kêu","Hội chứng siêu nữ"],"a":2,"e":"Mất đoạn nhánh ngắn NST số 5 gây hội chứng tiếng mèo kêu."},
+  {"q":"Trong sản xuất bia, người ta ứng dụng dạng đột biến cấu trúc nhiễm sắc thể nào để làm tăng hoạt tính enzyme amylase ở đại mạch?","o":["Đột biến Mất đoạn","Đột biến Lặp đoạn","Đột biến Đảo đoạn","Đột biến Dị đa bội"],"a":1,"e":"Lặp đoạn chứa gene amylase làm tăng lượng enzyme ở đại mạch."},
+  {"q":"Loại đột biến cấu trúc nhiễm sắc thể nào thường dẫn đến hậu quả nghiêm trọng nhất, làm mất cân bằng hệ gene và dễ gây chết hoặc làm mất khả năng sinh sản của sinh vật?","o":["Đảo đoạn nhỏ","Mất đoạn lớn","Lặp đoạn nhỏ","Đột biến đồng nghĩa"],"a":1,"e":"Mất đoạn lớn làm mất nhiều gene, mất cân bằng hệ gene nên thường gây chết hoặc giảm sức sống."},
+  {"q":"Đặc điểm nào sau đây là ĐÚNG khi nói về đột biến Đảo đoạn chứa tâm động?","o":["Có thể đổi hình thái NST vì tâm động dời chỗ","Làm NST mất tâm động, không phân li được","Làm số tâm động trên NST tăng gấp đôi","Không bao giờ xảy ra trong tự nhiên"],"a":0,"e":"Đảo đoạn chứa tâm động có thể làm tâm động đổi vị trí nên hình thái NST thay đổi."},
+  {"q":"Sự trao đổi đoạn không cân giữa hai chromatid không chị em trong cặp nhiễm sắc thể tương đồng trong quá trình giảm phân sẽ dẫn đến kết quả nào?","o":["Một bên mất đoạn, một bên lặp đoạn","Cả hai chromatid cùng bị đảo đoạn","Cả hai chromatid cùng bị mất đoạn","Hai chromatid vẫn hoàn toàn bình thường"],"a":0,"e":"Trao đổi chéo không cân giữa hai chromatid không chị em: một chromatid lặp đoạn, chromatid kia mất đoạn."},
+  {"q":"Ý nghĩa tiến hóa quan trọng nhất của đột biến Đảo đoạn nhiễm sắc thể là gì?","o":["Tạo ra các gene hoàn toàn mới chưa từng có","Góp phần phân hóa giữa các nòi trong loài","Làm cơ quan sinh dưỡng to gấp đôi bình thường","Loại bỏ hết gene lặn có hại khỏi quần thể"],"a":1,"e":"Đảo đoạn làm thay đổi trật tự gene, góp phần phân hóa các nòi trong loài."}
+];

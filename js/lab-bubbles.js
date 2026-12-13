@@ -14,6 +14,10 @@
   }
   const LX = cm => 605 + cm * 3.2;
   const DUR = 15; // mỗi lần đếm 15 giây
+  const MIN_RUNS = 3, MAX_RUNS = 6; // ít nhất 3 lần đo, được đo thêm tới 6 lần (kể cả đo lặp lại)
+  // thứ tự các bước trong mảng steps
+  const S_SET = 3, S_COUNT = 4, S_REC = 5, S_GAS = 6, S_CHART = 7;
+  const runLabel = n => n <= MIN_RUNS ? `Lần đo ${n}/${MIN_RUNS}` : `Lần đo ${n} (đo thêm)`;
 
   // Cành rong vẽ dốc ngược: ngọn ở dưới, đầu cắt vát hướng lên (bọt O₂ thoát ra từ vết cắt)
   function drawElodea(api, g) {
@@ -151,7 +155,7 @@
       }
     },
     {
-      label: () => `Lần đo ${Math.min(3, st.rows.length + 1)}/3`,
+      label: () => runLabel(st.rows.length + 1),
       text: 'Chọn khoảng cách đèn, nhiệt độ và lượng NaHCO₃', hint: 'Mỗi lần đo chỉ đổi một yếu tố để so sánh, ví dụ chỉ đổi khoảng cách đèn',
       enter(api) {
         // Lần đo trước nước từ 45 °C trở lên: enzyme đã biến tính, phải thay cành rong mới rồi mới đo tiếp
@@ -165,9 +169,10 @@
         });
         let tWarned = false;
         const check = () => {
-          const dup = st.rows.some(x => Math.abs(x.d - st.d) < 5 && x.T === st.T && x.C === st.C);
-          st.ctls[0].warn(dup ? 'Lần trước đã đo như vậy, đổi một yếu tố nhé' : '');
-          if (dup) api.hideNext(); else api.done('Bắt đầu đếm ➜');
+          // Cho phép đo lặp lại cùng điều kiện: số bọt mỗi lần dao động nhẹ, đo lặp để thấy sai số ngẫu nhiên
+          const dup = st.rows.some(x => x.d === st.d && x.T === st.T && x.C === st.C);
+          st.ctls[0].warn(dup ? 'Điều kiện này em đã đo rồi. Đo lặp lại cũng được: so các lần để thấy sai số ngẫu nhiên' : '');
+          api.done('Bắt đầu đếm ➜');
         };
         st.ctls = [
           api.slider({ label: 'Khoảng cách đèn', min: 10, max: 100, value: st.d, unit: 'cm', onInput(v) { st.d = v; api.tween(st.lamp, LX(v), 0, 60, updateLight); st.ctls && check(); } }),
@@ -184,23 +189,29 @@
         ];
         check();
       },
-      onNext(api) { (st.ctls || []).forEach(c => c.remove()); st.ctls = null; api.goto(4); }
+      onNext(api) { (st.ctls || []).forEach(c => c.remove()); st.ctls = null; api.goto(S_COUNT); }
     },
     {
-      label: () => `Lần đo ${Math.min(3, st.rows.length + 1)}/3`,
+      label: () => runLabel(st.rows.length + 1),
       get text() { return st.auto ? 'Máy đang đếm bọt khí O₂ trong 15 giây' : 'Chạm vào từng bọt khí O₂ để đếm!'; }, get hint() { return st.auto ? 'Quan sát bọt khí nổi lên. Đèn càng gần, bọt càng nhiều?' : 'Mỗi bọt khí nổi lên trong ống, chạm vào là được tính. Hết 15 giây thì dừng'; },
       enter(api) { runCount(api); }
     },
     {
-      label: () => `Lần đo ${st.rows.length}/3`,
+      label: () => runLabel(st.rows.length),
       text: '', hint: 'Bấm nút ở góc dưới để đi tiếp',
       enter(api) {
         sideCards(api);
-        const need = 3 - st.rows.length;
-        document.getElementById('stepText').textContent = need > 0 ? `Đã ghi vào bảng. Đo thêm ${need} lần nữa, đổi một yếu tố` : 'Đủ 3 lần đo rồi!';
-        api.done(need > 0 ? 'Đo lần nữa ➜' : 'Xem biểu đồ ➜');
+        const n = st.rows.length, need = MIN_RUNS - n;
+        document.getElementById('stepText').textContent = need > 0 ? `Đã ghi vào bảng. Đo thêm ${need} lần nữa, mỗi lần chỉ đổi một yếu tố`
+          : n < MAX_RUNS ? `Đủ ${MIN_RUNS} lần đo rồi! Em có thể đo thêm (tối đa ${MAX_RUNS} lần) để thử yếu tố khác hoặc đo lặp lại`
+            : `Đã đo ${MAX_RUNS} lần`;
+        if (need <= 0 && n < MAX_RUNS) st.moreCtl = api.choices({
+          label: 'Muốn có thêm số liệu?', items: [{ t: '➕ Đo thêm một lần', v: 'more' }],
+          onPick() { st.moreCtl.remove(); st.moreCtl = null; api.goto(S_SET); }
+        });
+        api.done(need > 0 ? 'Đo lần nữa ➜' : 'Thử khí trong ống ➜');
       },
-      onNext(api) { api.goto(st.rows.length < 3 ? 3 : 6); }
+      onNext(api) { if (st.moreCtl) { st.moreCtl.remove(); st.moreCtl = null; } api.goto(st.rows.length < MIN_RUNS ? S_SET : S_GAS); }
     },
     {
       label: 'Thử khí', text: 'Khí thu được trong ống nghiệm là gì? Đưa que đóm còn tàn đỏ vào miệng ống', hint: 'Chạm vào que đóm rồi chạm vào miệng ống nghiệm',
@@ -220,7 +231,7 @@
             el('path', { d: 'M0 0 C -14 -16, -10 -36, 0 -48 C 10 -36, 14 -16, 0 0 Z', fill: '#F7A531' }, fl);
             el('path', { d: 'M0 -4 C -7 -14, -5 -26, 0 -32 C 5 -26, 7 -14, 0 -4 Z', fill: '#FFE37A' }, fl);
             NL.audio.play('success');
-            api.card({ kicker: '🔥 Que đóm bùng cháy', text: 'Que đóm còn tàn đỏ đưa vào miệng ống thì bùng cháy thành ngọn lửa: khí trong ống là O₂, sản phẩm của quang hợp.', sub: 'O₂ duy trì sự cháy. Nếu là CO₂ thì que đóm sẽ tắt.', btn: 'Xem biểu đồ ➜' }, () => { fl.remove(); q.remove(); api.goto(7); });
+            api.card({ kicker: '🔥 Que đóm bùng cháy', text: 'Que đóm còn tàn đỏ đưa vào miệng ống thì bùng cháy thành ngọn lửa: khí trong ống là O₂, sản phẩm của quang hợp.', sub: 'O₂ duy trì sự cháy. Nếu là CO₂ thì que đóm sẽ tắt.', btn: 'Xem biểu đồ ➜' }, () => { fl.remove(); q.remove(); api.goto(S_CHART); });
           });
         });
       }
@@ -280,7 +291,7 @@
         st.rows.push({ d: st.d, T: st.T, C: st.C, auto: st.auto, em, real }); st.rows.sort((a, b) => a.d - b.d);
         card.remove(); NL.audio.play('pop');
         NL.game.toast(`Em đếm ${em} bọt, thực tế có ${real} bọt`);
-        api.goto(5);
+        api.goto(S_REC);
       }
     };
     st.raf = requestAnimationFrame(tick);

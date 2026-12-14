@@ -1,0 +1,24 @@
+{
+  "name": "Nhà Láp · BioFacHNUELab",
+  "short_name": "Nhà Láp",
+  "description": "Không gian thí nghiệm ảo và mô hình trực quan cho các môn Khoa học tự nhiên",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#A9DBF7",
+  "theme_color": "#A9DBF7",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "img/icon-biofac.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

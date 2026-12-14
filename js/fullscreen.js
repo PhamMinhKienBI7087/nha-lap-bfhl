@@ -1,9 +1,8 @@
 // Toàn màn hình cho điện thoại và máy tính bảng: ẩn thanh địa chỉ và thanh công cụ của trình duyệt để không che vùng thao tác.
 // - Android (Chrome, Samsung Internet, Firefox…), iPad, máy tính: dùng Fullscreen API. Trình duyệt chỉ cho bật khi người dùng bấm,
 //   trang web không tự bật được lúc xoay máy.
-// - iPhone: Safari trên iPhone không có Fullscreen API cho trang web (chỉ video). Có hai cách do người dùng tự làm, nút này mở bảng hướng dẫn:
-//     1. Thêm vào Màn hình chính rồi mở từ biểu tượng đó (mất hẳn thanh của Safari);
-//     2. Trong Safari: nút trang ở thanh địa chỉ → Ẩn thanh công cụ.
+// - iPhone: Safari trên iPhone không có Fullscreen API cho trang web (chỉ video).
+//   Cách dùng: Thêm vào Màn hình chính rồi mở từ biểu tượng đó (mất hẳn thanh của Safari). Nút này mở bảng hướng dẫn cách làm.
 // - Mở trong ứng dụng khác (Zalo, Messenger, Facebook…): trình duyệt nhúng thường không cho toàn màn hình, nên hướng dẫn mở bằng Safari/Chrome.
 (function () {
   const de = document.documentElement, UA = navigator.userAgent;
@@ -31,14 +30,10 @@
       const first = (inApp || iosOther)
         ? `<p class="fs-note">Em đang mở Nhà Láp ${inApp ? 'bên trong ứng dụng ' + appName : 'bằng trình duyệt khác Safari'}. Trước hết hãy mở trang này bằng <b>Safari</b> (bấm nút ••• hoặc nút Chia sẻ rồi chọn "Mở bằng Safari" / "Mở bằng trình duyệt").</p>` : '';
       return `<h3>Toàn màn hình trên iPhone</h3>
-        <p class="fs-note">iPhone không cho trang web tự bật toàn màn hình. Em làm một trong hai cách sau, chỉ mất vài giây.</p>${first}
-        <div class="fs-way"><b>Cách 1 · Gọn nhất, dùng lâu dài</b>
-          <ol><li>Trong Safari, bấm nút <b>Chia sẻ</b> ${ICON_SHARE}. Nếu không thấy, bấm nút <b>•••</b> trước.</li>
-          <li>Chọn <b>Thêm vào Màn hình chính</b> (Add to Home Screen).</li>
-          <li>Mở <b>Nhà Láp</b> từ biểu tượng mới trên Màn hình chính rồi xoay ngang máy: không còn thanh nào của Safari.</li></ol></div>
-        <div class="fs-way"><b>Cách 2 · Không cần thêm biểu tượng</b>
-          <ol><li>Bấm nút trang ở thanh địa chỉ của Safari (biểu tượng <b>aA</b> hoặc ô chữ nhật có hai gạch; có máy nằm trong nút <b>•••</b>).</li>
-          <li>Chọn <b>Ẩn thanh công cụ</b> (Hide Toolbar). Chạm vào mép trên màn hình khi muốn hiện lại.</li></ol></div>`;
+        <p class="fs-note">iPhone không cho trang web tự bật toàn màn hình. Em thêm Nhà Láp vào Màn hình chính một lần, sau đó mở từ biểu tượng đó là luôn toàn màn hình.</p>${first}
+        <div class="fs-way fs-wide"><ol><li>Trong Safari, bấm nút <b>Chia sẻ</b> ${ICON_SHARE}. Nếu không thấy, bấm nút <b>•••</b> trước.</li>
+          <li>Chọn <b>Thêm vào Màn hình chính</b> (Add to Home Screen), rồi bấm <b>Thêm</b>.</li>
+          <li>Về Màn hình chính, mở <b>Nhà Láp</b> từ biểu tượng mới rồi xoay ngang máy: không còn thanh nào của Safari.</li></ol></div>`;
     }
     return `<h3>Toàn màn hình</h3>
       <p class="fs-note">${inApp ? 'Em đang mở Nhà Láp bên trong ứng dụng ' + appName + ', trình duyệt nhúng này không cho bật toàn màn hình.' : 'Trình duyệt này không cho trang web bật toàn màn hình.'}</p>

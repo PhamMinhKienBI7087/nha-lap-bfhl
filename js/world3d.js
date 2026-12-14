@@ -352,7 +352,7 @@ NL.w3 = (function () {
     const linked = !!LINK[s.id], interior = s.walls && !balcony && !linked;
     if (!s.walls) campus(g, s, an, { keep: [-1, -10, s.w + 1, s.d + 1] });
     else if (balcony) { const cg = new T.Group(); cg.position.y = -(f - 1) * STOREY - 0.12; g.add(cg); campus(cg, s, an, { keep: [-2, -2, s.w + 2, s.d + 8] }); }
-    else if (interior) { const fl0 = mesh(new T.PlaneGeometry(80, 80), mat('#EFE6D4', { roughness: 1 }), g, [s.w / 2, -0.14, s.d / 2], false); fl0.rotation.x = -Math.PI / 2; }
+    else if (interior) { const fl0 = mesh(new T.PlaneGeometry(400, 400), mat('#EFE6D4', { roughness: 1 }), g, [s.w / 2, -0.14, s.d / 2], false); fl0.rotation.x = -Math.PI / 2; }
     // sàn: sân ngoài trời vẽ cỏ + gạch lát, trong nhà vẽ gạch men
     const R = s.walls ? 32 : 64, ft = canvasTex(s.w * R, s.d * R, (x) => {
       for (let yy = 0; yy < s.d; yy++) for (let xx = 0; xx < s.w; xx++) {
@@ -487,6 +487,29 @@ NL.w3 = (function () {
         if (o.label) label(o.label, { parent: g, pos: [cx, H(o.h) + 0.85, cz], h: 0.26, bg: '#2F80C0', color: '#fff' });
         break;
       }
+      case 'zsign': {   // biển tên khu trong phòng lab tầng 4′ (ba kiểu, xem floor4p.js)
+        const face = (w, h, full) => canvasTex(512, Math.round(512 * h / w), (x, W, Hh) => {
+          x.fillStyle = '#fff'; x.fillRect(0, 0, W, Hh); x.fillStyle = o.color; x.fillRect(0, 0, W, full ? Hh : Hh * 0.46);
+          if (full) { x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 6; x.strokeRect(14, 14, W - 28, Hh - 28); }
+          x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = `800 ${Math.round(Hh * 0.3)}px 'Baloo 2', sans-serif`; x.fillText('KHU ' + o.no, W / 2, Hh * 0.25);
+          x.fillStyle = full ? '#fff' : '#1F4E79'; let fs = Math.round(Hh * 0.24); x.font = `700 ${fs}px 'Baloo 2', sans-serif`;
+          while (x.measureText(o.name).width > W * 0.92 && fs > 14) { fs -= 2; x.font = `700 ${fs}px 'Baloo 2', sans-serif`; }
+          x.fillText(o.name, W / 2, Hh * 0.72);
+        });
+        if (o.mode === 'mat') {          // thảm sơn trên sàn
+          const m = mesh(new T.PlaneGeometry(o.w, o.d), new T.MeshBasicMaterial({ map: face(o.w, o.d, true) }), g, [cx, 0.025, cz], false); m.rotation.x = -Math.PI / 2;
+        } else if (o.mode === 'tag') {   // thẻ treo phía trên bàn đầu dãy
+          label('Khu ' + o.no + ' · ' + o.name, { parent: g, pos: [cx, H(36) + 1.42, cz - 0.52], h: 0.24, bg: '#FFFFFF', color: o.color });
+        } else {                         // bảng đứng thấp: hai chân, mặt bảng quay về phía người đi tới
+          const bw = 1.6, bh = 0.62, by = 0.42;
+          add(box(g, cx - 0.62, o.y + 0.04, 0.07, 0.07, by + 0.1, '#8FA3B5')); add(box(g, cx + 0.55, o.y + 0.04, 0.07, 0.07, by + 0.1, '#8FA3B5'));
+          add(mesh(new T.BoxGeometry(bw, bh, 0.07), mat('#FFFFFF', { roughness: 0.6 }), g, [cx, by + bh / 2, cz]));
+          const tex = face(bw, bh, false), mm = new T.MeshBasicMaterial({ map: tex });
+          mesh(new T.PlaneGeometry(bw - 0.06, bh - 0.06), mm, g, [cx, by + bh / 2, cz + 0.04], false);
+          const back = mesh(new T.PlaneGeometry(bw - 0.06, bh - 0.06), mm, g, [cx, by + bh / 2, cz - 0.04], false); back.rotation.y = Math.PI;
+        }
+        break;
+      }
       case 'stand': {
         add(mesh(new T.CylinderGeometry(0.42, 0.48, H(o.h) + 0.35, 24), mat('#D7E6F2', { roughness: 0.4 }), g, [cx, (H(o.h) + 0.35) / 2, cz]));
         const top = H(o.h) + 0.35;
@@ -501,8 +524,8 @@ NL.w3 = (function () {
         add(mesh(new T.BoxGeometry(o.w - 0.08, h - 0.06, o.d - 0.08), mat('#E8EEF3', { roughness: 0.6 }), g, [cx, (h - 0.06) / 2, cz]));
         add(mesh(new T.BoxGeometry(o.w, 0.06, o.d), mat('#3A4652', { roughness: 0.35 }), g, [cx, h - 0.03, cz]));
         for (let k = 0; k < 3; k++) mesh(new T.BoxGeometry(o.w / 3 - 0.08, h * 0.7, 0.02), mat('#F7FAFC'), g, [o.x + o.w / 6 + k * o.w / 3, h * 0.42, o.y + o.d - 0.03]);
-        if (o.code) label(o.code, { parent: g, pos: [cx, h + 0.95, cz], h: 0.22, bg: o.open ? o.zoneColor : '#9AA9B7', color: '#fff' });
-        if (!o.code || o.open) benchProps(g, o, h, an);
+        if (o.code) label(o.code + ' · ' + o.short, { parent: g, pos: [cx, h + 0.95, cz], h: 0.2, bg: o.zoneColor, color: '#fff' });
+        if (!o.code || o.open) benchProps(g, o, h, an); else emojiSprite(o.icon || '🧪', 0.36, g, [cx, h + 0.32, cz]);
         if (o.glow) {
           const e = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(o.w + 0.04, 0.08, o.d + 0.04)), new T.LineBasicMaterial({ color: 0xFFD54A, transparent: true }));
           e.position.set(cx, h - 0.02, cz); g.add(e); an.push(t => { e.material.opacity = 0.45 + 0.5 * Math.abs(Math.sin(t * 3)); });
@@ -703,6 +726,8 @@ NL.w3 = (function () {
     // camera: nhìn chéo từ phía +x +z giống bản 2D, bám theo nhân vật
     const f0 = st.focus, oo = offOf(curId), f = { x: f0.x + oo[0], y: f0.y + oo[1] };
     const dist = (s.walls ? 7.3 : 11.8) * zoomK * (st.zoomRel || 1), elev = s.walls ? 0.62 : 0.48;
+    // Sương mù trong nhà chỉ để che đường chân trời. Đẩy nó ra xa hơn cả phòng lẫn khoảng lùi của máy quay, nếu không khi thu nhỏ khung nhìn cả phòng bị phủ một lớp mờ.
+    if (scene.fog && scene.fog !== skyFog) { const sp = Math.hypot(s.w, s.d); scene.fog.near = dist + sp + 6; scene.fog.far = dist + sp + 60; }
     const tgt = new T.Vector3(f.x, s.walls ? 1.0 : 0.7, f.y);
     const pos = new T.Vector3(f.x + dist * Math.cos(elev) * 0.7071, 0.9 + dist * Math.sin(elev), f.y + dist * Math.cos(elev) * 0.7071);
     if (!camPos || st.snap) { camPos = pos.clone(); camTgt = tgt.clone(); }

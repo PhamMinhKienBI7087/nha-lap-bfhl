@@ -487,6 +487,11 @@ NL.w3 = (function () {
         if (o.label) label(o.label, { parent: g, pos: [cx, H(o.h) + 0.85, cz], h: 0.26, bg: '#2F80C0', color: '#fff' });
         break;
       }
+      case 'zsign': {   // cột biển tên khu trong phòng lab tầng 4′
+        add(box(g, o.x + 0.09, o.y + 0.09, 0.12, 0.12, 1.75, '#8FA3B5'));
+        label(o.text, { parent: g, pos: [cx, 1.95, cz], h: 0.21, bg: o.color, color: '#fff' });
+        break;
+      }
       case 'stand': {
         add(mesh(new T.CylinderGeometry(0.42, 0.48, H(o.h) + 0.35, 24), mat('#D7E6F2', { roughness: 0.4 }), g, [cx, (H(o.h) + 0.35) / 2, cz]));
         const top = H(o.h) + 0.35;

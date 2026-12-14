@@ -9,16 +9,16 @@ window.NL = window.NL || {};
   NL.floorLabel = f => (f === F ? '4′' : String(f));
   NL.SUBJECTS[F] = { name: 'Sinh học', color: '#2E9E6B', icon: '🌿', ready: true };
 
-  // 7 phòng lab (danh sách chốt ngày 13/12/2026). zones: tên khu theo bảng "Thống kê thí nghiệm tầng Sinh – Nhà Láp".
+  // 7 phòng lab (danh sách chốt ngày 13/12/2026). models: mô hình 3D đặt trong PHÒNG MÔ HÌNH riêng của lab (cửa nằm trong lab). zones: tên khu theo bảng "Thống kê thí nghiệm tầng Sinh – Nhà Láp".
   NL.LABS7 = [
     { id: 'hs', name: 'Lab Hóa sinh', icon: '🧪', color: '#E0862F', models: ['M2'],
       zones: ['1. Nước và các nguyên tố hóa học', '2. Carbohydrate', '3. Lipid', '4. Nucleic acid', '5. Protein và amino acid', '6. Enzyme và ứng dụng'] },
-    { id: 'tb', name: 'Lab Tế bào học', icon: '🔬', color: '#8E5BD8', zones: [] },
-    { id: 'vsv', name: 'Lab Vi sinh vật học', icon: '🦠', color: '#2BB6A8', zones: [] },
-    { id: 'sltv', name: 'Lab Sinh lí thực vật', icon: '🌱', color: '#3FB37F', zones: [] },
-    { id: 'sldv', name: 'Lab Sinh lí động vật', icon: '🫀', color: '#E5534B', zones: [] },
-    { id: 'dtth', name: 'Lab Di truyền – Tiến hóa', icon: '🧬', color: '#3D8BD9', zones: [] },
-    { id: 'sth', name: 'Lab Sinh thái học', icon: '🌳', color: '#6B9E3A', zones: [] }
+    { id: 'tb', name: 'Lab Tế bào học', icon: '🔬', color: '#8E5BD8', models: ['M1'], zones: [] },
+    { id: 'vsv', name: 'Lab Vi sinh vật học', icon: '🦠', color: '#2BB6A8', models: [], zones: [] },
+    { id: 'sltv', name: 'Lab Sinh lí thực vật', icon: '🌱', color: '#3FB37F', models: ['M6'], zones: [] },
+    { id: 'sldv', name: 'Lab Sinh lí động vật', icon: '🫀', color: '#E5534B', models: ['M3', 'M4', 'M5', 'M7', 'M9'], zones: [] },
+    { id: 'dtth', name: 'Lab Di truyền – Tiến hóa', icon: '🧬', color: '#3D8BD9', models: ['M10'], zones: [] },
+    { id: 'sth', name: 'Lab Sinh thái học', icon: '🌳', color: '#6B9E3A', models: ['M8'], zones: [] }
   ];
   const ZONE_COLORS = ['#4FA8E0', '#F2A93B', '#E86A92', '#9B6BD6', '#2BB6A8', '#3FB37F'];
 
@@ -53,7 +53,15 @@ window.NL = window.NL || {};
 
   const S = NL.scenes;
   const tint = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = v => Math.round(v + (255 - v) * k); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`; };
-  const sceneId = L => 'lab7-' + L.id;
+  const sceneId = L => 'lab7-' + L.id, modelSceneId = L => 'lab7-' + L.id + '-mh';
+  const modelsOf = L => (L.models || []).map(id => NL.MODELS && NL.MODELS.find(m => m.id === id)).filter(Boolean);
+  // cửa vào phòng mô hình, đặt trên tường bắc của phòng lab
+  function modelDoor(s, L, a) {
+    const b = a + 2.6, n = modelsOf(L).length;
+    s.deco.push({ kind: 'door', side: 'N', a, b, label: '🧊 Phòng mô hình', color: '#2F80C0', locked: false, sub: n ? n + ' mô hình' : 'Chưa có mô hình', high: false });
+    s.triggers.push({ x1: a - 0.15, y1: 0, x2: b + 0.15, y2: 0.9, type: 'goto', to: modelSceneId(L), spawn: 'default' });
+    s.spawns.fromModels = { x: (a + b) / 2, y: 1.6 };
+  }
   // vn.js đổi mọi "số.số" thành dấu phẩy; mã thí nghiệm (1.1, 2.3…) phải giữ dấu chấm nên chèn kí tự nối không hiện hình sau dấu chấm
   const CODE = c => c.replace('.', '.\u2060');
   const isOpen = it => !!(it.exp && NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready));
@@ -97,10 +105,10 @@ window.NL = window.NL || {};
     return s;
   }
 
-  // ---------- phòng lab: một dãy dài, các khu xếp nối tiếp nhau dọc tường bắc, cuối dãy là khu mô hình ----------
+  // ---------- phòng lab: một dãy dài, các khu xếp nối tiếp nhau dọc tường bắc, cuối dãy là cửa vào phòng mô hình ----------
   // Mỗi khu có biển tên treo trên tường ngay phía trên khu và thảm màu riêng. Trong khu, bàn xếp 2 bàn một hàng.
   // Khoảng cách bàn (PX, PY) được chọn để thẻ tên của các bàn không đè lên nhau ở góc nhìn chéo của bản 2D.
-  const X0 = 2, ZW = 6, ZP = 7, PX = 3, PY = 3.5, BW = 1.8, BD = 1, TOP = 2, MODEL_W = 9, MODEL_COLS = 4;
+  const X0 = 2, ZW = 6, ZP = 7, PX = 3, PY = 3.5, BW = 1.8, BD = 1, TOP = 2;
   function labRoom(L) {
     const items = NL.LAB_ITEMS.filter(it => it.lab === L.id), nz = L.zones.length;
     const base = {
@@ -114,34 +122,31 @@ window.NL = window.NL || {};
         deco: [
           { kind: 'window', side: 'N', a: 1, b: 3.6 },
           { kind: 'board', side: 'N', a: 4.6, b: 9.4, lines: [L.icon + ' ' + L.name, 'Đang xây dựng', 'Thí nghiệm sẽ có sau'], head: L.color },
-          { kind: 'window', side: 'N', a: 10.4, b: 13 },
           { kind: 'window', side: 'W', a: 2, b: 4.6 }
         ],
         spawns: { default: { x: 7, y: 7.4 } }
       });
-      s.objects.push({ kind: 'plant', x: 0.3, y: 0.3, w: 0.8, d: 0.8, solid: true }, { kind: 'plant', x: 12.9, y: 0.3, w: 0.8, d: 0.8, solid: true },
+      modelDoor(s, L, 10.4);
+      s.objects.push({ kind: 'plant', x: 0.3, y: 0.3, w: 0.8, d: 0.8, solid: true }, { kind: 'plant', x: 12.9, y: 7.9, w: 0.8, d: 0.8, solid: true },
         { kind: 'shelf', x: 0.15, y: 5.2, w: 0.7, d: 2.6, h: 100, solid: true });
       s.triggers.push({ x1: 6, y1: 8.5, x2: 8, y2: 9, type: 'goto', to: 'f' + F, spawn: 'from-' + L.id });
       s.mats.push({ x: 6, y: 8.2, w: 2, label: 'Ra hành lang' });
       return s;
     }
     const maxRows = Math.max(1, ...L.zones.map((_, z) => Math.ceil(items.filter(it => it.zone === z + 1).length / 2)));
-    const zd = Math.ceil(1 + (maxRows - 1) * PY + BD + 1.3), mx0 = X0 + nz * ZP, w = mx0 + MODEL_W + 1, d = TOP + zd + 2;
+    const zd = Math.ceil(1 + (maxRows - 1) * PY + BD + 1.3), mx0 = X0 + nz * ZP, w = mx0 + 5, d = TOP + zd + 2;
     const rects = L.zones.map((nm, z) => ({ no: z + 1, name: nm.replace(/^\d+\.\s*/, ''), color: ZONE_COLORS[z % ZONE_COLORS.length], x: X0 + z * ZP, y: TOP, w: ZW, d: zd }));
-    const mArea = { x: mx0, y: TOP, w: MODEL_W, d: zd };
     const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.d;
     const s = Object.assign(base, {
-      w, d, zones: rects, modelArea: mArea, camZoom: 0.82,
+      w, d, zones: rects, camZoom: 0.82,
       floorColor(x, y) {
         const zn = rects.find(r => inR(r, x, y));
         if (zn) return tint(zn.color, (x + y) % 2 ? 0.78 : 0.85);
-        if (inR(mArea, x, y)) return (x + y) % 2 ? '#DCEAF7' : '#CFE2F3';
         return (x + y) % 2 ? '#F4F7F9' : '#EAF0F4';
       },
       deco: [
         { kind: 'board', side: 'W', a: 3.6, b: 7, lines: [L.icon + ' ' + L.name, nz + ' khu · ' + items.length + ' thí nghiệm', 'Bàn viền vàng: làm được ngay'], head: L.color },
-        { kind: 'board', side: 'W', a: 7.6, b: 10.4, lines: ['🥽 An toàn', 'Đeo kính bảo hộ', 'Làm theo từng bước'], head: '#E5534B' },
-        { kind: 'board', side: 'N', a: mx0 + 1.5, b: mx0 + MODEL_W - 1.5, lines: ['🧊 Khu mô hình', 'Mô hình phân tử của ' + L.name.replace('Lab ', 'lab ')], head: '#2F80C0' }
+        { kind: 'board', side: 'W', a: 7.6, b: 10.4, lines: ['🥽 An toàn', 'Đeo kính bảo hộ', 'Làm theo từng bước'], head: '#E5534B' }
       ],
       spawns: { default: { x: Math.round(w / 2), y: d - 1.3 } },
       guide: null
@@ -158,12 +163,7 @@ window.NL = window.NL || {};
           : Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.short}: thí nghiệm đang được xây dựng` }));
       });
     });
-    // khu mô hình: lưới bục MODEL_COLS cột; thêm id mô hình vào L.models là có thêm bục, chỗ còn lại để trống cho mô hình sau này
-    (L.models || []).map(id => NL.MODELS && NL.MODELS.find(m => m.id === id)).filter(Boolean).forEach((m, k) => {
-      const x = mx0 + 0.9 + (k % MODEL_COLS) * 2.1, y = TOP + 0.9 + Math.floor(k / MODEL_COLS) * 3.2;
-      s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: m.icon, no: m.no, short: m.short, model: m.id, solid: true });
-      s.triggers.push({ x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, type: 'model', model: m.id });
-    });
+    modelDoor(s, L, mx0 + 0.6);
     s.objects.push({ kind: 'plant', x: 0.2, y: 0.3, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: 0.3, w: 0.7, d: 0.7, solid: true },
       { kind: 'plant', x: 0.2, y: d - 1.1, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: d - 1.1, w: 0.7, d: 0.7, solid: true });
     const mx = Math.round(w / 2) - 1;
@@ -172,8 +172,37 @@ window.NL = window.NL || {};
     return s;
   }
 
+  // ---------- phòng mô hình của một lab: phòng nhỏ, các bục xếp lưới 4 cột; thêm id vào L.models là có thêm bục ----------
+  function modelRoom7(L) {
+    const ms = modelsOf(L), COLS = 4, rows = Math.max(2, Math.ceil(ms.length / COLS)), w = 13, d = Math.ceil(1.4 + rows * 3.4 + 1.6);
+    const s = {
+      id: modelSceneId(L), title: 'Tầng 4′ · Phòng mô hình · ' + L.name, floor: F, w, d, walls: true, lab7: L.id,
+      floorColor(x, y) { return (x + y) % 2 ? '#EEF4FA' : '#E2ECF5'; },
+      deco: [
+        { kind: 'board', side: 'N', a: 1, b: 5.4, lines: ['🧊 Phòng mô hình', L.icon + ' ' + L.name, ms.length ? 'Đi tới bục để xem' : 'Chưa có mô hình'], head: '#2F80C0' },
+        { kind: 'window', side: 'N', a: 6.2, b: 8.8 },
+        { kind: 'window', side: 'N', a: 9.6, b: 12.2 },
+        { kind: 'window', side: 'W', a: 2, b: 4.6 }
+      ],
+      objects: [
+        { kind: 'plant', x: 0.3, y: d - 1.1, w: 0.8, d: 0.8, solid: true }, { kind: 'plant', x: w - 1.1, y: d - 1.1, w: 0.8, d: 0.8, solid: true },
+        { kind: 'plant', x: w - 1.1, y: 0.3, w: 0.8, d: 0.8, solid: true }
+      ],
+      triggers: [{ x1: 5.5, y1: d - 0.5, x2: 7.5, y2: d, type: 'goto', to: sceneId(L), spawn: 'fromModels' }],
+      mats: [{ x: 5.5, y: d - 0.8, w: 2, label: 'Về ' + L.name }], tags: [],
+      spawns: { default: { x: 6.5, y: d - 1.4 } },
+      guide: null
+    };
+    ms.forEach((m, k) => {
+      const x = 1.5 + (k % COLS) * 2.5, y = 1.5 + Math.floor(k / COLS) * 3.5;
+      s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: m.icon, no: m.no, short: m.short, model: m.id, solid: true });
+      s.triggers.push({ x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, type: 'model', model: m.id });
+    });
+    return s;
+  }
+
   S['f' + F] = corridor();
-  NL.LABS7.forEach(L => { S[sceneId(L)] = labRoom(L); });
+  NL.LABS7.forEach(L => { S[sceneId(L)] = labRoom(L); S[modelSceneId(L)] = modelRoom7(L); });
 
   // Bản 2D: mỗi bàn có biểu tượng thí nghiệm và thẻ "mã · tên". Thẻ mang màu của khu. Bàn làm được ngay có viền sáng vàng.
   const drawBase = NL.drawObject;
@@ -189,6 +218,6 @@ window.NL = window.NL || {};
   };
 
   // Tên ngắn của các cảnh mới cho màn hình giáo viên
-  NL.SCENE_SHORT_EXTRA = Object.assign({ ['f' + F]: 'T4′' }, Object.fromEntries(NL.LABS7.map(L => [sceneId(L), L.name])));
+  NL.SCENE_SHORT_EXTRA = Object.assign({ ['f' + F]: 'T4′' }, Object.fromEntries(NL.LABS7.map(L => [sceneId(L), L.name])), Object.fromEntries(NL.LABS7.map(L => [modelSceneId(L), 'Mô hình · ' + L.name.replace('Lab ', '')])));
   NL.TEACHER_FLOORS_EXTRA = [['f' + F, 'T4′ Sinh']].concat(NL.LABS7.map(L => [sceneId(L), L.name.replace('Lab ', '')]));
 })();

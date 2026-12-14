@@ -214,7 +214,7 @@
   }
 
   // ---------- chuyển cảnh ----------
-  let fade = 0, fadeAt = 0, insideTrig = new Set();
+  let fade = 0, fadeAt = 0, insideTrig = new Set(), wasBusy = false;
   function goScene(id, spawn) {
     if ($('npcTalk')) $('npcTalk').classList.add('hidden');
     const s = NL.scenes[id], seam = USE3D && NL.w3.ready && NL.w3.seamless(g.scene, id);
@@ -235,10 +235,11 @@
   }
   const inRect = (r, x, y) => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2;
 
-  let guideTimer = 0;
+  let guideTimer = 0, promptOf = null;   // promptOf: vùng kích hoạt đang hiện nút xác nhận
   function setGuide(text, ms) {
     const el = $('guide'); clearTimeout(guideTimer);
     if (!text) { el.classList.add('hidden'); return; }
+    el.classList.remove('ask'); el.style.pointerEvents = 'none'; promptOf = null;
     el.textContent = text; el.classList.remove('hidden');
     if (ms) guideTimer = setTimeout(() => el.classList.add('hidden'), ms);
   }
@@ -294,6 +295,7 @@
   addEventListener('keydown', e => {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     keys[e.key.toLowerCase()] = true;
+    if ((e.key === 'Enter' || e.key.toLowerCase() === 'e') && promptOf && !NL.lab.isOpen) { const b = $('guide').querySelector('button'); if (b && !$('guide').classList.contains('hidden')) { e.preventDefault(); b.click(); } }
     if (e.key === 'Escape' && document.body.classList.contains('film')) NL.teacher.film(false);
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -326,10 +328,16 @@
     const stand = s.objects.find(o => o.kind === 'stand' && w.x > o.x - 0.3 && w.x < o.x + o.w + 0.3 && w.y > o.y - 0.8 && w.y < o.y + o.d + 0.4);
     if (stand && !g.teacher) {
       const tr = s.triggers.find(t => t.model === stand.model);
-      if (tr && inRect(tr, g.x, g.y)) { openModel(stand.model); return; }
-      g.pendingModel = stand.model; g.pendingBench = null; g.path = NL.findPath(s, g.x, g.y, stand.x + stand.w / 2, stand.y + stand.d + 0.5); g.followId = null; return;
+      g.pendingModel = null; g.pendingBench = null;
+      if (tr && inRect(tr, g.x, g.y)) { onTrigger(tr); return; }   // đang đứng sẵn ở bục: hiện lại nút, không tự mở
+      g.path = NL.findPath(s, g.x, g.y, stand.x + stand.w / 2, stand.y + stand.d + 0.5); g.followId = null; return;
     }
-    if (bench && !g.teacher) { g.pendingBench = bench.exp; g.path = NL.findPath(s, g.x, g.y, bench.x + bench.w / 2, bench.y + bench.d + 0.7); g.followId = null; return; }
+    if (bench && !g.teacher) {   // chỉ đi tới bàn; tới nơi hiện nút "Làm thí nghiệm", không tự mở
+      g.pendingBench = null; g.pendingModel = null; g.followId = null;
+      const bx = bench.x + bench.w / 2, by = bench.y + bench.d + 0.7, tr = s.triggers.find(t => (t.type === 'bench' || t.type === 'soon') && inRect(t, bx, by - 0.1));
+      if (tr && inRect(tr, g.x, g.y)) { onTrigger(tr); return; }
+      g.path = NL.findPath(s, g.x, g.y, bx, by); return;
+    }
     // chạm vào cửa thang máy
     const et = elevTrig(s);
     if (et && w.y < 1.1 && w.x > et.x1 - 0.3 && w.x < et.x2 + 0.3) { walkToElevator(); return; }
@@ -483,17 +491,33 @@
   $('btnLab').addEventListener('click', () => { const s = NL.scenes[g.scene]; if (!s.lab) return; const b = s.objects.find(o => o.kind === 'bench'); g.x = b.x + b.w / 2; g.y = b.y + b.d + 0.6; openLab(s.lab); });
 
   // ---------- bàn thí nghiệm ----------
-  function benchPrompt(on, exp, label) {
+  // Nút xác nhận: đi tới bàn, bục mô hình hay cửa thì chỉ hiện nút; học sinh bấm nút mới vào (không tự chuyển).
+  function askPrompt(tr, what, btnText, go) {
+    const el = $('guide'); clearTimeout(guideTimer); el.innerHTML = '';
+    if (what) { const sp = document.createElement('span'); sp.className = 'guide-what'; sp.textContent = what; el.appendChild(sp); }
+    const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = btnText; b.onclick = go; el.appendChild(b);
+    el.classList.add('ask'); el.style.pointerEvents = 'auto'; el.classList.remove('hidden'); promptOf = tr || null;
+  }
+  function benchPrompt(on, exp, label, tr) {
     const el = $('guide');
-    if (on) { el.innerHTML = ''; const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = label || '🔬 Làm thí nghiệm'; b.onclick = () => openLab(exp); el.appendChild(b); el.style.pointerEvents = 'auto'; el.classList.remove('hidden'); clearTimeout(guideTimer); }
-    else { el.style.pointerEvents = 'none'; }
+    if (on) askPrompt(tr, String(label || '').replace(/^🔬\s*/, ''), '🔬 Làm thí nghiệm', () => openLab(exp));
+    else { el.style.pointerEvents = 'none'; el.classList.remove('ask'); promptOf = null; }
     $('btnLab').classList.toggle('hidden', !!on || !NL.scenes[g.scene].lab || g.teacher);
   }
   // bục mô hình 3D
-  function modelPrompt(id) {
-    const el = $('guide'), m = NL.MODELS.find(x => x.id === id);
-    el.innerHTML = ''; const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = `${m.icon} Xem mô hình ${m.name}`; b.onclick = () => openModel(id);
-    el.appendChild(b); el.style.pointerEvents = 'auto'; el.classList.remove('hidden'); clearTimeout(guideTimer);
+  function modelPrompt(id, tr) {
+    const m = NL.MODELS.find(x => x.id === id);
+    askPrompt(tr, `${m.icon} ${m.name}`, '🧊 Xem mô hình', () => openModel(id));
+  }
+  // cửa phòng, cửa ra hành lang
+  function doorPrompt(tr) {
+    const t = NL.scenes[tr.to] || {}, cur = NL.scenes[g.scene], same = t.floor && cur.floor === t.floor;
+    const out = same && /^f\d+$/.test(tr.to);                       // từ phòng ra hành lang cùng tầng
+    const name = out ? '' : String(t.title || '').replace(same ? /^Tầng [^·]+·\s*/ : /^$/, '');
+    askPrompt(tr, name, out ? '🚪 Ra hành lang' : tr.to === 'outside' ? '🚪 Ra ngoài' : '🚪 Vào', () => {
+      if (!inRect(tr, g.x, g.y)) return;
+      NL.audio.play('door'); goScene(tr.to, tr.spawn);
+    });
   }
   function openModel(id) {
     if (g.teacher) return;
@@ -682,12 +706,18 @@
 
     // chạm vùng kích hoạt
     if (!g.path) g.pathDoor = null;
+    // vừa đóng thí nghiệm hoặc mô hình mà vẫn đứng ở bàn/bục: hiện lại nút để làm lại được, không phải bước ra bước vào
+    const busyNow = NL.lab.isOpen || NL.m3d.isOpen;
+    if (wasBusy && !busyNow) insideTrig.forEach(tr => { if (tr.type === 'bench' || tr.type === 'model') insideTrig.delete(tr); });
+    wasBusy = busyNow;
     if (!frozen) s.triggers.forEach(tr => {
       // đang đi theo đường đã chọn: chỉ vào cửa đích, bỏ qua các cửa đi ngang
-      if (g.path && (tr.type === 'goto' || tr.type === 'locked') && tr !== g.pathDoor) return;
       const inside = inRect(tr, g.x, g.y), was = insideTrig.has(tr);
-      if (inside && !was) { insideTrig.add(tr); onTrigger(tr); }
-      if (!inside && was) { insideTrig.delete(tr); if (tr.type === 'bench' || tr.type === 'model' || tr.type === 'soon') { benchPrompt(false); setGuide(null); } if (tr.type === 'npc' && $('npcTalk')) $('npcTalk').classList.add('hidden'); }
+      if (inside && !was) {
+        if (g.path && (tr.type === 'goto' || tr.type === 'locked') && tr !== g.pathDoor) return;
+        insideTrig.add(tr); onTrigger(tr);
+      }
+      if (!inside && was) { insideTrig.delete(tr); if (tr.type === 'soon' || promptOf === tr) { benchPrompt(false); setGuide(null); } if (tr.type === 'npc' && $('npcTalk')) $('npcTalk').classList.add('hidden'); }
     });
 
     // học sinh ảo
@@ -708,12 +738,12 @@
   }
 
   function onTrigger(tr) {
-    if (tr.type === 'goto') { NL.audio.play('door'); goScene(tr.to, tr.spawn); }
+    if (tr.type === 'goto') { doorPrompt(tr); }   // không tự qua cửa: hiện nút để học sinh bấm
     else if (tr.type === 'elevator') { enterElevator(); }
     else if (tr.type === 'locked') { toast('Phòng này chưa mở, em thử phòng khác nhé'); }
-    else if (tr.type === 'bench' && !g.teacher) { if (!g.pendingBench) benchPrompt(true, tr.exp, tr.label); }
+    else if (tr.type === 'bench' && !g.teacher) { benchPrompt(true, tr.exp, tr.label, tr); }
     else if (tr.type === 'soon' && !g.teacher) { setGuide('🚧 ' + tr.text); }
-    else if (tr.type === 'model' && !g.teacher) { if (!g.pendingModel) modelPrompt(tr.model); else { g.pendingModel = null; openModel(tr.model); } }
+    else if (tr.type === 'model' && !g.teacher) { g.pendingModel = null; modelPrompt(tr.model, tr); }
     else if (tr.type === 'balcony') { if (!g.teacher) toast('🌤 Gió mát quá!', 1500); }
     else if (tr.type === 'npc') { npcTalk(); }
   }

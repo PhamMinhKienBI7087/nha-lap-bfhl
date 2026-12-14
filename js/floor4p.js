@@ -216,7 +216,7 @@ window.NL = window.NL || {};
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
         const col = k % zn.per, x = zn.left ? aisleX - 0.6 - BW - col * PX : aisleX + AISLE + 0.6 + col * PX, y = fy - Math.floor(k / zn.per) * RI + 1, open = isOpen(it);
         s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
-        const tr = { x1: x - 0.1, y1: y + BD + 0.25, x2: x + BW + 0.1, y2: y + BD + 0.95, code: CODE(it.code) };
+        const tr = { x1: x - 0.1, y1: y + BD + 0.1, x2: x + BW + 0.1, y2: y + BD + 0.95, code: CODE(it.code) };   // y1 sát mép bàn: đẩy cần điều khiển áp sát bàn vẫn còn trong vùng, nút không bị tắt
         s.triggers.push(open ? Object.assign(tr, { type: 'bench', exp: it.exp, label: `🔬 ${CODE(it.code)} · ${it.short}` + (it.note ? ` (${it.note})` : '') })
           : Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.short}: thí nghiệm đang được xây dựng` }));
       });

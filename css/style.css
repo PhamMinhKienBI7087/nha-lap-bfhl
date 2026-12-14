@@ -62,6 +62,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 /* HUD */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #hud>*{pointer-events:auto}
+#hud>#toast{pointer-events:none}   /* dòng báo (kể cả khi đã mờ đi) không được chặn nút xác nhận nằm bên dưới, nhất là trên điện thoại ngang */
 .hud-tl{position:absolute;top:max(12px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));display:flex;gap:8px}
 .hud-tr{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));display:flex;gap:10px}
 .chip{background:#fff;border-radius:999px;padding:6px 16px;font-weight:800;font-size:17px;color:var(--navy);box-shadow:0 4px 0 #BFDDF2}
@@ -71,6 +72,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 .help-btn{background:var(--warn);color:#fff;font-weight:800;font-size:18px;padding:10px 18px;border-radius:999px;box-shadow:0 5px 0 #C46F25}
 .help-btn.on{background:var(--red);box-shadow:0 5px 0 #A83A33;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.07)}}
+.guide.ask{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 18px;max-width:calc(100vw - 20px);white-space:normal;line-height:1.2}
+.guide.ask .guide-what{min-width:0;font-size:.9em}
+.guide.ask .btn{flex:none;white-space:nowrap}
+.guide.ask>.btn:only-child{margin-left:-10px}
 .guide{position:absolute;top:max(66px,calc(env(safe-area-inset-top) + 54px));left:50%;transform:translateX(-50%);background:#fff;padding:8px 20px;border-radius:999px;font-weight:800;font-size:19px;color:var(--navy);box-shadow:var(--shadow);white-space:nowrap;animation:fadeUp .4s ease;pointer-events:none}
 .toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:9px 20px;border-radius:999px;font-weight:700;font-size:17px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -484,6 +489,8 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 @media (max-height:500px) and (pointer:coarse){
   .hud-br .emo:nth-child(n+4){display:none}
   .guide{font-size:13px!important;padding:4px 12px!important;top:auto!important;bottom:62px!important}
+  .guide.ask{padding:4px 6px 4px 12px!important}
+  .guide.ask .btn{font-size:13px;padding:6px 12px}
 }
 .jump-floor{grid-column:1/-1;font-weight:800;color:var(--navy);font-size:15px;margin-top:4px}
 .chem b{font-weight:800}

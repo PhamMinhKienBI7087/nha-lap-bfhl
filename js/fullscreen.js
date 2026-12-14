@@ -14,6 +14,8 @@
   const isIPhone = /iPhone|iPod/.test(UA);
   const inApp = (/Zalo|FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|TikTok|musical_ly/i.exec(UA) || [null])[0];
   const iosOther = isIPhone && /CriOS|FxiOS|EdgiOS|OPiOS/.test(UA);          // Chrome, Firefox, Edge trên iPhone
+  // trang đang nằm trong khung của một trang hay ứng dụng khác (ví dụ bản xem thử): ở đó không có mục "Thêm vào Màn hình chính"
+  const framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
   const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   const landscape = () => matchMedia('(orientation: landscape)').matches;
   const ICON_IN = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
@@ -27,12 +29,14 @@
   function guideHTML() {
     const appName = inApp ? ({ FBAN: 'Facebook', FBAV: 'Facebook', FB_IAB: 'Facebook', MicroMessenger: 'WeChat', musical_ly: 'TikTok' }[inApp] || inApp.replace('/', '')) : '';
     if (isIPhone) {
-      const first = (inApp || iosOther)
+      const first = framed
+        ? `<p class="fs-note">Em đang xem Nhà Láp <b>bên trong một ứng dụng hoặc trang khác</b> (ví dụ bản xem thử), nên ở đây không có mục "Thêm vào Màn hình chính". Hãy mở <b>địa chỉ web của Nhà Láp</b> bằng <b>Safari</b> rồi làm 3 bước dưới.</p>`
+        : (inApp || iosOther)
         ? `<p class="fs-note">Em đang mở Nhà Láp ${inApp ? 'bên trong ứng dụng ' + appName : 'bằng trình duyệt khác Safari'}. Trước hết hãy mở trang này bằng <b>Safari</b> (bấm nút ••• hoặc nút Chia sẻ rồi chọn "Mở bằng Safari" / "Mở bằng trình duyệt").</p>` : '';
       return `<h3>Toàn màn hình trên iPhone</h3>
         <p class="fs-note">iPhone không cho trang web tự bật toàn màn hình. Em thêm Nhà Láp vào Màn hình chính một lần, sau đó mở từ biểu tượng đó là luôn toàn màn hình.</p>${first}
         <div class="fs-way fs-wide"><ol><li>Trong Safari, bấm nút <b>Chia sẻ</b> ${ICON_SHARE}. Nếu không thấy, bấm nút <b>•••</b> trước.</li>
-          <li>Chọn <b>Thêm vào Màn hình chính</b> (Add to Home Screen), rồi bấm <b>Thêm</b>.</li>
+          <li>Kéo bảng Chia sẻ xuống, chọn <b>Thêm vào Màn hình chính</b> (Add to Home Screen), rồi bấm <b>Thêm</b>. Nếu không có mục này thì em chưa mở bằng Safari.</li>
           <li>Về Màn hình chính, mở <b>Nhà Láp</b> từ biểu tượng mới rồi xoay ngang máy: không còn thanh nào của Safari.</li></ol></div>`;
     }
     return `<h3>Toàn màn hình</h3>

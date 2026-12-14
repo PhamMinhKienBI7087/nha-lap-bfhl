@@ -105,10 +105,12 @@ window.NL = window.NL || {};
     return s;
   }
 
-  // ---------- phòng lab: một dãy dài, các khu xếp nối tiếp nhau dọc tường bắc, cuối dãy là cửa vào phòng mô hình ----------
+  // ---------- phòng lab: một dãy dài, các khu xếp nối tiếp nhau dọc tường bắc ----------
+  // Giữa dãy là một gian trống (BAY): cửa vào lab ở phía nam, cửa phòng mô hình ở ngay đối diện trên tường bắc.
+  // Vào lab là thấy phòng mô hình trước mặt (học sinh xem mô hình trước), các khu thí nghiệm chia đều hai bên nên quãng đi xa nhất giảm một nửa.
   // Mỗi khu có biển tên treo trên tường ngay phía trên khu và thảm màu riêng. Trong khu, bàn xếp 2 bàn một hàng.
   // Khoảng cách bàn (PX, PY) được chọn để thẻ tên của các bàn không đè lên nhau ở góc nhìn chéo của bản 2D.
-  const X0 = 2, ZW = 6, ZP = 7, PX = 3, PY = 3.5, BW = 1.8, BD = 1, TOP = 2;
+  const X0 = 2, ZW = 6, ZP = 7, PX = 3, PY = 3.5, BW = 1.8, BD = 1, TOP = 2, BAY = 4;
   function labRoom(L) {
     const items = NL.LAB_ITEMS.filter(it => it.lab === L.id), nz = L.zones.length;
     const base = {
@@ -134,27 +136,28 @@ window.NL = window.NL || {};
       return s;
     }
     const maxRows = Math.max(1, ...L.zones.map((_, z) => Math.ceil(items.filter(it => it.zone === z + 1).length / 2)));
-    const zd = Math.ceil(1 + (maxRows - 1) * PY + BD + 1.3), mx0 = X0 + nz * ZP, w = mx0 + 5, d = TOP + zd + 2;
-    const rects = L.zones.map((nm, z) => ({ no: z + 1, name: nm.replace(/^\d+\.\s*/, ''), color: ZONE_COLORS[z % ZONE_COLORS.length], x: X0 + z * ZP, y: TOP, w: ZW, d: zd }));
+    const zd = Math.ceil(1 + (maxRows - 1) * PY + BD + 1.3), half = Math.ceil(nz / 2), bayX = X0 + half * ZP, w = X0 + nz * ZP + BAY + 1, d = TOP + zd + 2;
+    const rects = L.zones.map((nm, z) => ({ no: z + 1, name: nm.replace(/^\d+\.\s*/, ''), color: ZONE_COLORS[z % ZONE_COLORS.length], x: X0 + z * ZP + (z >= half ? BAY : 0), y: TOP, w: ZW, d: zd }));
     const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.d;
     const s = Object.assign(base, {
       w, d, zones: rects, camZoom: 0.82,
       floorColor(x, y) {
         const zn = rects.find(r => inR(r, x, y));
         if (zn) return tint(zn.color, (x + y) % 2 ? 0.78 : 0.85);
+        if (x >= bayX + 1 && x < bayX + 3) return (x + y) % 2 ? '#DCEAF7' : '#CFE2F3';   // lối đi từ cửa lab tới cửa phòng mô hình
         return (x + y) % 2 ? '#F4F7F9' : '#EAF0F4';
       },
       deco: [
         { kind: 'board', side: 'W', a: 3.6, b: 7, lines: [L.icon + ' ' + L.name, nz + ' khu · ' + items.length + ' thí nghiệm', 'Bàn viền vàng: làm được ngay'], head: L.color },
         { kind: 'board', side: 'W', a: 7.6, b: 10.4, lines: ['🥽 An toàn', 'Đeo kính bảo hộ', 'Làm theo từng bước'], head: '#E5534B' }
       ],
-      spawns: { default: { x: Math.round(w / 2), y: d - 1.3 } },
+      spawns: { default: { x: bayX + 2, y: d - 1.3 } },
       guide: null
     });
     rects.forEach((zn, z) => {
       // biển tên khu trên tường, ngay phía trên khu
       s.deco.push({ kind: 'board', side: 'N', a: zn.x + 0.6, b: zn.x + ZW - 0.6, lines: ['Khu ' + zn.no, zn.name], head: zn.color });
-      if (z < rects.length - 1) s.deco.push({ kind: 'window', side: 'N', a: zn.x + ZW - 0.35, b: zn.x + ZP + 0.35 });
+      if (z < rects.length - 1 && z !== half - 1) s.deco.push({ kind: 'window', side: 'N', a: zn.x + ZW - 0.35, b: zn.x + ZP + 0.35 });
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
         const x = zn.x + 0.6 + (k % 2) * PX, y = zn.y + 1 + Math.floor(k / 2) * PY, open = isOpen(it);   // toạ độ chọn sao cho điểm đứng trước bàn rơi gọn vào lưới tìm đường 0,5 ô
         s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
@@ -163,10 +166,10 @@ window.NL = window.NL || {};
           : Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.short}: thí nghiệm đang được xây dựng` }));
       });
     });
-    modelDoor(s, L, mx0 + 0.6);
+    modelDoor(s, L, bayX + 0.7);
     s.objects.push({ kind: 'plant', x: 0.2, y: 0.3, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: 0.3, w: 0.7, d: 0.7, solid: true },
       { kind: 'plant', x: 0.2, y: d - 1.1, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: d - 1.1, w: 0.7, d: 0.7, solid: true });
-    const mx = Math.round(w / 2) - 1;
+    const mx = bayX + 1;
     s.triggers.push({ x1: mx, y1: d - 0.5, x2: mx + 2, y2: d, type: 'goto', to: 'f' + F, spawn: 'from-' + L.id });
     s.mats.push({ x: mx, y: d - 0.8, w: 2, label: 'Ra hành lang' });
     return s;

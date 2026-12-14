@@ -757,7 +757,12 @@
   }
 
   function onTrigger(tr) {
-    if (tr.type === 'goto') { doorPrompt(tr); }   // không tự qua cửa: hiện nút để học sinh bấm
+    if (tr.type === 'goto') {
+      // Chỉ cửa vào phòng lab, phòng thí nghiệm hoặc phòng mô hình mới hỏi xác nhận; sảnh, hành lang, thang máy, đi ra thì đi thẳng
+      const t = NL.scenes[tr.to] || {}, cur = NL.scenes[g.scene] || {}, labish = x => !!(x.lab || x.lab7);
+      const ask = !g.teacher && (/^models\d*$/.test(tr.to) || /-mh$/.test(tr.to) || (labish(t) && !labish(cur)));
+      if (ask) doorPrompt(tr); else { NL.audio.play('door'); goScene(tr.to, tr.spawn); }
+    }
     else if (tr.type === 'elevator') { enterElevator(); }
     else if (tr.type === 'locked') { toast('Phòng này chưa mở, em thử phòng khác nhé'); }
     else if (tr.type === 'bench' && !g.teacher) { benchPrompt(true, tr.exp, tr.label, tr); }

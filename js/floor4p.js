@@ -231,7 +231,9 @@ window.NL = window.NL || {};
     if (cur) out.push(cur);
     return out;
   }
-  const isOpen = it => !!(it.exp && NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready));
+  // Lab Hóa sinh: mỗi bàn có một thí nghiệm dựng bằng khung chung (js/lab-hs.js), mã HS + số bàn; riêng 6.1 dùng bài 2C có sẵn.
+  NL.LAB_ITEMS.forEach(it => { if (it.lab === 'hs' && !it.exp) it.exp = 'HS' + it.code.replace('.', ''); });
+  const isOpen = it => !!(it.exp && (/^HS\d\d$/.test(it.exp) || NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready)));
 
   // ---------- hành lang tầng 4′: thang máy ở giữa, 4 cửa lab bên trái, 3 cửa bên phải ----------
   function corridor() {

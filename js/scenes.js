@@ -10,7 +10,7 @@ window.NL = window.NL || {};
   };
   // Tầng 4 Sinh: 10 phòng theo thứ tự trong bản đặc tả "Môn Sinh" (29/10). Mã phòng 2A, 2B giữ như cũ để không mất kết quả đã lưu.
   // Mã phòng hiện cho học sinh: S1–S10 (Sinh, id nội bộ 2A–2J giữ để không mất kết quả đã lưu), H1–H10, L1–L10
-  NL.roomCode = e => e.floor === 4 ? 'S' + e.no : e.id;
+  NL.roomCode = e => e.code || (e.floor === 4 ? 'S' + e.no : e.id);
   NL.EXPERIMENTS = [
     { id: '2A', floor: 4, hook: 'Mỗi hơi em thở có O₂ do cây xanh nhả ra khi quang hợp.', grade: 'Sinh 11 · Quang hợp ở thực vật', no: 1, short: 'Quang hợp', name: 'Đếm bọt khí rong', icon: '🌿', ready: true },
     { id: '2C', floor: 4, hook: 'Nhai cơm thật lâu thấy ngọt dần: enzyme trong nước bọt đang làm việc đấy.', grade: 'Sinh 10 · Enzyme, chuyển hoá ở tế bào', no: 2, short: 'Enzyme', name: 'Nhiệt độ và enzyme amylase', icon: '🧪', ready: true },

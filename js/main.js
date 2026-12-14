@@ -29,7 +29,7 @@
   NL.persist = persist;
 
   // ---------- canvas ----------
-  let W = 0, H = 0, DPR = 1, zoom = 1, baseZoom = 1, cam = { x: 0, y: 0 };
+  let W = 0, H = 0, DPR = 1, zoom = 1, baseZoom = 1, cam = { x: 0, y: 0 }, userZ = 1;   // userZ: độ phóng thêm do học sinh tự vuốt hai ngón
   function resize() {
     DPR = Math.min(2, window.devicePixelRatio || 1);
     W = innerWidth; H = innerHeight;
@@ -316,8 +316,27 @@
   })();
 
   // chạm/bấm vào màn hình: đi tới chỗ đó, hoặc chạm vào bạn để xem (người điều hành)
+  // Vuốt hai ngón để phóng to / thu nhỏ khung nhìn (2D và 3D). Một ngón vẫn là chạm để đi tới.
+  const pinchPts = new Map(); let pinchD = 0, pinching = false;
+  const isWorldCv = t => t && (t.id === 'world' || t.id === 'world3d');
+  const pinchDist = () => { const [a, b] = [...pinchPts.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !isWorldCv(e.target)) return;
+    pinchPts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinchPts.size === 2) { pinching = true; pinchD = pinchDist() || 1; g.path = null; g.pendingBench = null; g.pendingModel = null; g.pendingElev = false; }
+  }, true);
+  document.addEventListener('pointermove', e => {
+    const p = pinchPts.get(e.pointerId); if (!p) return;
+    p.x = e.clientX; p.y = e.clientY;
+    if (pinching && pinchPts.size === 2 && !g.teacher) {
+      const d = pinchDist(), r = d / pinchD; pinchD = d;
+      if (USE3D && NL.w3.ready) NL.w3.zoomBy(r); else userZ = Math.max(0.6, Math.min(2.2, userZ * r));
+    }
+  }, true);
+  const pinchEnd = e => { pinchPts.delete(e.pointerId); if (!pinchPts.size) setTimeout(() => { pinching = false; }, 120); };
+  document.addEventListener('pointerup', pinchEnd, true); document.addEventListener('pointercancel', pinchEnd, true);
   cv.addEventListener('pointerdown', e => {
-    if (!g.playing) return;
+    if (!g.playing || pinching || pinchPts.size > 1) return;
     NL.audio.init();
     if (document.body.classList.contains('film')) { NL.teacher.film(false); return; }
     const w = USE3D && NL.w3.ready ? NL.w3.pick(e.clientX, e.clientY) : toWorld(e.clientX, e.clientY);
@@ -819,7 +838,7 @@
     let fx = g.x, fy = g.y;
     if (s.camShift && !g.teacher) { fx += s.camShift.x; fy += s.camShift.y; }
     if (g.teacher) { const f = NL.teacher.focus(); if (f) { fx = f.x; fy = f.y; } }
-    if (!g.teacher) { const zt = baseZoom * (s.camZoom || 1); zoom += (zt - zoom) * Math.min(1, dt * 4); if (fade === 1) zoom = zt; }
+    if (!g.teacher) { const zt = baseZoom * (s.camZoom || 1) * userZ; zoom += (zt - zoom) * Math.min(1, dt * 4); if (fade === 1) zoom = zt; }
     const fp = NL.iso(fx, fy);
     const tx = W / 2 - fp.x * zoom, ty = H / 2 + 40 * zoom - fp.y * zoom;
     cam.x += (tx - cam.x) * Math.min(1, dt * 6); cam.y += (ty - cam.y) * Math.min(1, dt * 6);

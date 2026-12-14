@@ -809,5 +809,5 @@ NL.w3 = (function () {
     });
   }
 
-  return { on, init, render, pick, hitChar, preview, spin, seamless: (a, b) => !!(LINK[a] && LINK[a].includes(b)), get ready() { return ready; }, SKINS, HAIRS, HAIR_UI, HAIR_COLS, HAIR_NAMES, EYE_COLS, EYES, BROWS, MOUTHS, EXPRS, OUTFITS, COATS, COAT_NAMES, SHIRTS, BODIES, FACES, makeChar };
+  return { on, init, render, pick, hitChar, preview, spin, zoomBy: r => { zoomK = Math.max(0.45, Math.min(2.2, zoomK / r)); }, seamless: (a, b) => !!(LINK[a] && LINK[a].includes(b)), get ready() { return ready; }, SKINS, HAIRS, HAIR_UI, HAIR_COLS, HAIR_NAMES, EYE_COLS, EYES, BROWS, MOUTHS, EXPRS, OUTFITS, COATS, COAT_NAMES, SHIRTS, BODIES, FACES, makeChar };
 })();

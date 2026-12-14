@@ -112,6 +112,12 @@ window.NL = window.NL || {};
   // Khoảng cách bàn (PX) và khoảng cách giữa các hàng khu (RP) được chọn để thẻ tên các bàn không đè lên nhau ở góc nhìn chéo của bản 2D,
   // và để điểm đứng trước bàn rơi gọn vào lưới tìm đường 0,5 ô.
   const X0 = 1, AISLE = 2, PX = 3, RP = 4, BW = 1.8, BD = 1, TOP = 2;
+  // Kiểu biển tên khu. Đã thử ba kiểu ngày 14/12/2026 và chọn 'mat':
+  //   'mat'   = thảm tên khu sơn trên sàn, ngay trước bàn đầu dãy, sát lối đi (cùng kiểu với thảm "Ra hành lang"); không bị thẻ tên bàn che ở bản 2D;
+  //   'board' = bảng đứng thấp cạnh lối đi (đẹp ở bản 3D, nhưng ở bản 2D bị thẻ tên bàn của hàng dưới đè lên);
+  //   'tag'   = thẻ tên khu nổi phía trên bàn đầu dãy (gọn nhưng mờ nhạt).
+  // Xem lại kiểu khác bằng cách thêm ?zs=board hoặc ?zs=tag vào địa chỉ trang.
+  const ZSIGN = (new URLSearchParams(location.search).get('zs')) || 'mat';
   function labRoom(L) {
     const items = NL.LAB_ITEMS.filter(it => it.lab === L.id), nz = L.zones.length;
     const base = {
@@ -163,8 +169,12 @@ window.NL = window.NL || {};
       guide: null
     });
     rects.forEach(zn => {
-      // cột biển tên khu, đứng ở đầu khu sát lối đi
-      s.objects.push({ kind: 'zsign', x: zn.left ? aisleX - 0.5 : aisleX + AISLE + 0.2, y: zn.y + 0.1, w: 0.3, d: 0.3, h: 0, no: zn.no, short: zn.short, text: 'Khu ' + zn.no + ' · ' + zn.name, color: zn.color, solid: true });
+      // biển tên khu, đặt ở đầu khu sát lối đi
+      const sg = { kind: 'zsign', mode: ZSIGN, no: zn.no, name: zn.name, short: zn.short, color: zn.color, left: zn.left, h: 0 };
+      if (ZSIGN === 'mat') Object.assign(sg, { x: zn.left ? aisleX - 3.4 : aisleX + AISLE + 0.2, y: zn.y + 2.15, w: 3.2, d: 1.1, solid: false, flat: true });
+      else if (ZSIGN === 'tag') Object.assign(sg, { x: zn.left ? aisleX - 0.6 - BW : aisleX + AISLE + 0.6, y: zn.y + 1 + BD + 0.02, w: BW, d: 0.02, solid: false });
+      else Object.assign(sg, { x: zn.left ? aisleX - 1.9 : aisleX + AISLE + 0.3, y: zn.y + 3.15, w: 1.6, d: 0.2, solid: true });
+      s.objects.push(sg);
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
         const x = zn.left ? aisleX - 0.6 - BW - k * PX : aisleX + AISLE + 0.6 + k * PX, y = zn.y + 1, open = isOpen(it);
         s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
@@ -214,15 +224,40 @@ window.NL = window.NL || {};
   S['f' + F] = corridor();
   NL.LABS7.forEach(L => { S[sceneId(L)] = labRoom(L); S[modelSceneId(L)] = modelRoom7(L); });
 
+  // ----- biển tên khu ở bản 2D -----
+  function drawZoneSign(c, o) {
+    const F2 = (sz, wt) => `${wt || 800} ${sz}px 'Baloo 2', sans-serif`;
+    if (o.mode === 'mat') {            // thảm sơn trên sàn, chữ nằm theo mặt sàn
+      const quad = (x0, y0, x1, y1) => { const P = [NL.iso(x0, y0), NL.iso(x1, y0), NL.iso(x1, y1), NL.iso(x0, y1)]; c.beginPath(); c.moveTo(P[0].x, P[0].y); P.slice(1).forEach(q => c.lineTo(q.x, q.y)); c.closePath(); };
+      const m = NL.iso(o.x + o.w / 2, o.y + o.d / 2);
+      quad(o.x, o.y, o.x + o.w, o.y + o.d); c.fillStyle = o.color; c.fill();
+      quad(o.x + 0.1, o.y + 0.1, o.x + o.w - 0.1, o.y + o.d - 0.1); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.5; c.stroke();
+      c.save(); c.translate(m.x, m.y); c.transform(0.9, 0.45, -0.9, 0.45, 0, 0);
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = F2(16); c.fillText('KHU ' + o.no, 0, -9); c.font = F2(12.5, 700); c.fillText(o.short, 0, 9);
+      c.restore(); return;
+    }
+    if (o.mode === 'tag') {            // thẻ tên khu xếp ngay trên thẻ của bàn đầu dãy
+      const q = NL.iso(o.x + o.w / 2, o.y - 0.52);
+      NL.pill(c, q.x, q.y - 36 - 46 - 23, 'Khu ' + o.no + ' · ' + o.name, '#FFFFFF', o.color, 13);
+      return;
+    }
+    // bảng đứng thấp: hai chân ngắn, mặt bảng có dải màu khu ghi "KHU n", bên dưới là tên khu
+    const q = NL.iso(o.x + o.w / 2, o.y + o.d / 2), W = 122, H = 40, top = q.y - 16 - H, lf = q.x - W / 2;
+    c.fillStyle = '#8FA3B5'; c.fillRect(q.x - 40, q.y - 18, 4, 18); c.fillRect(q.x + 36, q.y - 18, 4, 18);
+    c.fillStyle = 'rgba(31,58,86,.14)'; c.beginPath(); c.ellipse(q.x, q.y + 1, 50, 7, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#fff'; NL.rr(c, lf, top, W, H, 9); c.fill();
+    c.save(); NL.rr(c, lf, top, W, H, 9); c.clip(); c.fillStyle = o.color; c.fillRect(lf, top, W, 18); c.restore();
+    c.strokeStyle = o.color; c.lineWidth = 2; NL.rr(c, lf, top, W, H, 9); c.stroke();
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillStyle = '#fff'; c.font = F2(12.5); c.fillText('KHU ' + o.no, q.x, top + 10);
+    c.fillStyle = '#1F4E79'; c.font = F2(11.5, 700); c.fillText(o.short, q.x, top + 29.5);
+  }
+
   // Bản 2D: mỗi bàn có biểu tượng thí nghiệm và thẻ "mã · tên". Thẻ mang màu của khu. Bàn làm được ngay có viền sáng vàng.
   const drawBase = NL.drawObject;
   NL.drawObject = function (c, o, t) {
-    if (o.kind === 'zsign') {   // cột biển: "Khu N" theo màu khu, bên dưới là tên rút gọn
-      const q = NL.iso(o.x + o.w / 2, o.y + o.d / 2);
-      c.fillStyle = '#8FA3B5'; c.fillRect(q.x - 1.5, q.y - 100, 3, 100);
-      NL.pill(c, q.x, q.y - 125, 'Khu ' + o.no, o.color, '#fff', 13); NL.pill(c, q.x, q.y - 106, o.short, '#FFFFFF', '#1F4E79', 11);
-      return;
-    }
+    if (o.kind === 'zsign') { drawZoneSign(c, o); return; }
     if (!o.code) { drawBase(c, o, t); return; }
     const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2), top = p.y - o.h, text = o.code + ' · ' + o.short;
     if (o.open) drawBase(c, o, t);

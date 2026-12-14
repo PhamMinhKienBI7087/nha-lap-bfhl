@@ -487,9 +487,27 @@ NL.w3 = (function () {
         if (o.label) label(o.label, { parent: g, pos: [cx, H(o.h) + 0.85, cz], h: 0.26, bg: '#2F80C0', color: '#fff' });
         break;
       }
-      case 'zsign': {   // cột biển tên khu trong phòng lab tầng 4′
-        add(box(g, o.x + 0.09, o.y + 0.09, 0.12, 0.12, 1.75, '#8FA3B5'));
-        label(o.text, { parent: g, pos: [cx, 1.95, cz], h: 0.21, bg: o.color, color: '#fff' });
+      case 'zsign': {   // biển tên khu trong phòng lab tầng 4′ (ba kiểu, xem floor4p.js)
+        const face = (w, h, full) => canvasTex(512, Math.round(512 * h / w), (x, W, Hh) => {
+          x.fillStyle = '#fff'; x.fillRect(0, 0, W, Hh); x.fillStyle = o.color; x.fillRect(0, 0, W, full ? Hh : Hh * 0.46);
+          if (full) { x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 6; x.strokeRect(14, 14, W - 28, Hh - 28); }
+          x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = `800 ${Math.round(Hh * 0.3)}px 'Baloo 2', sans-serif`; x.fillText('KHU ' + o.no, W / 2, Hh * 0.25);
+          x.fillStyle = full ? '#fff' : '#1F4E79'; let fs = Math.round(Hh * 0.24); x.font = `700 ${fs}px 'Baloo 2', sans-serif`;
+          while (x.measureText(o.name).width > W * 0.92 && fs > 14) { fs -= 2; x.font = `700 ${fs}px 'Baloo 2', sans-serif`; }
+          x.fillText(o.name, W / 2, Hh * 0.72);
+        });
+        if (o.mode === 'mat') {          // thảm sơn trên sàn
+          const m = mesh(new T.PlaneGeometry(o.w, o.d), new T.MeshBasicMaterial({ map: face(o.w, o.d, true) }), g, [cx, 0.025, cz], false); m.rotation.x = -Math.PI / 2;
+        } else if (o.mode === 'tag') {   // thẻ treo phía trên bàn đầu dãy
+          label('Khu ' + o.no + ' · ' + o.name, { parent: g, pos: [cx, H(36) + 1.42, cz - 0.52], h: 0.24, bg: '#FFFFFF', color: o.color });
+        } else {                         // bảng đứng thấp: hai chân, mặt bảng quay về phía người đi tới
+          const bw = 1.6, bh = 0.62, by = 0.42;
+          add(box(g, cx - 0.62, o.y + 0.04, 0.07, 0.07, by + 0.1, '#8FA3B5')); add(box(g, cx + 0.55, o.y + 0.04, 0.07, 0.07, by + 0.1, '#8FA3B5'));
+          add(mesh(new T.BoxGeometry(bw, bh, 0.07), mat('#FFFFFF', { roughness: 0.6 }), g, [cx, by + bh / 2, cz]));
+          const tex = face(bw, bh, false), mm = new T.MeshBasicMaterial({ map: tex });
+          mesh(new T.PlaneGeometry(bw - 0.06, bh - 0.06), mm, g, [cx, by + bh / 2, cz + 0.04], false);
+          const back = mesh(new T.PlaneGeometry(bw - 0.06, bh - 0.06), mm, g, [cx, by + bh / 2, cz - 0.04], false); back.rotation.y = Math.PI;
+        }
         break;
       }
       case 'stand': {

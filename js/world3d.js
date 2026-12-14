@@ -493,8 +493,14 @@ NL.w3 = (function () {
           if (full) { x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 6; x.strokeRect(14, 14, W - 28, Hh - 28); }
           x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.font = `800 ${Math.round(Hh * 0.3)}px 'Baloo 2', sans-serif`; x.fillText('KHU ' + o.no, W / 2, Hh * 0.25);
           x.fillStyle = full ? '#fff' : '#1F4E79'; let fs = Math.round(Hh * 0.24); x.font = `700 ${fs}px 'Baloo 2', sans-serif`;
-          while (x.measureText(o.name).width > W * 0.92 && fs > 14) { fs -= 2; x.font = `700 ${fs}px 'Baloo 2', sans-serif`; }
-          x.fillText(o.name, W / 2, Hh * 0.72);
+          let lines = [o.name];
+          if (x.measureText(o.name).width > W * 0.9) {   // tên dài: ngắt làm hai dòng ở khoảng trắng gần giữa nhất
+            const ws = o.name.split(' '); let best = 1, bd = 1e9;
+            for (let i = 1; i < ws.length; i++) { const dd = Math.abs(ws.slice(0, i).join(' ').length - o.name.length / 2); if (dd < bd) { bd = dd; best = i; } }
+            lines = [ws.slice(0, best).join(' '), ws.slice(best).join(' ')]; fs = Math.round(Hh * 0.19); x.font = `700 ${fs}px 'Baloo 2', sans-serif`;
+            while (Math.max(...lines.map(t => x.measureText(t).width)) > W * 0.92 && fs > 12) { fs -= 2; x.font = `700 ${fs}px 'Baloo 2', sans-serif`; }
+          }
+          lines.forEach((t, i) => x.fillText(t, W / 2, Hh * (lines.length === 1 ? 0.72 : 0.62 + i * 0.21)));
         });
         if (o.mode === 'mat') {          // thảm sơn trên sàn
           const m = mesh(new T.PlaneGeometry(o.w, o.d), new T.MeshBasicMaterial({ map: face(o.w, o.d, true) }), g, [cx, 0.025, cz], false); m.rotation.x = -Math.PI / 2;

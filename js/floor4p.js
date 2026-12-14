@@ -14,7 +14,9 @@ window.NL = window.NL || {};
     { id: 'hs', name: 'Lab Hóa sinh', icon: '🧪', color: '#E0862F', models: ['M2'],
       zones: ['1. Nước và các nguyên tố hóa học', '2. Carbohydrate', '3. Lipid', '4. Nucleic acid', '5. Protein và amino acid', '6. Enzyme và ứng dụng'],
       zoneShort: ['Nước, nguyên tố', 'Carbohydrate', 'Lipid', 'Nucleic acid', 'Protein', 'Enzyme'] },
-    { id: 'tb', name: 'Lab Tế bào học', icon: '🔬', color: '#8E5BD8', models: ['M1'], zones: [] },
+    { id: 'tb', name: 'Lab Tế bào học', icon: '🔬', color: '#8E5BD8', models: ['M1'],
+      zones: ['1. Kính hiển vi và quan sát tế bào', '2. Trao đổi chất và chuyển hoá năng lượng', '3. Chu kì tế bào và phân bào', '4. Công nghệ tế bào'],
+      zoneShort: ['Kính hiển vi', 'Trao đổi chất', 'Phân bào', 'Công nghệ tế bào'] },
     { id: 'vsv', name: 'Lab Vi sinh vật học', icon: '🦠', color: '#2BB6A8', models: [], zones: [] },
     { id: 'sltv', name: 'Lab Sinh lí thực vật', icon: '🌱', color: '#3FB37F', models: ['M6'], zones: [] },
     { id: 'sldv', name: 'Lab Sinh lí động vật', icon: '🫀', color: '#E5534B', models: ['M3', 'M4', 'M5', 'M7', 'M9'], zones: [] },
@@ -49,7 +51,24 @@ window.NL = window.NL || {};
     { lab: 'hs', zone: 6, code: '6.1', icon: '🍚', short: 'Amylase: nhiệt độ, pH', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK', exp: '2C', note: 'hiện mới có phần nhiệt độ' },
     { lab: 'hs', zone: 6, code: '6.2', icon: '⚗️', short: 'Nồng độ enzyme, cơ chất', name: 'Ảnh hưởng của nồng độ enzyme và nồng độ cơ chất đến tốc độ phản ứng', src: 'Đề xuất' },
     { lab: 'hs', zone: 6, code: '6.3', icon: '🚦', short: 'Ức chế và hoạt hoá', name: 'Chất ức chế và chất hoạt hoá enzyme (Cu²⁺ ức chế, Cl⁻ hoạt hoá amylase nước bọt)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.4', icon: '🧺', short: 'Enzyme trong bột giặt', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' }
+    { lab: 'hs', zone: 6, code: '6.4', icon: '🧺', short: 'Enzyme trong bột giặt', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' },
+    // Lab Tế bào học: 16 thí nghiệm đã duyệt trong bảng thống kê (đọc ngày 14/12/2026). 4.3 và 4.4 còn "Chờ thầy duyệt" nên chưa đưa vào.
+    { lab: 'tb', zone: 1, code: '1.1', icon: '🔬', short: 'Làm quen kính hiển vi', name: 'Làm quen kính hiển vi quang học với tiêu bản chữ "e" cắt từ giấy báo: chỉnh tiêu cự, quan sát ảnh ngược, tính độ phóng đại', src: 'Đề xuất' },
+    { lab: 'tb', zone: 1, code: '1.2', icon: '🦠', short: 'Tế bào vi khuẩn', name: 'Làm tiêu bản, quan sát tế bào nhân sơ (vi khuẩn trong nước dưa, nhuộm xanh methylene)', src: 'SGK' },
+    { lab: 'tb', zone: 1, code: '1.3', icon: '🧅', short: 'Tế bào vảy hành', name: 'Làm tiêu bản, quan sát tế bào nhân thực: biểu bì vảy hành', src: 'SGK' },
+    { lab: 'tb', zone: 1, code: '1.4', icon: '👄', short: 'Tế bào niêm mạc miệng', name: 'Quan sát tế bào niêm mạc miệng (nhuộm xanh methylene), so sánh với tế bào thực vật', src: 'Đề xuất' },
+    { lab: 'tb', zone: 1, code: '1.5', icon: '📏', short: 'Đo kích thước tế bào', name: 'Đo kích thước tế bào bằng thước đo thị kính (trắc vi thị kính)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 1, code: '1.6', icon: '🌼', short: 'Hạt phấn hoa', name: 'Làm tiêu bản, quan sát hạt phấn hoa có gai (bí ngô, dâm bụt)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 2, code: '2.1', icon: '🍃', short: 'Co, phản co nguyên sinh', name: 'Co và phản co nguyên sinh (biểu bì lá thài lài tía: nhỏ NaCl rồi nhỏ nước cất)', src: 'SGK', exp: '2B' },
+    { lab: 'tb', zone: 2, code: '2.2', icon: '🌽', short: 'Tính thấm chọn lọc', name: 'Tính thấm có chọn lọc của màng tế bào sống: phôi hạt ngô sống và phôi đã luộc ngâm trong xanh methylene', src: 'Đề xuất' },
+    { lab: 'tb', zone: 2, code: '2.3', icon: '🌡️', short: 'Nhiệt độ và tính thấm', name: 'Ảnh hưởng của nhiệt độ đến tính thấm của màng (củ dền đỏ)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 2, code: '2.4', icon: '👟', short: 'Thực bào ở trùng giày', name: 'Thực bào ở trùng giày: cho trùng giày ăn tế bào nấm men đã nhuộm đỏ congo', src: 'Đề xuất' },
+    { lab: 'tb', zone: 3, code: '3.1', icon: '🧬', short: 'Quan sát nguyên phân', name: 'Làm, quan sát tiêu bản nguyên phân (đầu rễ hành, acetocarmine)', src: 'SGK', exp: '2I' },
+    { lab: 'tb', zone: 3, code: '3.2', icon: '🦗', short: 'Quan sát giảm phân', name: 'Làm, quan sát tiêu bản giảm phân (ống sinh tinh châu chấu)', src: 'SGK' },
+    { lab: 'tb', zone: 3, code: '3.3', icon: '🔢', short: 'Chỉ số nguyên phân', name: 'Tính chỉ số nguyên phân trên tiêu bản đầu rễ hành', src: 'Đề xuất' },
+    { lab: 'tb', zone: 3, code: '3.4', icon: '🧫', short: 'Ức chế tiếp xúc', name: 'Ức chế tiếp xúc: nuôi cấy tế bào bình thường và tế bào ung thư (mô phỏng)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 4, code: '4.1', icon: '🐑', short: 'Nhân bản vô tính', name: 'Nhân bản vô tính bằng chuyển nhân: cấy nhân tế bào sinh dưỡng vào trứng đã mất nhân (ếch; cừu Dolly)', src: 'SGK' },
+    { lab: 'tb', zone: 4, code: '4.2', icon: '🌱', short: 'Nuôi cấy mô thực vật', name: 'Nuôi cấy mô tế bào thực vật (mô phỏng các bước vi nhân giống)', src: 'Đề xuất' }
   ];
 
   const S = NL.scenes;
@@ -111,7 +130,7 @@ window.NL = window.NL || {};
   // Mỗi khu là một dãy bàn chạy ngang từ lối đi ra ngoài (bàn x.1 sát lối đi). Đầu mỗi khu, sát lối đi, có một cột biển tên khu.
   // Khoảng cách bàn (PX) và khoảng cách giữa các hàng khu (RP) được chọn để thẻ tên các bàn không đè lên nhau ở góc nhìn chéo của bản 2D,
   // và để điểm đứng trước bàn rơi gọn vào lưới tìm đường 0,5 ô.
-  const X0 = 1, AISLE = 2, PX = 3, RP = 4, BW = 1.8, BD = 1, TOP = 2;
+  const X0 = 1, AISLE = 2, PX = 3, RP = 4, BW = 1.8, BD = 1, TOP = 2, PER = 4;   // PER: số bàn tối đa trên một hàng của khu
   // Kiểu biển tên khu. Đã thử ba kiểu ngày 14/12/2026 và chọn 'mat':
   //   'mat'   = thảm tên khu sơn trên sàn, ngay trước bàn đầu dãy, sát lối đi (cùng kiểu với thảm "Ra hành lang"); không bị thẻ tên bàn che ở bản 2D;
   //   'board' = bảng đứng thấp cạnh lối đi (đẹp ở bản 3D, nhưng ở bản 2D bị thẻ tên bàn của hàng dưới đè lên);
@@ -142,13 +161,18 @@ window.NL = window.NL || {};
       s.mats.push({ x: 6, y: 8.2, w: 2, label: 'Ra hành lang' });
       return s;
     }
-    const maxN = Math.max(1, ...L.zones.map((_, z) => items.filter(it => it.zone === z + 1).length));
-    const zw = 0.6 + (maxN - 1) * PX + BW + 0.6, rows = Math.ceil(nz / 2), aisleX = X0 + zw, w = aisleX + AISLE + zw + 1, d = TOP + rows * RP + 2;
+    const nOf = z => items.filter(it => it.zone === z + 1).length, benchRows = z => Math.max(1, Math.ceil(nOf(z) / PER));
+    const maxN = Math.min(PER, Math.max(1, ...L.zones.map((_, z) => nOf(z))));
+    const zw = 0.6 + (maxN - 1) * PX + BW + 0.6, rows = Math.ceil(nz / 2), aisleX = X0 + zw, w = aisleX + AISLE + zw + 1;
+    // mỗi "hàng khu" gồm khu bên trái và khu bên phải lối đi; hàng sâu bằng khu có nhiều hàng bàn hơn
+    const pairD = r => RP * Math.max(benchRows(2 * r), 2 * r + 1 < nz ? benchRows(2 * r + 1) : 1);
+    const pairY = r => { let y = TOP; for (let k = rows - 1; k > r; k--) y += pairD(k); return y; };
+    const d = pairY(0) + pairD(0) + 2;
     // hàng 0 nằm gần cửa lab nhất (phía nam); khu số lẻ bên trái lối đi, số chẵn bên phải
     const rects = L.zones.map((nm, z) => {
       const left = z % 2 === 0, r = Math.floor(z / 2);
       return { no: z + 1, left, name: nm.replace(/^\d+\.\s*/, ''), short: (L.zoneShort || [])[z] || nm.replace(/^\d+\.\s*/, ''), color: ZONE_COLORS[z % ZONE_COLORS.length],
-        x: left ? X0 : aisleX + AISLE, y: TOP + (rows - 1 - r) * RP, w: zw, d: RP };
+        x: left ? X0 : aisleX + AISLE, y: pairY(r), w: zw, d: pairD(r) };
     });
     const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.d;
     const s = Object.assign(base, {
@@ -170,13 +194,14 @@ window.NL = window.NL || {};
     });
     rects.forEach(zn => {
       // biển tên khu, đặt ở đầu khu sát lối đi
+      const fy = zn.y + zn.d - RP;   // mép bắc của hàng bàn đầu tiên (hàng gần cửa lab nhất)
       const sg = { kind: 'zsign', mode: ZSIGN, no: zn.no, name: zn.name, short: zn.short, color: zn.color, left: zn.left, h: 0 };
-      if (ZSIGN === 'mat') Object.assign(sg, { x: zn.left ? aisleX - 3.4 : aisleX + AISLE + 0.2, y: zn.y + 2.15, w: 3.2, d: 1.1, solid: false, flat: true });
-      else if (ZSIGN === 'tag') Object.assign(sg, { x: zn.left ? aisleX - 0.6 - BW : aisleX + AISLE + 0.6, y: zn.y + 1 + BD + 0.02, w: BW, d: 0.02, solid: false });
-      else Object.assign(sg, { x: zn.left ? aisleX - 1.9 : aisleX + AISLE + 0.3, y: zn.y + 3.15, w: 1.6, d: 0.2, solid: true });
+      if (ZSIGN === 'mat') Object.assign(sg, { x: zn.left ? aisleX - 3.4 : aisleX + AISLE + 0.2, y: fy + 2.15, w: 3.2, d: 1.1, solid: false, flat: true });
+      else if (ZSIGN === 'tag') Object.assign(sg, { x: zn.left ? aisleX - 0.6 - BW : aisleX + AISLE + 0.6, y: fy + 1 + BD + 0.02, w: BW, d: 0.02, solid: false });
+      else Object.assign(sg, { x: zn.left ? aisleX - 1.9 : aisleX + AISLE + 0.3, y: fy + 3.15, w: 1.6, d: 0.2, solid: true });
       s.objects.push(sg);
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
-        const x = zn.left ? aisleX - 0.6 - BW - k * PX : aisleX + AISLE + 0.6 + k * PX, y = zn.y + 1, open = isOpen(it);
+        const col = k % PER, x = zn.left ? aisleX - 0.6 - BW - col * PX : aisleX + AISLE + 0.6 + col * PX, y = fy - Math.floor(k / PER) * RP + 1, open = isOpen(it);
         s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
         const tr = { x1: x - 0.1, y1: y + BD + 0.25, x2: x + BW + 0.1, y2: y + BD + 0.95, code: CODE(it.code) };
         s.triggers.push(open ? Object.assign(tr, { type: 'bench', exp: it.exp, label: `🔬 ${CODE(it.code)} · ${it.short}` + (it.note ? ` (${it.note})` : '') })

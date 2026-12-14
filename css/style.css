@@ -568,3 +568,16 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 #fsHint .fs-go{display:flex;align-items:center;gap:8px;padding:10px 6px 10px 18px;min-height:44px;font-size:15px;text-align:left;line-height:1.25}
 #fsHint .fs-x{padding:0 16px 0 10px;min-width:44px;font-size:16px;opacity:.85}
 #btnFull svg{display:block}
+/* Bảng hướng dẫn toàn màn hình (iPhone, trình duyệt nhúng trong Zalo/Messenger…) */
+#fsGuide{position:fixed;inset:0;z-index:9998;display:none;place-items:center;background:rgba(20,40,60,.45);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#fsGuide.on{display:grid}
+#fsGuide .fs-card{background:#fff;color:var(--ink,#1F3A56);border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.3);width:min(680px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 18px 12px;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;user-select:text;-webkit-user-select:text}
+#fsGuide h3{margin:0;font-size:19px;color:var(--navy,#1F4E79)}
+#fsGuide .fs-note{margin:0;font-size:14px;line-height:1.35}
+#fsGuide .fs-body{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+#fsGuide .fs-body h3,#fsGuide .fs-body .fs-note{grid-column:1/-1}
+#fsGuide .fs-way{background:#F1F7FC;border-radius:14px;padding:8px 12px;font-size:14px;line-height:1.35}
+#fsGuide .fs-way ol{margin:4px 0 0;padding-left:20px}
+#fsGuide .fs-way li{margin:3px 0}
+#fsGuide .fs-ok{align-self:center;min-height:44px;min-width:160px}
+@media (max-width:560px){#fsGuide .fs-body{grid-template-columns:1fr}}

@@ -30,7 +30,7 @@ NL.hs = (function () {
       return st.g;
     }
     function build(api) {
-      st = { g: null, rows: [], data: parts.map(() => ({})), auto: null, miss: 0 };
+      st = { g: null, rows: [], data: parts.map(() => ({})), auto: null, miss: 0, blocked: parts.map(() => ({})), par: parts.map(p => { const o = {}; (p.params || []).forEach(q => { o[q.key] = q.value; }); return o; }) };
       const g = clear(api);
       api.text(g, 350, 250, cfg.icon || '🧪', 90);
       api.text(g, 350, 300, cfg.name, 26);
@@ -61,6 +61,28 @@ NL.hs = (function () {
       return b;
     }
 
+    // ---------- quyết định cách làm: chọn sai thì thấy ngay hậu quả ("Sai nhanh, học nhanh") ----------
+    function decide(api, pre, cb) {
+      const todo = !pre ? [] : (Array.isArray(pre) ? pre : [pre]); let k = 0;
+      const one = () => {
+        if (k >= todo.length) { st.auto = null; cb(); return; }
+        const p = todo[k]; let ctl;
+        const arm = () => {
+          api.say(p.q);
+          ctl = api.choices({
+            label: p.label || 'Em chọn cách làm', items: p.o.map((o, i) => ({ t: o.t, v: i })), value: null, onPick(v) {
+              const o = p.o[v]; ctl.remove();
+              if (o.ok) { NL.audio.play('pop'); st.rows.push([p.n || 'Cách làm', 'Lựa chọn', o.t]); k++; one(); return; }
+              st.miss++; api.lesson({ title: o.title || 'Sai nhanh, học nhanh', text: o.bad, sub: o.sub || 'Em chọn lại cách làm nhé.' }, arm);
+            }
+          });
+          st.auto = () => { ctl.set(p.o.findIndex(o => o.ok)); return 'decide'; };
+        };
+        arm();
+      };
+      one();
+    }
+
     // ---------- phép thử định tính ----------
     function runTest(api, ti) {
       const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api);
@@ -73,7 +95,14 @@ NL.hs = (function () {
         let i = 0; const opts = [...new Set(t.res.map(r => r.t))];
         const ring = api.el('circle', { cx: 0, cy: 0, r: 46, fill: 'none', stroke: '#F2C94C', 'stroke-width': 5, 'stroke-dasharray': '8 6' }, g);
         const nextOne = () => {
-          if (i >= samples.length) { ring.remove(); st.auto = null; if (ctl) ctl.remove(); api.say('Đã ghi xong phép thử này'); api.done(); return; }
+          if (i >= samples.length) {
+            ring.remove(); st.auto = null; if (ctl) ctl.remove();
+            if (t.infer) {
+              const f = t.infer;
+              api.ask({ dock: true, kicker: '🧠 Kết luận', q: f.q, options: f.o.map((x, k) => ({ t: x, ok: k === f.a, why: f.why || 'Em đối chiếu với hiện tượng ở mẫu đối chứng.' })), explain: f.e || '' }, () => { st.rows.push([t.n, 'Kết luận', f.o[f.a]]); api.say('Đã ghi xong phép thử này'); api.done(); });
+            } else { api.say('Đã ghi xong phép thử này'); api.done(); }
+            return;
+          }
           ring.setAttribute('cx', vs[i].x); ring.setAttribute('cy', vs[i].y - (t.vessel === 'well' ? 0 : 50));
           api.say(`Em thấy gì ở mẫu «${samples[i].n}»? Chọn ở bảng bên phải`);
         };
@@ -97,6 +126,8 @@ NL.hs = (function () {
           api.wait(1.2, () => { finalCol(); NL.audio.play('ting'); api.wait(0.4, record); });
         });
       };
+      const begin = () => {
+      if (t.pre) api.say(t.say || (t.reagent ? `Kéo lọ ${t.reagent.n} tới các mẫu` : 'Làm theo nút trên bàn rồi ghi hiện tượng'));
       if (t.reagent) {
         const d = A.dropper(api, g, 700, 300, t.reagent.s || t.reagent.n, t.reagent.c);
         api.setOn(d, true);
@@ -113,6 +144,8 @@ NL.hs = (function () {
           }
         });
       } else act();
+      };
+      decide(api, t.pre, begin);
     }
 
     // ---------- chuỗi thao tác đúng thứ tự ----------
@@ -121,6 +154,8 @@ NL.hs = (function () {
       api.text(g, 350, 60, s.title, 22);
       const order = s.items.map((_, i) => i).sort(() => Math.random() - 0.5);
       let next = 0; const cards = [];
+      decide(api, s.pre, () => {
+      if (s.pre) api.say('Chạm các thẻ theo đúng thứ tự thao tác');
       order.forEach((idx, k) => {
         const col = k % 2, row = Math.floor(k / 2), c = api.g(g, 200 + col * 300, 140 + row * 108);
         api.el('rect', { x: -135, y: -44, width: 270, height: 88, rx: 16, fill: '#FFFFFF', stroke: '#9FB4C8', 'stroke-width': 3 }, c);
@@ -137,6 +172,7 @@ NL.hs = (function () {
       });
       cards.forEach(c => c._arm());
       st.auto = () => { const c = cards[next]; if (!c) return false; c._tapCb(c); return 'seq'; };
+      });
     }
 
     // ---------- mẫu lạ ----------
@@ -154,8 +190,8 @@ NL.hs = (function () {
 
     // ---------- phép đo định lượng ----------
     const rnd = (v, res) => res ? Math.round(v / res) * res : v;
-    function measure(p, s, xi) {
-      let v = s.f(p.x.values[xi], xi);
+    function measure(p, s, xi, par) {
+      let v = s.f(p.x.values[xi], xi, par);
       const nz = p.noise || {};
       if (nz.cv) v *= 1 + nz.cv * gauss();
       if (nz.sd) v += nz.sd * gauss();
@@ -181,27 +217,45 @@ NL.hs = (function () {
     function runPart(api, pi) {
       const p = parts[pi], d = st.data[pi], reps = p.reps || 1, g = clear(api); badge(api);
       api.text(g, 350, 60, p.title, 20);
-      api.el('rect', { x: 180, y: 150, width: 340, height: 170, rx: 22, fill: '#DCE7F1', stroke: '#9FB4C8', 'stroke-width': 4 }, g);
-      api.el('rect', { x: 210, y: 180, width: 280, height: 70, rx: 12, fill: '#1E2A36' }, g);
-      const led = api.text(g, 350, 228, '– –', 34, '#59F28A', 800);
-      api.text(g, 350, 292, `${p.y.n}${p.y.unit ? ' (' + p.y.unit + ')' : ''}`, 16, '#6C88A3', 700);
-      api.text(g, 350, 380, p.icon || cfg.icon || '🧪', 60);
+      const par = st.par[pi], blocked = st.blocked[pi];
+      let led, sc = null;
+      if (p.scene) { sc = p.scene(api, g); led = api.text(g, 350, 100, '', 20, '#1F4E79', 800); }
+      else {
+        api.el('rect', { x: 180, y: 150, width: 340, height: 170, rx: 22, fill: '#DCE7F1', stroke: '#9FB4C8', 'stroke-width': 4 }, g);
+        api.el('rect', { x: 210, y: 180, width: 280, height: 70, rx: 12, fill: '#1E2A36' }, g);
+        led = api.text(g, 350, 228, '– –', 34, '#59F28A', 800);
+        api.text(g, 350, 292, `${p.y.n}${p.y.unit ? ' (' + p.y.unit + ')' : ''}`, 16, '#6C88A3', 700);
+        api.text(g, 350, 380, p.icon || cfg.icon || '🧪', 60);
+      }
+      const started = () => Object.keys(d).length > 0;
+      const parTxt = () => (p.params || []).map(q => `${q.n} = ${vn(par[q.key])} ${q.unit || ''}`).join('; ');
+      decide(api, started() ? null : p.pre, () => {
+      let pctl = [];
+      const lockPar = () => { pctl.forEach(c => c.remove()); pctl = []; if (p.params) api.panel(`<div style="font-size:13px;line-height:1.3">🔒 Giữ nguyên suốt thí nghiệm: <b>${parTxt()}</b></div>`); };
+      if (p.params && !started()) pctl = p.params.map(q => api.choices({ label: `${q.n}${q.unit ? ' (' + q.unit + ')' : ''} · chọn một giá trị rồi giữ nguyên`, items: q.values.map(v => ({ t: vn(v) + (q.unit ? ' ' + q.unit : ''), v })), value: q.value, onPick(v) { par[q.key] = v; } }));
+      else if (p.params) lockPar();
       let xi = 0;
       const sel = api.choices({ label: p.x.n + (p.x.unit ? ` (${p.x.unit})` : ''), items: p.x.values.map((_, i) => ({ t: xLab(p, i), v: i })), value: 0, onPick(v) { xi = v; } });
       const card = api.panel(`<button class="btn small pop hs-go" type="button">📏 ${p.verb || 'Đo'}</button><div class="warn-line" style="font-size:13px"></div>`);
       const tbl = api.table(partHead(p));
-      const full = i => d[i] && d[i].every(a => a.length >= reps);
+      const full = i => !!blocked[i] || (d[i] && d[i].every(a => a.length >= reps));
+      const okX = i => !blocked[i] && d[i] && d[i].every(a => a.length >= reps);
       const refresh = () => {
         tbl.set(partRows(p, pi));
-        const n = p.x.values.filter((_, i) => full(i)).length, need = p.min || Math.min(3, p.x.values.length);
+        const can = p.x.values.filter(x => !(p.limit && p.limit.f(x, par))).length;
+        const n = p.x.values.filter((_, i) => okX(i)).length, need = Math.min(p.min || 3, p.x.values.length, can);
         card.querySelector('.warn-line').textContent = n >= need ? 'Đủ số liệu rồi. Em có thể đo thêm hoặc xem đồ thị' : `Cần đo đủ ${need} giá trị, mỗi giá trị ${reps} lần (đã xong ${n})`;
         if (n >= need) api.done('Xem đồ thị ➜', true);
       };
       const go = () => {
+        if (blocked[xi]) { NL.game.toast(p.limit.say); return; }
         if (full(xi)) { NL.game.toast('Giá trị này đã đo đủ. Em chọn giá trị khác nhé'); return; }
+        if (p.limit && p.limit.f(p.x.values[xi], par)) { blocked[xi] = true; NL.game.toast(p.limit.say); refresh(); return; }
+        if (pctl.length) lockPar();
         if (!d[xi]) d[xi] = p.series.map(() => []);
-        const vals = p.series.map((s, si) => { const v = measure(p, s, xi); d[xi][si].push(v); return v; });
-        led.textContent = vals.map(v => vn(v, p.y.dp || 0)).join('  |  ');
+        const vals = p.series.map((s, si) => { const v = measure(p, s, xi, par); d[xi][si].push(v); return v; });
+        led.textContent = (sc ? xLab(p, xi) + ':  ' : '') + vals.map((v, si) => (sc && p.series.length > 1 ? p.series[si].n + ' ' : '') + vn(v, p.y.dp || 0) + (sc && p.y.unit ? ' ' + p.y.unit : '')).join('  |  ');
+        if (sc && sc.show) sc.show(xi, vals);
         NL.audio.play('ting'); refresh();
       };
       card.querySelector('.hs-go').addEventListener('click', go);
@@ -211,13 +265,18 @@ NL.hs = (function () {
         sel.set(i); go(); return 'measure';
       };
       refresh();
+      });
     }
     function runChart(api, pi) {
       const p = parts[pi]; clear(api); badge(api); st.auto = null;
       api.table(partHead(p)).set(partRows(p, pi));
       st.fo = api.showChart({ title: cfg.name, chart: partChart(p, pi), table: { head: partHead(p), rows: partRows(p, pi) } });
       const fin = () => api.done(pi < parts.length - 1 ? 'Phần tiếp theo ➜' : 'Trả lời câu hỏi ➜', true);
-      if (p.unknown) {
+      const d = st.data[pi], got = p.x.values.map((_, xi) => xi).filter(xi => d[xi] && d[xi].every(a => a && a.length));
+      const c = p.calc ? p.calc(got.map(xi => ({ x: p.x.values[xi], m: d[xi].map(mean) })), st.par[pi]) : null;
+      if (c) {
+        api.ask({ dock: true, kicker: '🧮 Tính từ số liệu của em', q: c.q, options: c.o.map((t, i) => ({ t, ok: i === c.a, why: c.why || 'Em xem lại công thức rồi thay số.' })), explain: c.e || '' }, () => { st.rows.push([p.title, 'Kết quả tính', c.o[c.a]]); fin(); });
+      } else if (p.unknown) {
         const u = p.unknown, a = [0, 1, 2].map(() => +rnd(u.v + (p.noise && p.noise.sd ? p.noise.sd * gauss() : 0), p.y.res).toFixed(4));
         api.ask({ dock: true, kicker: '🔍 Mẫu lạ', q: `${u.n}: ba lần đo cho ${a.map(v => vn(v, p.y.dp || 0)).join('; ')} ${p.y.unit || ''}. ${u.q}`, options: u.o.map((t, i) => ({ t, ok: i === u.a, why: 'Em dóng giá trị trung bình lên đường chuẩn trên đồ thị.' })), explain: u.e || 'Đúng với đường chuẩn.' }, fin);
       } else fin();
@@ -230,6 +289,7 @@ NL.hs = (function () {
       if (hasP) {
         table = { head: ['Phần'].concat(partHead(parts[cp])), rows: [] };
         parts.forEach((p, pi) => { if (partHead(p).length === partHead(parts[cp]).length) partRows(p, pi).forEach(r => table.rows.push([p.title].concat(r))); });
+        tRows.forEach(r => table.rows.push(r.concat(Array(Math.max(0, table.head.length - r.length)).fill(''))));
         chart = partChart(parts[cp], cp);
       } else {
         table = { head: ['Phép thử', 'Mẫu', 'Hiện tượng'], rows: tRows };
@@ -237,7 +297,7 @@ NL.hs = (function () {
         chart = { labels: sm.map(s => s.s || s.n), yLabel: 'Mức phản ứng (0 = âm tính)', max: 4, series: [{ name: t0.n, color: PAL[0], values: t0.res.map(r => r.k || 0) }] };
       }
       return {
-        title: cfg.name, param: cfg.param || (hasP ? parts.map(p => p.x.n).join('; ') : tests.map(t => t.n).join('; ')),
+        title: cfg.name, param: cfg.param || (hasP ? parts.map((p, pi) => p.x.n + (p.params ? ' (giữ nguyên: ' + p.params.map(q => `${q.n} = ${vn(st.par[pi][q.key])} ${q.unit || ''}`).join('; ') + ')' : '')).join('; ') : tests.map(t => t.n).join('; ')),
         table, chart, conclusion: cfg.conclusion,
         note: (cfg.draft === false ? '' : 'Bản dựng thử: số liệu mô phỏng chưa đối chiếu với tài liệu. ') + (cfg.note || '')
       };

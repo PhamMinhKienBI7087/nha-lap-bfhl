@@ -9,83 +9,236 @@
   const G10 = 'Sinh học 10';
 
   // ================= KHU 1 =================
+  // ---- Khu 1: nguồn đối chiếu ghi ở Project doc claude/nguon-tham-khao-nha-lap-hoa-sinh-khu-1.md ----
+  const ION = ['Cl⁻', 'SO₄²⁻', 'Ca²⁺', 'PO₄³⁻', 'Fe³⁺'];
+  const ionQ = a => ({ q: 'Ống dịch tro có hiện tượng, ống nước cất thì không. Vậy trong tro có ion nào?', o: [ION[a], ION[(a + 1) % 5], ION[(a + 3) % 5]], a: 0, why: 'Em xem lại thuốc thử vừa dùng tạo kết tủa hoặc màu với ion nào.' });
   D({
-    id: 'HS11', code: 'HS 1.1', name: 'Nhận biết ion khoáng trong tro', icon: '🍃', grade: G10 + ' · Các nguyên tố hoá học trong tế bào',
+    id: 'HS11', code: 'HS 1.1', name: 'Nhận biết ion khoáng trong tro', icon: '🍃', grade: G10 + ' · Các nguyên tố hoá học trong tế bào', draft: false,
     hook: 'Đốt rơm rạ xong, nông dân rắc tro bón ruộng. Trong nắm tro ấy còn lại những gì?',
     goal: 'Trong tro thực vật có những ion khoáng nào?',
     predict: { q: 'Tro đã cháy hết chất hữu cơ. Em đoán trong tro còn gì?', o: ['Không còn gì đáng kể', 'Chỉ còn carbon', 'Còn các muối khoáng'], a: 2 },
-    samples: [{ n: 'Dịch lọc tro', s: 'Dịch tro', c: CLR }, { n: 'Nước cất', s: 'Nước cất', c: CLR }],
+    seq: {
+      title: 'Chuẩn bị dịch lọc tro',
+      pre: {
+        n: 'Acid hoà tro', q: 'Em hoà tro bằng dung dịch acid nào?', o: [
+          { t: 'HNO₃ loãng', ok: true },
+          { t: 'HCl loãng', bad: 'Em hoà tro bằng HCl rồi nhỏ AgNO₃: cả ống dịch tro lẫn ống chỉ có HCl đều kết tủa trắng. HCl đã đưa ion Cl⁻ vào nên không còn kết luận được tro có Cl⁻ hay không.', sub: 'Muốn tìm một ion thì hoá chất dùng trước đó không được chứa ion ấy.' },
+          { t: 'H₂SO₄ loãng', bad: 'Em hoà tro bằng H₂SO₄ rồi nhỏ BaCl₂: ống nào cũng kết tủa trắng vì chính acid đã đưa ion SO₄²⁻ vào.', sub: 'Muốn tìm một ion thì hoá chất dùng trước đó không được chứa ion ấy.' }]
+      },
+      items: ['Đeo kính bảo hộ và găng tay', 'Cho tro vào cốc, thêm nước cất và HNO₃ loãng, khuấy đều', 'Đun sôi nhẹ hỗn hợp', 'Lọc qua giấy lọc, lấy phần dịch trong', 'Chia dịch lọc vào các ống nghiệm'],
+      wrong: 'Thứ tự chưa đúng. Phải hoà tan tro xong mới lọc, và lọc xong mới có dịch trong để chia ra các ống.',
+      done: 'Tro sủi bọt khi gặp acid: đó là khí CO₂ từ muối carbonate trong tro. Dịch lọc đã sẵn sàng'
+    },
+    samples: [{ n: 'Dịch lọc tro', s: 'Dịch tro', c: CLR }, { n: 'Nước cất (đối chứng)', s: 'Nước cất', c: CLR }],
     tests: [
-      { n: 'Tìm Cl⁻ bằng AgNO₃', reagent: { n: 'AgNO₃', c: CLR }, res: [{ t: 'Kết tủa trắng', c: WHT, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }] },
-      { n: 'Tìm SO₄²⁻ bằng BaCl₂', reagent: { n: 'BaCl₂', c: CLR }, res: [{ t: 'Kết tủa trắng', c: WHT, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }] },
-      { n: 'Tìm Ca²⁺ bằng ammonium oxalate (đã thêm NH₃)', reagent: { n: 'ammonium oxalate', s: 'Oxalate', c: CLR }, res: [{ t: 'Kết tủa trắng', c: WHT, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }] },
-      { n: 'Tìm PO₄³⁻ bằng ammonium molybdate', reagent: { n: 'ammonium molybdate', s: 'Molybdate', c: CLR }, heat: true, res: [{ t: 'Kết tủa vàng', c: YEL, k: 3 }, { t: 'Không màu', c: CLR, k: 0 }] },
-      { n: 'Tìm Fe³⁺ bằng KSCN', reagent: { n: 'KSCN', c: CLR }, res: [{ t: 'Màu đỏ', c: '#D9654F', k: 2 }, { t: 'Không màu', c: CLR, k: 0 }] }
+      { n: 'Nhỏ AgNO₃', reagent: { n: 'AgNO₃', c: CLR }, res: [{ t: 'Kết tủa trắng', c: WHT, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }], infer: ionQ(0) },
+      { n: 'Nhỏ BaCl₂', reagent: { n: 'BaCl₂', c: CLR }, res: [{ t: 'Kết tủa trắng', c: WHT, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }], infer: ionQ(1) },
+      {
+        n: 'Nhỏ ammonium oxalate', reagent: { n: 'ammonium oxalate', s: 'Oxalate', c: CLR },
+        pre: {
+          n: 'Môi trường cho phép thử Ca²⁺', q: 'Dịch lọc đang có acid mạnh (HNO₃). Trước khi nhỏ ammonium oxalate, em làm gì?', o: [
+            { t: 'Thêm NH₃ đến dư nhẹ, rồi acid hoá bằng acetic acid', ok: true },
+            { t: 'Nhỏ oxalate ngay vào dịch lọc', bad: 'Không thấy kết tủa. Calcium oxalate tan trong acid mạnh, nên trong dịch còn HNO₃ thì kết tủa không hình thành.', sub: 'Calcium oxalate không tan trong acetic acid, vì vậy phải đổi sang môi trường acetic acid.' },
+            { t: 'Chỉ thêm NH₃ đến kiềm rồi nhỏ oxalate', bad: 'Vừa thêm NH₃ dịch lọc đã vẩn đục trắng trước cả khi nhỏ oxalate: trong môi trường kiềm, calcium kết tủa với phosphate có sẵn trong tro. Không phân biệt được kết tủa nào là do oxalate.', sub: 'Acid hoá lại bằng acetic acid sẽ hoà tan phần vẩn đục này mà không hoà tan calcium oxalate.' }]
+        },
+        res: [{ t: 'Kết tủa trắng', c: WHT, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }], infer: ionQ(2)
+      },
+      {
+        n: 'Nhỏ ammonium molybdate', reagent: { n: 'ammonium molybdate', s: 'Molybdate', c: CLR }, action: '♨️ Ủ ấm', actionSay: 'Chạm nút để ngâm hai ống vào cốc nước ấm khoảng 60 °C',
+        pre: {
+          n: 'Điều kiện phép thử PO₄³⁻', q: 'Sau khi nhỏ ammonium molybdate, em làm gì để thấy rõ hiện tượng?', o: [
+            { t: 'Ngâm ống vào cốc nước ấm khoảng 60 °C', ok: true },
+            { t: 'Để ở nhiệt độ phòng và xem ngay', bad: 'Ống dịch tro vẫn gần như không màu. Ở nhiệt độ phòng, kết tủa vàng ammonium phosphomolybdate hình thành rất chậm.', sub: 'Phép thử này cần làm ấm thì kết tủa mới xuất hiện rõ.' }]
+        },
+        res: [{ t: 'Kết tủa vàng', c: YEL, k: 3 }, { t: 'Không màu', c: CLR, k: 0 }], infer: ionQ(3)
+      },
+      { n: 'Nhỏ KSCN', reagent: { n: 'KSCN', c: CLR }, res: [{ t: 'Màu đỏ nhạt', c: '#E9A08F', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }], infer: ionQ(4) }
     ],
     truth: 'dịch lọc tro cho kết tủa hoặc màu với cả 5 thuốc thử, tức trong tro còn nhiều muối khoáng.',
     sub: 'Ống nước cất không đổi nên hiện tượng là do ion trong tro, không phải do thuốc thử.',
-    quiz: [{ q: 'Vì sao hoà tro bằng HNO₃ loãng mà không dùng HCl?', options: [{ t: 'HCl đưa thêm Cl⁻ vào nên không còn kết luận được tro có Cl⁻ hay không', ok: true }, { t: 'HCl không hoà tan được tro', why: 'HCl vẫn hoà tan được tro. Hãy nghĩ tới ion mà HCl mang vào.' }, { t: 'HNO₃ làm kết tủa có màu đẹp hơn', why: 'Màu kết tủa không phụ thuộc điều này.' }], explain: 'Muốn tìm một ion thì hoá chất dùng trước đó không được chứa ion ấy.' }],
-    conclusion: 'Tro thực vật chứa các ion khoáng như Cl⁻, SO₄²⁻, Ca²⁺, PO₄³⁻, Fe³⁺. Đó là phần chất vô cơ của tế bào còn lại sau khi đốt.'
+    quiz: [
+      { q: 'Ống nước cất trong mỗi phép thử có vai trò gì?', options: [{ t: 'Là đối chứng: cho thấy thuốc thử tự nó không tạo ra kết tủa hay màu', ok: true }, { t: 'Để pha loãng dịch lọc tro', why: 'Nước cất nằm ở ống riêng, không trộn vào dịch tro.' }, { t: 'Để rửa ống nhỏ giọt', why: 'Ống này cũng được nhỏ thuốc thử như ống dịch tro.' }], explain: 'Chỉ khi ống đối chứng không đổi thì hiện tượng ở ống dịch tro mới được quy cho ion trong tro.' },
+      { q: 'Khi rót acid vào tro, hỗn hợp sủi bọt. Khí thoát ra là gì?', options: [{ t: 'CO₂, do muối carbonate trong tro phản ứng với acid', ok: true }, { t: 'O₂ còn sót lại từ lúc đốt', why: 'Khí O₂ không bị giữ lại trong tro.' }, { t: 'Hơi nước', why: 'Tro đã khô sau khi đốt.' }], explain: 'Khi đốt, một phần kim loại như K, Ca ở lại dưới dạng muối carbonate; gặp acid chúng giải phóng CO₂.' }],
+    conclusion: 'Tro thực vật chứa các ion khoáng như Cl⁻, SO₄²⁻, Ca²⁺, PO₄³⁻, Fe³⁺. Đó là phần chất vô cơ của tế bào còn lại sau khi đốt hết chất hữu cơ.',
+    note: 'Quy trình hoà tro bằng HNO₃ loãng, thử Ca²⁺ trong môi trường acetic acid và ủ ấm phép thử molybdate theo giáo trình phân tích hoá nông nghiệp (ĐH Wisconsin). Độ đậm của màu đỏ với KSCN phụ thuộc lượng sắt trong mẫu tro và chưa có số liệu đối chiếu.'
   });
 
+  // Cảnh trạm mao dẫn: 3 ống có bán kính trong 1,0; 0,5; 0,25 mm; thước chia mm; 4 px = 1 mm
+  const capScene = (api, g) => {
+    const y0 = 420, k = 4, xs = [230, 350, 470], w = [18, 10, 5], lab = ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'];
+    api.el('rect', { x: 120, y: y0 - 70 * k, width: 30, height: 70 * k + 10, rx: 4, fill: '#F6E7B8', stroke: '#C9A94E', 'stroke-width': 2 }, g);
+    for (let mm = 0; mm <= 70; mm += 5) {
+      api.el('rect', { x: 120, y: y0 - mm * k - 1, width: mm % 10 ? 10 : 18, height: 2, fill: '#7A5C12' }, g);
+      if (mm % 10 === 0) api.text(g, 100, y0 - mm * k + 5, String(mm), 13, '#7A5C12', 700);
+    }
+    api.text(g, 118, y0 - 70 * k - 12, 'mm', 13, '#7A5C12', 700);
+    const cols = xs.map((x, i) => {
+      api.el('rect', { x: x - w[i] / 2 - 3, y: y0 - 68 * k, width: w[i] + 6, height: 68 * k + 26, rx: 3, fill: 'rgba(255,255,255,.55)', stroke: '#9FB4C8', 'stroke-width': 2 }, g);
+      const c = api.el('rect', { x: x - w[i] / 2, y: y0, width: w[i], height: 26, fill: '#2F80C9' }, g);
+      api.text(g, x, y0 - 68 * k - 12, lab[i], 14, '#1F4E79', 800);
+      return c;
+    });
+    api.el('rect', { x: 170, y: y0, width: 360, height: 34, rx: 6, fill: 'rgba(47,128,201,.55)', stroke: '#2B6CA8', 'stroke-width': 2 }, g);
+    api.el('rect', { x: 150, y: y0 - 1, width: 400, height: 2, fill: '#2B6CA8' }, g);
+    api.text(g, 350, y0 + 60, 'Khay nước pha màu · mặt nước ở vạch 0', 14, '#1F4E79', 700);
+    return {
+      show(xi, vals) {
+        const c = cols[xi], h1 = vals[0] * k, h0 = (+c.getAttribute('height')) - 26; let f = 0;
+        const step = () => { f++; const h = h0 + (h1 - h0) * f / 12; c.setAttribute('y', y0 - h); c.setAttribute('height', h + 26); if (f < 12) setTimeout(step, 30); };
+        step();
+      }
+    };
+  };
   D({
     id: 'HS12', code: 'HS 1.2', name: 'Tính chất của nước', icon: '💧', grade: G10 + ' · Nước và vai trò của nước', draft: false,
     hook: 'Con gọng vó chạy trên mặt ao mà không chìm. Mặt nước có gì đặc biệt?',
     goal: 'Liên kết hydrogen và tính phân cực tạo cho nước những tính chất gì?',
     predict: { q: 'Ghim giấy bằng thép thả lên mặt nước sẽ thế nào?', o: ['Chìm ngay', 'Nổi được nếu đặt nhẹ nằm ngang', 'Luôn nổi'], a: 1 },
     tests: [
-      { n: 'Sức căng bề mặt: ghim trên mặt nước', vessel: 'well', action: '📎 Thả ghim', actionSay: 'Chạm nút để thả ghim theo ba cách', samples: [{ n: 'Đặt nhẹ nằm ngang', s: 'Nằm ngang', c: LBL }, { n: 'Thả dựng đứng', s: 'Dựng đứng', c: LBL }, { n: 'Nằm ngang rồi nhỏ nước rửa bát', s: 'Thêm xà phòng', c: LBL }], res: [{ t: 'Ghim nổi', c: '#B7DBF3', k: 3 }, { t: 'Ghim chìm', c: '#7FB6DE', k: 0 }, { t: 'Ghim chìm', c: '#7FB6DE', k: 0 }] },
-      { n: 'Dung môi: hoà tan các chất vào nước', reagent: { n: 'Nước', c: LBL }, samples: [{ n: 'Muối ăn', c: '#FFFFFF' }, { n: 'Đường', c: '#FFFFFF' }, { n: 'Ethanol', c: CLR }, { n: 'Dầu ăn', c: OIL }], res: [{ t: 'Tan', c: LBL, k: 3 }, { t: 'Tan', c: LBL, k: 3 }, { t: 'Tan', c: LBL, k: 3 }, { t: 'Không tan, nổi thành lớp', c: '#D6CF8A', k: 0 }] }
+      {
+        n: 'Trạm A · Sức căng bề mặt: ghim trên mặt nước', vessel: 'well', action: '📎 Đặt ghim', actionSay: 'Chạm nút để thử ba cách với ba cốc nước',
+        pre: {
+          n: 'Cách đặt ghim', q: 'Em đưa ghim giấy lên mặt nước bằng cách nào?', o: [
+            { t: 'Dùng nhíp hạ ghim thật nhẹ xuống mặt nước', ok: true },
+            { t: 'Cầm tay thả ghim từ trên cao xuống', bad: 'Ghim rơi xuyên qua mặt nước và chìm ngay. Va chạm mạnh đã phá lớp màng bề mặt trước khi nó kịp đỡ ghim.', sub: 'Sức căng bề mặt chỉ đỡ được vật nhẹ đặt thật êm.' }]
+        },
+        samples: [{ n: 'Đặt nhẹ, ghim nằm ngang', s: 'Nằm ngang', c: LBL }, { n: 'Đặt nhẹ, ghim dựng đứng', s: 'Dựng đứng', c: LBL }, { n: 'Ghim đang nổi, nhỏ 1 giọt nước rửa bát bên cạnh', s: 'Thêm nước rửa bát', c: LBL }],
+        res: [{ t: 'Ghim nổi, mặt nước lõm quanh ghim', c: '#B7DBF3', k: 3 }, { t: 'Ghim chìm', c: '#7FB6DE', k: 0 }, { t: 'Ghim chìm', c: '#7FB6DE', k: 0 }],
+        infer: { q: 'Vì sao một giọt nước rửa bát làm ghim đang nổi bị chìm?', o: ['Chất tẩy rửa làm giảm sức căng bề mặt của nước', 'Chất tẩy rửa làm ghim nặng thêm', 'Chất tẩy rửa làm nước nhẹ đi'], a: 0, why: 'Khối lượng của ghim và khối lượng riêng của nước gần như không đổi.', e: 'Phân tử chất tẩy rửa chen vào giữa các phân tử nước ở bề mặt, làm yếu lực liên kết giữa chúng.' }
+      },
+      {
+        n: 'Trạm C · Dung môi: khuấy từng chất với nước', reagent: { n: 'Nước', c: LBL }, action: '🥄 Khuấy', actionSay: 'Chạm nút để khuấy đều bốn cốc',
+        samples: [{ n: 'Muối ăn', c: '#FFFFFF' }, { n: 'Đường', c: '#FFFFFF' }, { n: 'Ethanol', c: CLR }, { n: 'Dầu ăn', c: OIL }],
+        res: [{ t: 'Tan hết, dung dịch trong', c: LBL, k: 3 }, { t: 'Tan hết, dung dịch trong', c: LBL, k: 3 }, { t: 'Tan hết, dung dịch trong', c: LBL, k: 3 }, { t: 'Không tan, nổi thành lớp', c: '#D6CF8A', k: 0 }],
+        infer: { q: 'Dầu ăn không tan trong nước vì phân tử dầu có đặc điểm gì?', o: ['Không phân cực nên không tạo được liên kết với phân tử nước', 'Quá nhỏ nên lọt qua giữa các phân tử nước', 'Mang điện tích âm nên bị nước đẩy ra'], a: 0, why: 'Em so với muối (chất ion) và đường, ethanol (chất phân cực) là các chất tan được.', e: 'Nước phân cực nên hoà tan tốt chất ion và chất phân cực; chất không phân cực như dầu bị tách thành lớp riêng.' }
+      }
     ],
     parts: [{
-      title: 'Mao dẫn: nước dâng trong ống thuỷ tinh', icon: '📏', x: { n: 'Bán kính trong của ống', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
-      series: [{ n: 'Nước', f: x => 14.84 * x }], y: { n: 'Độ cao cột nước', unit: 'mm', dp: 0, res: 1 }, noise: { sd: 0.5 }, reps: 3, chart: 'line',
-      chartSay: 'Trục ngang là 1/r (1/mm). Các điểm thẳng hàng qua gốc: độ cao tỉ lệ nghịch với bán kính'
+      title: 'Trạm B · Mao dẫn: nước dâng trong ống thuỷ tinh', icon: '📏', verb: 'Cắm ống và đọc thước', scene: capScene,
+      pre: {
+        n: 'Cách đọc thước', q: 'Khi đọc độ cao cột nước trên thước, em đặt mắt ở đâu?', o: [
+          { t: 'Ngang với đáy mặt khum của cột nước', ok: true },
+          { t: 'Nhìn chếch từ trên xuống', bad: 'Số đọc bị lệch so với giá trị thật vì tia nhìn không vuông góc với thước (sai số thị sai). Mỗi lần nhìn một góc khác, em lại được một số khác.', sub: 'Luôn đặt mắt ngang với vạch cần đọc.' }]
+      },
+      x: { n: 'Nghịch đảo bán kính 1/r', unit: '1/mm', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
+      series: [{ n: 'Nước', f: x => 14.84 * x }], y: { n: 'Độ cao cột nước', unit: 'mm', dp: 0, res: 1 }, noise: { sd: 0.5 }, reps: 3, min: 3, chart: 'line',
+      say: 'Chọn một ống ở bảng bên phải rồi bấm nút để cắm ống vào khay và đọc thước. Mỗi ống đo 3 lần',
+      chartSay: 'Trục ngang là 1/r. Ba điểm thẳng hàng qua gốc: độ cao cột nước tỉ lệ nghịch với bán kính ống',
+      unknown: { n: 'Ống thứ tư không ghi bán kính', v: 37, q: 'Dóng lên đồ thị, bán kính trong của ống này gần giá trị nào nhất?', o: ['0,8 mm', '0,4 mm', '0,2 mm'], a: 1, e: 'h ≈ 37 mm ứng với 1/r ≈ 2,5 trên đường thẳng, tức r ≈ 0,4 mm.' }
     }],
     truth: 'ghim nổi được khi đặt nhẹ nằm ngang, nhờ sức căng bề mặt của nước.',
-    sub: 'Thép nặng hơn nước; ghim nổi vì các phân tử nước ở bề mặt liên kết hydrogen với nhau thành một lớp màng.',
-    quiz: [{ q: 'Mạch gỗ của cây rất nhỏ. Điều đó giúp gì cho việc đưa nước lên cao?', options: [{ t: 'Ống càng nhỏ thì lực mao dẫn nâng cột nước càng cao', ok: true }, { t: 'Ống nhỏ làm nước nhẹ đi', why: 'Khối lượng riêng của nước không đổi.' }, { t: 'Ống nhỏ làm nước bay hơi nhanh hơn', why: 'Em xem lại đồ thị độ cao theo bán kính.' }], explain: 'Theo định luật Jurin, độ cao cột nước tỉ lệ nghịch với bán kính ống.' }],
-    conclusion: 'Nước có sức căng bề mặt, có tính mao dẫn (độ cao cột nước tỉ lệ nghịch với bán kính ống, h = 2γ/(ρgr)) và hoà tan tốt các chất ion, chất phân cực.',
-    note: 'Giá trị chuẩn tính theo định luật Jurin với γ = 0,0728 N/m ở 20 °C; sai số đọc thước ± 0,5 mm.'
+    sub: 'Thép nặng hơn nước; ghim nổi vì các phân tử nước ở bề mặt liên kết hydrogen với nhau thành một lớp như màng căng.',
+    quiz: [{ q: 'Mạch gỗ của cây rất nhỏ. Điều đó giúp gì cho việc đưa nước lên cao?', options: [{ t: 'Ống càng nhỏ thì lực mao dẫn nâng cột nước càng cao', ok: true }, { t: 'Ống nhỏ làm nước nhẹ đi', why: 'Khối lượng riêng của nước không đổi.' }, { t: 'Ống nhỏ làm nước bay hơi nhanh hơn', why: 'Em xem lại đồ thị độ cao theo 1/r.' }], explain: 'Độ cao cột nước mao dẫn tỉ lệ nghịch với bán kính ống.' }],
+    conclusion: 'Nước có sức căng bề mặt, có tính mao dẫn (độ cao cột nước tỉ lệ nghịch với bán kính ống, h = 2γ/(ρgr)) và hoà tan tốt chất ion, chất phân cực nhưng không hoà tan chất không phân cực.',
+    note: 'Giá trị chuẩn tính theo định luật Jurin với γ = 0,0728 N/m ở 20 °C, góc dính ướt coi bằng 0° (thuỷ tinh sạch); thước chia 1 mm, dao động số đọc ± 0,5 mm. Ống thật bị bẩn sẽ cho cột nước thấp hơn.'
   });
 
   // Dầu đậu nành: nhiệt dung riêng tăng theo nhiệt độ (Garcia Rojas và cs. 2013): 1,918 ở 20 °C … 2,095 J/(g·K) ở 80 °C
   const cOil = T => 1.918 + (2.095 - 1.918) * (Math.max(20, Math.min(80, T)) - 20) / 60;
-  const heat = (c, t) => { let T = 25; for (let i = 0; i < t; i++) T += 100 / (200 * c(T)); return T; };
+  const heat = (c, t, par) => { let T = 25; for (let i = 0; i < t; i++) T += par.P / (par.m * c(T)); return T; };
+  // Cảnh đun: 2 cốc trên 2 bếp, nhiệt kế 20–80 °C (3 px = 1 °C)
+  const heatScene = (api, g) => {
+    const mk = (x, name, liq) => {
+      api.el('rect', { x: x - 80, y: 420, width: 160, height: 26, rx: 8, fill: '#4A5560' }, g);
+      api.el('rect', { x: x - 60, y: 412, width: 120, height: 10, rx: 4, fill: '#E2574C' }, g);
+      api.el('rect', { x: x - 55, y: 290, width: 110, height: 122, rx: 8, fill: 'rgba(255,255,255,.5)', stroke: '#9FB4C8', 'stroke-width': 3 }, g);
+      api.el('rect', { x: x - 52, y: 330, width: 104, height: 79, rx: 6, fill: liq }, g);
+      api.el('rect', { x: x + 14, y: 170, width: 14, height: 215, rx: 7, fill: '#FFFFFF', stroke: '#9FB4C8', 'stroke-width': 2 }, g);
+      api.el('circle', { cx: x + 21, cy: 384, r: 11, fill: '#D9342B' }, g);
+      const col = api.el('rect', { x: x + 17, y: 360, width: 8, height: 20, fill: '#D9342B' }, g);
+      [20, 40, 60, 80].forEach(T => { api.el('rect', { x: x + 28, y: 360 - (T - 20) * 3, width: 36, height: 2, fill: '#6C88A3' }, g); api.text(g, x + 76, 365 - (T - 20) * 3, String(T), 12, '#6C88A3', 700); });
+      api.text(g, x, 470, name, 16, '#1F4E79', 800);
+      const tx = api.text(g, x - 22, 250, '', 20, '#B3261E', 800);
+      return T => { const h = Math.max(0, Math.min(62, T - 20)) * 3; col.setAttribute('y', 360 - h); col.setAttribute('height', h + 20); tx.textContent = String(T).replace('.', ',') + ' °C'; };
+    };
+    const a = mk(230, 'Nước', 'rgba(91,180,234,.75)'), b = mk(470, 'Dầu đậu nành', 'rgba(232,196,84,.85)');
+    return { show(xi, vals) { a(vals[0]); b(vals[1]); } };
+  };
   D({
     id: 'HS13', code: 'HS 1.3', name: 'Nhiệt dung riêng của nước', icon: '🌡️', grade: G10 + ' · Nước và vai trò của nước', draft: false,
     hook: 'Giữa trưa hè, cát trên bãi biển nóng bỏng chân nhưng nước biển vẫn mát. Vì sao?',
     goal: 'Cùng khối lượng, cùng nhiệt lượng nhận vào, nước hay dầu ăn nóng lên nhanh hơn?',
     predict: { q: 'Sau cùng một thời gian đun, cốc nào nóng hơn?', o: ['Cốc nước', 'Cốc dầu ăn', 'Hai cốc bằng nhau'], a: 1 },
     parts: [{
-      title: 'Đun 200 g nước và 200 g dầu đậu nành, bếp 100 W', icon: '🔥', verb: 'Đọc nhiệt kế', x: { n: 'Thời gian đun', unit: 's', values: [0, 30, 60, 90, 120, 150, 180, 210] },
-      series: [{ n: 'Nước', c: '#5BB4EA', f: t => heat(() => 4.18, t) }, { n: 'Dầu', c: '#F2994A', f: t => heat(cOil, t) }],
-      y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.3 }, reps: 1, min: 5, chart: 'line',
-      say: 'Chọn từng mốc thời gian rồi đọc hai nhiệt kế (nước | dầu)', chartSay: 'So độ dốc hai đường: đường nào dốc hơn thì chất đó nóng lên nhanh hơn'
+      title: 'Đun nước và dầu đậu nành trên hai bếp điện giống nhau', icon: '🔥', verb: 'Đun tới mốc này và đọc hai nhiệt kế', scene: heatScene,
+      pre: [{
+        n: 'Cách lấy mẫu', q: 'Để so sánh công bằng, em lấy nước và dầu như thế nào?', o: [
+          { t: 'Cân để hai cốc có cùng khối lượng', ok: true },
+          { t: 'Dùng ống đong để hai cốc có cùng thể tích', bad: 'Đặt hai cốc lên cân: cốc dầu nhẹ hơn cốc nước dù mực chất lỏng bằng nhau, vì dầu có khối lượng riêng nhỏ hơn. Dầu nóng nhanh hơn lúc này một phần chỉ vì có ít dầu hơn, nên không so sánh được.', sub: 'Nhiệt dung riêng tính cho một đơn vị khối lượng, vì vậy phải lấy cùng khối lượng.' }]
+      }, {
+        n: 'Vị trí nhiệt kế', q: 'Em đặt bầu nhiệt kế ở đâu trong cốc?', o: [
+          { t: 'Lơ lửng giữa khối chất lỏng', ok: true },
+          { t: 'Chạm đáy cốc', bad: 'Nhiệt kế chỉ cao bất thường ngay từ đầu. Đáy cốc tiếp xúc trực tiếp với bếp nên nóng hơn chất lỏng; số đọc lúc này là của đáy cốc.', sub: 'Bầu nhiệt kế phải nằm trọn trong chất lỏng và không chạm thành hay đáy cốc.' }]
+      }],
+      params: [{ key: 'm', n: 'Khối lượng mỗi chất', unit: 'g', values: [100, 150, 200], value: 200 }, { key: 'P', n: 'Công suất mỗi bếp', unit: 'W', values: [50, 100, 150], value: 100 }],
+      x: { n: 'Thời gian đun', unit: 's', values: [0, 30, 60, 90, 120, 150, 180, 210] },
+      series: [{ n: 'Nước', c: '#5BB4EA', f: (t, i, par) => heat(() => 4.18, t, par) }, { n: 'Dầu', c: '#F2994A', f: (t, i, par) => heat(cOil, t, par) }],
+      limit: { f: (t, par) => heat(cOil, t, par) > 80, say: 'Ở mốc này dầu đã vượt 80 °C nên phải tắt bếp cho an toàn. Em dùng các mốc sớm hơn nhé' },
+      y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.3 }, reps: 3, min: 3, chart: 'line',
+      say: 'Chọn khối lượng và công suất, rồi chọn từng mốc thời gian và đọc hai nhiệt kế (nước | dầu). Mỗi mốc lặp lại 3 lần đun',
+      chartSay: 'So độ dốc hai đường: đường nào dốc hơn thì chất đó nóng lên nhanh hơn',
+      calc(pts) {
+        const a = pts[0], b = pts[pts.length - 1], dW = b.m[0] - a.m[0], dO = b.m[1] - a.m[1], f = v => v.toFixed(1).replace('.', ',') + ' J/(g·°C)';
+        if (!(dW > 0 && dO > 0)) return null;
+        const c = 4.18 * dW / dO;
+        return {
+          q: `Từ ${a.x} s đến ${b.x} s, nước tăng trung bình ${dW.toFixed(1).replace('.', ',')} °C còn dầu tăng ${dO.toFixed(1).replace('.', ',')} °C, cùng khối lượng và cùng công suất bếp. Biết nhiệt dung riêng của nước là 4,18 J/(g·°C), nhiệt dung riêng của dầu là khoảng bao nhiêu?`,
+          o: [f(c / 2), f(c), '4,2 J/(g·°C)', f(4.18 * dO / dW)], a: 1,
+          why: 'Cùng nhiệt lượng và cùng khối lượng thì chất tăng nhiệt độ nhiều hơn có nhiệt dung riêng nhỏ hơn.',
+          e: 'Q = m·c·Δt. Cùng Q, cùng m nên c dầu = 4,18 × Δt nước / Δt dầu. Giá trị đo trong tài liệu của dầu đậu nành là 1,9 đến 2,1 J/(g·°C).'
+        };
+      }
     }],
     truth: 'dầu nóng lên nhanh hơn nước khoảng 2 lần.',
     sub: 'Nhiệt dung riêng của nước là 4,18 J/(g·°C), của dầu đậu nành khoảng 1,9 đến 2,1 J/(g·°C).',
-    quiz: [{ q: 'Vì sao phải lấy nước và dầu cùng khối lượng chứ không phải cùng thể tích?', options: [{ t: 'Nhiệt dung riêng được tính cho một đơn vị khối lượng', ok: true }, { t: 'Vì dầu nhẹ hơn nên dễ tràn', why: 'Lí do nằm ở định nghĩa của đại lượng đang so sánh.' }, { t: 'Vì cân chính xác hơn ống đong', why: 'Dù dụng cụ nào chính xác hơn, đại lượng so sánh vẫn tính theo khối lượng.' }], explain: 'Q = m·c·Δt: muốn so c thì m và Q phải như nhau.' }],
+    quiz: [{ q: 'Vì sao phải lấy nước và dầu cùng khối lượng chứ không phải cùng thể tích?', options: [{ t: 'Nhiệt dung riêng được tính cho một đơn vị khối lượng', ok: true }, { t: 'Vì dầu nhẹ hơn nên dễ tràn', why: 'Lí do nằm ở định nghĩa của đại lượng đang so sánh.' }, { t: 'Vì cân chính xác hơn ống đong', why: 'Dù dụng cụ nào chính xác hơn, đại lượng so sánh vẫn tính theo khối lượng.' }], explain: 'Q = m·c·Δt: muốn so c thì m và Q phải như nhau.' },
+      { q: 'Nhiệt dung riêng cao của nước có ý nghĩa gì với cơ thể sinh vật?', options: [{ t: 'Giúp nhiệt độ cơ thể ít dao động khi môi trường nóng lên hay lạnh đi', ok: true }, { t: 'Giúp nước trong cơ thể bay hơi nhanh hơn', why: 'Bay hơi liên quan đến nhiệt hoá hơi, không phải nhiệt dung riêng.' }, { t: 'Giúp cơ thể nóng lên nhanh khi vận động', why: 'Nhiệt dung riêng cao làm nhiệt độ thay đổi chậm, không phải nhanh.' }], explain: 'Tế bào chứa nhiều nước nên phải nhận hoặc mất nhiều nhiệt thì nhiệt độ mới thay đổi đáng kể.' }],
     conclusion: 'Nước có nhiệt dung riêng cao: phải nhận nhiều nhiệt mới tăng 1 °C, vì phần lớn nhiệt dùng để phá liên kết hydrogen. Nhờ đó nước điều hoà nhiệt cho cơ thể và môi trường.',
-    note: 'Mô hình bỏ qua thất thoát nhiệt. Nhiệt dung riêng của dầu đậu nành theo Garcia Rojas và cs. (2013).'
+    note: 'Mô hình: mỗi giây nhiệt độ tăng P/(m·c), nhiệt độ đầu 25 °C, bỏ qua thất thoát nhiệt (bếp thật sẽ cho độ tăng nhỏ hơn). Nhiệt dung riêng của dầu đậu nành theo Garcia Rojas và cs. (2013); nhiệt kế chia 1 °C.'
   });
 
   D({
-    id: 'HS14', code: 'HS 1.4', name: 'Nhận biết nguyên tố C, H, N', icon: '⚛️', grade: G10 + ' · Các nguyên tố hoá học trong tế bào',
+    id: 'HS14', code: 'HS 1.4', name: 'Nhận biết nguyên tố C, H, N', icon: '⚛️', grade: G10 + ' · Các nguyên tố hoá học trong tế bào', draft: false,
     hook: 'Miếng thịt nướng quá lửa thì cháy đen và khét. Màu đen và mùi khét ấy cho biết điều gì?',
     goal: 'Làm sao chứng minh chất hữu cơ của tế bào chứa C, H và N?',
     predict: { q: 'Mẫu nào làm giấy quỳ đỏ ẩm hoá xanh khi nung với vôi tôi xút?', o: ['Cả lòng trắng trứng và đường', 'Chỉ lòng trắng trứng', 'Chỉ đường', 'Không mẫu nào'], a: 1 },
-    samples: [{ n: 'Lòng trắng trứng khô', s: 'Trứng khô', c: '#F1E7C6' }, { n: 'Đường', s: 'Đường', c: '#FFFFFF' }],
+    samples: [{ n: 'Bột lòng trắng trứng khô', s: 'Trứng khô', c: '#F1E7C6' }, { n: 'Đường kính', s: 'Đường', c: '#FFFFFF' }],
     tests: [
-      { n: 'Đun khan trong ống nghiệm khô', heat: true, res: [{ t: 'Mẫu hoá đen', c: BROWN, k: 3 }, { t: 'Mẫu hoá đen', c: BROWN, k: 3 }] },
-      { n: 'Bông tẩm CuSO₄ khan ở miệng ống', heat: true, res: [{ t: 'Trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }, { t: 'Trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }] },
-      { n: 'Nung với vôi tôi xút, giấy quỳ đỏ ẩm', heat: true, res: [{ t: 'Quỳ hoá xanh', c: '#4C6FD0', k: 3 }, { t: 'Quỳ không đổi màu', c: '#E46A6A', k: 0 }] }
+      {
+        n: 'Phần 1 · Đun khan mẫu: màu của mẫu', action: '🔥 Đun', actionSay: 'Chạm nút để hơ đều rồi đun đáy hai ống',
+        pre: {
+          n: 'Chuẩn bị ống nghiệm', q: 'Em chuẩn bị ống nghiệm để đun mẫu rắn như thế nào?', o: [
+            { t: 'Ống khô, kẹp nằm ngang, miệng hơi chúc xuống', ok: true },
+            { t: 'Ống vừa rửa, còn ướt', bad: 'Bông tẩm CuSO₄ khan ở miệng ống hoá xanh ngay cả khi chưa đun mẫu. Nước có sẵn trong ống làm em không còn kết luận được hơi nước có sinh ra từ mẫu hay không.', sub: 'Muốn chứng minh mẫu có H thì dụng cụ phải khô hoàn toàn.' },
+            { t: 'Ống khô, miệng chếch lên cao', bad: 'Hơi nước ngưng thành giọt ở miệng ống rồi chảy ngược về đáy ống đang nóng. Ống nghiệm nứt vỡ.', sub: 'Khi đun chất rắn, miệng ống luôn hơi chúc xuống và không hướng về phía người.' }]
+        },
+        res: [{ t: 'Mẫu chuyển vàng, nâu rồi đen', c: BROWN, k: 3 }, { t: 'Mẫu chuyển vàng, nâu rồi đen', c: BROWN, k: 3 }],
+        infer: { q: 'Mẫu hoá đen (than) chứng tỏ chất hữu cơ chứa nguyên tố nào?', o: ['Carbon (C)', 'Hydrogen (H)', 'Nitrogen (N)'], a: 0, why: 'Chất rắn màu đen còn lại sau khi đun khan là than.', e: 'Than là carbon. Cả protein và đường đều để lại than nên đều chứa C.' }
+      },
+      {
+        n: 'Phần 1 · Đun khan mẫu: bông tẩm CuSO₄ khan ở miệng ống', action: '🔥 Đun', actionSay: 'Chạm nút để đun tiếp và nhìn miếng bông ở miệng ống', samples: [{ n: 'Bông ở ống lòng trắng trứng', s: 'Ống trứng', c: '#F4F4F0' }, { n: 'Bông ở ống đường', s: 'Ống đường', c: '#F4F4F0' }],
+        res: [{ t: 'Bông trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }, { t: 'Bông trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }],
+        infer: { q: 'CuSO₄ khan màu trắng hoá xanh lam khi gặp nước. Hiện tượng này chứng tỏ mẫu chứa nguyên tố nào?', o: ['Hydrogen (H), vì đun mẫu sinh ra hơi nước', 'Carbon (C), vì đun mẫu sinh ra CO₂', 'Đồng (Cu), vì bông có màu xanh'], a: 0, why: 'Chất làm CuSO₄ khan đổi màu là nước. Nước gồm những nguyên tố nào?', e: 'Hơi nước (H₂O) sinh ra khi đun mẫu khô chứng tỏ trong mẫu có H.' }
+      },
+      {
+        n: 'Phần 2 · Nung mẫu với vôi tôi xút, giấy quỳ đỏ ở miệng ống', action: '🔥 Nung', actionSay: 'Chạm nút để nung hai ống đã trộn vôi tôi xút', samples: [{ n: 'Giấy quỳ ở ống lòng trắng trứng', s: 'Ống trứng', c: '#E46A6A' }, { n: 'Giấy quỳ ở ống đường', s: 'Ống đường', c: '#E46A6A' }],
+        pre: {
+          n: 'Chuẩn bị giấy quỳ', q: 'Giấy quỳ đỏ đặt ở miệng ống cần được chuẩn bị thế nào?', o: [
+            { t: 'Nhúng nước cất cho ẩm', ok: true },
+            { t: 'Để khô', bad: 'Nung xong, giấy quỳ ở cả hai ống đều không đổi màu, dù ở ống lòng trắng trứng có mùi khai. Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu.', sub: 'Chất chỉ thị trên giấy quỳ chỉ đổi màu trong dung dịch, nên giấy phải ẩm.' }]
+        },
+        res: [{ t: 'Quỳ đỏ hoá xanh', c: '#4C6FD0', k: 3 }, { t: 'Quỳ không đổi màu', c: '#E46A6A', k: 0 }],
+        infer: { q: 'Khí làm quỳ ẩm hoá xanh là NH₃. Điều này chứng tỏ lòng trắng trứng (protein) chứa nguyên tố nào mà đường không có?', o: ['Nitrogen (N)', 'Oxygen (O)', 'Hydrogen (H)'], a: 0, why: 'Em so thành phần của NH₃ với kết quả ở ống đường.', e: 'Nung với vôi tôi xút, nitrogen trong protein thoát ra dưới dạng NH₃. Đường chỉ gồm C, H, O nên không cho NH₃.' }
+      }
     ],
     chartTest: 2,
     truth: 'chỉ lòng trắng trứng (protein) sinh khí NH₃ làm quỳ ẩm hoá xanh.',
     sub: 'Đường chỉ gồm C, H, O nên không cho NH₃.',
-    quiz: [{ q: 'Vì sao giấy quỳ đặt ở miệng ống phải được làm ẩm?', options: [{ t: 'Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu', ok: true }, { t: 'Giấy ẩm thì không bị cháy', why: 'Giấy đặt ở miệng ống, xa ngọn lửa.' }, { t: 'Nước làm khí thoát ra nhanh hơn', why: 'Hãy nghĩ tới điều kiện để chất chỉ thị đổi màu.' }], explain: 'NH₃ tan trong nước tạo dung dịch có tính base.' }],
-    conclusion: 'Mẫu hoá đen chứng tỏ có C; hơi nước làm CuSO₄ khan hoá xanh chứng tỏ có H; khí NH₃ chứng tỏ protein có N.'
+    quiz: [
+      { q: 'Vì sao giấy quỳ đặt ở miệng ống phải được làm ẩm?', options: [{ t: 'Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu', ok: true }, { t: 'Giấy ẩm thì không bị cháy', why: 'Giấy đặt ở miệng ống, xa ngọn lửa.' }, { t: 'Nước làm khí thoát ra nhanh hơn', why: 'Hãy nghĩ tới điều kiện để chất chỉ thị đổi màu.' }], explain: 'NH₃ tan trong nước tạo dung dịch có tính base.' },
+      { q: 'Đường cũng là chất hữu cơ nhưng không cho NH₃. Điều đó nói gì về thành phần nguyên tố của carbohydrate so với protein?', options: [{ t: 'Carbohydrate chỉ gồm C, H, O; protein có thêm N', ok: true }, { t: 'Carbohydrate không chứa H', why: 'Bông CuSO₄ khan ở ống đường cũng hoá xanh.' }, { t: 'Protein không chứa C', why: 'Mẫu lòng trắng trứng cũng hoá đen khi đun khan.' }], explain: 'Ba phép thử cho thấy cả hai mẫu có C và H, riêng protein có N.' }],
+    conclusion: 'Mẫu hoá đen chứng tỏ có C; hơi nước làm CuSO₄ khan hoá xanh chứng tỏ có H; khí NH₃ làm quỳ ẩm hoá xanh chứng tỏ protein có N.',
+    note: 'Ba phép thử là phân tích định tính nguyên tố cơ bản: than hoá (C), CuSO₄ khan (H qua hơi nước), vôi tôi xút với giấy quỳ đỏ ẩm (N qua NH₃).'
   });
 
   // ================= KHU 2 =================

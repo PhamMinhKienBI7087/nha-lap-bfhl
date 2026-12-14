@@ -76,6 +76,9 @@ button{font-family:inherit;cursor:pointer;border:0}
 .guide.ask .guide-what{min-width:0;font-size:.9em}
 .guide.ask .btn{flex:none;white-space:nowrap}
 .guide.ask>.btn:only-child{margin-left:-10px}
+.guide.ask .guide-text{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:left}
+.guide.ask .guide-desc{font-weight:600;font-size:.74em;line-height:1.25;color:#3A5A7A;max-width:min(520px,58vw)}
+.guide.ask.hasdesc{border-radius:22px;padding-top:8px;padding-bottom:8px}
 .guide{position:absolute;top:max(66px,calc(env(safe-area-inset-top) + 54px));left:50%;transform:translateX(-50%);background:#fff;padding:8px 20px;border-radius:999px;font-weight:800;font-size:19px;color:var(--navy);box-shadow:var(--shadow);white-space:nowrap;animation:fadeUp .4s ease;pointer-events:none}
 .toast{position:absolute;left:50%;bottom:90px;transform:translate(-50%,20px);background:var(--navy);color:#fff;padding:9px 20px;border-radius:999px;font-weight:700;font-size:17px;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}

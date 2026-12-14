@@ -18,7 +18,10 @@ window.NL = window.NL || {};
       zones: ['1. Kính hiển vi và quan sát tế bào', '2. Trao đổi chất và chuyển hoá năng lượng', '3. Chu kì tế bào và phân bào', '4. Công nghệ tế bào'],
       zoneShort: ['Kính hiển vi', 'Trao đổi chất', 'Phân bào', 'Công nghệ tế bào'],
       perRow: [3, 2, 2, 2] },   // số bàn trên một dãy của từng khu (thầy Kiên chốt 14/12/2026): khu 1 ba bàn, các khu còn lại hai bàn
-    { id: 'vsv', name: 'Lab Vi sinh vật học', icon: '🦠', color: '#2BB6A8', models: [], zones: [] },
+    { id: 'vsv', name: 'Lab Vi sinh vật học', icon: '🦠', color: '#2BB6A8', models: [],
+      zones: ['1. Quan sát và phương pháp nghiên cứu vi sinh vật', '2. Nuôi cấy và sinh trưởng', '3. Trao đổi chất ở vi sinh vật', '4. Virus'],
+      zoneShort: ['Quan sát', 'Nuôi cấy', 'Trao đổi chất', 'Virus'],
+      perRow: [2, 2, 2, 2] },   // mỗi khu 4 bàn, hai dãy, mỗi dãy hai bàn (cùng kiểu lab Tế bào học)
     { id: 'sltv', name: 'Lab Sinh lí thực vật', icon: '🌱', color: '#3FB37F', models: ['M6'], zones: [] },
     { id: 'sldv', name: 'Lab Sinh lí động vật', icon: '🫀', color: '#E5534B', models: ['M3', 'M4', 'M5', 'M7', 'M9'], zones: [] },
     { id: 'dtth', name: 'Lab Di truyền – Tiến hóa', icon: '🧬', color: '#3D8BD9', models: ['M10'], zones: [] },
@@ -29,49 +32,66 @@ window.NL = window.NL || {};
   // Danh mục thí nghiệm. zone: số thứ tự khu (1, 2, …). name: tên đầy đủ theo bảng thống kê (24 thí nghiệm lab Hóa sinh, thầy Kiên duyệt 14/12/2026).
   // short: tên ngắn hiện trên thẻ của bàn (nên dưới 24 kí tự). icon: biểu tượng đặt trên bàn. src: 'SGK' hoặc 'Đề xuất'. exp: id thí nghiệm đã có trên web (bỏ trống nếu chưa làm).
   NL.LAB_ITEMS = [
-    { lab: 'hs', zone: 1, code: '1.1', icon: '🍃', short: 'Ion khoáng trong tro', name: 'Nhận biết ion khoáng trong tro thực vật bằng phản ứng tạo tủa hoặc màu đặc trưng', src: 'Đề xuất' },
-    { lab: 'hs', zone: 1, code: '1.2', icon: '💧', short: 'Tính chất của nước', name: 'Tính chất của nước: sức căng bề mặt, mao dẫn, dung môi của chất phân cực', src: 'Đề xuất' },
-    { lab: 'hs', zone: 1, code: '1.3', icon: '🌡️', short: 'Nhiệt dung riêng', name: 'Nhiệt dung riêng cao của nước: đun nóng nước và dầu ăn cùng khối lượng, cùng nhiệt lượng', src: 'Đề xuất' },
-    { lab: 'hs', zone: 1, code: '1.4', icon: '⚛️', short: 'Nguyên tố C, H, N', name: 'Nhận biết các nguyên tố C, H, N trong chất hữu cơ của mẫu sinh học (đốt, nung với vôi tôi xút)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 2, code: '2.1', icon: '🍬', short: 'Phép thử Benedict', name: 'Nhận biết đường khử bằng phép thử Benedict: glucose, fructose, galactose, maltose; sucrose trước và sau thuỷ phân bằng acid; tinh bột', src: 'SGK' },
-    { lab: 'hs', zone: 2, code: '2.2', icon: '🥔', short: 'Tinh bột và iodine', name: 'Nhận biết tinh bột bằng dung dịch iodine', src: 'Đề xuất' },
-    { lab: 'hs', zone: 2, code: '2.3', icon: '⏱️', short: 'Thuỷ phân tinh bột', name: 'Thuỷ phân tinh bột bằng acid, theo dõi bằng iodine và Benedict theo thời gian', src: 'Đề xuất' },
-    { lab: 'hs', zone: 2, code: '2.4', icon: '🍯', short: 'Phép thử Seliwanoff', name: 'Phân biệt glucose và fructose bằng phép thử Seliwanoff (resorcinol + HCl)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 3, code: '3.1', icon: '🥛', short: 'Phép thử nhũ tương', name: 'Nhận biết lipid bằng phép thử nhũ tương', src: 'SGK' },
-    { lab: 'hs', zone: 3, code: '3.2', icon: '📄', short: 'Vết trong mờ', name: 'Vết trong mờ trên giấy', src: 'Đề xuất' },
-    { lab: 'hs', zone: 3, code: '3.3', icon: '🔴', short: 'Nhuộm Sudan III', name: 'Nhuộm lipid bằng Sudan III', src: 'Đề xuất' },
-    { lab: 'hs', zone: 3, code: '3.4', icon: '🧼', short: 'Xà phòng hoá', name: 'Xà phòng hoá chất béo: đun dầu ăn với dung dịch NaOH', src: 'Đề xuất' },
-    { lab: 'hs', zone: 4, code: '4.1', icon: '🧬', short: 'Tách chiết DNA', name: 'Tách chiết DNA từ gan gà hoặc gan lợn', src: 'SGK' },
-    { lab: 'hs', zone: 4, code: '4.2', icon: '🧪', short: 'Phân biệt DNA và RNA', name: 'Phân biệt DNA và RNA bằng phản ứng diphenylamine (Dische) và orcinol (Bial)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 4, code: '4.3', icon: '🔬', short: 'Methyl green–pyronin', name: 'Nhuộm kép methyl green – pyronin: xác định vị trí DNA và RNA trong tế bào (biểu bì vảy hành hoặc niêm mạc miệng)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 4, code: '4.4', icon: '📈', short: 'Nóng chảy DNA (Tm)', name: 'Đo nhiệt độ nóng chảy (Tm) của DNA bằng đường cong hấp thụ ánh sáng 260 nm; dựng đường chuẩn Tm theo % G–C rồi suy ra % G–C của mẫu chưa biết', src: 'Đề xuất' },
-    { lab: 'hs', zone: 5, code: '5.1', icon: '🥚', short: 'Phép thử Biuret', name: 'Nhận biết protein bằng phép thử Biuret', src: 'SGK' },
-    { lab: 'hs', zone: 5, code: '5.2', icon: '🍳', short: 'Biến tính protein', name: 'Biến tính protein bởi nhiệt độ, acid, cồn', src: 'Đề xuất' },
-    { lab: 'hs', zone: 5, code: '5.3', icon: '🟣', short: 'Phép thử ninhydrin', name: 'Nhận biết amino acid bằng ninhydrin', src: 'Đề xuất' },
-    { lab: 'hs', zone: 5, code: '5.4', icon: '🧂', short: 'Kết tủa bằng muối', name: 'Kết tủa protein bằng muối (NH₄)₂SO₄ bão hoà và hoà tan lại khi thêm nước', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.1', icon: '🍚', short: 'Amylase: nhiệt độ, pH', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK', exp: '2C', note: 'hiện mới có phần nhiệt độ' },
-    { lab: 'hs', zone: 6, code: '6.2', icon: '⚗️', short: 'Nồng độ enzyme, cơ chất', name: 'Ảnh hưởng của nồng độ enzyme và nồng độ cơ chất đến tốc độ phản ứng', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.3', icon: '🚦', short: 'Ức chế và hoạt hoá', name: 'Chất ức chế và chất hoạt hoá enzyme (Cu²⁺ ức chế, Cl⁻ hoạt hoá amylase nước bọt)', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.4', icon: '🧺', short: 'Enzyme trong bột giặt', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.1', icon: '🍃', short: 'Nhận biết ion khoáng trong tro', desc: 'Đốt mẫu thực vật thành tro, hoà tan rồi nhỏ từng thuốc thử; mỗi ion khoáng cho một kết tủa hoặc một màu đặc trưng để nhận biết.', name: 'Nhận biết ion khoáng trong tro thực vật bằng phản ứng tạo tủa hoặc màu đặc trưng', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.2', icon: '💧', short: 'Tính chất của nước', desc: 'Thả ghim nổi trên mặt nước, quan sát nước dâng trong ống mao dẫn và hoà tan các chất khác nhau để thấy sức căng bề mặt, mao dẫn và tính phân cực của nước.', name: 'Tính chất của nước: sức căng bề mặt, mao dẫn, dung môi của chất phân cực', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.3', icon: '🌡️', short: 'Nhiệt dung riêng của nước', desc: 'Đun nước và dầu ăn cùng khối lượng, cùng nhiệt lượng, theo dõi nhiệt độ để so sánh nhiệt dung riêng.', name: 'Nhiệt dung riêng cao của nước: đun nóng nước và dầu ăn cùng khối lượng, cùng nhiệt lượng', src: 'Đề xuất' },
+    { lab: 'hs', zone: 1, code: '1.4', icon: '⚛️', short: 'Nhận biết nguyên tố C, H, N', desc: 'Đốt và nung mẫu sinh học với vôi tôi xút; than, hơi nước và khí NH₃ lần lượt chứng minh mẫu có C, H, N.', name: 'Nhận biết các nguyên tố C, H, N trong chất hữu cơ của mẫu sinh học (đốt, nung với vôi tôi xút)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 2, code: '2.1', icon: '🍬', short: 'Nhận biết đường khử và phản ứng thủy phân', desc: 'Đun các loại đường với thuốc thử Benedict; đường khử cho tủa đỏ gạch, sucrose chỉ cho tủa sau khi thuỷ phân bằng acid.', name: 'Nhận biết đường khử bằng phép thử Benedict: glucose, fructose, galactose, maltose; sucrose trước và sau thuỷ phân bằng acid; tinh bột', src: 'SGK' },
+    { lab: 'hs', zone: 2, code: '2.2', icon: '🥔', short: 'Nhận biết tinh bột', desc: 'Nhỏ dung dịch iodine vào các mẫu; mẫu có tinh bột chuyển xanh tím.', name: 'Nhận biết tinh bột bằng dung dịch iodine', src: 'Đề xuất' },
+    { lab: 'hs', zone: 2, code: '2.3', icon: '⏱️', short: 'Thủy phân tinh bột', desc: 'Đun tinh bột với acid, lấy mẫu theo thời gian thử iodine và Benedict để thấy tinh bột thuỷ phân dần thành đường.', name: 'Thuỷ phân tinh bột bằng acid, theo dõi bằng iodine và Benedict theo thời gian', src: 'Đề xuất' },
+    { lab: 'hs', zone: 2, code: '2.4', icon: '🍯', short: 'Phân biệt glucose và fructose', desc: 'Đun hai loại đường với thuốc thử Seliwanoff; fructose nhanh chóng cho màu đỏ anh đào, glucose chỉ hồng nhạt khi đun lâu.', name: 'Phân biệt glucose và fructose bằng phép thử Seliwanoff (resorcinol + HCl)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 3, code: '3.1', icon: '🥛', short: 'Phản ứng nhũ tương hóa lipid', desc: 'Hoà mẫu trong ethanol rồi rót vào nước; mẫu có lipid làm dung dịch trắng đục như sữa.', name: 'Nhận biết lipid bằng phép thử nhũ tương', src: 'SGK' },
+    { lab: 'hs', zone: 3, code: '3.2', icon: '📄', short: 'Vết trong mờ', desc: 'Nhỏ dầu và nước lên giấy rồi để khô; dầu để lại vết trong mờ, nước thì không.', name: 'Vết trong mờ trên giấy', src: 'Đề xuất' },
+    { lab: 'hs', zone: 3, code: '3.3', icon: '🔴', short: 'Nhận biết lipid bằng Sudan III', desc: 'Nhỏ Sudan III vào hỗn hợp dầu và nước; lớp dầu bắt màu đỏ cam.', name: 'Nhuộm lipid bằng Sudan III', src: 'Đề xuất' },
+    { lab: 'hs', zone: 3, code: '3.4', icon: '🧼', short: 'Phản ứng xà phòng hóa', desc: 'Đun dầu ăn với NaOH rồi lắc với nước thấy tạo bọt; chất béo bị thuỷ phân thành glycerol và muối của acid béo.', name: 'Xà phòng hoá chất béo: đun dầu ăn với dung dịch NaOH', src: 'Đề xuất' },
+    { lab: 'hs', zone: 4, code: '4.1', icon: '🧬', short: 'Tách chiết DNA', desc: 'Nghiền gan, phá màng bằng chất tẩy rửa và muối, thêm cồn lạnh để DNA kết tủa thành sợi trắng.', name: 'Tách chiết DNA từ gan gà hoặc gan lợn', src: 'SGK' },
+    { lab: 'hs', zone: 4, code: '4.2', icon: '🧪', short: 'Phân biệt DNA và RNA', desc: 'Đun mẫu với diphenylamine và orcinol; đường deoxyribose của DNA cho màu xanh lam, đường ribose của RNA cho màu xanh lục.', name: 'Phân biệt DNA và RNA bằng phản ứng diphenylamine (Dische) và orcinol (Bial)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 4, code: '4.3', icon: '🔬', short: 'Phân biệt DNA và RNA trong tế bào', desc: 'Nhuộm tiêu bản bằng methyl green – pyronin; nhân bắt màu xanh lục (DNA), nhân con và tế bào chất bắt màu hồng đỏ (RNA).', name: 'Nhuộm kép methyl green – pyronin: xác định vị trí DNA và RNA trong tế bào (biểu bì vảy hành hoặc niêm mạc miệng)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 4, code: '4.4', icon: '📈', short: 'Nhiệt độ nóng chảy của DNA', desc: 'Đun DNA, đo độ hấp thụ ánh sáng 260 nm theo nhiệt độ để tìm Tm; dựng đường chuẩn Tm theo % G–C rồi suy ra % G–C của mẫu lạ.', name: 'Đo nhiệt độ nóng chảy (Tm) của DNA bằng đường cong hấp thụ ánh sáng 260 nm; dựng đường chuẩn Tm theo % G–C rồi suy ra % G–C của mẫu chưa biết', src: 'Đề xuất' },
+    { lab: 'hs', zone: 5, code: '5.1', icon: '🥚', short: 'Phản ứng Biuret', desc: 'Nhỏ thuốc thử Biuret vào mẫu; mẫu có protein chuyển màu tím.', name: 'Nhận biết protein bằng phép thử Biuret', src: 'SGK' },
+    { lab: 'hs', zone: 5, code: '5.2', icon: '🍳', short: 'Biến tính protein', desc: 'Đun nóng, thêm acid hoặc cồn vào lòng trắng trứng; protein đông tụ và không trở lại như cũ.', name: 'Biến tính protein bởi nhiệt độ, acid, cồn', src: 'Đề xuất' },
+    { lab: 'hs', zone: 5, code: '5.3', icon: '🟣', short: 'Phản ứng nhận biết amino acid', desc: 'Đun mẫu với ninhydrin; amino acid cho màu tím xanh, riêng proline cho màu vàng.', name: 'Nhận biết amino acid bằng ninhydrin', src: 'Đề xuất' },
+    { lab: 'hs', zone: 5, code: '5.4', icon: '🧂', short: 'Kết tủa protein bằng muối', desc: 'Thêm (NH₄)₂SO₄ bão hoà vào lòng trắng trứng thấy tủa, thêm nước thì tủa tan lại; so sánh với protein biến tính.', name: 'Kết tủa protein bằng muối (NH₄)₂SO₄ bão hoà và hoà tan lại khi thêm nước', src: 'Đề xuất' },
+    { lab: 'hs', zone: 6, code: '6.1', icon: '🍚', short: 'Yếu tố ảnh hưởng đến amylase', desc: 'Ủ tinh bột với amylase ở các nhiệt độ và pH khác nhau, thử iodine theo thời gian để tìm điều kiện enzyme hoạt động mạnh nhất.', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK', exp: '2C', note: 'hiện mới có phần nhiệt độ' },
+    { lab: 'hs', zone: 6, code: '6.2', icon: '⚗️', short: 'Enzyme và cơ chất', desc: 'Thay đổi lượng enzyme và lượng cơ chất, đo tốc độ phản ứng để thấy đồ thị tăng rồi chững lại khi bão hoà.', name: 'Ảnh hưởng của nồng độ enzyme và nồng độ cơ chất đến tốc độ phản ứng', src: 'Đề xuất' },
+    { lab: 'hs', zone: 6, code: '6.3', icon: '🚦', short: 'Chất ức chế, chất hoạt hóa', desc: 'Thêm Cu²⁺ hoặc Cl⁻ vào ống chứa amylase nước bọt, so sánh thời gian mất màu iodine giữa các ống.', name: 'Chất ức chế và chất hoạt hoá enzyme (Cu²⁺ ức chế, Cl⁻ hoạt hoá amylase nước bọt)', src: 'Đề xuất' },
+    { lab: 'hs', zone: 6, code: '6.4', icon: '🧺', short: 'Enzyme trong bột giặt', desc: 'Giặt vết lòng trắng trứng bằng bột giặt có và không có enzyme, ở nước lạnh, ấm, nóng; so sánh mức độ sạch.', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' },
     // Lab Tế bào học: 18 thí nghiệm theo bảng thống kê (đọc ngày 14/12/2026). 4.3 và 4.4 trong bảng còn ghi "Chờ thầy duyệt", đưa vào theo lời thầy ngày 14/12/2026.
-    { lab: 'tb', zone: 1, code: '1.1', icon: '🔬', short: 'Làm quen kính hiển vi', name: 'Làm quen kính hiển vi quang học với tiêu bản chữ "e" cắt từ giấy báo: chỉnh tiêu cự, quan sát ảnh ngược, tính độ phóng đại', src: 'Đề xuất' },
-    { lab: 'tb', zone: 1, code: '1.2', icon: '🦠', short: 'Tế bào vi khuẩn', name: 'Làm tiêu bản, quan sát tế bào nhân sơ (vi khuẩn trong nước dưa, nhuộm xanh methylene)', src: 'SGK' },
-    { lab: 'tb', zone: 1, code: '1.3', icon: '🧅', short: 'Tế bào vảy hành', name: 'Làm tiêu bản, quan sát tế bào nhân thực: biểu bì vảy hành', src: 'SGK' },
-    { lab: 'tb', zone: 1, code: '1.4', icon: '👄', short: 'Tế bào niêm mạc miệng', name: 'Quan sát tế bào niêm mạc miệng (nhuộm xanh methylene), so sánh với tế bào thực vật', src: 'Đề xuất' },
-    { lab: 'tb', zone: 1, code: '1.5', icon: '📏', short: 'Đo kích thước tế bào', name: 'Đo kích thước tế bào bằng thước đo thị kính (trắc vi thị kính)', src: 'Đề xuất' },
-    { lab: 'tb', zone: 1, code: '1.6', icon: '🌼', short: 'Hạt phấn hoa', name: 'Làm tiêu bản, quan sát hạt phấn hoa có gai (bí ngô, dâm bụt)', src: 'Đề xuất' },
-    { lab: 'tb', zone: 2, code: '2.1', icon: '🍃', short: 'Co, phản co nguyên sinh', name: 'Co và phản co nguyên sinh (biểu bì lá thài lài tía: nhỏ NaCl rồi nhỏ nước cất)', src: 'SGK', exp: '2B' },
-    { lab: 'tb', zone: 2, code: '2.2', icon: '🌽', short: 'Tính thấm chọn lọc', name: 'Tính thấm có chọn lọc của màng tế bào sống: phôi hạt ngô sống và phôi đã luộc ngâm trong xanh methylene', src: 'Đề xuất' },
-    { lab: 'tb', zone: 2, code: '2.3', icon: '🌡️', short: 'Nhiệt độ và tính thấm', name: 'Ảnh hưởng của nhiệt độ đến tính thấm của màng (củ dền đỏ)', src: 'Đề xuất' },
-    { lab: 'tb', zone: 2, code: '2.4', icon: '👟', short: 'Thực bào ở trùng giày', name: 'Thực bào ở trùng giày: cho trùng giày ăn tế bào nấm men đã nhuộm đỏ congo', src: 'Đề xuất' },
-    { lab: 'tb', zone: 3, code: '3.1', icon: '🧬', short: 'Quan sát nguyên phân', name: 'Làm, quan sát tiêu bản nguyên phân (đầu rễ hành, acetocarmine)', src: 'SGK', exp: '2I' },
-    { lab: 'tb', zone: 3, code: '3.2', icon: '🦗', short: 'Quan sát giảm phân', name: 'Làm, quan sát tiêu bản giảm phân (ống sinh tinh châu chấu)', src: 'SGK' },
-    { lab: 'tb', zone: 3, code: '3.3', icon: '🔢', short: 'Chỉ số nguyên phân', name: 'Tính chỉ số nguyên phân trên tiêu bản đầu rễ hành', src: 'Đề xuất' },
-    { lab: 'tb', zone: 3, code: '3.4', icon: '🧫', short: 'Ức chế tiếp xúc', name: 'Ức chế tiếp xúc: nuôi cấy tế bào bình thường và tế bào ung thư (mô phỏng)', src: 'Đề xuất' },
-    { lab: 'tb', zone: 4, code: '4.1', icon: '🐑', short: 'Nhân bản vô tính', name: 'Nhân bản vô tính bằng chuyển nhân: cấy nhân tế bào sinh dưỡng vào trứng đã mất nhân (ếch; cừu Dolly)', src: 'SGK' },
-    { lab: 'tb', zone: 4, code: '4.2', icon: '🌱', short: 'Nuôi cấy mô thực vật', name: 'Nuôi cấy mô tế bào thực vật (mô phỏng các bước vi nhân giống)', src: 'Đề xuất' },
-    { lab: 'tb', zone: 4, code: '4.3', icon: '💉', short: 'Liệu pháp tế bào gốc', name: 'Liệu pháp tế bào gốc: biệt hoá tế bào gốc thành tế bào tiết insulin để chữa đái tháo đường type 1 (mô phỏng)', src: 'SGK' },
-    { lab: 'tb', zone: 4, code: '4.4', icon: '🌿', short: 'Lai tế bào sinh dưỡng', name: 'Lai tế bào sinh dưỡng: loại thành cellulose, dung hợp tế bào trần của hai loài thực vật để tạo cây lai khác loài (mô phỏng)', src: 'SGK' }
+    { lab: 'tb', zone: 1, code: '1.1', icon: '🔬', short: 'Sử dụng kính hiển vi', desc: 'Đặt chữ "e" cắt từ giấy báo lên bàn kính, chỉnh tiêu cự và đổi vật kính để thấy ảnh bị lộn ngược và tính độ phóng đại.', name: 'Làm quen kính hiển vi quang học với tiêu bản chữ "e" cắt từ giấy báo: chỉnh tiêu cự, quan sát ảnh ngược, tính độ phóng đại', src: 'Đề xuất' },
+    { lab: 'tb', zone: 1, code: '1.2', icon: '🦠', short: 'Quan sát tế bào vi khuẩn', desc: 'Làm tiêu bản từ nước dưa, nhuộm xanh methylene, quan sát hình dạng của tế bào nhân sơ.', name: 'Làm tiêu bản, quan sát tế bào nhân sơ (vi khuẩn trong nước dưa, nhuộm xanh methylene)', src: 'SGK' },
+    { lab: 'tb', zone: 1, code: '1.3', icon: '🧅', short: 'Quan sát tế bào biểu bì thực vật', desc: 'Bóc biểu bì vảy hành làm tiêu bản, quan sát thành tế bào, nhân và tế bào chất.', name: 'Làm tiêu bản, quan sát tế bào nhân thực: biểu bì vảy hành', src: 'SGK' },
+    { lab: 'tb', zone: 1, code: '1.4', icon: '👄', short: 'Quan sát tế bào niêm mạc miệng', desc: 'Cạo nhẹ niêm mạc miệng, nhuộm xanh methylene, so sánh với tế bào vảy hành để thấy khác biệt giữa tế bào động vật và thực vật.', name: 'Quan sát tế bào niêm mạc miệng (nhuộm xanh methylene), so sánh với tế bào thực vật', src: 'Đề xuất' },
+    { lab: 'tb', zone: 1, code: '1.5', icon: '📏', short: 'Đo kích thước tế bào', desc: 'Hiệu chuẩn thước đo thị kính bằng thước vật kính rồi đo chiều dài tế bào ra micromet.', name: 'Đo kích thước tế bào bằng thước đo thị kính (trắc vi thị kính)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 1, code: '1.6', icon: '🌼', short: 'Quan sát hạt phấn', desc: 'Rắc hạt phấn bí ngô hoặc dâm bụt lên lam kính, quan sát lớp vỏ có nhiều gai nhọn của hạt phấn.', name: 'Làm tiêu bản, quan sát hạt phấn hoa có gai (bí ngô, dâm bụt)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 2, code: '2.1', icon: '🍃', short: 'Co và phản co nguyên sinh', desc: 'Nhỏ NaCl vào biểu bì lá thài lài tía để tế bào co nguyên sinh, rồi nhỏ nước cất để tế bào phản co.', name: 'Co và phản co nguyên sinh (biểu bì lá thài lài tía: nhỏ NaCl rồi nhỏ nước cất)', src: 'SGK', exp: '2B' },
+    { lab: 'tb', zone: 2, code: '2.2', icon: '🌽', short: 'Tính thấm chọn lọc của màng tế bào', desc: 'Ngâm phôi ngô sống và phôi đã luộc trong xanh methylene; phôi sống gần như không bắt màu vì màng tế bào còn tính thấm chọn lọc.', name: 'Tính thấm có chọn lọc của màng tế bào sống: phôi hạt ngô sống và phôi đã luộc ngâm trong xanh methylene', src: 'Đề xuất' },
+    { lab: 'tb', zone: 2, code: '2.3', icon: '🌡️', short: 'Ảnh hưởng của nhiệt độ đến màng tế bào', desc: 'Ngâm lát củ dền ở các nhiệt độ khác nhau; nhiệt độ càng cao, màng càng hỏng, sắc tố đỏ rỉ ra càng nhiều.', name: 'Ảnh hưởng của nhiệt độ đến tính thấm của màng (củ dền đỏ)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 2, code: '2.4', icon: '👟', short: 'Thực bào ở trùng giày', desc: 'Cho trùng giày ăn nấm men đã nhuộm đỏ congo, quan sát không bào tiêu hoá hình thành và đổi màu khi bị acid hoá.', name: 'Thực bào ở trùng giày: cho trùng giày ăn tế bào nấm men đã nhuộm đỏ congo', src: 'Đề xuất' },
+    { lab: 'tb', zone: 3, code: '3.1', icon: '🧬', short: 'Quan sát tiêu bản nguyên phân', desc: 'Nhuộm đầu rễ hành bằng acetocarmine, ép tiêu bản và tìm tế bào ở các kì của nguyên phân.', name: 'Làm, quan sát tiêu bản nguyên phân (đầu rễ hành, acetocarmine)', src: 'SGK', exp: '2I' },
+    { lab: 'tb', zone: 3, code: '3.2', icon: '🦗', short: 'Quan sát tiêu bản giảm phân', desc: 'Làm tiêu bản ống sinh tinh châu chấu đực, quan sát các kì của giảm phân.', name: 'Làm, quan sát tiêu bản giảm phân (ống sinh tinh châu chấu)', src: 'SGK' },
+    { lab: 'tb', zone: 3, code: '3.3', icon: '🔢', short: 'Chỉ số nguyên phân', desc: 'Đếm tế bào ở từng kì trên tiêu bản đầu rễ hành, tính tỉ lệ tế bào đang phân chia.', name: 'Tính chỉ số nguyên phân trên tiêu bản đầu rễ hành', src: 'Đề xuất' },
+    { lab: 'tb', zone: 3, code: '3.4', icon: '🧫', short: 'Ức chế tiếp xúc ở tế bào', desc: 'Nuôi cấy tế bào bình thường và tế bào ung thư; tế bào bình thường ngừng phân chia khi phủ kín đáy đĩa, tế bào ung thư tiếp tục chồng đống.', name: 'Ức chế tiếp xúc: nuôi cấy tế bào bình thường và tế bào ung thư (mô phỏng)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 4, code: '4.1', icon: '🐑', short: 'Nhân bản vô tính', desc: 'Cấy nhân tế bào sinh dưỡng vào trứng đã mất nhân; con sinh ra mang đặc điểm của loài cho nhân.', name: 'Nhân bản vô tính bằng chuyển nhân: cấy nhân tế bào sinh dưỡng vào trứng đã mất nhân (ếch; cừu Dolly)', src: 'SGK' },
+    { lab: 'tb', zone: 4, code: '4.2', icon: '🌱', short: 'Nuôi cấy mô thực vật', desc: 'Khử trùng mẫu, nuôi trên môi trường có hormone để tạo mô sẹo rồi tái sinh thành cây con.', name: 'Nuôi cấy mô tế bào thực vật (mô phỏng các bước vi nhân giống)', src: 'Đề xuất' },
+    { lab: 'tb', zone: 4, code: '4.3', icon: '💉', short: 'Biệt hóa tế bào gốc', desc: 'Nuôi tế bào gốc với các chất cảm ứng để biệt hoá thành tế bào tiết insulin, dùng chữa đái tháo đường type 1.', name: 'Liệu pháp tế bào gốc: biệt hoá tế bào gốc thành tế bào tiết insulin để chữa đái tháo đường type 1 (mô phỏng)', src: 'SGK' },
+    { lab: 'tb', zone: 4, code: '4.4', icon: '🌿', short: 'Lai tế bào sinh dưỡng', desc: 'Loại thành cellulose để tạo tế bào trần, dung hợp tế bào trần của hai loài thực vật rồi nuôi thành cây lai.', name: 'Lai tế bào sinh dưỡng: loại thành cellulose, dung hợp tế bào trần của hai loài thực vật để tạo cây lai khác loài (mô phỏng)', src: 'SGK' },
+    // Lab Vi sinh vật học: 16 thí nghiệm theo bảng thống kê (đọc ngày 14/12/2026). Biểu tượng bàn do em chọn; thầy sửa nếu cần.
+    { lab: 'vsv', zone: 1, code: '1.1', icon: '🟣', short: 'Nhuộm Gram', desc: 'Cố định vết bôi, nhuộm tím gentian, Lugol, tẩy cồn rồi nhuộm safranin; vi khuẩn Gram dương giữ màu tím, Gram âm bắt màu đỏ.', name: 'Nhuộm Gram phân biệt vi khuẩn Gram dương và Gram âm', src: 'SGK' },
+    { lab: 'vsv', zone: 1, code: '1.2', icon: '🍞', short: 'Đếm tế bào nấm men', desc: 'Nhuộm xanh methylene, đếm tế bào nấm men trên buồng đếm hồng cầu để tính mật độ và tỉ lệ tế bào sống.', name: 'Quan sát và đếm số lượng tế bào nấm men bằng buồng đếm hồng cầu (nhuộm xanh methylene)', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 1, code: '1.3', icon: '🍄', short: 'Quan sát nấm mốc', desc: 'Quan sát mốc trên bánh mì dưới kính hiển vi: sợi nấm và túi bào tử.', name: 'Quan sát nấm mốc trên bánh mì: sợi nấm, túi bào tử', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 1, code: '1.4', icon: '💧', short: 'Quan sát vi sinh vật trong nước ao', desc: 'Quan sát giọt nước ao, phân biệt tảo, trùng roi, trùng giày theo hình dạng, cách di chuyển và có hay không có lục lạp.', name: 'Quan sát vi sinh vật nhân thực trong giọt nước ao: tảo đơn bào, trùng roi, trùng giày', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 2, code: '2.1', icon: '🧫', short: 'Phân lập vi khuẩn', desc: 'Pha loãng mẫu nhiều lần rồi cấy vô trùng lên đĩa thạch để được các khuẩn lạc riêng rẽ, đếm được.', name: 'Phân lập vi khuẩn: pha loãng mẫu và cấy lên đĩa thạch để tạo khuẩn lạc riêng rẽ (kĩ thuật vô trùng)', src: 'SGK' },
+    { lab: 'vsv', zone: 2, code: '2.2', icon: '📈', short: 'Nuôi cấy không liên tục', desc: 'Đếm nấm men theo thời gian trong bình nuôi cấy không bổ sung dinh dưỡng, vẽ đường cong gồm 4 pha.', name: 'Đường cong sinh trưởng của nấm men trong nuôi cấy không liên tục (đếm bằng buồng đếm hồng cầu)', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 2, code: '2.3', icon: '⚙️', short: 'Nuôi cấy liên tục', desc: 'Chỉnh tốc độ dòng môi trường vào – ra của nồi lên men để giữ quần thể ổn định; dòng quá nhanh thì vi sinh vật bị rửa trôi, quá chậm thì sinh khối ứ lại.', name: 'Nuôi cấy liên tục trong nồi lên men (bioreactor): điều chỉnh tốc độ dòng môi trường vào – ra để giữ quần thể ổn định, so sánh với nuôi cấy không liên tục', src: 'SGK' },
+    { lab: 'vsv', zone: 2, code: '2.4', icon: '🌡️', short: 'Yếu tố ảnh hưởng đến sinh trưởng của vi sinh vật', desc: 'Nuôi vi sinh vật ở các nhiệt độ, pH, nồng độ muối và đường khác nhau, so sánh mức sinh trưởng.', name: 'Ảnh hưởng của nhiệt độ, pH, nồng độ muối hoặc đường đến sinh trưởng của vi sinh vật', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 3, code: '3.1', icon: '🥔', short: 'Phân giải tinh bột và protein', desc: 'Cấy vi khuẩn lên thạch tinh bột và thạch sữa; vòng sáng hoặc vòng trong quanh khuẩn lạc cho thấy enzyme được tiết ra ngoài.', name: 'Phân giải tinh bột và protein của vi khuẩn trên đĩa thạch: vòng phân giải quanh khuẩn lạc', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 3, code: '3.2', icon: '🫧', short: 'Lên men đường', desc: 'Cấy vi khuẩn vào các ống đường có phenol đỏ và ống Durham; ống tạo acid chuyển vàng, ống tạo khí có bọt trong ống Durham.', name: 'Khả năng lên men các loại đường của vi khuẩn: ống nghiệm chứa đường, chỉ thị phenol đỏ và ống Durham', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 3, code: '3.3', icon: '🧪', short: 'Phân giải urea', desc: 'Cấy vi khuẩn vào môi trường chứa urea và phenol đỏ; NH₃ sinh ra làm môi trường chuyển hồng đậm.', name: 'Vi khuẩn phân giải urea: môi trường chứa urea và chỉ thị phenol đỏ', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 3, code: '3.4', icon: '📄', short: 'Phân giải cellulose', desc: 'Đặt dải giấy lọc trong ống môi trường có đất; vi sinh vật phân giải cellulose làm giấy mủn rồi đứt.', name: 'Vi sinh vật phân giải cellulose: giấy lọc trong ống nghiệm môi trường có bổ sung đất', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 4, code: '4.1', icon: '🍃', short: 'Phát hiện virus gây bệnh khảm thuốc lá', desc: 'Lọc dịch lá thuốc lá bệnh qua nến lọc vi khuẩn rồi xát lên lá khoẻ; lá vẫn bị bệnh khảm (Ivanovsky, 1892).', name: 'Ivanovsky (1892): dịch lá thuốc lá bệnh sau khi lọc qua nến lọc vi khuẩn vẫn gây bệnh khảm cho cây khoẻ', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 4, code: '4.2', icon: '🔵', short: 'Vết tan của thể thực khuẩn', desc: 'Nhỏ dịch thể thực khuẩn lên thảm vi khuẩn mọc kín đĩa; sau một đêm xuất hiện các đốm trong là nơi vi khuẩn bị phá tan.', name: 'Vết tan của thể thực khuẩn trên thảm vi khuẩn', src: 'Đề xuất' },
+    { lab: 'vsv', zone: 4, code: '4.3', icon: '🐔', short: 'Dùng thể thực khuẩn chữa bệnh ở gà', desc: 'Dùng thể thực khuẩn tiêu diệt Salmonella gallinarum gây bệnh ở gà (D\'Herelle); so sánh đàn được và không được xử lí.', name: 'D\'Herelle dùng thể thực khuẩn tiêu diệt vi khuẩn Salmonella gallinarum gây bệnh ở gà', src: 'SGK' },
+    { lab: 'vsv', zone: 4, code: '4.4', icon: '🧬', short: 'Xác định vật chất di truyền của virus', desc: 'Ghép vỏ protein của chủng virus này với RNA của chủng kia; virus con mang đặc điểm của chủng cho RNA (Fraenkel-Conrat và Singer).', name: 'Fraenkel-Conrat và Singer (1957): virus khảm thuốc lá lai, RNA là vật chất di truyền', src: 'Đề xuất' }
   ];
 
   const S = NL.scenes;
@@ -87,6 +107,13 @@ window.NL = window.NL || {};
   }
   // vn.js đổi mọi "số.số" thành dấu phẩy; mã thí nghiệm (1.1, 2.3…) phải giữ dấu chấm nên chèn kí tự nối không hiện hình sau dấu chấm
   const CODE = c => c.replace('.', '.\u2060');
+  // Thẻ tên bàn: tên gọn có thể dài (đến ~50 kí tự) nên ngắt thành tối đa 3 dòng, mỗi dòng không quá n kí tự.
+  function wrapLines(text, n) {
+    const out = []; let cur = '';
+    text.split(' ').forEach(w => { if (cur && (cur + ' ' + w).length > n) { out.push(cur); cur = w; } else cur = cur ? cur + ' ' + w : w; });
+    if (cur) out.push(cur);
+    return out;
+  }
   const isOpen = it => !!(it.exp && NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready));
 
   // ---------- hành lang tầng 4′: thang máy ở giữa, 4 cửa lab bên trái, 3 cửa bên phải ----------
@@ -215,10 +242,10 @@ window.NL = window.NL || {};
       s.objects.push(sg);
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
         const col = k % zn.per, x = zn.left ? aisleX - 0.6 - BW - col * PX : aisleX + AISLE + 0.6 + col * PX, y = fy - Math.floor(k / zn.per) * RI + 1, open = isOpen(it);
-        s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
+        s.objects.push({ kind: 'bench', x, y, w: BW, d: BD, h: 36, exp: open ? it.exp : undefined, code: CODE(it.code), short: it.short, lines: wrapLines(CODE(it.code) + ' · ' + it.short, 22), icon: it.icon, zoneColor: zn.color, open, glow: open, solid: true });
         const tr = { x1: x - 0.1, y1: y + BD + 0.1, x2: x + BW + 0.1, y2: y + BD + 0.95, code: CODE(it.code) };   // y1 sát mép bàn: đẩy cần điều khiển áp sát bàn vẫn còn trong vùng, nút không bị tắt
-        s.triggers.push(open ? Object.assign(tr, { type: 'bench', exp: it.exp, label: `🔬 ${CODE(it.code)} · ${it.short}` + (it.note ? ` (${it.note})` : '') })
-          : Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.short}: thí nghiệm đang được xây dựng` }));
+        s.triggers.push(open ? Object.assign(tr, { type: 'bench', exp: it.exp, label: `🔬 ${CODE(it.code)} · ${it.short}` + (it.note ? ` (${it.note})` : ''), desc: it.desc })
+          : Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.short}: thí nghiệm đang được xây dựng`, label: `🚧 ${CODE(it.code)} · ${it.short}`, desc: it.desc }));
       });
     });
     modelDoor(s, L, aisleX + AISLE / 2 - 1.3);
@@ -297,13 +324,20 @@ window.NL = window.NL || {};
   NL.drawObject = function (c, o, t) {
     if (o.kind === 'zsign') { drawZoneSign(c, o); return; }
     if (!o.code) { drawBase(c, o, t); return; }
-    const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2), top = p.y - o.h, text = o.code + ' · ' + o.short;
+    const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2), top = p.y - o.h, lines = o.lines || [o.code + ' · ' + o.short];
     if (o.open) drawBase(c, o, t);
     else {
       NL.box(c, o.x, o.y, o.w, o.d, o.h, '#E8EEF3', { top: '#FFFFFF' });
       c.font = "26px 'Segoe UI Emoji','Apple Color Emoji',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.fillText(o.icon || '🧪', p.x, top - 4);
     }
-    NL.pill(c, p.x, top - 46, text, o.zoneColor, '#fff', 12);
+    if (lines.length < 2) { NL.pill(c, p.x, top - 46, lines[0], o.zoneColor, '#fff', 12); return; }
+    // thẻ nhiều dòng: đáy thẻ giữ nguyên chỗ của thẻ một dòng, thẻ mọc lên phía trên
+    const fs = 12, lh = fs * 1.2, h = lh * lines.length + fs * 0.7;
+    c.font = `800 ${fs}px 'Baloo 2', sans-serif`;
+    const w = Math.max(...lines.map(t => c.measureText(t).width)) + fs * 1.4, cy = top - 46 + fs * 0.8 - h / 2;
+    c.fillStyle = o.zoneColor; NL.rr(c, p.x - w / 2, cy - h / 2, w, h, Math.min(h / 2, 14)); c.fill();
+    c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    lines.forEach((t, k) => c.fillText(t, p.x, cy - h / 2 + fs * 0.35 + lh * (k + 0.5) + 1));
   };
 
   // Tên ngắn của các cảnh mới cho màn hình giáo viên

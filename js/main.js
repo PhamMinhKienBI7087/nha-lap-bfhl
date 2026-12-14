@@ -511,15 +511,20 @@
 
   // ---------- bàn thí nghiệm ----------
   // Nút xác nhận: đi tới bàn, bục mô hình hay cửa thì chỉ hiện nút; học sinh bấm nút mới vào (không tự chuyển).
-  function askPrompt(tr, what, btnText, go) {
+  function askPrompt(tr, what, btnText, go, desc) {
     const el = $('guide'); clearTimeout(guideTimer); el.innerHTML = '';
-    if (what) { const sp = document.createElement('span'); sp.className = 'guide-what'; sp.textContent = what; el.appendChild(sp); }
-    const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = btnText; b.onclick = go; el.appendChild(b);
-    el.classList.add('ask'); el.style.pointerEvents = 'auto'; el.classList.remove('hidden'); promptOf = tr || null;
+    if (what) {
+      const sp = document.createElement('span'); sp.className = 'guide-what'; sp.textContent = what;
+      if (desc) { const bx = document.createElement('div'); bx.className = 'guide-text'; const ds = document.createElement('span'); ds.className = 'guide-desc'; ds.textContent = desc; bx.appendChild(sp); bx.appendChild(ds); el.appendChild(bx); }
+      else el.appendChild(sp);
+    }
+    if (btnText) { const b = document.createElement('button'); b.className = 'btn pop'; b.textContent = btnText; b.onclick = go; el.appendChild(b); }
+    el.classList.toggle('hasdesc', !!desc);
+    el.classList.add('ask'); el.style.pointerEvents = btnText ? 'auto' : 'none'; el.classList.remove('hidden'); promptOf = tr || null;
   }
   function benchPrompt(on, exp, label, tr) {
     const el = $('guide');
-    if (on) askPrompt(tr, String(label || '').replace(/^🔬\s*/, ''), '🔬 Làm thí nghiệm', () => openLab(exp));
+    if (on) askPrompt(tr, String(label || '').replace(/^🔬\s*/, ''), '🔬 Làm thí nghiệm', () => openLab(exp), tr && tr.desc);
     else { el.style.pointerEvents = 'none'; el.classList.remove('ask'); promptOf = null; }
     $('btnLab').classList.toggle('hidden', !!on || !NL.scenes[g.scene].lab || g.teacher);
   }
@@ -766,7 +771,7 @@
     else if (tr.type === 'elevator') { enterElevator(); }
     else if (tr.type === 'locked') { toast('Phòng này chưa mở, em thử phòng khác nhé'); }
     else if (tr.type === 'bench' && !g.teacher) { benchPrompt(true, tr.exp, tr.label, tr); }
-    else if (tr.type === 'soon' && !g.teacher) { setGuide('🚧 ' + tr.text); }
+    else if (tr.type === 'soon' && !g.teacher) { if (tr.desc) askPrompt(tr, tr.label + ': đang được xây dựng', null, null, tr.desc); else setGuide('🚧 ' + tr.text); }
     else if (tr.type === 'model' && !g.teacher) { g.pendingModel = null; modelPrompt(tr.model, tr); }
     else if (tr.type === 'balcony') { if (!g.teacher) toast('🌤 Gió mát quá!', 1500); }
     else if (tr.type === 'npc') { npcTalk(); }

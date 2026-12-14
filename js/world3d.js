@@ -94,17 +94,17 @@ NL.w3 = (function () {
   }
   // nhãn chữ nổi (sprite)
   function label(text, o = {}) {
-    const fs = 44, pad = 26, font = `800 ${fs}px 'Baloo 2', sans-serif`;
+    const fs = 44, pad = 26, font = `800 ${fs}px 'Baloo 2', sans-serif`, lines = String(text).split('\n'), n = lines.length;
     const mc = document.createElement('canvas').getContext('2d'); mc.font = font;
-    const w = Math.ceil(mc.measureText(text).width) + pad * 2, h = Math.round(fs * 1.55);
+    const w = Math.ceil(Math.max(...lines.map(t => mc.measureText(t).width))) + pad * 2, h1 = Math.round(fs * 1.55), h = n > 1 ? Math.round(fs * 1.2 * n + fs * 0.7) : h1;
     const tex = canvasTex(w, h, (x) => {
       x.font = font; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.fillStyle = o.bg || 'rgba(255,255,255,.95)'; x.beginPath(); x.roundRect ? x.roundRect(2, 2, w - 4, h - 4, h / 2) : x.rect(0, 0, w, h); x.fill();
-      x.fillStyle = o.color || '#1F4E79'; x.fillText(text, w / 2, h / 2 + 2);
+      x.fillStyle = o.bg || 'rgba(255,255,255,.95)'; x.beginPath(); x.roundRect ? x.roundRect(2, 2, w - 4, h - 4, n > 1 ? 30 : h / 2) : x.rect(0, 0, w, h); x.fill();
+      x.fillStyle = o.color || '#1F4E79'; lines.forEach((t, k) => x.fillText(t, w / 2, h / 2 + 2 + (k - (n - 1) / 2) * fs * 1.2));
     });
     const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: o.depthTest !== false }));
-    const sh = o.h || 0.32; sp.scale.set(sh * w / h, sh, 1); sp.renderOrder = 5;
-    if (o.pos) sp.position.set(...o.pos); if (o.parent) o.parent.add(sp); return sp;
+    const sh = (o.h || 0.32) * h / h1; sp.scale.set(sh * w / h, sh, 1); sp.renderOrder = 5;
+    if (o.pos) { sp.position.set(...o.pos); if (n > 1) sp.position.y += (sh - (o.h || 0.32)) / 2; } if (o.parent) o.parent.add(sp); return sp;
   }
   function emojiSprite(e, size, parent, pos) {
     const tex = canvasTex(128, 128, x => { x.font = "96px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 70); });
@@ -530,7 +530,7 @@ NL.w3 = (function () {
         add(mesh(new T.BoxGeometry(o.w - 0.08, h - 0.06, o.d - 0.08), mat('#E8EEF3', { roughness: 0.6 }), g, [cx, (h - 0.06) / 2, cz]));
         add(mesh(new T.BoxGeometry(o.w, 0.06, o.d), mat('#3A4652', { roughness: 0.35 }), g, [cx, h - 0.03, cz]));
         for (let k = 0; k < 3; k++) mesh(new T.BoxGeometry(o.w / 3 - 0.08, h * 0.7, 0.02), mat('#F7FAFC'), g, [o.x + o.w / 6 + k * o.w / 3, h * 0.42, o.y + o.d - 0.03]);
-        if (o.code) label(o.code + ' · ' + o.short, { parent: g, pos: [cx, h + 0.95, cz], h: 0.2, bg: o.zoneColor, color: '#fff' });
+        if (o.code) label((o.lines || [o.code + ' · ' + o.short]).join('\n'), { parent: g, pos: [cx, h + 0.95, cz], h: 0.2, bg: o.zoneColor, color: '#fff' });
         if (!o.code || o.open) benchProps(g, o, h, an); else emojiSprite(o.icon || '🧪', 0.36, g, [cx, h + 0.32, cz]);
         if (o.glow) {
           const e = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(o.w + 0.04, 0.08, o.d + 0.04)), new T.LineBasicMaterial({ color: 0xFFD54A, transparent: true }));

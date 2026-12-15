@@ -264,7 +264,7 @@ NL.lab = (function () {
     lesson(o, cb) {
       if (cur && !cur.lessons.includes(o.title)) cur.lessons.push(o.title);
       NL.audio.play('pop');
-      NL.learn.card({ kicker: '💥 Sai nhanh, học nhanh', text: o.text, sub: o.sub, btn: o.btn || '🔁 Làm lại' }, cb);
+      NL.learn.card({ kicker: '💥 Sai nhanh, học nhanh', text: o.text, sub: o.sub, pic: o.pic, btn: o.btn || '🔁 Làm lại' }, cb);
     },
     bank(n) { return NL.learn.bank(cur.id, n); },
     get prediction() { return cur.predict; },

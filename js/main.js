@@ -601,7 +601,7 @@
     box.innerHTML = `<div class="quiz-card res-card">
       <div class="quiz-kick">🏁 ${head} ${starTxt}</div>
       <div class="quiz-q">${NL.roomCode(e)} · ${esc(r.title)}</div>
-      <div class="rep-sub">Thông số em chọn: ${esc(r.param)}${q.length ? ` · Câu hỏi: đúng ngay ${qr}/${q.length}` : ''}${sc.learned.length ? ` · 💥 Bài học: ${sc.learned.length}` : ''}</div>
+      <div class="rep-sub">${esc(r.paramLabel || 'Thông số em chọn')}: ${esc(r.param)}${q.length ? ` · Câu hỏi: đúng ngay ${qr}/${q.length}` : ''}${sc.learned.length ? ` · 💥 Bài học: ${sc.learned.length}` : ''}</div>
       ${sc.miss.length ? `<div class="quiz-fb warn">${sc.miss.map(t => '• ' + esc(t)).join('<br>')}<br>Làm lại để lấy đủ 3 sao nhé</div>` : ''}
       <div class="rep-flex">${tb ? `<div>${tb}</div>` : ''}${ch ? `<div style="flex:1;min-width:240px">${ch}</div>` : ''}</div>
       ${r.conclusion ? `<div class="res-concl">Kết luận: ${r.conclusion}</div>` : ''}

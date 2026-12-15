@@ -327,7 +327,8 @@ NL.hs = (function () {
     steps[steps.length - 1].onNext = api => {
       if (st.fo) { st.fo.remove(); st.fo = null; }
       const pr = cfg.predict;
-      api.wrapUp({ right: pr ? pr.o[pr.a] : null, truth: cfg.truth || '', sub: cfg.sub, quiz: cfg.quiz || [], bank: 0, result: result() });
+      const hasBank = !!(NL.QUIZ && NL.QUIZ[cfg.id] && NL.QUIZ[cfg.id].length); // có ngân hàng 10 câu thì rút 4 câu, thôi dùng câu tạm trong cấu hình
+      api.wrapUp({ right: pr ? pr.o[pr.a] : null, truth: cfg.truth || '', sub: cfg.sub, quiz: hasBank ? [] : (cfg.quiz || []), bank: hasBank ? 4 : 0, result: result() });
     };
     NL.lab.register(cfg.id, { goal: cfg.goal, clearSide: true, build, steps, auto: () => (st && st.auto ? st.auto() : false) });
     if (!NL.EXPERIMENTS.some(e => e.id === cfg.id)) NL.EXPERIMENTS.push({ id: cfg.id, floor: NL.FLOOR_4P || 5, lab7: 'hs', ready: false, code: cfg.code, hook: cfg.hook, grade: cfg.grade, short: cfg.short || cfg.name, name: cfg.name, icon: cfg.icon });

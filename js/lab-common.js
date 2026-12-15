@@ -76,6 +76,7 @@ NL.lab = (function () {
   }
   // toạ độ đồ vật trên toàn khung svg (cộng dồn translate của các nhóm cha)
   function abs(e) {
+    try { const m = svg.getScreenCTM().inverse().multiply(e.getScreenCTM()); if (isFinite(m.e) && isFinite(m.f)) return { x: m.e, y: m.f }; } catch (err) { /* dùng cách cộng dồn bên dưới */ }
     let x = 0, y = 0, n = e;
     while (n && n !== svg) { if (n._x !== undefined) { x += n._x; y += n._y; } n = n.parentNode; }
     return { x, y };

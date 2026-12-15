@@ -163,15 +163,21 @@ NL.learn = (function () {
     // Ẩn câu hỏi để xem biểu đồ, hình ảnh phía sau; khung thu thành thanh nhỏ ở cạnh dưới
     const hideBtn = box.querySelector('.quiz-hide');
     hideBtn.addEventListener('click', () => { NL.audio.play('click'); const on = box.classList.toggle('min'); hideBtn.textContent = on ? '📝 Hiện câu hỏi' : '👁 Ẩn câu hỏi'; });
-    let wrongOnce = false, firstChoice = null;
+    let wrongOnce = false, firstChoice = null, pick = null;
     const fb = box.querySelector('.quiz-fb'), next = box.querySelector('.quiz-next');
+    // Dự đoán: chọn rồi vẫn đổi được, chỉ ghi lại khi bấm nút xác nhận.
+    if (opt.predict) {
+      next.textContent = '✔ Xác nhận dự đoán';
+      fb.innerHTML = '👉 Chọn một phương án. Em đổi lại được cho tới khi bấm «Xác nhận dự đoán».'; fb.className = 'quiz-fb note';
+    }
     box.querySelectorAll('.quiz-opt').forEach(b => b.addEventListener('click', e => {
       if (e.target.classList.contains('term')) return;
       const i = +b.dataset.i, o = opt.options[i];
       if (firstChoice === null) firstChoice = i;
       if (opt.predict) {
-        box.querySelectorAll('.quiz-opt').forEach(x => { x.disabled = true; x.classList.toggle('picked', x === b); });
-        fb.innerHTML = '📝 Đã ghi lại dự đoán của em. Làm xong mình so với kết quả nhé!'; fb.className = 'quiz-fb note';
+        pick = i;
+        box.querySelectorAll('.quiz-opt').forEach(x => { x.classList.toggle('picked', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        fb.innerHTML = '📝 Em đang chọn phương án tô xanh. Chạm phương án khác để đổi; chắc rồi thì bấm «Xác nhận dự đoán».'; fb.className = 'quiz-fb note';
         NL.audio.play('pop'); next.classList.remove('hidden'); return;
       }
       if (!o.ok) {
@@ -185,6 +191,7 @@ NL.learn = (function () {
       NL.audio.play('ting'); next.classList.remove('hidden');
     }));
     next.addEventListener('click', () => {
+      if (opt.predict) { if (pick === null) return; firstChoice = pick; }
       NL.audio.play('click'); box.remove();
       cb({ chosen: firstChoice, firstTry: !wrongOnce, answer: opt.options[firstChoice].t, right: (opt.options.find(o => o.ok) || {}).t });
     });

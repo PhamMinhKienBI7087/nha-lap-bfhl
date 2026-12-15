@@ -18,6 +18,33 @@ NL.hs = (function () {
   const PH = () => (window.innerHeight < 500 ? 1.4 : 1);
   const fs = s => Math.round(s * PH());
   const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(x => x[1]);
+  // Hình các dụng cụ kéo được trong phép thử nhiều bước (gốc toạ độ ở giữa hình, vừa trong ô 60 × 60)
+  const TOOL = (() => {
+    const GL = '#7FA6C4', e = (api, p, tag, at) => api.el(tag, at, p);
+    const cup = (api, d, liq, extra) => { e(api, d, 'path', { d: 'M-22 -24 L-22 18 Q-22 24 -16 24 L16 24 Q22 24 22 18 L22 -24', fill: 'rgba(255,255,255,.55)', stroke: GL, 'stroke-width': 3 }); e(api, d, 'path', { d: 'M-20 -8 L20 -8 L20 17 Q20 22 15 22 L-15 22 Q-20 22 -20 17 Z', fill: liq }); if (extra) extra(); };
+    return {
+      box: (api, d) => e(api, d, 'rect', { x: -24, y: -20, width: 48, height: 40, rx: 8, fill: '#E8EEF4', stroke: '#8FA3B5', 'stroke-width': 3 }),
+      stopper: (api, d) => e(api, d, 'path', { d: 'M-15 -14 L15 -14 L10 16 L-10 16 Z', fill: '#B5653A', stroke: '#7A3F1F', 'stroke-width': 2.5 }),
+      rod: (api, d) => e(api, d, 'line', { x1: -22, y1: 24, x2: 22, y2: -24, stroke: '#9CC4DF', 'stroke-width': 6, 'stroke-linecap': 'round' }),
+      hook: (api, d) => e(api, d, 'path', { d: 'M20 -26 L-12 16 Q-18 24 -22 16', fill: 'none', stroke: '#9CC4DF', 'stroke-width': 5, 'stroke-linecap': 'round' }),
+      spoon: (api, d) => { e(api, d, 'line', { x1: 22, y1: -24, x2: -4, y2: 8, stroke: '#8A8F98', 'stroke-width': 5, 'stroke-linecap': 'round' }); e(api, d, 'ellipse', { cx: -10, cy: 14, rx: 13, ry: 8, fill: '#C9CED6', stroke: '#8A8F98', 'stroke-width': 2 }); e(api, d, 'ellipse', { cx: -10, cy: 12, rx: 9, ry: 5, fill: '#FFFFFF' }); },
+      lamp: (api, d) => { const w = api.g(d, 0, -6); w._extra = ' scale(.5)'; api.place(w); A.lamp(api, w, 0, 0).fire(true); },
+      hot: (api, d) => cup(api, d, 'rgba(235,120,90,.45)', () => [-10, 0, 10].forEach(x => e(api, d, 'path', { d: `M${x} -30 q5 -6 0 -12 q-5 -6 0 -12`, fill: 'none', stroke: '#C9D3DC', 'stroke-width': 3, 'stroke-linecap': 'round' }))),
+      cold: (api, d) => cup(api, d, 'rgba(110,180,245,.55)', () => [[-12, -4], [2, 2], [-4, 10]].forEach(q => e(api, d, 'rect', { x: q[0], y: q[1], width: 11, height: 11, rx: 2, fill: 'rgba(255,255,255,.85)', stroke: '#9CC4DF', 'stroke-width': 1.5 }))),
+      water: (api, d) => cup(api, d, 'rgba(150,210,245,.6)'),
+      dryer: (api, d) => { e(api, d, 'rect', { x: -24, y: -18, width: 40, height: 24, rx: 11, fill: '#E5534B', stroke: '#A33A34', 'stroke-width': 2.5 }); e(api, d, 'rect', { x: 14, y: -13, width: 12, height: 14, rx: 2, fill: '#555' }); e(api, d, 'rect', { x: -14, y: 4, width: 12, height: 22, rx: 4, fill: '#A33A34' }); },
+      light: (api, d) => { e(api, d, 'rect', { x: -26, y: -20, width: 52, height: 40, rx: 6, fill: '#FFF6C9', stroke: '#C9A227', 'stroke-width': 3 }); e(api, d, 'circle', { cx: 0, cy: 0, r: 9, fill: '#FFD84A' }); },
+      spray: (api, d) => { e(api, d, 'rect', { x: -14, y: -6, width: 28, height: 30, rx: 6, fill: 'rgba(220,240,255,.6)', stroke: GL, 'stroke-width': 3 }); e(api, d, 'rect', { x: -6, y: -22, width: 12, height: 16, rx: 3, fill: '#4A5A6A' }); e(api, d, 'rect', { x: 4, y: -24, width: 16, height: 7, rx: 3, fill: '#4A5A6A' }); },
+      pestle: (api, d) => { e(api, d, 'line', { x1: 16, y1: -26, x2: -6, y2: 10, stroke: '#D9D2C3', 'stroke-width': 8, 'stroke-linecap': 'round' }); e(api, d, 'ellipse', { cx: -9, cy: 16, rx: 10, ry: 8, fill: '#EFE9DC', stroke: '#B9B39A', 'stroke-width': 2 }); },
+      funnel: (api, d) => e(api, d, 'path', { d: 'M-24 -20 L24 -20 L5 6 L5 24 L-5 24 L-5 6 Z', fill: 'rgba(255,255,255,.6)', stroke: GL, 'stroke-width': 3, 'stroke-linejoin': 'round' }),
+      paper: (api, d) => e(api, d, 'rect', { x: -22, y: -16, width: 44, height: 32, rx: 3, fill: '#FFFFFF', stroke: '#C9D3DC', 'stroke-width': 2.5 }),
+      slip: (api, d) => e(api, d, 'rect', { x: -18, y: -18, width: 36, height: 36, rx: 3, fill: 'rgba(200,230,250,.55)', stroke: GL, 'stroke-width': 2.5, transform: 'rotate(-12)' }),
+      pipette: (api, d) => { const w = api.g(d, 0, 26); w._extra = ' scale(.42)'; api.place(w); A.pipette(api, w, 0, 0); },
+      hand: (api, d) => { e(api, d, 'rect', { x: -9, y: -24, width: 18, height: 40, rx: 9, fill: '#F2C9A0', stroke: '#C9966A', 'stroke-width': 2.5 }); e(api, d, 'rect', { x: -6, y: -22, width: 12, height: 9, rx: 4, fill: '#FBE3CB' }); },
+      scope: (api, d) => { e(api, d, 'rect', { x: -22, y: 16, width: 44, height: 8, rx: 3, fill: '#4A5A6A' }); e(api, d, 'path', { d: 'M-12 16 L-12 -8 L4 -24 L12 -16 L-2 -2 L-2 16 Z', fill: '#6B7C8C', stroke: '#4A5A6A', 'stroke-width': 2 }); e(api, d, 'rect', { x: -14, y: 2, width: 26, height: 4, fill: '#4A5A6A' }); },
+      cloth: (api, d) => { e(api, d, 'rect', { x: -22, y: -18, width: 44, height: 36, rx: 4, fill: '#FFFFFF', stroke: '#B9C6D3', 'stroke-width': 2.5 }); e(api, d, 'ellipse', { cx: 0, cy: 0, rx: 11, ry: 8, fill: '#C9A04A' }); }
+    };
+  })();
   // Câu hỏi ngay trong bài (kết luận sau phép thử, tính từ số liệu): đảo phương án, không tính vào số sao
   function askIn(f, kicker, cb, keepOrder) {
     const opts = f.o.map((t, k) => ({ t, ok: k === f.a, why: f.why || 'Em đối chiếu lại với hiện tượng vừa quan sát.' }));
@@ -74,7 +101,9 @@ NL.hs = (function () {
 
     function badge(api) {
       if (cfg.draft === false) return;
-      api.panel('<div style="font-size:13px;line-height:1.3">🚧 Bản dựng thử: số liệu mô phỏng đang chờ kiểm định với tài liệu</div>');
+      // nhãn gọn, nằm sát mép phải để không che tiêu đề của cảnh
+      const b = api.panel('<div style="font-size:12px;line-height:1.2;white-space:nowrap">🚧 Bản dựng thử</div>');
+      b.style.cssText += ';align-self:flex-end;width:auto;min-width:0;padding:4px 10px;opacity:.9'; b.title = 'Số liệu mô phỏng đang chờ kiểm định với tài liệu';
     }
     // đổi việc đang làm thì đổi gợi ý và ẩn dòng gợi ý cũ (nếu đang hiện) để không chỉ sai chỗ
     function setHint(t) { st.hint = t; const h = document.getElementById('labHint'); if (h && !/^✅/.test(h.textContent)) h.classList.add('hidden'); }
@@ -298,9 +327,121 @@ NL.hs = (function () {
       decide(api, t.pre, () => { if (sc.ready) sc.ready(); next(); });
     }
 
+    // ---------- phép thử nhiều bước, học sinh tự tay làm từng bước (chuẩn rút từ Khu 1, dùng cho Khu 2 đến 6) ----------
+    // t.flow = danh sách bước. Mỗi bước học sinh kéo một thứ tới giá mẫu:
+    //   { pour: { n, s, c }, only, to, say }                 kéo lọ; lọ rót vào các mẫu (only = chỉ số các mẫu được rót)
+    //   { bath: 'Nồi cách thuỷ|đang sôi', seq, clock, ms }    kéo cả giá ống thả vào nồi; màu đổi dần theo seq; rồi kéo giá ra
+    //   { tool: 'rod', n: 'Đũa thuỷ tinh', anim, only, seq, to, ms, say }   kéo dụng cụ tới giá mẫu
+    //   { wait: 'Để yên cho tách lớp', seq, clock, ms }       chờ; hiện tượng đổi dần
+    // to và mỗi phần tử của seq: một mảng theo mẫu; mỗi ô là màu, hoặc { c, ppt, milky, layer, solid }, hoặc null (giữ nguyên)
+    function runFlow(api, ti) {
+      const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api), flat = t.vessel === 'well' || t.vessel === 'pad';
+      badge(api);
+      const B = [], T = [];
+      t.flow.forEach(s => { if (s.pour && !B.some(b => b.n === s.pour.n)) B.push(s.pour); if (s.tool && !T.some(x => x.n === s.n)) T.push(s); });
+      (t.decoy || []).forEach(b => B.push(b));
+      const Lo = layout(samples, t.vessel, Math.max(B.length, T.length, 1), false), BS = Lo.BS, xr = Lo.xr, yr = Lo.yr, yt = B.length ? 448 : yr + 40;
+      const ttl = api.text(g, Lo.title[0], Lo.title[1], t.n, fs(22));
+      const shelf = B.length ? api.el('rect', { x: xr(0) - 58, y: yr + 42 * BS, width: xr(B.length - 1) - xr(0) + 116, height: 9, rx: 4, fill: '#C99A6B' }, g) : null;
+      const F = fit(api, g, Lo.ext, 'full');
+      const item = (x, y, sc) => { const d = api.g(api.svg, F.X(x), F.Y(y)); d._hx = x; d._hy = y; d._bs = sc; d._extra = ` scale(${F.k * sc})`; api.place(d); st.items.push(d); return d; };
+      // giá mẫu là một khối kéo được (để thả vào nồi cách thuỷ); toạ độ bên trong trùng toạ độ của cảnh
+      const rk = item(0, 0, 1), vs = vessels(api, rk, samples, t.vessel, Lo.G);
+      const lf = PH() > 1 ? 14.5 : 14;
+      const bots = B.map((r, i) => { const d = item(xr(i), yr, BS); A.dropper(api, d, 0, 0, '', r.c); (r.s || r.n).split('|').forEach((ln, j) => api.text(d, 0, 61 + j * (lf + 2), ln, lf, '#1F4E79', 800)); return d; });
+      const tools = T.map((s, i) => { const d = item(xr(i), yt, 1.3); (TOOL[s.tool] || TOOL.box)(api, d); (s.s || s.n).split('|').forEach((ln, j) => api.text(d, 0, 46 + j * 15, ln, 13, '#1F4E79', 800)); return d; });
+      const all = vs.map((_, i) => i), mid = (vs[0].x + vs[vs.length - 1].x) / 2;
+      samples.forEach((q, i) => { if (q.layer) vs[i].set(q.c, { layer: q.layer }); if (q.milky) vs[i].set(q.c, { milky: true }); });
+      const put = (i, q) => { if (q === null || q === undefined) return; if (typeof q === 'string') vs[i].set(q, vs[i].solid ? { ppt: vs[i].c0 } : null); else vs[i].set(q.c, q); };
+      const putAll = (arr, only) => { if (arr === null || arr === undefined) return; (only || all).forEach(i => put(i, Array.isArray(arr) ? arr[i] : arr)); };
+      const staged = (seq, ms, clock, only, cb) => {
+        let j = 0; const lab = clock ? api.text(g, Lo.title[0], Lo.title[1] + fs(27), '', fs(17), '#B3541E', 800) : null;
+        const one = () => { if (j >= seq.length) { if (lab) lab.remove(); cb(); return; } putAll(seq[j], only); if (lab) lab.textContent = '⏱ ' + (clock[j] || ''); j++; api.wait((ms || 900) / 1000, one); };
+        one();
+      };
+      const aimAt = (only, lift) => {
+        const tg = {}, v1 = only && only.length === 1 ? vs[only[0]] : null;
+        const f = () => Object.assign(tg, { x: F.X(v1 ? v1.x : mid), y: F.Y(flat ? vs[0].y : vs[0].y - 80 * vs[0].S), r: (v1 ? 120 : Lo.rackW / 2 + 60) * F.k, sx: F.X(v1 ? v1.x : mid), sy: F.Y((v1 || vs[0]).top - lift - (flat && lift > 0 ? 44 : 0)) });
+        f(); F.on.push(f); return tg;
+      };
+      const offAll = () => bots.concat(tools).forEach(d => api.setOn(d, false));
+      let k = 0;
+      const finish = () => {
+        vs.forEach((v, i) => v.set(t.res[i].c, t.res[i]));
+        bots.concat(tools).forEach(d => { d.style.display = 'none'; }); if (shelf) shelf.remove();
+        if (F.box) { F.box.setAttribute('width', Lo.G.cx * 2 - Lo.ext[0] * 2); ttl.setAttribute('x', Lo.G.cx); }
+        api.wait(0.5, () => recordObs(api, rk, t, ti, samples, vs));
+      };
+      const next = () => {
+        offAll();
+        const pv = k ? t.flow[k - 1] : null; if (pv && pv.toast) NL.game.toast(pv.toast);
+        if (k >= t.flow.length) { finish(); return; }
+        const s = t.flow[k++];
+        if (s.pour) pourStep(s); else if (s.bath) bathStep(s); else if (s.wait) { api.say(s.wait); setHint('Em quan sát hiện tượng trên bàn'); staged(s.seq || [s.to], s.ms, s.clock, s.only, next); } else toolStep(s);
+      };
+      const pourStep = s => {
+        const me = B.findIndex(b => b.n === s.pour.n), list = s.only || all, tg = aimAt(s.only, 34 + 40 * BS);
+        api.say(s.say || `Kéo lọ ${s.pour.n} tới giá mẫu`); setHint(B.length > 1 ? 'Chọn đúng lọ trên kệ rồi kéo thả vào mẫu' : `Kéo lọ ${s.pour.n} đang sáng thả vào mẫu`);
+        [me].concat(B.map((_, i) => i).filter(i => i !== me)).forEach(i => {
+          const d = bots[i]; api.setOn(d, true);
+          api.draggable(d, { target: tg, onDrop: () => {
+            if (i !== me) { st.miss++; NL.game.toast(`Bước này chưa dùng lọ ${B[i].n.replace('|', ' ')}. Em đọc lại hướng dẫn rồi chọn lọ khác nhé`); api.tween(d, F.X(xr(i)), F.Y(yr), 300, () => api.setOn(d, true)); return; }
+            offAll(); setHint('Em quan sát hiện tượng trên bàn');
+            let j = 0;
+            const drip = () => {
+              if (j >= list.length) { api.tween(d, F.X(xr(me)), F.Y(yr), 400); api.wait(0.35, next); return; }
+              const i2 = list[j], v = vs[i2];
+              api.tween(d, F.X(v.x), F.Y(v.top - 34 - 40 * BS), 160, () => A.drop(api, rk, v.x, v.top - 30, v.top + 40 * v.S, s.pour.c, () => { put(i2, Array.isArray(s.to) ? s.to[i2] : (s.to === undefined ? s.pour.c : s.to)); NL.audio.play('pop'); j++; drip(); }));
+            };
+            drip();
+          } });
+        });
+      };
+      const shake = cb => { let n = 0; const w = () => { if (n >= 6) { api.tween(rk, F.X(0), F.Y(0), 70, cb); return; } api.tween(rk, F.X(n % 2 ? -9 : 9), F.Y(0), 70, w); n++; }; w(); };
+      const toolStep = s => {
+        const i = T.findIndex(x => x.n === s.n), d = tools[i], tg = aimAt(s.only, s.under ? -(vs[0].y - vs[0].top) - 52 : 46);
+        d.style.display = ''; api.say(s.say || `Kéo ${s.n.replace('|', ' ').toLowerCase()} tới giá mẫu`); setHint(s.hint || `Kéo ${s.n.replace('|', ' ').toLowerCase()} đang sáng thả vào mẫu`);
+        api.setOn(d, true);
+        api.draggable(d, { target: tg, onDrop: () => {
+          setHint('Em quan sát hiện tượng trên bàn'); NL.audio.play('bubble');
+          const end = () => { api.tween(d, F.X(xr(i)), F.Y(yt), 350, () => { if (!t.flow.slice(k).some(x => x.n === s.n)) d.style.display = 'none'; }); api.wait(0.4, next); };
+          const go = () => { if (s.seq) staged(s.seq, s.ms, s.clock, s.only, end); else api.wait((s.ms || 900) / 1000, () => { putAll(s.to, s.only); end(); }); };
+          if (s.anim === 'shake') shake(go); else go();
+        } });
+      };
+      const bathStep = s => {
+        const S = vs[0].S, xa = vs[0].x - 54 * S, xb = vs[vs.length - 1].x + 54 * S, y1 = vs[0].y - 92 * S, y2 = vs[0].y + 20 * S, LIFT = 105, nm = s.bath.replace('|', ' ').toLowerCase();
+        const bg = api.g(g, 0, 0);
+        api.el('rect', { x: xa, y: y1, width: xb - xa, height: y2 - y1, rx: 12, fill: 'rgba(255,255,255,.4)', stroke: '#7FA6C4', 'stroke-width': 4 }, bg);
+        api.el('rect', { x: xa + 4, y: y1 + 20 * S, width: xb - xa - 8, height: y2 - y1 - 20 * S - 4, rx: 9, fill: s.cold ? 'rgba(120,190,245,.5)' : 'rgba(110,185,235,.4)' }, bg);
+        api.el('rect', { x: xb + 8, y: y2 - 78, width: 124, height: 78, rx: 10, fill: '#4A5A6A' }, bg);
+        api.el('circle', { cx: xb + 26, cy: y2 - 60, r: 6, fill: s.cold ? '#5BB4EA' : '#F2542D' }, bg);
+        s.bath.split('|').forEach((ln, j) => api.text(bg, xb + 70, y2 - 34 + j * 18, ln, 14, '#FFFFFF', 800));
+        tools.forEach(d => { d._was = d.style.display; d.style.display = 'none'; });
+        const tgt = dy => { const o = {}, f = () => Object.assign(o, { x: F.X(0), y: F.Y(dy), r: 80 * F.k, sx: F.X(0), sy: F.Y(dy) }); f(); F.on.push(f); return o; };
+        api.say(s.say || `Em nhấc giá ống lên rồi kéo thả cả giá vào ${nm}`); setHint('Kéo giá ống đang sáng thả xuống nồi');
+        api.tween(rk, F.X(0), F.Y(-LIFT), 350, () => {
+          rk._hy = -LIFT; api.setOn(rk, true);
+          api.draggable(rk, { target: tgt(0), onDrop: () => {
+            rk._hy = 0; setHint('Em quan sát hiện tượng trên bàn'); NL.audio.play('bubble');
+            staged(s.seq || [s.to], s.ms || 1000, s.clock, s.only, () => {
+              api.say(s.outSay || 'Đủ thời gian rồi. Em kéo giá ống lên khỏi nồi'); setHint('Kéo giá ống đang sáng lên khỏi nồi');
+              api.setOn(rk, true);
+              api.draggable(rk, { target: tgt(-LIFT), onDrop: () => {
+                rk._hy = -LIFT; bg.remove();
+                api.wait(0.3, () => api.tween(rk, F.X(0), F.Y(0), 350, () => { rk._hy = 0; tools.forEach(d => { d.style.display = d._was || ''; }); next(); }));
+              } });
+            });
+          } });
+        });
+      };
+      decide(api, t.pre, next);
+    }
+
     // ---------- phép thử định tính ----------
     function runTest(api, ti) {
       if (tests[ti].stage) return runStage(api, ti);
+      if (tests[ti].flow) return runFlow(api, ti);
       const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api), shelf = !!(cfg.shelf && t.reagent);
       const flat = t.vessel === 'well' || t.vessel === 'pad';
       badge(api);
@@ -555,7 +696,8 @@ NL.hs = (function () {
         });
       };
       const tbl = partTable(api, p); refit(api, 'panel', true);
-      const full = i => !!blocked[i] || (d[i] && d[i].every(a => a.length >= reps) && (!rd || means[i]));
+      const cap = rd ? reps : Math.max(reps, p.maxReps || reps);   // đo thường: được đo thêm tới maxReps lần cho mỗi giá trị
+      const full = i => !!blocked[i] || (d[i] && d[i].every(a => a.length >= cap) && (!rd || means[i]));
       const okX = i => !blocked[i] && d[i] && d[i].every(a => a.length >= reps) && (!rd || means[i]);
       const refresh = () => {
         tbl.set(partRows(p, pi));
@@ -586,11 +728,12 @@ NL.hs = (function () {
         }
         show(xi, p.series.map((s, si) => { const v = measure(p, s, xi, par); d[xi][si].push(v); return v; }));
         NL.audio.play('ting'); refresh();
+        if (p.info && !st.info[pi] && d[xi][0].length === 2) { st.info[pi] = true; NL.learn.card({ kicker: '🔎 ' + (p.infoTitle || 'Vì sao các lần đo không trùng nhau?'), text: p.info, btn: 'Đã hiểu ➜' }); }
       };
       card.querySelector('.hs-go').addEventListener('click', go);
       st.auto = () => {
         if (pend) { kpVal = vn(pend.mean !== undefined ? pend.mean : Math.round(pend.v)); kpOk(); return 'read'; }
-        const i = p.x.values.findIndex((_, k) => !full(k)); if (i < 0) return false;
+        const i = p.x.values.findIndex((_, k) => !full(k) && !okX(k)); if (i < 0) return false;
         sel.set(i); go(); return 'measure';
       };
       // quay lại trạm khi còn ống đã đo đủ số lần nhưng chưa tính trung bình

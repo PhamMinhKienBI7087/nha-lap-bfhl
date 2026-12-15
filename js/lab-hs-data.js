@@ -1,7 +1,18 @@
 // Cấu hình 23 thí nghiệm Lab Hóa sinh (bàn 6.1 dùng bài 2C có sẵn).
 // Nội dung theo "Bản mô tả tính năng thí nghiệm Lab Hóa sinh". draft: true = số liệu mô phỏng chưa đối chiếu tài liệu.
 (function () {
-  const D = NL.hs.define;
+  // UP[mã] = phần dựng lại của một bài (xem khối "KHU 2 ĐẾN 5 · DỰNG LẠI" bên dưới); được ghép vào cấu hình trước khi đăng kí
+  const UP = {};
+  const D = cfg => {
+    const u = UP[cfg.id];
+    if (u) {
+      ['tests', 'samples'].forEach(k => { if (u[k]) cfg[k] = u[k]; });
+      if (u.seqAsk && cfg.seq) cfg.seq.ask = Object.assign(cfg.seq.ask || {}, u.seqAsk);
+      if (u.seqItems && cfg.seq) cfg.seq.items = u.seqItems;
+      (u.partsPatch || []).forEach((q, i) => { if (cfg.parts && cfg.parts[i]) Object.assign(cfg.parts[i], q); });
+    }
+    return NL.hs.define(cfg);
+  };
   // màu dung dịch
   const CLR = 'rgba(205,232,250,.55)', BEN = '#3E8FD0', BRICK = '#B5482A', IOD = '#C8892C', BLK = '#2B2466', WHT = '#F3F2EA', YEL = '#E6D04A',
     RED = '#B3261E', PINK = '#EFB9B2', VIO = '#7B4FA6', LBL = '#9CC7EA', DBL = '#2F5FB3', GRN = '#3F8F5A', LGRN = '#BFD9B4', CHERRY = '#C2185B',
@@ -547,6 +558,566 @@
     conclusion: 'Mẫu hoá đen gợi ý có C, và khí CO₂ làm nước vôi trong vẩn đục khẳng định có C; hơi nước làm CuSO₄ khan hoá xanh chứng tỏ có H; khí NH₃ làm quỳ ẩm hoá xanh chứng tỏ protein có N.',
     note: 'Ba phép thử là phân tích định tính nguyên tố cơ bản: than hoá và CuO với nước vôi trong (C qua CO₂), CuSO₄ khan (H qua hơi nước), vôi tôi xút với giấy quỳ đỏ ẩm (N qua NH₃).'
   });
+
+  // =====================================================================================================
+  // KHU 2 ĐẾN 5 · DỰNG LẠI THEO BẢN MÔ TẢ 8 MỤC (16/12/2026)
+  // Mỗi phép thử định tính là một chuỗi bước học sinh tự tay kéo thả (flow), có câu chọn cách làm hỏi đúng bước (pre),
+  // hiện tượng đổi dần từng giai đoạn (seq) và thẻ giải thích cơ chế sau câu kết luận (infer.more).
+  // Các khối UP.* dưới đây thay cho phần tests/samples cũ của cấu hình cùng mã ở phía sau.
+  // =====================================================================================================
+  const BATH = 'Nồi cách thuỷ|đang sôi', GRN2 = '#5FA36B', YEL2 = '#D6C04A';
+  const brick = { c: BRICK, ppt: '#9C3A20' }, MK = (c) => ({ c: c || '#F6F5EA', milky: true });
+  const STOP = { tool: 'stopper', n: 'Nút|cao su', anim: 'shake' };
+  const benSeq = red => [red.map(r => r ? GRN2 : BEN), red.map(r => r ? YEL2 : BEN), red.map(r => r ? ORG : BEN), red.map(r => r ? brick : BEN)];
+  const benClock = ['bắt đầu đun', 'đang đun', 'đang đun', 'đủ thời gian'];
+  const NEUT = {
+    n: 'Trước khi thử Benedict', q: 'Mẫu vừa đun với HCl còn acid. Trước khi thử Benedict, em làm gì?', o: [
+      { t: 'Trung hoà bằng NaHCO₃ tới khi hết sủi bọt', ok: true, good: 'Thuốc thử Benedict chỉ hoạt động trong môi trường kiềm. NaHCO₃ phản ứng với acid còn dư, giải phóng khí CO₂; hết sủi bọt nghĩa là acid đã hết.' },
+      { t: 'Thử Benedict ngay', bad: 'Đun xong, ống vẫn xanh lam dù đường khử đã được tạo ra: âm tính giả. Acid còn dư đã làm mất môi trường kiềm của thuốc thử Benedict.', sub: 'Phải trung hoà acid trước khi thử Benedict.' },
+      { t: 'Thêm HCl cho phản ứng mạnh hơn', bad: 'Ống vẫn xanh lam. Càng nhiều acid thì thuốc thử Benedict càng không hoạt động được, vì phản ứng cần môi trường kiềm.', sub: 'Phải trung hoà acid trước khi thử Benedict.' }]
+  };
+  UP.HS21 = {
+    tests: [
+      {
+        n: 'Phần A · Đun với thuốc thử Benedict', short: 'A · Benedict', more: ['Xanh lục', 'Vàng cam'], decoy: [{ n: 'Lugol', c: IOD }],
+        pre: {
+          n: 'Điều kiện phản ứng', q: 'Sau khi thêm thuốc thử Benedict vào các ống, em làm gì?', o: [
+            { t: 'Đun cách thuỷ cả giá ống trong nồi nước sôi', ok: true, good: 'Phản ứng khử ion Cu²⁺ của thuốc thử Benedict chỉ xảy ra rõ khi đun nóng. Đun cách thuỷ cả giá để mọi ống được đun như nhau.' },
+            { t: 'Để ở nhiệt độ phòng rồi quan sát', bad: 'Chờ mãi, cả 7 ống vẫn xanh lam, kể cả ống glucose. Ở nhiệt độ phòng phản ứng gần như không xảy ra.', sub: 'Phép thử Benedict cần đun nóng.' }]
+        },
+        flow: [
+          { pour: { n: 'Benedict', c: BEN }, to: BEN, say: 'Chọn đúng lọ thuốc thử Benedict trên kệ rồi kéo thả vào giá ống' },
+          { bath: BATH, seq: benSeq([1, 1, 1, 1, 0, 0, 0]), clock: benClock }
+        ],
+        res: [1, 1, 1, 1, 0, 0, 0].map(r => r ? { t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 } : { t: 'Giữ màu xanh lam', c: BEN, k: 0 }),
+        infer: {
+          q: 'Glucose, fructose, galactose, maltose cho kết tủa đỏ gạch; sucrose và hồ tinh bột thì không. Bốn đường đầu có điểm gì chung?', o: ['Đều còn nhóm khử tự do (đường khử)', 'Đều là đường đơn', 'Đều có vị ngọt'], a: 0,
+          why: 'Maltose là đường đôi; sucrose cũng ngọt nhưng không đổi màu.', e: 'Bốn đường này là đường khử: phân tử còn nhóm khử tự do nên khử được Cu²⁺.',
+          moreTitle: 'Vì sao sucrose và tinh bột không khử được Benedict?',
+          more: 'Đường khử có nhóm –OH hemiacetal tự do nên mở vòng được và lộ nhóm khử. Khi đun trong kiềm, nhóm này khử Cu²⁺ (xanh lam) thành Cu₂O, kết tủa đỏ gạch. Fructose là ketose nhưng trong môi trường kiềm chuyển hoá qua lại với dạng aldose nên vẫn dương tính.',
+          moreSub: 'Ở sucrose, hai carbon mang nhóm khử của glucose và fructose đã liên kết với nhau nên không còn nhóm khử tự do. Tinh bột chỉ có một đầu khử trên cả mạch rất dài nên không đổi màu. Màu lục, vàng, cam là do lượng Cu₂O còn ít lẫn với màu xanh lam.'
+        }
+      },
+      {
+        n: 'Phần B · Thuỷ phân sucrose', short: 'B · Thuỷ phân', more: ['Xanh lục'],
+        samples: [{ n: 'Ống A: sucrose + HCl', s: 'A · có HCl', c: CLR }, { n: 'Ống B: sucrose + nước cất (đối chứng)', s: 'B · đối chứng', c: CLR }],
+        pre: NEUT,
+        flow: [
+          { pour: { n: 'HCl loãng', s: 'HCl', c: CLR }, only: [0], to: CLR, say: 'Kéo lọ HCl tới ống A' },
+          { pour: { n: 'Nước cất', c: CLR }, only: [1], to: CLR, say: 'Kéo lọ nước cất tới ống B: ống này làm đối chứng, không có acid' },
+          { bath: BATH, seq: [[CLR, CLR], [CLR, CLR]], clock: ['đang đun', 'đủ thời gian'], say: 'Em nhấc giá ống lên rồi kéo thả cả giá vào nồi cách thuỷ để đun hai ống như nhau' },
+          { tool: 'spoon', n: 'Thìa|NaHCO₃', only: [0], to: [CLR], say: 'Kéo thìa NaHCO₃ tới ống A để trung hoà acid', toast: 'Ống A sủi bọt khí CO₂ rồi hết sủi: acid đã được trung hoà' },
+          { pour: { n: 'Benedict', c: BEN }, to: BEN, say: 'Kéo lọ Benedict tới cả hai ống' },
+          { bath: BATH, seq: benSeq([1, 0]), clock: benClock }
+        ],
+        res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }],
+        infer: { q: 'Ống A cho kết tủa đỏ gạch, ống B thì không. Điều gì đã xảy ra với sucrose ở ống A?', o: ['Acid đã thuỷ phân sucrose thành glucose và fructose', 'Sucrose bị đun nóng nên tự thành đường khử', 'NaHCO₃ phản ứng với Benedict tạo màu đỏ'], a: 0, why: 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', e: 'Acid xúc tác cắt liên kết glycoside của sucrose, giải phóng glucose và fructose là hai đường khử. Ống B cho thấy chỉ đun nóng thì sucrose chưa bị thuỷ phân.' }
+      }
+    ]
+  };
+  UP.HS22 = {
+    tests: [
+      {
+        n: 'Phần A · Nhỏ dung dịch iodine (Lugol)', short: 'A · Nhỏ iodine', vessel: 'well', decoy: [{ n: 'Benedict', c: BEN }],
+        samples: [{ n: 'Hồ tinh bột', s: 'Tinh bột' }, { n: 'Khoai tây' }, { n: 'Cơm' }, { n: 'Bột mì' }, { n: 'Glucose' }, { n: 'Sucrose' }, { n: 'Bông (cellulose)', s: 'Bông' }, { n: 'Nước cất' }],
+        pre: {
+          n: 'Mẫu đối chứng', q: 'Để tin được kết quả, trên đĩa cần có những giếng đối chứng nào?', o: [
+            { t: 'Một giếng nước cất và một giếng hồ tinh bột', ok: true, good: 'Giếng nước cất cho biết màu của riêng dung dịch iodine (đối chứng âm). Giếng hồ tinh bột cho biết màu khi chắc chắn có tinh bột (đối chứng dương).' },
+            { t: 'Không cần, chỉ cần các mẫu thực phẩm', bad: 'Nhỏ iodine xong, em thấy có giếng vàng nâu, có giếng sẫm màu, nhưng không có gì để so: không biết màu vàng nâu là của iodine hay của mẫu.', sub: 'Luôn làm kèm đối chứng âm và đối chứng dương.' }]
+        },
+        flow: [{ pour: { n: 'Lugol', c: IOD }, to: [BLK, BLK, BLK, BLK, IOD, IOD, IOD, IOD], say: 'Chọn đúng lọ Lugol rồi kéo thả vào đĩa: lọ nhỏ một giọt lên từng giếng' }],
+        res: [BLK, BLK, BLK, BLK].map(c => ({ t: 'Xanh tím', c, k: 4 })).concat([IOD, IOD, IOD, IOD].map(c => ({ t: 'Vàng nâu (màu của iodine)', c, k: 0 }))),
+        infer: {
+          q: 'Bông (cellulose) cũng cấu tạo từ glucose như tinh bột nhưng không cho màu xanh tím. Vì sao?', o: ['Mạch cellulose thẳng, không cuộn xoắn để giữ iodine', 'Cellulose không chứa glucose', 'Bông hút hết iodine vào trong'], a: 0, why: 'Cellulose và tinh bột đều là chuỗi glucose; khác nhau ở cách các gốc glucose nối với nhau.',
+          e: 'Màu xanh tím chỉ xuất hiện khi iodine nằm được trong lòng vòng xoắn của mạch amylose.',
+          moreTitle: 'Vì sao iodine cho màu xanh tím với tinh bột?',
+          more: 'Mạch amylose của tinh bột cuộn thành vòng xoắn. Các ion polyiodide (I₃⁻, I₅⁻) trong dung dịch Lugol xếp thành chuỗi trong lòng vòng xoắn, tạo phức hấp thụ ánh sáng mạnh nên có màu xanh tím.',
+          moreSub: 'Glucose và sucrose là phân tử nhỏ, không có vòng xoắn. Cellulose là mạch thẳng do liên kết β-1,4 nên cũng không tạo được lòng xoắn giữ iodine.'
+        }
+      },
+      {
+        n: 'Phần B · Đun nóng ống đã nhỏ iodine', short: 'B · Đun nóng', more: ['Chuyển đỏ gạch', 'Xanh tím đậm hơn'],
+        samples: [{ n: 'Ống hồ tinh bột + iodine', s: 'Tinh bột + iodine', c: BLK }],
+        flow: [{ tool: 'lamp', n: 'Đèn cồn', under: true, seq: [['#5A548F'], ['#9A95B5'], ['#CFC9C0'], ['#E8DDB0']], ms: 800, say: 'Kéo đèn cồn tới đáy ống nghiệm để đun' }],
+        res: [{ t: 'Mất màu xanh tím', c: '#E8DDB0', k: 0 }]
+      },
+      {
+        n: 'Phần B · Làm nguội ống vừa đun', short: 'B · Làm nguội', more: ['Vẫn không màu', 'Chuyển đỏ gạch'],
+        samples: [{ n: 'Ống vừa đun (đã mất màu)', s: 'Ống vừa đun', c: '#E8DDB0' }],
+        pre: {
+          n: 'Kiểm tra tinh bột', q: 'Màu xanh tím đã mất khi đun. Tinh bột đã bị phân huỷ chưa? Em làm gì để kiểm tra?', o: [
+            { t: 'Làm nguội ống rồi quan sát màu', ok: true, good: 'Nếu tinh bột còn nguyên thì khi nguội màu sẽ trở lại. Đây là cách kiểm tra trực tiếp nhất.' },
+            { t: 'Đun tiếp cho chắc', bad: 'Đun thêm, ống vẫn không màu và em vẫn chưa biết tinh bột còn hay mất.', sub: 'Muốn biết một thay đổi có thuận nghịch không, hãy đưa mẫu về điều kiện ban đầu.' }]
+        },
+        flow: [{ tool: 'cold', n: 'Cốc|nước lạnh', seq: [['#CFC9C0'], ['#9A95B5'], ['#5A548F'], [BLK]], ms: 800, say: 'Kéo cốc nước lạnh tới ống nghiệm để làm nguội' }],
+        res: [{ t: 'Xanh tím trở lại', c: BLK, k: 4 }],
+        infer: { q: 'Màu xanh tím trở lại khi nguội chứng tỏ điều gì?', o: ['Tinh bột còn nguyên; nóng chỉ làm vòng xoắn duỗi ra tạm thời', 'Tinh bột đã biến thành đường rồi biến trở lại', 'Iodine đã bay hơi hết rồi quay lại'], a: 0, why: 'Nếu tinh bột đã bị cắt thành đường thì màu không thể trở lại.', e: 'Khi nóng, vòng xoắn amylose duỗi ra, iodine thoát khỏi lòng xoắn nên mất màu; khi nguội, mạch xoắn lại và màu trở lại. Tinh bột không bị phân huỷ.' }
+      }
+    ]
+  };
+  const SELI = { n: 'Seliwanoff', s: 'Seliwan.', c: CLR };
+  UP.HS24 = {
+    tests: [
+      {
+        n: 'Seliwanoff · Đọc ở mốc chuẩn', short: 'Mốc chuẩn', more: ['Hồng nhạt', 'Xanh lam'], decoy: [{ n: 'Benedict', c: BEN }],
+        pre: {
+          n: 'Thời điểm đọc', q: 'Cả giá ống đang đun trong nồi. Em đọc màu lúc nào?', o: [
+            { t: 'Đúng mốc chuẩn, đọc mọi ống cùng lúc', ok: true, good: 'Phép thử Seliwanoff phân biệt hai loại đường bằng tốc độ lên màu, nên mọi ống phải được đun cùng thời gian và đọc cùng một lúc.' },
+            { t: 'Chờ thật lâu cho màu đậm hẳn', bad: 'Đun lâu, ống glucose cũng chuyển hồng. Em không còn phân biệt được ống nào là ketose.', sub: 'Phép thử dựa vào tốc độ phản ứng, không dựa vào việc có hay không có màu.' },
+            { t: 'Đọc từng ống ngay khi thấy đổi màu', bad: 'Mỗi ống được đọc ở một thời điểm khác nhau nên không so sánh được với nhau.', sub: 'Mọi ống phải đọc cùng một mốc thời gian.' }]
+        },
+        flow: [
+          { pour: SELI, to: CLR, say: 'Chọn đúng lọ thuốc thử Seliwanoff rồi kéo thả vào giá ống' },
+          { bath: BATH, seq: [[CLR, '#F6D5DC', CLR, CLR], [CLR, '#E88AA8', '#F2C3CF', CLR], [CLR, CHERRY, '#D2456E', CLR]], clock: ['bắt đầu đun', 'đang đun', 'tới mốc chuẩn'], outSay: 'Tới mốc chuẩn rồi. Em kéo giá ống lên khỏi nồi để đọc màu' }
+        ],
+        res: [{ t: 'Không màu', c: CLR, k: 0 }, { t: 'Đỏ anh đào', c: CHERRY, k: 4 }, { t: 'Đỏ', c: '#D2456E', k: 3 }, { t: 'Không màu', c: CLR, k: 0 }]
+      },
+      {
+        n: 'Seliwanoff · Đun kéo dài tới mốc muộn', short: 'Mốc muộn', more: ['Xanh lam'],
+        samples: [{ n: 'Glucose', c: CLR }, { n: 'Fructose', c: CHERRY }, { n: 'Sucrose', c: '#D2456E' }, { n: 'Nước cất', c: CLR }],
+        flow: [{ bath: BATH, seq: [['#FAE6EA', '#A8154F', '#B02A5C', CLR], [PINK, '#8E1243', '#8E1243', CLR]], clock: ['đun tiếp', 'tới mốc muộn'], say: 'Em nhấc giá ống lên rồi kéo thả lại vào nồi cách thuỷ để đun tiếp' }],
+        res: [{ t: 'Hồng nhạt', c: PINK, k: 1 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Không màu', c: CLR, k: 0 }],
+        infer: {
+          q: 'Ở mốc muộn, ống glucose cũng hồng. Vì sao phép thử vẫn phân biệt được glucose với fructose?', o: ['Vì ở mốc chuẩn chỉ ketose kịp lên màu: phép thử dựa vào tốc độ phản ứng', 'Vì glucose không bao giờ lên màu', 'Vì fructose có màu đỏ sẵn'], a: 0, why: 'Em so hai cột kết quả: mốc chuẩn và mốc muộn.', e: 'Ketose lên màu nhanh, aldose lên màu rất chậm; đọc đúng mốc chuẩn thì hai loại đường tách bạch.',
+          moreTitle: 'Vì sao ketose lên màu nhanh hơn aldose?',
+          more: 'Trong acid nóng, đường 6 carbon bị khử nước thành hydroxymethylfurfural; chất này ngưng tụ với resorcinol trong thuốc thử tạo sản phẩm màu đỏ. Ketose (fructose) bị khử nước nhanh hơn nhiều so với aldose (glucose), nên lên màu sớm.',
+          moreSub: 'Sucrose cho màu đỏ vì acid trong thuốc thử thuỷ phân sucrose, giải phóng fructose.'
+        }
+      }
+    ]
+  };
+  UP.HS31 = {
+    tests: [{
+      n: 'Phép thử nhũ tương', more: ['Đục nhẹ', 'Tách thành hai lớp'],
+      pre: [{
+        n: 'Dung môi', q: 'Em thêm chất nào vào mẫu trước?', o: [
+          { t: 'Ethanol', ok: true, good: 'Lipid tan trong ethanol. Hoà tan lipid của mẫu vào ethanol trước thì khi gặp nước lipid mới tách ra thành các giọt rất nhỏ.' },
+          { t: 'Nước', bad: 'Dầu nổi thành một lớp vàng trên mặt nước, không đục đều. Không so sánh được giữa các mẫu.', sub: 'Lipid không tan trong nước, phải hoà tan trong ethanol trước.' }]
+      }, {
+        n: 'Cách gạn', q: 'Sau khi lắc và để lắng, em rót gì sang ống nước cất?', o: [
+          { t: 'Chỉ phần ethanol trong ở phía trên', ok: true, good: 'Phần ethanol trong đã hoà tan lipid của mẫu. Cặn rắn bị để lại nên nếu nước đục thì chắc chắn là do lipid.' },
+          { t: 'Rót cả cặn', bad: 'Ống lạc đục vì cặn lạc lơ lửng. Em không phân biệt được đục do cặn với đục do lipid.', sub: 'Chỉ gạn phần trong.' }]
+      }],
+      flow: [
+        { pour: { n: 'Ethanol', c: CLR }, to: ['#F2EDC4', '#E6D2A8', MILK, CLR, CLR], say: 'Kéo lọ ethanol tới giá ống mẫu' },
+        Object.assign({}, STOP, { to: ['#F1EFD2', '#E2D3AE', MILK, CLR, CLR], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc đều các ống' }),
+        { wait: 'Để lắng: cặn lạc lắng dần xuống đáy, phần ethanol ở trên trong lại', seq: [[null, { c: '#EFE9D2', ppt: '#C9A66B' }, null, null, null]], ms: 1200 },
+        { tool: 'water', n: 'Giá ống|nước cất', seq: [['#F3F2E6', '#F3F2E6', '#F6F4EA', CLR, CLR], [MK('#F5F3EC'), MK('#F5F3EC'), MK('#F5F3EC'), CLR, CLR]], ms: 1000, say: 'Kéo giá ống nước cất tới: em gạn phần ethanol trong của mỗi ống mẫu sang ống nước cùng nhãn' }
+      ],
+      res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }],
+      infer: {
+        q: 'Vì sao ống nước trở nên trắng đục khi rót dịch chiết của dầu ăn, lạc, sữa vào?', o: ['Lipid tách ra thành vô số giọt rất nhỏ lơ lửng trong nước', 'Lipid phản ứng với nước tạo kết tủa trắng', 'Ethanol có màu trắng'], a: 0, why: 'Ống nước cất và ống nước đường cũng có ethanol nhưng vẫn trong.', e: 'Đây là hiện tượng vật lí: lipid không tan trong nước nên tách thành các giọt rất nhỏ, tạo nhũ tương.',
+        moreTitle: 'Nhũ tương hình thành như thế nào?',
+        more: 'Phân tử lipid phần lớn là mạch hydrocarbon không phân cực nên tan trong ethanol, không tan trong nước. Khi rót vào nước, ethanol hoà vào nước; lipid không còn dung môi nên tách ra thành vô số giọt rất nhỏ lơ lửng. Hệ đó gọi là nhũ tương.',
+        moreSub: 'Các giọt nhỏ tán xạ ánh sáng theo mọi hướng nên ống nước trông trắng đục. Không có phản ứng hoá học nào xảy ra.'
+      }
+    }]
+  };
+  const PAPER = '#F4F4EE', WET = '#C9C3A8';
+  UP.HS32 = {
+    tests: [{
+      n: 'Vết mờ trên giấy', vessel: 'pad', more: ['Vết chuyển xanh tím'],
+      samples: ['Dầu ăn', 'Bơ', 'Hạt lạc', 'Nước', 'Ethanol', 'Nước đường'].map((n, i) => ({ n, s: i === 2 ? 'Lạc' : n, c: PAPER })),
+      pre: {
+        n: 'Thời điểm soi đèn', q: 'Em soi tờ giấy trước đèn khi nào?', o: [
+          { t: 'Sau khi sấy cho giấy khô hẳn', ok: true, good: 'Phải chờ những chất bay hơi được (nước, ethanol) bay hết. Khi đó vết nào còn trong mờ mới là vết của chất không bay hơi.' },
+          { t: 'Ngay sau khi nhỏ mẫu', bad: 'Cả 6 ô đều trong mờ, kể cả ô nước. Khi còn ướt, nước cũng lấp khe giữa các sợi giấy giống như dầu.', sub: 'Phải chờ giấy khô rồi mới soi.' }]
+      },
+      flow: [
+        { tool: 'pipette', n: 'Ống|nhỏ giọt', to: WET, say: 'Kéo ống nhỏ giọt tới tờ giấy: em nhỏ từng mẫu lỏng lên đúng ô, chà bơ và hạt lạc lên ô của chúng', toast: 'Cả 6 ô đều có vết ướt sẫm màu' },
+        { tool: 'dryer', n: 'Máy sấy', seq: [[null, null, null, '#D6D1BC', '#ECEAE0', '#CFC9B2'], [null, null, null, '#E6E3D6', PAPER, '#D8D2BE'], [null, null, null, PAPER, PAPER, '#DDD8C8']], ms: 900, say: 'Kéo máy sấy tới tờ giấy để sấy khô' },
+        { tool: 'light', n: 'Hộp đèn', to: ['#FFF3B8', '#FFF3B8', '#FFF3B8', PAPER, PAPER, '#DDD8C8'], say: 'Kéo hộp đèn tới sau tờ giấy để soi' }
+      ],
+      res: ['#FFF3B8', '#FFF3B8', '#FFF3B8'].map(c => ({ t: 'Vết trong mờ, ánh sáng xuyên qua', c, k: 4 })).concat([{ t: 'Không còn vết', c: PAPER, k: 0 }, { t: 'Không còn vết', c: PAPER, k: 0 }, { t: 'Vết đục, không trong', c: '#DDD8C8', k: 1 }]),
+      infer: {
+        q: 'Vì sao vết dầu, bơ, lạc không mất đi sau khi sấy, còn vết nước và ethanol thì mất?', o: ['Lipid không bay hơi ở nhiệt độ thường nên vẫn nằm trong giấy', 'Lipid phản ứng với giấy tạo chất mới', 'Máy sấy không thổi tới các ô đó'], a: 0, why: 'Cả 6 ô đều được sấy như nhau.', e: 'Nước và ethanol bay hơi hết; lipid ở lại trong các khe giữa những sợi giấy.',
+        moreTitle: 'Vì sao chỗ thấm dầu lại trong mờ?',
+        more: 'Giấy gồm các sợi cellulose xen với những khe đầy không khí. Ánh sáng bị đổi hướng nhiều lần ở ranh giới giữa sợi và không khí nên giấy trắng đục. Chất lỏng thấm vào thay chỗ không khí trong các khe; ánh sáng đi từ sợi sang chất lỏng ít bị đổi hướng hơn nên đi qua giấy nhiều hơn: vết trong mờ.',
+        moreSub: 'Nước và ethanol bay hơi, không khí trở lại các khe nên vết mất. Lipid không bay hơi ở nhiệt độ thường nên vết còn mãi. Vết nước đường khô lại thành vết đục: đó là đường, không phải lipid.'
+      }
+    }]
+  };
+  UP.HS33 = {
+    samples: [{ n: 'Dầu ăn + nước', s: 'Dầu + nước', c: CLR, layer: OIL }, { n: 'Sữa nguyên kem', s: 'Sữa', c: MILK }, { n: 'Nước cất', c: CLR }],
+    tests: [{
+      n: 'Nhỏ Sudan III, lắc rồi để yên', more: ['Cả ống đỏ đều', 'Lớp nước ở dưới đỏ cam'], decoy: [{ n: 'Lugol', c: IOD }],
+      pre: {
+        n: 'Thời điểm đọc', q: 'Sau khi lắc, em đọc kết quả khi nào?', o: [
+          { t: 'Chờ hai lớp tách hẳn rồi mới đọc', ok: true, good: 'Phải chờ dầu và nước tách lớp trở lại thì mới thấy thuốc nhuộm nằm ở lớp nào.' },
+          { t: 'Đọc ngay sau khi lắc', bad: 'Cả ống có màu hồng đục. Em không biết thuốc nhuộm nằm trong dầu hay trong nước.', sub: 'Chờ tách lớp rồi mới đọc.' }]
+      },
+      flow: [
+        { pour: { n: 'Sudan III', s: 'Sudan III', c: RED }, to: [{ c: CLR, layer: '#C8452F' }, '#F3CFC6', { c: CLR, layer: '#C8452F' }], say: 'Chọn đúng lọ Sudan III rồi kéo thả vào giá ống' },
+        Object.assign({}, STOP, { to: ['#F1B8AE', '#F1B6A6', '#EBD9D6'], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc đều' }),
+        { wait: 'Để yên: các giọt dầu đã nhuộm đỏ nổi dần lên và gộp lại thành lớp', seq: [[{ c: '#F3D5CE', layer: '#E88A5A' }, null, null], [{ c: '#EEF2F6', layer: '#E0703A' }, { c: '#F1B6A6', layer: '#D9534A' }, '#E7D9D6']], clock: ['đang tách lớp', 'đã tách lớp'], ms: 1300 }
+      ],
+      res: [{ t: 'Lớp dầu ở trên đỏ cam, lớp nước gần không màu', c: '#EEF2F6', layer: '#E0703A', k: 4 }, { t: 'Hồng, có váng đỏ nổi', c: '#F1B6A6', layer: '#D9534A', k: 2 }, { t: 'Nước không nhuộm đều', c: '#E7D9D6', k: 0 }],
+      infer: {
+        q: 'Sudan III làm lớp dầu có màu bằng cách nào?', o: ['Hoà tan vào dầu vì cùng không phân cực', 'Phản ứng hoá học với dầu tạo chất mới màu đỏ', 'Bám lên thành ống nghiệm'], a: 0, why: 'Màu nằm trong lớp dầu, không ở thành ống; và không có chất mới sinh ra.', e: 'Sudan III không phân cực nên tan trong lipid và gần như không tan trong nước.',
+        moreTitle: 'Vì sao thuốc nhuộm chỉ vào lớp dầu?',
+        more: 'Sudan III là phân tử không phân cực, nên tan trong lipid (cũng không phân cực) và gần như không tan trong nước (phân cực). Lipid có màu là do thuốc nhuộm hoà tan vào đó. Đây là sự hoà tan, không tạo ra chất mới.',
+        moreSub: 'Dầu có khối lượng riêng nhỏ hơn nước nên lớp dầu đã nhuộm nổi lên trên. Trong hạt lạc, lipid dự trữ nằm thành các giọt dầu trong tế bào nên các giọt này bắt màu đỏ cam khi nhuộm.'
+      }
+    }]
+  };
+  UP.HS34 = {
+    seqItems: ['Đeo kính bảo hộ và găng tay', 'Cho dầu ăn, ethanol và dung dịch NaOH vào bát sứ', 'Đun nhẹ và khuấy hỗn hợp', 'Tách xà phòng khỏi hỗn hợp', 'Vớt lớp rắn trắng nổi lên'],
+    seqAsk: {
+      2: {
+        n: 'Thời điểm ngừng đun', q: 'Em đun và khuấy hỗn hợp tới khi nào thì dừng?', o: [
+          { t: 'Khi hết váng dầu, hỗn hợp sánh và đồng nhất', ok: true, good: 'Hết váng dầu nghĩa là dầu đã phản ứng hết với kiềm. Khuấy liên tục để dầu và dung dịch kiềm luôn tiếp xúc nhau.' },
+          { t: 'Ngay khi hỗn hợp vừa nóng lên', bad: 'Sản phẩm còn lẫn nhiều dầu. Khi lắc với nước, ống gần như không có bọt.', sub: 'Phải đun tới khi hết váng dầu.' }]
+      },
+      3: {
+        n: 'Cách tách xà phòng', q: 'Em tách xà phòng khỏi hỗn hợp bằng cách nào?', o: [
+          { t: 'Rót vào dung dịch NaCl bão hoà', ok: true, good: 'Xà phòng tan kém trong nước muối đậm đặc nên tách ra và nổi lên; glycerol ở lại trong dung dịch.' },
+          { t: 'Rót vào nước cất', bad: 'Xà phòng tan vào nước, không có lớp rắn nào nổi lên để vớt.', sub: 'Cần dung dịch muối đậm đặc để xà phòng tách ra.' }]
+      }
+    },
+    tests: [{
+      n: 'Thử sản phẩm: lắc với nước', more: ['Kết tủa đỏ gạch'],
+      samples: [{ n: 'Ống 1: sản phẩm vừa vớt', s: 'Sản phẩm', c: WHT, solid: true }, { n: 'Ống 2: dầu ăn chưa xử lí (đối chứng)', s: 'Dầu ăn', c: OIL }],
+      flow: [
+        { pour: { n: 'Nước cất', c: CLR }, to: [{ c: CLR, ppt: WHT }, { c: CLR, layer: OIL }], say: 'Kéo lọ nước cất tới hai ống' },
+        Object.assign({}, STOP, { to: [MK('#F6F8FA'), '#EFE7B8'], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc mạnh hai ống' }),
+        { wait: 'Để yên một lúc rồi quan sát', seq: [[null, { c: CLR, layer: OIL }]], ms: 1200 }
+      ],
+      res: [{ t: 'Bọt dày, bền', c: '#F6F8FA', milky: true, k: 4 }, { t: 'Không bọt, dầu và nước tách lớp lại', c: CLR, layer: OIL, k: 0 }],
+      infer: {
+        q: 'Vì sao sản phẩm sau khi đun với NaOH tạo bọt còn dầu ăn thì không?', o: ['Dầu đã bị thuỷ phân thành xà phòng: muối sodium của acid béo', 'Vì trong sản phẩm còn NaOH', 'Vì sản phẩm nhẹ hơn dầu'], a: 0, why: 'Chất tạo bọt là chất mới sinh ra từ dầu.', e: 'Triglyceride + 3 NaOH → glycerol + 3 muối sodium của acid béo (xà phòng).',
+        moreTitle: 'Xà phòng hình thành và hoạt động thế nào?',
+        more: 'Triglyceride gồm một glycerol liên kết với ba acid béo bằng ba liên kết ester. Khi đun với kiềm, cả ba liên kết bị cắt, tạo glycerol và ba muối sodium của acid béo; muối đó là xà phòng. Ethanol giúp dầu và dung dịch kiềm trộn lẫn vào nhau.',
+        moreSub: 'Phân tử xà phòng có đầu –COO⁻ ưa nước và đuôi hydrocarbon kị nước. Đuôi cắm vào giọt dầu, đầu quay ra nước, nên xà phòng tạo bọt và kéo được dầu mỡ vào nước.'
+      }
+    }]
+  };
+  const DNA0 = '#E6C9B8', ETL = 'rgba(240,247,255,.92)';
+  UP.HS41 = {
+    seqItems: ['Nghiền gan với nước cất', 'Lọc lấy dịch qua vải', 'Thêm nước rửa bát và muối rồi khuấy', 'Thêm nước ép dứa, khuấy nhẹ rồi chờ', 'Rót ethanol vào ống dịch chiết', 'Dùng que xoay nhẹ để cuộn sợi tủa'],
+    seqAsk: {
+      2: {
+        n: 'Cách khuấy', q: 'Sau khi thêm nước rửa bát và muối, em khuấy thế nào?', o: [
+          { t: 'Khuấy chậm, theo một chiều', ok: true, good: 'DNA là phân tử rất dài. Khuấy nhẹ để DNA được giải phóng mà không bị đứt gãy.' },
+          { t: 'Khuấy thật mạnh cho nhanh tan', bad: 'Tới bước cuối, kết tủa vụn nát, không cuộn được vào que. Lực khuấy mạnh đã làm các phân tử DNA đứt thành đoạn ngắn.', sub: 'Khuấy chậm, theo một chiều.' }]
+      },
+      4: {
+        n: 'Cách rót ethanol', q: 'Em rót ethanol lạnh vào ống dịch chiết như thế nào?', o: [
+          { t: 'Nghiêng ống, rót chậm cho chảy dọc thành ống', ok: true, good: 'Rót nhẹ để ethanol nằm thành một lớp riêng phía trên. DNA kết tủa rõ nhất ở mặt phân cách giữa dịch chiết và ethanol.' },
+          { t: 'Rót thẳng vào giữa ống rồi lắc đều', bad: 'Hai lớp trộn lẫn vào nhau, kết tủa phân tán khắp ống, không thấy sợi nào.', sub: 'Rót nhẹ dọc thành ống, không lắc.' },
+          { t: 'Dùng lọ ethanol để ngoài (ấm) cho tiện', bad: 'Kết tủa xuất hiện ít hơn hẳn. DNA kết tủa kém hơn khi ethanol không lạnh.', sub: 'Dùng ethanol đã làm lạnh trong khay đá.' }]
+      }
+    },
+    tests: [{
+      n: 'Đổi một yếu tố của quy trình', more: ['Dung dịch hoá xanh lam'], decoy: [{ n: 'Ethanol ấm', s: 'Ethanol|để ngoài', c: CLR }],
+      samples: [{ n: 'Đúng quy trình', s: 'Đúng', c: DNA0 }, { n: 'Không dùng nước rửa bát', s: 'Không xà phòng', c: DNA0 }, { n: 'Không dùng muối', s: 'Không muối', c: DNA0 }, { n: 'Khuấy mạnh', s: 'Khuấy mạnh', c: DNA0 }],
+      flow: [
+        { pour: { n: 'Ethanol lạnh', s: 'Ethanol|lạnh', c: CLR }, to: { c: DNA0, layer: ETL }, say: 'Chọn lọ ethanol lạnh rồi kéo thả vào giá ống: ethanol chảy dọc thành từng ống' },
+        { wait: 'Chờ: sợi trắng đục xuất hiện dần ở mặt phân cách giữa hai lớp', seq: [[{ c: DNA0, layer: '#FFFFFF', milky: false }, null, null, null]], ms: 1300 },
+        { tool: 'hook', n: 'Que móc', to: [{ c: DNA0, layer: '#FFFFFF', ppt: '#FFFFFF' }, { c: DNA0, layer: ETL }, { c: DNA0, layer: '#F4F1EC' }, { c: '#EFE2D8', layer: ETL }], say: 'Kéo que móc tới giá ống: em xoay nhẹ que trong từng ống để cuộn sợi' }
+      ],
+      res: [{ t: 'Nhiều sợi trắng dài, cuộn được vào que', c: DNA0, layer: '#FFFFFF', ppt: '#FFFFFF', k: 4 }, { t: 'Rất ít kết tủa', c: DNA0, layer: ETL, k: 1 }, { t: 'Ít kết tủa, khó kết lại', c: DNA0, layer: '#F4F1EC', k: 2 }, { t: 'Kết tủa vụn, không thành sợi', c: '#EFE2D8', layer: ETL, k: 2 }],
+      infer: {
+        q: 'Ống không dùng nước rửa bát gần như không có kết tủa. Vì sao?', o: ['Màng tế bào và màng nhân chưa bị phá nên DNA chưa được giải phóng', 'Nước rửa bát là chất làm DNA kết tủa', 'Thiếu nước rửa bát thì ethanol không tan'], a: 0, why: 'Chất làm DNA kết tủa là ethanol, có ở cả bốn ống.', e: 'Chất tẩy rửa hoà tan lipid của màng tế bào và màng nhân; không có nó, DNA vẫn nằm trong nhân.',
+        moreTitle: 'Mỗi chất trong quy trình làm gì?',
+        more: 'Nghiền phá vỡ mô. Chất tẩy rửa hoà tan lipid của màng tế bào và màng nhân nên DNA được giải phóng vào dịch. DNA mang điện âm ở các nhóm phosphate nên các phân tử đẩy nhau; ion Na⁺ của muối trung hoà điện tích đó, giúp chúng tụ lại. Enzyme protease trong nước ép dứa phân giải protein, trong đó có protein liên kết với DNA.',
+        moreSub: 'DNA tan trong nước nhưng không tan trong ethanol, nên kết tủa thành sợi ở nơi dịch chiết gặp ethanol. Sợi thu được là DNA còn lẫn RNA và protein, chưa tinh khiết.'
+      }
+    }]
+  };
+  UP.HS42 = {
+    tests: [
+      {
+        n: 'Đun với thuốc thử diphenylamine', short: 'Diphenylamine', more: ['Xanh lục', 'Đỏ gạch'], decoy: [{ n: 'orcinol', s: 'Orcinol', c: '#EFE6B0' }],
+        flow: [{ pour: { n: 'diphenylamine', s: 'Diphenyl-|amine', c: CLR }, to: CLR, say: 'Chọn đúng lọ diphenylamine rồi kéo thả vào giá ống' }, { bath: BATH, seq: [['#DCE6F5', CLR, CLR], ['#8FAEDD', CLR, CLR], [DBL, CLR, CLR]], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }],
+        res: [{ t: 'Xanh lam', c: DBL, k: 4 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }]
+      },
+      {
+        n: 'Đun với thuốc thử orcinol', short: 'Orcinol', more: ['Xanh lam', 'Đỏ gạch'], decoy: [{ n: 'diphenylamine', s: 'Diphenyl-|amine', c: CLR }],
+        flow: [{ pour: { n: 'orcinol', s: 'Orcinol', c: '#EFE6B0' }, to: '#EFE6B0', say: 'Chọn đúng lọ orcinol rồi kéo thả vào giá ống' }, { bath: BATH, seq: [['#EAE6B4', '#D5DFA6', '#EFE6B0'], ['#D5DDB2', '#8DB98A', '#EFE6B0'], [LGRN, GRN, '#EFE6B0']], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }],
+        res: [{ t: 'Xanh lục rất nhạt', c: LGRN, k: 1 }, { t: 'Xanh lục', c: GRN, k: 4 }, { t: 'Vàng nhạt (màu của thuốc thử)', c: '#EFE6B0', k: 0 }],
+        infer: {
+          q: 'Hai thuốc thử này phân biệt được DNA với RNA là nhờ nhận biết thành phần nào của nucleotide?', o: ['Đường: deoxyribose ở DNA, ribose ở RNA', 'Nhóm phosphate', 'Nitrogenous base'], a: 0, why: 'DNA và RNA đều có nhóm phosphate; hai thuốc thử lại cho màu khác nhau với hai loại nucleic acid.', e: 'Diphenylamine cho màu xanh lam với deoxyribose; orcinol cho màu xanh lục với ribose.',
+          moreTitle: 'Hai thuốc thử nhận ra hai loại đường như thế nào?',
+          more: 'DNA và RNA khác nhau ở đường: deoxyribose thiếu một nhóm –OH ở carbon số 2 so với ribose. Khi đun trong acid, deoxyribose của DNA biến đổi thành một aldehyde, chất này phản ứng với diphenylamine cho màu xanh lam; ribose không tạo được chất đó nên RNA không lên màu.',
+          moreSub: 'Cũng trong acid nóng, ribose của RNA bị khử nước thành furfural, chất này phản ứng với orcinol cho màu xanh lục. Ống nước cất giữ màu vàng nhạt: đó là màu của chính thuốc thử, không phải dương tính.'
+        }
+      }
+    ]
+  };
+  UP.HS43 = {
+    seqItems: ['Bóc lớp biểu bì vảy hành, trải lên lam kính', 'Nhỏ thuốc nhuộm methyl green – pyronin', 'Rửa bằng nước cất và thấm khô', 'Đậy lamen', 'Soi dưới kính hiển vi'],
+    seqAsk: {
+      3: {
+        n: 'Cách đậy lamen', q: 'Em đậy lamen lên giọt nước trên lam kính như thế nào?', o: [
+          { t: 'Chạm một cạnh lamen xuống lam rồi hạ nghiêng từ từ', ok: true, good: 'Hạ nghiêng để nước đẩy không khí ra một phía, không tạo bọt khí dưới lamen.' },
+          { t: 'Thả lamen thẳng từ trên xuống', bad: 'Khi soi, em thấy nhiều hình tròn viền đen che mất tế bào: đó là bọt khí bị giữ lại dưới lamen.', sub: 'Luôn hạ lamen nghiêng.' }]
+      },
+      4: {
+        n: 'Chọn vật kính', q: 'Em bắt đầu soi bằng vật kính nào?', o: [
+          { t: 'Vật kính nhỏ trước, rồi mới chuyển sang vật kính lớn', ok: true, good: 'Vật kính nhỏ có thị trường rộng nên dễ tìm thấy mẫu. Tìm được vùng cần xem rồi mới chuyển sang vật kính lớn.' },
+          { t: 'Vật kính lớn ngay', bad: 'Thị trường mờ và hẹp, em không tìm thấy mẫu.', sub: 'Luôn bắt đầu từ vật kính nhỏ.' }]
+      }
+    },
+    tests: [
+      {
+        n: 'Lam A · Nhuộm trực tiếp rồi soi', short: 'Lam A', vessel: 'well', more: ['Xanh lam đậm'],
+        flow: [{ tool: 'scope', n: 'Kính|hiển vi', to: ['#3FA07A', '#D8507A', '#F0AFC2', '#F1F4F7'], say: 'Kéo kính hiển vi tới tiêu bản lam A để soi' }],
+        res: [{ t: 'Xanh lục', c: '#3FA07A', k: 4 }, { t: 'Hồng đỏ', c: '#D8507A', k: 4 }, { t: 'Hồng đỏ nhạt', c: '#F0AFC2', k: 2 }, { t: 'Không màu', c: '#F1F4F7', k: 0 }]
+      },
+      {
+        n: 'Lam B · Xử lí RNase rồi nhuộm', short: 'Lam B', vessel: 'well', more: ['Hồng đỏ'],
+        pre: {
+          n: 'Vai trò lam B', q: 'Lam B được nhỏ enzyme RNase trước khi nhuộm. Lam này dùng để làm gì?', o: [
+            { t: 'Làm đối chứng: vùng nào mất màu thì màu đó là của RNA', ok: true, good: 'RNase phân giải RNA. So lam B với lam A sẽ biết màu nào là của RNA.' },
+            { t: 'Để màu nhuộm đậm hơn', bad: 'Soi lam B, màu hồng đỏ không đậm lên mà gần như biến mất.', sub: 'RNase phân giải RNA; lam B là tiêu bản đối chứng.' }]
+        },
+        flow: [{ tool: 'scope', n: 'Kính|hiển vi', to: ['#3FA07A', '#E9EEF2', '#F3F0F2', '#F1F4F7'], say: 'Kéo kính hiển vi tới tiêu bản lam B để soi' }],
+        res: [{ t: 'Xanh lục', c: '#3FA07A', k: 4 }, { t: 'Mất màu hồng đỏ', c: '#E9EEF2', k: 0 }, { t: 'Gần như không màu', c: '#F3F0F2', k: 0 }, { t: 'Không màu', c: '#F1F4F7', k: 0 }],
+        infer: {
+          q: 'Ở lam B, màu hồng đỏ của nhân con và tế bào chất gần như mất, còn nhân vẫn xanh lục. Kết luận nào đúng?', o: ['Màu hồng đỏ là của RNA; RNA có ở nhân con và tế bào chất', 'RNase làm hỏng thuốc nhuộm', 'DNA bị RNase phân giải'], a: 0, why: 'Nhân vẫn bắt màu xanh lục bình thường ở lam B.', e: 'Bỏ RNA đi thì màu của RNA mất theo: đó là bằng chứng màu hồng đỏ thuộc về RNA.',
+          moreTitle: 'DNA và RNA nằm ở đâu trong tế bào?',
+          more: 'Hỗn hợp thuốc nhuộm gồm hai chất: methyl green gắn chọn lọc với DNA cho màu xanh lục, pyronin gắn với RNA cho màu hồng đỏ. DNA tập trung trong nhân. RNA có nhiều ở nhân con, nơi tổng hợp rRNA, và ở tế bào chất, nơi có ribosome, mRNA và tRNA.',
+          moreSub: 'Ở lam B, RNase đã phân giải RNA nên màu hồng đỏ mất, còn màu xanh lục của DNA giữ nguyên.'
+        }
+      }
+    ]
+  };
+  const NAOH = { n: 'NaOH loãng', s: 'NaOH', c: CLR }, CUSO = { n: 'CuSO₄ loãng', s: 'CuSO₄', c: LBL };
+  const BIU_ORDER = {
+    n: 'Thứ tự hoá chất', q: 'Phép thử Biuret dùng NaOH và CuSO₄. Em cho hoá chất vào mẫu thế nào?', o: [
+      { t: 'NaOH trước, rồi nhỏ vài giọt CuSO₄', ok: true, good: 'Phức màu tím chỉ tạo thành trong môi trường kiềm, nên phải có NaOH trước. CuSO₄ chỉ cần vài giọt.' },
+      { t: 'Chỉ cần nhỏ CuSO₄', bad: 'Không ống nào lên màu tím, kể cả ống lòng trắng trứng. Thiếu môi trường kiềm thì ion Cu²⁺ không tạo được phức màu tím với protein.', sub: 'Phải thêm NaOH trước.' },
+      { t: 'NaOH trước, rồi rót thật nhiều CuSO₄', bad: 'Các ống xanh lam đậm và có tủa xanh, không còn thấy màu tím. Cu²⁺ dư tạo Cu(OH)₂ màu xanh che mất màu tím.', sub: 'CuSO₄ chỉ cần vài giọt.' }]
+  };
+  UP.HS51 = {
+    tests: [{
+      n: 'Phản ứng Biuret', more: ['Đỏ gạch', 'Vàng'],
+      pre: BIU_ORDER,
+      flow: [
+        { pour: NAOH, to: null, say: 'Kéo lọ NaOH tới giá ống trước' },
+        { pour: CUSO, to: [EGG, MILK, '#EFE8D2', LBL, LBL, LBL], say: 'Kéo lọ CuSO₄ tới giá ống: mỗi ống chỉ vài giọt' },
+        { wait: 'Em lắc nhẹ giá ống: màu hiện dần', seq: [['#D5C9E4', '#DDD3E6', '#D9CDE2', LBL, LBL, LBL], ['#A98AC9', '#B49CCF', '#AE93CB', LBL, LBL, LBL], [VIO, VIO, VIO, LBL, LBL, LBL]], ms: 900 }
+      ],
+      res: [VIO, VIO, VIO].map(c => ({ t: 'Tím', c, k: 4 })).concat([LBL, LBL, LBL].map(c => ({ t: 'Xanh lam nhạt', c, k: 0 }))),
+      infer: {
+        q: 'Glycine là amino acid, đơn phân của protein, nhưng ống glycine không lên màu tím. Vậy phép thử Biuret nhận biết cấu trúc nào?', o: ['Liên kết peptide giữa các amino acid', 'Nhóm amino tự do', 'Nhóm carboxyl'], a: 0, why: 'Glycine tự do có cả nhóm amino và nhóm carboxyl nhưng vẫn không lên màu tím.', e: 'Biuret nhận biết liên kết peptide; amino acid tự do không có liên kết này.',
+        moreTitle: 'Màu tím của phản ứng Biuret từ đâu ra?',
+        more: 'Trong môi trường kiềm, ion Cu²⁺ liên kết với các nguyên tử nitrogen của những liên kết peptide nằm kề nhau, tạo phức màu tím. Phải có từ hai liên kết peptide trở lên mới tạo được phức đó.',
+        moreSub: 'Amino acid tự do không có liên kết peptide nên ống glycine giữ màu xanh lam của Cu²⁺. Vì vậy Biuret nhận biết protein và các chuỗi peptide đủ dài, không nhận biết từng amino acid.'
+      }
+    }]
+  };
+  const CLOT = { c: '#FAFAF5', milky: true }, PPT2 = { c: '#F4F3EA', milky: true };
+  UP.HS52 = {
+    tests: [
+      {
+        n: 'Xử lí 5 ống lòng trắng trứng', short: 'Xử lí', more: ['Chuyển tím'],
+        pre: {
+          n: 'Ống đối chứng', q: 'Ống 3 sẽ được thêm ethanol. Cần thêm ống nào để chắc rằng nếu ống 3 đục thì là do ethanol, không phải do bị pha loãng?', o: [
+            { t: 'Ống 4: thêm nước cất cùng thể tích', ok: true, good: 'Ống 4 cũng bị pha loãng như ống 3 nhưng không có ethanol. Đối chứng chỉ được khác mẫu thử ở đúng một yếu tố.' },
+            { t: 'Không cần, đã có ống 5 để nguyên', bad: 'Ống 3 đục, ống 5 trong. Nhưng ống 3 khác ống 5 ở hai điểm: có ethanol và bị pha loãng. Em không biết điểm nào gây đục.', sub: 'Cần một ống chỉ bị pha loãng bằng nước cất.' }]
+        },
+        flow: [
+          { tool: 'hot', n: 'Cốc|nước sôi', only: [0], seq: [[{ c: '#F3F1DC' }], [{ c: '#F6F5E8', milky: true }], [CLOT]], ms: 900, say: 'Kéo cốc nước sôi tới ống 1 để đun nóng ống này' },
+          { pour: { n: 'HCl loãng', s: 'HCl', c: CLR }, only: [1], to: [null, PPT2], say: 'Kéo lọ HCl tới ống 2' },
+          { pour: { n: 'Ethanol', c: CLR }, only: [2], to: [null, null, PPT2], say: 'Kéo lọ ethanol tới ống 3' },
+          { pour: { n: 'Nước cất', c: CLR }, only: [3], to: [null, null, null, EGG], say: 'Kéo lọ nước cất tới ống 4, cùng thể tích với ethanol ở ống 3' }
+        ],
+        res: [{ t: 'Đục dần rồi đông trắng', c: '#FAFAF5', milky: true, k: 4 }, { t: 'Vẩn rồi tủa trắng', c: '#F4F3EA', milky: true, k: 3 }, { t: 'Vẩn rồi tủa trắng', c: '#F4F3EA', milky: true, k: 3 }, { t: 'Vẫn trong', c: EGG, k: 0 }, { t: 'Vẫn trong', c: EGG, k: 0 }]
+      },
+      {
+        n: 'Kiểm tra tính thuận nghịch', short: 'Thuận nghịch', more: ['Trong trở lại'],
+        samples: [{ n: 'Ống 1 đã đun', s: 'Đã đun', c: '#FAFAF5', milky: true }, { n: 'Ống 2 đã thêm HCl', s: 'Đã thêm HCl', c: '#F4F3EA', milky: true }, { n: 'Ống 3 đã thêm ethanol', s: 'Đã thêm cồn', c: '#F4F3EA', milky: true }],
+        pre: {
+          n: 'Cách kiểm tra', q: 'Làm gì để biết protein đã biến tính có trở lại như cũ được không?', o: [
+            { t: 'Đưa các ống về điều kiện ban đầu: làm nguội, pha loãng bằng nước cất', ok: true, good: 'Bỏ tác nhân đi mà protein không trở lại như cũ thì biến tính là không thuận nghịch.' },
+            { t: 'Đun tiếp cả ba ống', bad: 'Cả ba ống càng đông đặc hơn; em vẫn chưa biết bỏ tác nhân đi thì protein có trở lại không.', sub: 'Phải đưa mẫu về điều kiện ban đầu.' }]
+        },
+        flow: [
+          { tool: 'cold', n: 'Cốc|nước lạnh', only: [0], to: [CLOT], say: 'Kéo cốc nước lạnh tới ống 1 để làm nguội' },
+          { pour: { n: 'Nước cất', c: CLR }, only: [1, 2], to: [null, PPT2, PPT2], say: 'Kéo lọ nước cất tới ống 2 và ống 3' }
+        ],
+        res: [{ t: 'Tủa không tan lại', c: '#FAFAF5', milky: true, k: 4 }, { t: 'Tủa không tan lại', c: '#F4F3EA', milky: true, k: 4 }, { t: 'Tủa không tan lại', c: '#F4F3EA', milky: true, k: 4 }]
+      },
+      {
+        n: 'Thử Biuret với ống đã đông', short: 'Biuret', more: ['Xanh lam nhạt', 'Đỏ gạch'],
+        samples: [{ n: 'Ống 1 đã đun (đã đông)', s: 'Đã đun', c: '#FAFAF5', milky: true }, { n: 'Ống 5 không xử lí', s: 'Để nguyên', c: EGG }],
+        pre: {
+          n: 'Protein đã đông', q: 'Lòng trắng trứng đã đông có còn là protein không?', o: [
+            { t: 'Còn: liên kết peptide chưa bị cắt, thử Biuret vẫn sẽ tím', ok: true, good: 'Biến tính chỉ phá cấu trúc không gian. Em làm phép thử Biuret để kiểm tra.' },
+            { t: 'Không: protein đã bị phân huỷ thành amino acid', bad: 'Em thử Biuret với ống đã đông: ống vẫn chuyển tím. Amino acid tự do không cho màu tím, vậy protein chưa bị phân huỷ thành amino acid.', sub: 'Biến tính khác với thuỷ phân: liên kết peptide vẫn còn nguyên.' }]
+        },
+        flow: [
+          { pour: NAOH, to: null, say: 'Kéo lọ NaOH tới hai ống trước' },
+          { pour: CUSO, to: [null, null], say: 'Kéo lọ CuSO₄ tới hai ống: mỗi ống vài giọt' },
+          { wait: 'Em lắc nhẹ: màu hiện dần', seq: [[{ c: '#C9B3DD', milky: true }, '#BBA3D4'], [{ c: '#9B78BF', milky: true }, VIO]], ms: 900 }
+        ],
+        res: [{ t: 'Tím', c: '#9B78BF', milky: true, k: 4 }, { t: 'Tím', c: VIO, k: 4 }],
+        infer: {
+          q: 'Ống đã đông vẫn cho màu tím với Biuret. Biến tính đã phá phần nào của protein?', o: ['Cấu trúc không gian (bậc 2, 3, 4); trình tự amino acid còn nguyên', 'Toàn bộ liên kết peptide', 'Không phá gì cả'], a: 0, why: 'Ống đã đông trắng nên cấu trúc đã thay đổi; nhưng Biuret vẫn tím nên liên kết peptide còn.', e: 'Biến tính làm mất cấu trúc không gian nhưng không cắt liên kết peptide.',
+          moreTitle: 'Nhiệt, acid và ethanol làm gì với protein?',
+          more: 'Cấu trúc không gian của protein được giữ bởi các liên kết yếu: liên kết hydrogen, liên kết ion, tương tác kị nước. Nhiệt độ cao làm các phân tử dao động mạnh, phá liên kết yếu. Acid làm đổi điện tích của các gốc amino acid, phá liên kết ion. Ethanol phá tương tác kị nước và liên kết hydrogen.',
+          moreSub: 'Chuỗi polypeptide duỗi ra, các vùng kị nước lộ ra ngoài và dính vào nhau, nên dung dịch đục rồi đông tụ. Liên kết peptide không bị cắt, vì vậy biến tính khác với thuỷ phân.'
+        }
+      }
+    ]
+  };
+  UP.HS53 = {
+    tests: [{
+      n: 'Đun với ninhydrin', more: ['Đỏ gạch', 'Xanh lam'], decoy: [{ n: 'Benedict', c: BEN }],
+      pre: [{
+        n: 'Cách cầm ống', q: 'Em cầm các ống nghiệm bằng gì?', o: [
+          { t: 'Đeo găng tay hoặc dùng kẹp gỗ', ok: true, good: 'Mồ hôi tay có amino acid. Giữ cho tay trần không chạm vào miệng ống thì kết quả mới tin được.' },
+          { t: 'Tay trần, chạm cả vào miệng ống', bad: 'Sau khi đun, ống nước cất cũng lên màu tím nhạt. Amino acid trong mồ hôi tay đã rơi vào ống: dương tính giả.', sub: 'Đây cũng là lí do ninhydrin làm hiện được dấu vân tay trên giấy.' }]
+      }, {
+        n: 'Điều kiện phản ứng', q: 'Sau khi thêm ninhydrin, em làm gì?', o: [
+          { t: 'Đun cách thuỷ cả giá ống', ok: true, good: 'Phản ứng của ninhydrin với nhóm amino cần đun nóng mới xảy ra rõ.' },
+          { t: 'Để ở nhiệt độ phòng rồi quan sát', bad: 'Hết thời gian chờ, không ống nào lên màu.', sub: 'Phép thử ninhydrin cần đun nóng.' }]
+      }],
+      flow: [
+        { pour: { n: 'ninhydrin', s: 'Ninhydrin', c: CLR }, to: null, say: 'Chọn đúng lọ ninhydrin rồi kéo thả vào giá ống' },
+        { bath: BATH, seq: [['#E3D3EC', '#F1EBC0', null, CLR, CLR], ['#9B7BC9', '#EBDD7A', '#D9CCE6', CLR, CLR], [PURP, YEL, '#B9A7D9', CLR, CLR]], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }
+      ],
+      res: [{ t: 'Tím xanh', c: PURP, k: 4 }, { t: 'Vàng', c: YEL, k: 3 }, { t: 'Tím nhạt', c: '#B9A7D9', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }],
+      infer: {
+        q: 'Glycine cho màu tím xanh đậm, lòng trắng trứng chỉ tím nhạt, glucose không màu. Ninhydrin nhận biết nhóm nào?', o: ['Nhóm amino tự do', 'Liên kết peptide', 'Nhóm –OH'], a: 0, why: 'Protein có rất nhiều liên kết peptide nhưng chỉ lên màu nhạt.', e: 'Ninhydrin phản ứng với nhóm amino tự do; trong protein hầu hết nhóm amino đã tham gia liên kết peptide.',
+        moreTitle: 'Vì sao proline cho màu vàng còn protein chỉ tím nhạt?',
+        more: 'Khi đun, ninhydrin phản ứng với nhóm amino tự do của amino acid. Nitrogen của nhóm amino nối hai phân tử ninhydrin thành một hợp chất màu tím xanh. Ở proline, nitrogen đã nằm trong vòng (amine bậc hai) nên phản ứng đi theo hướng khác và cho sản phẩm màu vàng.',
+        moreSub: 'Trong protein, hầu hết nhóm amino đã tham gia liên kết peptide; chỉ còn nhóm amino ở đầu chuỗi và ở gốc lysine nên màu nhạt. Ninhydrin nhận biết amino acid tự do tốt hơn nhiều so với protein, ngược với Biuret.'
+      }
+    }]
+  };
+  const SALT = { n: '(NH₄)₂SO₄ bão hoà', s: '(NH₄)₂SO₄|bão hoà', c: CLR };
+  UP.HS54 = {
+    tests: [
+      {
+        n: 'Gây tủa bằng muối và bằng nhiệt', short: 'Gây tủa', more: ['Chuyển tím'],
+        pre: {
+          n: 'Lượng muối', q: 'Thêm một ít dung dịch muối vào ống A mà chưa thấy tủa. Em làm gì?', o: [
+            { t: 'Thêm muối tiếp, lắc nhẹ sau mỗi lần', ok: true, good: 'Protein chỉ kết tủa khi nồng độ muối đủ cao. Thêm từ từ và lắc nhẹ để muối trộn đều mà không tạo bọt.' },
+            { t: 'Dừng lại: muối không làm tủa protein', bad: 'Em dừng quá sớm. Ở ống thêm đủ muối, dung dịch vẩn đục dần rồi xuất hiện tủa trắng bông.', sub: 'Cần nồng độ muối đủ cao.' }]
+        },
+        flow: [
+          { pour: SALT, only: [0], to: [EGG], say: 'Kéo lọ (NH₄)₂SO₄ bão hoà tới ống A', toast: 'Ống A vẫn trong: nồng độ muối chưa đủ cao' },
+          { pour: SALT, only: [0], to: [{ c: '#F5F3E2' }], say: 'Kéo lọ muối tới ống A lần nữa' },
+          { pour: SALT, only: [0], to: [PPT2], say: 'Kéo lọ muối tới ống A thêm một lần' },
+          { tool: 'hot', n: 'Cốc|nước sôi', only: [1], seq: [[null, { c: '#F3F1DC' }], [null, { c: '#F6F5E8', milky: true }], [null, CLOT]], ms: 900, say: 'Kéo cốc nước sôi tới ống B để đun nóng ống này' }
+        ],
+        res: [{ t: 'Vẩn đục rồi tủa trắng bông', c: '#F4F3EA', milky: true, k: 3 }, { t: 'Đục rồi đông trắng', c: '#FAFAF5', milky: true, k: 4 }, { t: 'Vẫn trong', c: EGG, k: 0 }]
+      },
+      {
+        n: 'Thêm nước cất vào ống A và ống B', short: 'Thêm nước', more: ['Chuyển tím'],
+        samples: [{ n: 'Ống A: đã tủa do muối', s: 'A · muối', c: '#F4F3EA', milky: true }, { n: 'Ống B: đã đông do nhiệt', s: 'B · đun', c: '#FAFAF5', milky: true }, { n: 'Ống C: để nguyên', s: 'C · để nguyên', c: EGG }],
+        pre: {
+          n: 'Cách kiểm tra', q: 'Làm gì để biết protein trong tủa có còn nguyên cấu trúc không?', o: [
+            { t: 'Pha loãng bằng nước cất xem tủa có tan lại không', ok: true, good: 'Nếu cấu trúc còn nguyên, khi nồng độ muối giảm protein sẽ tan trở lại.' },
+            { t: 'Đun cả hai ống', bad: 'Đun xong, cả hai ống đều đông trắng: nhiệt đã làm biến tính protein ở cả hai, nên không còn so sánh được.', sub: 'Chỉ cần pha loãng bằng nước cất.' }]
+        },
+        flow: [{ pour: { n: 'Nước cất', c: CLR }, only: [0, 1], to: [{ c: '#F5F3E2' }, CLOT], say: 'Kéo lọ nước cất tới ống A và ống B' }, Object.assign({}, STOP, { n: 'Lắc nhẹ', s: 'Nút|cao su', to: [EGG, CLOT, EGG], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc nhẹ' })],
+        res: [{ t: 'Tủa tan, trong trở lại', c: EGG, k: 0 }, { t: 'Tủa không tan', c: '#FAFAF5', milky: true, k: 4 }, { t: 'Vẫn trong', c: EGG, k: 0 }]
+      },
+      {
+        n: 'Thêm muối lần nữa vào ống A', short: 'Thêm muối lại', more: ['Vẫn trong', 'Chuyển tím'],
+        samples: [{ n: 'Ống A: đã trong trở lại', s: 'Ống A', c: EGG }],
+        flow: [{ pour: SALT, to: [{ c: '#F5F3E2' }], say: 'Kéo lọ (NH₄)₂SO₄ bão hoà tới ống A' }, { pour: SALT, to: [PPT2], say: 'Kéo lọ muối tới ống A lần nữa' }],
+        res: [{ t: 'Tủa trắng xuất hiện lại', c: '#F4F3EA', milky: true, k: 3 }],
+        infer: {
+          q: 'Tủa do muối tan lại khi pha loãng và tủa lại khi thêm muối; tủa do nhiệt thì không tan lại. Điều đó cho biết gì?', o: ['Muối không phá cấu trúc không gian của protein; nhiệt thì phá', 'Muối phá cấu trúc mạnh hơn nhiệt', 'Hai cách đều phá liên kết peptide'], a: 0, why: 'Protein tan lại được nghĩa là cấu trúc của nó chưa bị hỏng.', e: 'Kết tủa bằng muối là thuận nghịch; biến tính bằng nhiệt là không thuận nghịch.',
+          moreTitle: 'Vì sao muối làm protein kết tủa mà không làm hỏng protein?',
+          more: 'Trong dung dịch, mỗi phân tử protein được một lớp phân tử nước bao quanh, nhờ đó không dính vào nhau. Ở nồng độ muối cao, các ion của muối giữ lấy phần lớn nước. Protein mất lớp nước bao quanh, các phân tử tụ lại và kết tủa.',
+          moreSub: 'Cấu trúc không gian của protein không bị phá, nên khi pha loãng protein lấy lại lớp nước và tan trở lại. Nhiệt thì phá các liên kết yếu giữ cấu trúc không gian, nên không trở lại được. Vì vậy muốn tách một enzyme mà giữ hoạt tính, người ta kết tủa bằng muối.'
+        }
+      }
+    ]
+  };
+  // ---- các bài định lượng: thêm câu chọn cách làm hỏi đúng bước, cho đo thêm lượt, thẻ giải thích vì sao các lần đo khác nhau ----
+  const WHY = 'Mỗi lần đo là một lần pha và trộn mới: lượng enzyme lấy bằng pipette và thời điểm lấy mẫu không lần nào giống hệt lần nào, nên thời gian mất màu khác nhau. Không lần nào là «sai»: ta đo ít nhất 3 lần rồi lấy trung bình, và dùng sai số chuẩn (SE) để biết trung bình đó đáng tin đến đâu. Em có thể đo thêm để SE nhỏ đi.';
+  UP.HS23 = {
+    partsPatch: [{
+      pre: {
+        n: 'Ống đối chứng', q: 'Ống A chứa hồ tinh bột và HCl. Ống đối chứng B nên chứa gì để biết vai trò của acid?', o: [
+          { t: 'Hồ tinh bột + nước cất, đun cùng nồi với ống A', ok: true, good: 'Hai ống chỉ khác nhau ở acid. Nếu ống B không đổi màu thì thay đổi ở ống A là do acid chứ không phải do nhiệt.' },
+          { t: 'Hồ tinh bột + HCl, để ngoài nồi', bad: 'Ống để ngoài khác ống A ở nhiệt độ chứ không khác ở acid. Em sẽ biết vai trò của nhiệt, nhưng vẫn chưa biết vai trò của acid.', sub: 'Đối chứng chỉ được khác mẫu thử ở đúng yếu tố đang khảo sát.' },
+          { t: 'Nước cất + HCl', bad: 'Ống này không có tinh bột nên giọt thử với iodine luôn vàng. Nó không cho biết tinh bột có tự biến đổi khi đun hay không.', sub: 'Ống đối chứng phải có tinh bột.' }]
+      },
+      title: 'Lấy mẫu thử iodine theo thời gian đun (trục thời gian là số minh hoạ)'
+    }],
+    tests: [{
+      n: 'Mẫu từ ống A: thử Benedict', more: ['Xanh lục'], pre: NEUT,
+      samples: [{ n: 'Mẫu lấy ở phút 0', s: 'Phút 0', c: MILK }, { n: 'Mẫu lấy ở giữa quá trình', s: 'Giữa chừng', c: CLR }, { n: 'Mẫu lấy ở cuối', s: 'Cuối', c: CLR }],
+      flow: [
+        { tool: 'spoon', n: 'Thìa|NaHCO₃', to: null, say: 'Kéo thìa NaHCO₃ tới giá ống để trung hoà acid trong ba mẫu', toast: 'Ba mẫu sủi bọt khí CO₂ rồi hết sủi: acid đã được trung hoà' },
+        { pour: { n: 'Benedict', c: BEN }, to: BEN, say: 'Kéo lọ Benedict tới giá ống' },
+        { bath: BATH, seq: [[BEN, GRN2, GRN2], [BEN, YEL2, ORG], [BEN, ORG, brick]], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }
+      ],
+      res: [{ t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Vàng cam', c: ORG, k: 2 }, { t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 }],
+      infer: {
+        q: 'Càng đun lâu với acid, giọt thử iodine càng nhạt còn phản ứng Benedict càng mạnh. Vì sao?', o: ['Mạch tinh bột bị cắt ngắn dần, tạo thêm ngày càng nhiều đầu khử', 'Iodine bay hơi dần, Benedict đặc dần', 'Acid phản ứng trực tiếp với iodine và Benedict'], a: 0, why: 'Ống B cũng được đun nhưng giọt thử vẫn xanh tím.', e: 'Acid xúc tác cắt mạch tinh bột thành dextrin, rồi maltose và glucose.',
+        moreTitle: 'Chuyện gì xảy ra với mạch tinh bột?',
+        more: 'Ion H⁺ xúc tác cắt liên kết α-1,4-glycoside bằng nước. Mạch tinh bột ngắn dần thành các dextrin, rồi maltose và glucose. Mạch càng ngắn thì vòng xoắn giữ iodine càng ngắn: dextrin dài cho màu tím, dextrin ngắn hơn cho nâu đỏ, dextrin rất ngắn, maltose và glucose không cho màu.',
+        moreSub: 'Mỗi liên kết bị cắt tạo thêm một đầu khử, nên phản ứng Benedict mạnh dần. Ống B cho thấy chỉ đun nóng, không có acid, thì trong thời gian này tinh bột chưa bị thuỷ phân đáng kể.'
+      }
+    }]
+  };
+  UP.HS44 = {
+    partsPatch: [{
+      maxReps: 5, infoTitle: 'Vì sao ba lần đo Tm của cùng một mẫu không trùng nhau?', info: 'Mỗi lần đo là một lần đun lại mẫu từ đầu và dựng lại cả đường cong. Tm giữa các lần lệch nhau vài phần mười độ; bài báo gốc (Marmur và Doty, 1962) nêu độ lệch chuẩn khi đo lặp lại là 0,4 °C, và web dùng đúng mức đó. Ta lấy trung bình và dùng sai số chuẩn (SE) để biết trung bình đáng tin đến đâu. Em có thể đo thêm, tối đa 5 lần mỗi mẫu.',
+      pre: [{
+        n: 'Chuẩn máy', q: 'Trước khi đo mẫu DNA đầu tiên, em làm gì với máy quang phổ?', o: [
+          { t: 'Đo mẫu trắng (dung dịch đệm) rồi đặt về 0', ok: true, good: 'Mẫu trắng cho biết phần ánh sáng do cuvette và dung dịch đệm hấp thụ. Đặt về 0 để số đo sau đó chỉ còn là của DNA.' },
+          { t: 'Đo mẫu DNA ngay', bad: 'Mọi số đo A260 đều lệch lên cùng một lượng, vì máy tính cả phần hấp thụ của cuvette và dung dịch đệm.', sub: 'Luôn chuẩn máy bằng mẫu trắng.' }]
+      }, {
+        n: 'Cách cầm cuvette', q: 'Em cầm cuvette ở mặt nào?', o: [
+          { t: 'Hai mặt nhám', ok: true, good: 'Tia sáng đi qua hai mặt trong suốt. Giữ hai mặt đó sạch thì số đo mới đúng.' },
+          { t: 'Hai mặt trong suốt', bad: 'Số đo nhảy lung tung. Dấu vân tay nằm ngay trên đường đi của tia sáng và hấp thụ một phần ánh sáng.', sub: 'Chỉ cầm cuvette ở mặt nhám.' }]
+      }]
+    }]
+  };
+  UP.HS62 = {
+    partsPatch: [{
+      maxReps: 5, infoTitle: 'Vì sao ba lần đo không trùng nhau?', info: WHY,
+      pre: {
+        n: 'Lượng cơ chất ở phần A', q: 'Ở phần A em đổi nồng độ enzyme. Lượng tinh bột trong các ống cần thế nào?', o: [
+          { t: 'Dư và như nhau ở mọi ống', ok: true, good: 'Chỉ khi cơ chất dư thì tốc độ mới phụ thuộc vào lượng enzyme. Lượng tinh bột như nhau để chỉ có một yếu tố thay đổi.' },
+          { t: 'Càng ít càng tốt cho nhanh hết', bad: 'Đồ thị cong xuống ở nồng độ enzyme cao: thêm enzyme mà tốc độ không tăng tương ứng, vì không đủ tinh bột cho enzyme làm việc.', sub: 'Cơ chất phải dư.' }]
+      }
+    }, {
+      maxReps: 5, title: 'Phần B (số minh hoạ): đổi nồng độ tinh bột, enzyme cố định',
+      pre: {
+        n: 'Dừng phản ứng', q: 'Ở phần B em đo lượng đường khử tạo ra. Em dừng phản ứng ở các ống thế nào?', o: [
+          { t: 'Cho mọi ống phản ứng đúng cùng một thời gian rồi nhúng vào nước sôi', ok: true, good: 'Tốc độ = lượng sản phẩm ÷ thời gian. Thời gian phải như nhau thì lượng sản phẩm của các ống mới so sánh được. Nước sôi làm enzyme biến tính nên phản ứng dừng ngay.' },
+          { t: 'Dừng ống nào trước cũng được', bad: 'Ống phản ứng lâu hơn có nhiều đường khử hơn dù tốc độ không lớn hơn. Số đo không so sánh được.', sub: 'Mọi ống phải có cùng thời gian phản ứng.' }]
+      }
+    }]
+  };
+  UP.HS63 = {
+    partsPatch: [{
+      maxReps: 5, infoTitle: 'Vì sao ba lần đo không trùng nhau?', info: WHY, title: 'Thêm 4 chất vào ống tinh bột + amylase (độ lớn là số minh hoạ)',
+      pre: [{
+        n: 'Ống Na₂SO₄', q: 'NaCl gồm ion Na⁺ và Cl⁻. Cần thêm ống nào để biết tác dụng là của ion nào?', o: [
+          { t: 'Ống Na₂SO₄: có Na⁺ nhưng không có Cl⁻', ok: true, good: 'Nếu ống Na₂SO₄ giống ống nước cất thì Na⁺ không có tác dụng, và tác dụng ở ống NaCl là của Cl⁻. Ống này cũng cho biết SO₄²⁻ không gây tác dụng, để quy tác dụng ở ống CuSO₄ cho Cu²⁺.' },
+          { t: 'Không cần, so ống NaCl với ống nước cất là đủ', bad: 'Ống NaCl nhanh hơn ống nước cất, nhưng em không biết đó là nhờ Na⁺ hay nhờ Cl⁻.', sub: 'Mỗi muối gồm hai ion; cần đối chứng cho từng ion.' }]
+      }, {
+        n: 'Nước cho ống đối chứng', q: 'Ống đối chứng dùng nước gì?', o: [
+          { t: 'Nước cất', ok: true, good: 'Nước cất không chứa ion nào ảnh hưởng tới enzyme.' },
+          { t: 'Nước máy', bad: 'Ống đối chứng mất màu nhanh bất thường. Nước máy có ion Cl⁻, chính là chất hoạt hoá amylase.', sub: 'Ống đối chứng phải dùng nước cất.' }]
+      }]
+    }]
+  };
+  UP.HS64 = {
+    partsPatch: [{
+      title: 'Ngâm vải có vết lòng trắng trứng trong 6 cốc (mức sạch là số minh hoạ)',
+      pre: [{
+        n: 'Biến giữ nguyên', q: 'Để so sánh được 6 cốc, những gì phải giống nhau ở mọi cốc?', o: [
+          { t: 'Lượng bột giặt, thể tích nước, cỡ vết bẩn và thời gian ngâm', ok: true, good: 'Chỉ loại bột giặt và nhiệt độ nước được thay đổi. Mọi thứ khác giữ nguyên thì khác biệt về độ sạch mới quy được cho hai yếu tố đó.' },
+          { t: 'Chỉ cần cùng loại vải', bad: 'Cốc nhiều bột giặt hơn, ngâm lâu hơn thì sạch hơn. Em không biết sạch hơn là nhờ enzyme, nhờ nhiệt độ hay nhờ nhiều bột giặt.', sub: 'Phải giữ nguyên mọi yếu tố không khảo sát.' }]
+      }, {
+        n: 'Hàng đối chứng', q: 'Hàng cốc bột giặt không có enzyme dùng để làm gì?', o: [
+          { t: 'Làm đối chứng, để biết phần làm sạch nào là do enzyme', ok: true, good: 'Bột giặt thường cũng làm sạch được một phần. So hai hàng mới biết enzyme đóng góp thêm bao nhiêu.' },
+          { t: 'Không cần hàng này', bad: 'Em thấy cốc nước ấm sạch nhất, nhưng không biết đó là nhờ enzyme hay chỉ nhờ nước ấm và chất tẩy rửa.', sub: 'Luôn cần đối chứng không có enzyme.' }]
+      }]
+    }]
+  };
 
   // ================= KHU 2 =================
   const SUG = [{ n: 'Glucose', c: CLR }, { n: 'Fructose', c: CLR }, { n: 'Galactose', c: CLR }, { n: 'Maltose', c: CLR }, { n: 'Sucrose', c: CLR }, { n: 'Hồ tinh bột', s: 'Tinh bột', c: MILK }, { n: 'Nước cất', c: CLR }];

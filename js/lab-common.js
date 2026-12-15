@@ -139,7 +139,7 @@ NL.lab = (function () {
     item._on = on;
     item.classList.toggle('glow', on);
     item.style.pointerEvents = on ? 'auto' : 'none';
-    if (on) { item._home = { x: item._x, y: item._y }; active.push(item); }
+    if (on) { item._home = { x: item._x, y: item._y }; const i0 = active.indexOf(item); if (i0 >= 0) active.splice(i0, 1); active.push(item); }
   }
   function tween(item, x, y, ms, done) {
     const x0 = item._x, y0 = item._y, t0 = performance.now();

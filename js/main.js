@@ -608,6 +608,8 @@
       <div class="rep-dl"><button class="btn small pop" data-k="csv">📥 Tải file Excel</button><button class="btn small pop" data-k="jpg">🖼 Lưu ảnh biểu đồ</button></div>
       <div class="res-btns"><button class="btn ghost pop" data-k="redo">🔁 Làm lại thí nghiệm</button>${nextE ? `<button class="btn ghost pop" data-k="next">Sang phòng ${NL.roomCode(nextE)} ➜</button>` : ''}<button class="btn big pop" data-k="leave">Rời phòng</button></div></div>`;
     lab.appendChild(box);
+    if (r.chart && NL.zoomable) NL.zoomable(box.querySelector('.rep-flex'), r.chart);
+    if (!r.chart) { const jb = box.querySelector('[data-k="jpg"]'); if (jb) jb.remove(); }
     box.addEventListener('click', ev => {
       const k = ev.target.dataset && ev.target.dataset.k; if (!k) return;
       NL.audio.play('click');

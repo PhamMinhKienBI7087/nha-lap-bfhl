@@ -60,7 +60,7 @@
     E('rect', { x: 130, y: 232, width: 46, height: 52, rx: 9, fill: 'rgba(205,232,250,.75)', stroke: '#8FB0CC', 'stroke-width': 3 });
     E('rect', { x: 143, y: 216, width: 20, height: 18, rx: 3, fill: '#51667A' });
     E('rect', { x: 136, y: 248, width: 34, height: 20, rx: 3, fill: '#FFFFFF', stroke: '#B9C6D3', 'stroke-width': 1 });
-    api.text(g, 153, 263, 'HNO₃', 12, INK, 800); cap(153, 306, 'Acid loãng');
+    const acid = api.text(g, 153, 263, '?', 12, INK, 800); cap(153, 306, 'Acid loãng');
     // bếp điện và cốc hoà tro
     E('rect', { x: 26, y: 452, width: 136, height: 20, rx: 7, fill: '#4A5560' });
     E('rect', { x: 40, y: 446, width: 108, height: 8, rx: 4, fill: '#8C959E' });
@@ -83,7 +83,7 @@
     return {
       step(k) {
         if (k === 1) on(ppe);
-        if (k === 2) { off(ash); on(liq); on(bub); on(co2); }
+        if (k === 2) { acid.textContent = 'HNO₃'; off(ash); on(liq); on(bub); on(co2); }
         if (k === 3) { on(hot); on(steam); off(co2); }
         if (k === 4) { off(hot); off(steam); off(bub); off(liq); on(res); on(drip); on(filt); }
         if (k === 5) { off(drip); tubes.forEach(on); }
@@ -92,7 +92,13 @@
   };
 
   const ION = ['Cl⁻', 'SO₄²⁻', 'Ca²⁺', 'PO₄³⁻', 'Fe³⁺'];
-  const ionQ = a => ({ q: 'Ống dịch tro có hiện tượng, ống nước cất thì không. Vậy trong tro có ion nào?', o: [ION[a], ION[(a + 1) % 5], ION[(a + 3) % 5]], a: 0, why: 'Em xem lại thuốc thử vừa dùng tạo kết tủa hoặc màu với ion nào.' });
+  const IONE = [
+    'Ag⁺ + Cl⁻ → AgCl↓. Kết tủa trắng là silver chloride (AgCl), không tan trong HNO₃ loãng.',
+    'Ba²⁺ + SO₄²⁻ → BaSO₄↓. Kết tủa trắng là barium sulfate (BaSO₄), không tan trong acid.',
+    'Ca²⁺ + C₂O₄²⁻ → CaC₂O₄↓. Kết tủa trắng là calcium oxalate (CaC₂O₄), không tan trong acetic acid.',
+    'Kết tủa vàng là ammonium phosphomolybdate, tạo thành khi PO₄³⁻ gặp molybdate trong môi trường HNO₃ và được làm ấm.',
+    'Fe³⁺ kết hợp với SCN⁻ tạo phức [Fe(SCN)]²⁺ tan, có màu đỏ; không có kết tủa.'];
+  const ionQ = a => ({ q: 'Ống dịch tro có hiện tượng, ống nước cất thì không. Vậy trong tro có ion nào?', o: [ION[a], ION[(a + 1) % 5], ION[(a + 3) % 5]], a: 0, why: 'Em xem lại thuốc thử vừa dùng tạo kết tủa hoặc màu với ion nào.', e: IONE[a] });
   D({
     id: 'HS11', code: 'HS 1.1', name: 'Nhận biết ion khoáng trong tro', icon: '🍃', grade: G10 + ' · Các nguyên tố hoá học trong tế bào', draft: false,
     hook: 'Đốt rơm rạ xong, nông dân rắc tro bón ruộng. Trong nắm tro ấy còn lại những gì?',
@@ -100,41 +106,41 @@
     predict: { q: 'Tro đã cháy hết chất hữu cơ. Em đoán trong tro còn gì?', o: ['Không còn gì đáng kể', 'Chỉ còn carbon', 'Còn các muối khoáng'], a: 2 },
     seq: {
       title: 'Chuẩn bị dịch lọc tro', scene: ashScene,
-      pre: {
+      ask: { 1: {
         n: 'Acid hoà tro', q: 'Em hoà tro bằng dung dịch acid nào?', o: [
-          { t: 'HNO₃ loãng', ok: true },
+          { t: 'HNO₃ loãng', ok: true, good: 'HNO₃ hoà tan các muối khoáng trong tro mà không đưa thêm ion Cl⁻ hay SO₄²⁻ vào dịch lọc. Nhờ vậy, kết tủa xuất hiện ở các phép thử sau chắc chắn là do ion có sẵn trong tro.' },
           { t: 'HCl loãng', pic: PIC.hcl, bad: 'Em hoà tro bằng HCl rồi nhỏ AgNO₃: cả ống dịch tro lẫn ống chỉ có HCl đều kết tủa trắng. HCl đã đưa ion Cl⁻ vào nên không còn kết luận được tro có Cl⁻ hay không.', sub: 'Muốn tìm một ion thì hoá chất dùng trước đó không được chứa ion ấy.' },
           { t: 'H₂SO₄ loãng', pic: PIC.h2so4, bad: 'Em hoà tro bằng H₂SO₄ rồi nhỏ BaCl₂: ống nào cũng kết tủa trắng vì chính acid đã đưa ion SO₄²⁻ vào.', sub: 'Muốn tìm một ion thì hoá chất dùng trước đó không được chứa ion ấy.' }]
-      },
-      items: ['Đeo kính bảo hộ và găng tay', 'Cho tro vào cốc, thêm nước cất và HNO₃ loãng, khuấy', 'Đun sôi nhẹ hỗn hợp', 'Lọc qua giấy lọc, lấy dịch trong', 'Chia dịch lọc vào các ống nghiệm'],
+      } },
+      items: ['Đeo kính bảo hộ và găng tay', 'Hoà tro bằng nước cất và acid loãng', 'Đun sôi nhẹ hỗn hợp', 'Lọc qua giấy lọc, lấy dịch trong', 'Chia dịch lọc vào các ống nghiệm'],
       wrong: 'Thứ tự chưa đúng. Phải hoà tan tro xong mới lọc, và lọc xong mới có dịch trong để chia ra các ống.',
       done: 'Tro sủi bọt khi gặp acid: đó là khí CO₂ từ muối carbonate trong tro. Dịch lọc đã sẵn sàng'
     },
-    param: 'Dịch lọc tro và nước cất (đối chứng) · 5 thuốc thử',
+    shelf: true, param: 'Dịch lọc tro và nước cất (đối chứng) · 5 thuốc thử',
     samples: [{ n: 'Dịch lọc tro', s: 'Dịch tro', c: CLR }, { n: 'Nước cất (đối chứng)', s: 'Nước cất', c: CLR }],
     tests: [
-      { n: 'Tìm Cl⁻ · nhỏ AgNO₃', short: 'AgNO₃ (Cl⁻)', tag: 'Cl⁻', more: ['Kết tủa vàng', 'Sủi bọt khí'], reagent: { n: 'AgNO₃', c: CLR }, res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(0) },
-      { n: 'Tìm SO₄²⁻ · nhỏ BaCl₂', short: 'BaCl₂ (SO₄²⁻)', tag: 'SO₄²⁻', more: ['Dung dịch hoá xanh', 'Sủi bọt khí'], reagent: { n: 'BaCl₂', c: CLR }, res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(1) },
+      { n: 'Tìm Cl⁻ · Nhỏ AgNO₃', short: 'AgNO₃ (Cl⁻)', tag: 'Cl⁻', more: ['Kết tủa vàng', 'Sủi bọt khí'], reagent: { n: 'AgNO₃', c: CLR }, res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(0) },
+      { n: 'Tìm SO₄²⁻ · Nhỏ BaCl₂', short: 'BaCl₂ (SO₄²⁻)', tag: 'SO₄²⁻', more: ['Dung dịch hoá xanh', 'Sủi bọt khí'], reagent: { n: 'BaCl₂', c: CLR }, res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(1) },
       {
-        n: 'Tìm Ca²⁺ · nhỏ ammonium oxalate', short: 'Oxalate (Ca²⁺)', tag: 'Ca²⁺', more: ['Kết tủa đỏ nâu', 'Dung dịch hoá vàng'], reagent: { n: 'ammonium oxalate', s: 'Oxalate', c: CLR },
+        n: 'Tìm Ca²⁺ · Nhỏ ammonium oxalate', short: 'Oxalate (Ca²⁺)', tag: 'Ca²⁺', more: ['Kết tủa đỏ nâu', 'Dung dịch hoá vàng'], reagent: { n: 'ammonium oxalate', s: 'Ammonium|oxalate', c: CLR },
         pre: {
           n: 'Môi trường cho phép thử Ca²⁺', q: 'Dịch lọc đang có acid mạnh (HNO₃). Trước khi nhỏ ammonium oxalate, em làm gì?', o: [
-            { t: 'Thêm NH₃ đến dư nhẹ, rồi acid hoá bằng acetic acid', ok: true },
+            { t: 'Thêm NH₃ đến dư nhẹ, rồi acid hoá bằng acetic acid', ok: true, good: 'NH₃ trung hoà hết HNO₃; sau đó acetic acid tạo môi trường acid yếu. Trong môi trường này, phần vẩn đục do calcium kết hợp với phosphate tan trở lại, còn calcium oxalate thì không tan. Vì vậy kết tủa trắng xuất hiện sau khi nhỏ oxalate chỉ có thể là calcium oxalate.' },
             { t: 'Nhỏ oxalate ngay vào dịch lọc', pic: PIC.oxAcid, bad: 'Không thấy kết tủa. Calcium oxalate tan trong acid mạnh, nên trong dịch còn HNO₃ thì kết tủa không hình thành.', sub: 'Calcium oxalate không tan trong acetic acid, vì vậy phải đổi sang môi trường acetic acid.' },
             { t: 'Chỉ thêm NH₃ đến kiềm rồi nhỏ oxalate', pic: PIC.oxBase, bad: 'Vừa thêm NH₃ dịch lọc đã vẩn đục trắng trước cả khi nhỏ oxalate: trong môi trường kiềm, calcium kết tủa với phosphate có sẵn trong tro. Không phân biệt được kết tủa nào là do oxalate.', sub: 'Acid hoá lại bằng acetic acid sẽ hoà tan phần vẩn đục này mà không hoà tan calcium oxalate.' }]
         },
         res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(2)
       },
       {
-        n: 'Tìm PO₄³⁻ · nhỏ ammonium molybdate', short: 'Molybdate (PO₄³⁻)', tag: 'PO₄³⁻', more: ['Kết tủa trắng', 'Dung dịch hoá đỏ'], bath: 'Cốc nước ấm khoảng 60 °C', reagent: { n: 'ammonium molybdate', s: 'Molybdate', c: CLR }, action: '♨️ Ủ ấm', actionSay: 'Chạm nút để ngâm hai ống vào cốc nước ấm khoảng 60 °C',
+        n: 'Tìm PO₄³⁻ · Nhỏ ammonium molybdate', short: 'Molybdate (PO₄³⁻)', tag: 'PO₄³⁻', more: ['Kết tủa trắng', 'Dung dịch hoá đỏ'], bath: 'Cốc nước ấm khoảng 60 °C', reagent: { n: 'ammonium molybdate', s: 'Ammonium|molybdate', c: CLR }, action: '♨️ Ủ ấm', actionSay: 'Chạm nút để ngâm hai ống vào cốc nước ấm khoảng 60 °C',
         pre: {
           n: 'Điều kiện phép thử PO₄³⁻', q: 'Sau khi nhỏ ammonium molybdate, em làm gì để thấy rõ hiện tượng?', o: [
-            { t: 'Ngâm ống vào cốc nước ấm khoảng 60 °C', ok: true },
+            { t: 'Ngâm ống vào cốc nước ấm khoảng 60 °C', ok: true, good: 'Ủ ấm khoảng 60 °C làm phản ứng tạo kết tủa vàng xảy ra nhanh và rõ. Ống nước cất được ủ cùng để so sánh.' },
             { t: 'Để ở nhiệt độ phòng và xem ngay', pic: PIC.molyCold, bad: 'Ống dịch tro vẫn gần như không màu. Ở nhiệt độ phòng, kết tủa vàng ammonium phosphomolybdate hình thành rất chậm.', sub: 'Phép thử này cần làm ấm thì kết tủa mới xuất hiện rõ.' }]
         },
         res: [{ t: 'Kết tủa vàng', c: 'rgba(240,225,140,.75)', ppt: '#E6C81E', k: 3 }, { t: 'Không màu, không kết tủa', c: CLR, k: 0 }], infer: ionQ(3)
       },
-      { n: 'Tìm Fe³⁺ · nhỏ KSCN', short: 'KSCN (Fe³⁺)', tag: 'Fe³⁺', more: ['Kết tủa trắng', 'Dung dịch hoá xanh lam'], reagent: { n: 'KSCN', c: CLR }, res: [{ t: 'Dung dịch hoá đỏ nhạt', c: '#E9A08F', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }], infer: ionQ(4) }
+      { n: 'Tìm Fe³⁺ · Nhỏ KSCN', short: 'KSCN (Fe³⁺)', tag: 'Fe³⁺', more: ['Kết tủa trắng', 'Dung dịch hoá xanh lam'], reagent: { n: 'KSCN', c: CLR }, res: [{ t: 'Dung dịch hoá đỏ nhạt', c: '#E9A08F', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }], infer: ionQ(4) }
     ],
     truth: 'dịch lọc tro cho kết tủa hoặc màu với cả 5 thuốc thử, tức trong tro còn nhiều muối khoáng.',
     sub: 'Ống nước cất không đổi nên hiện tượng là do ion trong tro, không phải do thuốc thử.',
@@ -182,7 +188,7 @@
         n: 'Trạm A · Sức căng bề mặt', label: 'Trạm A', short: 'A · Sức căng bề mặt', more: ['Ghim lơ lửng giữa cốc nước'], vessel: 'well', action: '📎 Đặt ghim', actionSay: 'Chạm nút để thử ba cách với ba cốc nước',
         pre: {
           n: 'Cách đặt ghim', q: 'Em đưa ghim giấy lên mặt nước bằng cách nào?', o: [
-            { t: 'Dùng nhíp hạ ghim thật nhẹ xuống mặt nước', ok: true },
+            { t: 'Dùng nhíp hạ ghim thật nhẹ xuống mặt nước', ok: true, good: 'Đặt thật nhẹ để không phá vỡ lớp phân tử nước ở bề mặt. Chính lớp này đỡ được chiếc ghim.' },
             { t: 'Cầm tay thả ghim từ trên cao xuống', pic: PIC.dropPin, bad: 'Ghim rơi xuyên qua mặt nước và chìm ngay. Va chạm mạnh đã phá lớp màng bề mặt trước khi nó kịp đỡ ghim.', sub: 'Sức căng bề mặt chỉ đỡ được vật nhẹ đặt thật êm.' }]
         },
         samples: [{ n: 'Đặt nhẹ, ghim nằm ngang', s: 'Nằm ngang', c: LBL }, { n: 'Đặt nhẹ, ghim dựng đứng', s: 'Dựng đứng', c: LBL }, { n: 'Ghim đang nổi, nhỏ 1 giọt nước rửa bát bên cạnh', s: 'Thêm nước rửa bát', c: LBL }],
@@ -200,7 +206,7 @@
       title: 'Trạm B · Mao dẫn', label: 'Trạm B', short: 'B · Mao dẫn', icon: '📏', verb: 'Cắm ống và đọc thước', scene: capScene,
       pre: {
         n: 'Cách đọc thước', q: 'Khi đọc độ cao cột nước trên thước, em đặt mắt ở đâu?', o: [
-          { t: 'Ngang với đáy mặt khum của cột nước', ok: true },
+          { t: 'Ngang với đáy mặt khum của cột nước', ok: true, good: 'Khi mắt ngang với đáy mặt khum, tia nhìn vuông góc với thước nên số đọc không bị lệch.' },
           { t: 'Nhìn chếch từ trên xuống', pic: PIC.eye, bad: 'Số đọc bị lệch so với giá trị thật vì tia nhìn không vuông góc với thước (sai số thị sai). Mỗi lần nhìn một góc khác, em lại được một số khác.', sub: 'Luôn đặt mắt ngang với vạch cần đọc.' }]
       },
       x: { n: 'Nghịch đảo bán kính 1/r', unit: '1/mm', pick: 'Chọn ống mao dẫn', col: 'Ống', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
@@ -246,11 +252,11 @@
       title: 'Đun nước và dầu trên hai bếp giống nhau', icon: '🔥', mode: 'run', verb: 'Đun một lượt', scene: heatScene,
       pre: [{
         n: 'Cách lấy mẫu', q: 'Để so sánh công bằng, em lấy nước và dầu như thế nào?', o: [
-          { t: 'Cân để hai cốc có cùng khối lượng', ok: true },
+          { t: 'Cân để hai cốc có cùng khối lượng', ok: true, good: 'Nhiệt dung riêng tính cho một đơn vị khối lượng, nên hai chất phải có cùng khối lượng thì mới so sánh được.' },
           { t: 'Dùng ống đong để hai cốc có cùng thể tích', pic: PIC.volume, bad: 'Đặt hai cốc lên cân: cốc dầu nhẹ hơn cốc nước dù mực chất lỏng bằng nhau, vì dầu có khối lượng riêng nhỏ hơn. Dầu nóng nhanh hơn lúc này một phần chỉ vì có ít dầu hơn, nên không so sánh được.', sub: 'Nhiệt dung riêng tính cho một đơn vị khối lượng, vì vậy phải lấy cùng khối lượng.' }]
       }, {
         n: 'Vị trí nhiệt kế', q: 'Em đặt bầu nhiệt kế ở đâu trong cốc?', o: [
-          { t: 'Lơ lửng giữa khối chất lỏng', ok: true },
+          { t: 'Lơ lửng giữa khối chất lỏng', ok: true, good: 'Bầu nhiệt kế nằm giữa khối chất lỏng mới đo đúng nhiệt độ của chất lỏng, không bị ảnh hưởng bởi đáy cốc đang nóng.' },
           { t: 'Chạm đáy cốc', pic: PIC.bulb, bad: 'Nhiệt kế chỉ cao bất thường ngay từ đầu. Đáy cốc tiếp xúc trực tiếp với bếp nên nóng hơn chất lỏng; số đọc lúc này là của đáy cốc.', sub: 'Bầu nhiệt kế phải nằm trọn trong chất lỏng và không chạm thành hay đáy cốc.' }]
       }],
       params: [{ key: 'm', n: 'Khối lượng mỗi chất', unit: 'g', values: [100, 150, 200], value: 200 }, { key: 'P', n: 'Công suất mỗi bếp', unit: 'W', values: [50, 100, 150], value: 100 }],
@@ -289,10 +295,10 @@
     samples: [{ n: 'Bột lòng trắng trứng khô', s: 'Trứng khô', c: '#F1E7C6', solid: true }, { n: 'Đường kính', s: 'Đường', c: '#FFFFFF', solid: true }],
     tests: [
       {
-        n: 'Đun khan mẫu · màu của mẫu', short: 'Đun khan', more: ['Mẫu chảy lỏng, vẫn màu trắng', 'Mẫu bay hơi hết'], action: '🔥 Đun', actionSay: 'Chạm nút để hơ đều rồi đun đáy hai ống',
+        n: 'Đun khan mẫu · Màu của mẫu', short: 'Đun khan', more: ['Mẫu chảy lỏng, vẫn màu trắng', 'Mẫu bay hơi hết'], action: '🔥 Đun', actionSay: 'Chạm nút để hơ đều rồi đun đáy hai ống',
         pre: {
           n: 'Chuẩn bị ống nghiệm', q: 'Em chuẩn bị ống nghiệm để đun mẫu rắn như thế nào?', o: [
-            { t: 'Ống khô, kẹp nằm ngang, miệng hơi chúc xuống', ok: true },
+            { t: 'Ống khô, kẹp nằm ngang, miệng hơi chúc xuống', ok: true, good: 'Ống khô để chắc chắn hơi nước (nếu có) là do mẫu sinh ra. Miệng ống hơi chúc xuống để nước ngưng không chảy ngược về đáy ống đang nóng làm nứt ống.' },
             { t: 'Ống vừa rửa, còn ướt', pic: PIC.wetTube, bad: 'Bông tẩm CuSO₄ khan ở miệng ống hoá xanh ngay cả khi chưa đun mẫu. Nước có sẵn trong ống làm em không còn kết luận được hơi nước có sinh ra từ mẫu hay không.', sub: 'Muốn chứng minh mẫu có H thì dụng cụ phải khô hoàn toàn.' },
             { t: 'Ống khô, miệng chếch lên cao', pic: PIC.upTube, bad: 'Hơi nước ngưng thành giọt ở miệng ống rồi chảy ngược về đáy ống đang nóng. Ống nghiệm nứt vỡ.', sub: 'Khi đun chất rắn, miệng ống luôn hơi chúc xuống và không hướng về phía người.' }]
         },
@@ -306,15 +312,15 @@
         infer: { q: 'Khí làm nước vôi trong vẩn đục là CO₂. Ống chỉ có CuO không tạo khí này. Vậy carbon trong CO₂ đến từ đâu?', o: ['Từ mẫu hữu cơ: mẫu chứa carbon (C)', 'Từ CuO', 'Từ nước vôi trong'], a: 0, why: 'Em so với ống đối chứng chỉ có CuO.', e: 'CuO oxi hoá carbon của mẫu thành CO₂; CO₂ gặp Ca(OH)₂ tạo CaCO₃ kết tủa trắng. Đây là bằng chứng hoá học khẳng định cả protein và đường đều chứa C.' }
       },
       {
-        n: 'Tìm H · bông tẩm CuSO₄ khan', short: 'Bông CuSO₄ khan', vessel: 'pad', more: ['Bông vẫn trắng', 'Bông chuyển đen'], action: '🔥 Đun', actionSay: 'Chạm nút để đun tiếp và nhìn miếng bông ở miệng ống', samples: [{ n: 'Bông ở ống lòng trắng trứng', s: 'Ống trứng', c: '#F4F4F0' }, { n: 'Bông ở ống đường', s: 'Ống đường', c: '#F4F4F0' }],
+        n: 'Tìm H · Bông tẩm CuSO₄ khan', short: 'Bông CuSO₄ khan', vessel: 'pad', more: ['Bông vẫn trắng', 'Bông chuyển đen'], action: '🔥 Đun', actionSay: 'Chạm nút để đun tiếp và nhìn miếng bông ở miệng ống', samples: [{ n: 'Bông ở ống lòng trắng trứng', s: 'Ống trứng', c: '#F4F4F0' }, { n: 'Bông ở ống đường', s: 'Ống đường', c: '#F4F4F0' }],
         res: [{ t: 'Bông trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }, { t: 'Bông trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }],
         infer: { q: 'CuSO₄ khan màu trắng hoá xanh lam khi gặp nước. Hiện tượng này chứng tỏ mẫu chứa nguyên tố nào?', o: ['Hydrogen (H), vì đun mẫu sinh ra hơi nước', 'Carbon (C), vì đun mẫu sinh ra CO₂', 'Đồng (Cu), vì bông có màu xanh'], a: 0, why: 'Chất làm CuSO₄ khan đổi màu là nước. Nước gồm những nguyên tố nào?', e: 'Hơi nước (H₂O) sinh ra khi đun mẫu khô chứng tỏ trong mẫu có H.' }
       },
       {
-        n: 'Tìm N · nung với vôi tôi xút', short: 'Vôi tôi xút + quỳ đỏ ẩm', vessel: 'pad', more: ['Quỳ mất màu, hoá trắng'], action: '🔥 Nung', actionSay: 'Chạm nút để nung hai ống đã trộn vôi tôi xút', samples: [{ n: 'Giấy quỳ ở ống lòng trắng trứng', s: 'Ống trứng', c: '#E46A6A' }, { n: 'Giấy quỳ ở ống đường', s: 'Ống đường', c: '#E46A6A' }],
+        n: 'Tìm N · Nung với vôi tôi xút', short: 'Vôi tôi xút + quỳ đỏ ẩm', vessel: 'pad', more: ['Quỳ mất màu, hoá trắng'], action: '🔥 Nung', actionSay: 'Chạm nút để nung hai ống đã trộn vôi tôi xút', samples: [{ n: 'Giấy quỳ ở ống lòng trắng trứng', s: 'Ống trứng', c: '#E46A6A' }, { n: 'Giấy quỳ ở ống đường', s: 'Ống đường', c: '#E46A6A' }],
         pre: {
           n: 'Chuẩn bị giấy quỳ', q: 'Giấy quỳ đỏ đặt ở miệng ống cần được chuẩn bị thế nào?', o: [
-            { t: 'Nhúng nước cất cho ẩm', ok: true },
+            { t: 'Nhúng nước cất cho ẩm', ok: true, good: 'Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đỏ hoá xanh, nên giấy quỳ phải ẩm.' },
             { t: 'Để khô', pic: PIC.dryPaper, bad: 'Nung xong, giấy quỳ ở cả hai ống đều không đổi màu, dù ở ống lòng trắng trứng có mùi khai. Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu.', sub: 'Chất chỉ thị trên giấy quỳ chỉ đổi màu trong dung dịch, nên giấy phải ẩm.' }]
         },
         res: [{ t: 'Quỳ đỏ hoá xanh', c: '#4C6FD0', k: 3 }, { t: 'Quỳ không đổi màu', c: '#E46A6A', k: 0 }],

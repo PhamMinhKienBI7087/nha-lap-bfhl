@@ -235,11 +235,11 @@ NL.report = (function () {
       const p = document.createElement('div'); p.className = 'rep-page';
       const tb = `<table><tr>${r.table.head.map(h => `<th>${h}</th>`).join('')}</tr>${r.table.rows.map(row => `<tr>${row.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
       p.innerHTML = `<h3>✓ ${NL.roomCode(NL.EXPERIMENTS.find(e => e.id === id) || { id, floor: 0 })} · ${r.title}</h3><div class="rep-sub">${r.paramLabel || 'Thông số em chọn'}: ${r.param} · ${esc(g.name)}${r.t ? ' · ' + when(r) : ''}${r.tries > 1 ? ' · làm ' + r.tries + ' lần' : ''}</div>
-        <div class="rep-flex"><div>${tb}</div><div style="flex:1;min-width:260px">${NL.chartSVG(r.chart, 420, 200)}</div></div>
+        <div class="rep-flex"><div>${tb}</div>${r.chart ? `<div class="rep-chart" style="flex:1;min-width:260px">${NL.chartSVG(r.chart, 420, 200)}</div>` : ''}</div>
         <div style="font-weight:800;color:#1F4E79;margin-top:6px">Kết luận: ${r.conclusion}</div>${r.note ? `<div class="rep-sub">${r.note}</div>` : ''}${(r.lessons || []).length ? `<div class="rep-sub">💥 Bài học từ lần làm sai: ${r.lessons.map(esc).join(' · ')}</div>` : ''}${quizBlock(r)}
         <div class="rep-dl"><button class="btn small pop" data-csv="${id}">📥 Tải file Excel</button><button class="btn small pop" data-jpg="${id}">🖼 Lưu ảnh biểu đồ</button></div>`;
       p.querySelector('[data-csv]').onclick = () => NL.exportData.csv(r);
-      p.querySelector('[data-jpg]').onclick = () => NL.exportData.jpg(r);
+      if (r.chart) { p.querySelector('[data-jpg]').onclick = () => NL.exportData.jpg(r); if (NL.zoomable) NL.zoomable(p.querySelector('.rep-chart'), r.chart); } else p.querySelector('[data-jpg]').remove();
       box.appendChild(p);
     });
     pages = box.children.length; page = 0; go(0);

@@ -213,7 +213,13 @@
             { t: 'Ống khô, miệng chếch lên cao', bad: 'Hơi nước ngưng thành giọt ở miệng ống rồi chảy ngược về đáy ống đang nóng. Ống nghiệm nứt vỡ.', sub: 'Khi đun chất rắn, miệng ống luôn hơi chúc xuống và không hướng về phía người.' }]
         },
         res: [{ t: 'Mẫu chuyển vàng, nâu rồi đen', c: BROWN, k: 3 }, { t: 'Mẫu chuyển vàng, nâu rồi đen', c: BROWN, k: 3 }],
-        infer: { q: 'Mẫu hoá đen (than) chứng tỏ chất hữu cơ chứa nguyên tố nào?', o: ['Carbon (C)', 'Hydrogen (H)', 'Nitrogen (N)'], a: 0, why: 'Chất rắn màu đen còn lại sau khi đun khan là than.', e: 'Than là carbon. Cả protein và đường đều để lại than nên đều chứa C.' }
+        infer: { q: 'Mẫu hoá đen như than gợi ý chất hữu cơ chứa nguyên tố nào?', o: ['Carbon (C)', 'Hydrogen (H)', 'Nitrogen (N)'], a: 0, why: 'Chất rắn màu đen còn lại sau khi đun khan là than.', e: 'Than là carbon. Màu đen mới là dấu hiệu gợi ý; phép thử tiếp theo với CuO và nước vôi trong sẽ khẳng định.' }
+      },
+      {
+        n: 'Phần 1 · Khẳng định C: đun mẫu với CuO, dẫn khí qua nước vôi trong', action: '🔥 Đun', actionSay: 'Chạm nút để đun ba ống, khí sinh ra đi theo ống dẫn vào ba cốc nước vôi trong',
+        samples: [{ n: 'Cốc nối với ống lòng trắng trứng + CuO', s: 'Trứng + CuO', c: CLR }, { n: 'Cốc nối với ống đường + CuO', s: 'Đường + CuO', c: CLR }, { n: 'Cốc nối với ống chỉ có CuO (đối chứng)', s: 'Chỉ CuO', c: CLR }],
+        res: [{ t: 'Nước vôi trong vẩn đục trắng', c: WHT, k: 3 }, { t: 'Nước vôi trong vẩn đục trắng', c: WHT, k: 3 }, { t: 'Nước vôi vẫn trong', c: CLR, k: 0 }],
+        infer: { q: 'Khí làm nước vôi trong vẩn đục là CO₂. Ống chỉ có CuO không tạo khí này. Vậy carbon trong CO₂ đến từ đâu?', o: ['Từ mẫu hữu cơ: mẫu chứa carbon (C)', 'Từ CuO', 'Từ nước vôi trong'], a: 0, why: 'Em so với ống đối chứng chỉ có CuO.', e: 'CuO oxi hoá carbon của mẫu thành CO₂; CO₂ gặp Ca(OH)₂ tạo CaCO₃ kết tủa trắng. Đây là bằng chứng hoá học khẳng định cả protein và đường đều chứa C.' }
       },
       {
         n: 'Phần 1 · Đun khan mẫu: bông tẩm CuSO₄ khan ở miệng ống', action: '🔥 Đun', actionSay: 'Chạm nút để đun tiếp và nhìn miếng bông ở miệng ống', samples: [{ n: 'Bông ở ống lòng trắng trứng', s: 'Ống trứng', c: '#F4F4F0' }, { n: 'Bông ở ống đường', s: 'Ống đường', c: '#F4F4F0' }],
@@ -231,14 +237,14 @@
         infer: { q: 'Khí làm quỳ ẩm hoá xanh là NH₃. Điều này chứng tỏ lòng trắng trứng (protein) chứa nguyên tố nào mà đường không có?', o: ['Nitrogen (N)', 'Oxygen (O)', 'Hydrogen (H)'], a: 0, why: 'Em so thành phần của NH₃ với kết quả ở ống đường.', e: 'Nung với vôi tôi xút, nitrogen trong protein thoát ra dưới dạng NH₃. Đường chỉ gồm C, H, O nên không cho NH₃.' }
       }
     ],
-    chartTest: 2,
+    chartTest: 3,
     truth: 'chỉ lòng trắng trứng (protein) sinh khí NH₃ làm quỳ ẩm hoá xanh.',
     sub: 'Đường chỉ gồm C, H, O nên không cho NH₃.',
     quiz: [
       { q: 'Vì sao giấy quỳ đặt ở miệng ống phải được làm ẩm?', options: [{ t: 'Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu', ok: true }, { t: 'Giấy ẩm thì không bị cháy', why: 'Giấy đặt ở miệng ống, xa ngọn lửa.' }, { t: 'Nước làm khí thoát ra nhanh hơn', why: 'Hãy nghĩ tới điều kiện để chất chỉ thị đổi màu.' }], explain: 'NH₃ tan trong nước tạo dung dịch có tính base.' },
       { q: 'Đường cũng là chất hữu cơ nhưng không cho NH₃. Điều đó nói gì về thành phần nguyên tố của carbohydrate so với protein?', options: [{ t: 'Carbohydrate chỉ gồm C, H, O; protein có thêm N', ok: true }, { t: 'Carbohydrate không chứa H', why: 'Bông CuSO₄ khan ở ống đường cũng hoá xanh.' }, { t: 'Protein không chứa C', why: 'Mẫu lòng trắng trứng cũng hoá đen khi đun khan.' }], explain: 'Ba phép thử cho thấy cả hai mẫu có C và H, riêng protein có N.' }],
-    conclusion: 'Mẫu hoá đen chứng tỏ có C; hơi nước làm CuSO₄ khan hoá xanh chứng tỏ có H; khí NH₃ làm quỳ ẩm hoá xanh chứng tỏ protein có N.',
-    note: 'Ba phép thử là phân tích định tính nguyên tố cơ bản: than hoá (C), CuSO₄ khan (H qua hơi nước), vôi tôi xút với giấy quỳ đỏ ẩm (N qua NH₃).'
+    conclusion: 'Mẫu hoá đen gợi ý có C, và khí CO₂ làm nước vôi trong vẩn đục khẳng định có C; hơi nước làm CuSO₄ khan hoá xanh chứng tỏ có H; khí NH₃ làm quỳ ẩm hoá xanh chứng tỏ protein có N.',
+    note: 'Ba phép thử là phân tích định tính nguyên tố cơ bản: than hoá và CuO với nước vôi trong (C qua CO₂), CuSO₄ khan (H qua hơi nước), vôi tôi xút với giấy quỳ đỏ ẩm (N qua NH₃).'
   });
 
   // ================= KHU 2 =================

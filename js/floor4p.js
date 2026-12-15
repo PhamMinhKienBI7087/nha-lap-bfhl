@@ -25,7 +25,7 @@ window.NL = window.NL || {};
     { id: 'sltv', name: 'Lab Sinh lí thực vật', icon: '🌱', color: '#3FB37F', models: ['M6'],
       zones: ['1. Trao đổi nước và khoáng', '2. Quang hợp', '3. Hô hấp', '4. Cảm ứng', '5. Sinh trưởng và phát triển', '6. Sinh sản'],
       zoneShort: ['Nước, khoáng', 'Quang hợp', 'Hô hấp', 'Cảm ứng', 'Sinh trưởng', 'Sinh sản'],
-      perRow: [3, 2, 2, 3, 3, 3] },   // 31 thí nghiệm, 6 khu (bảng thống kê 14/12/2026)
+      perRow: [3, 2, 2, 3, 3, 2] },   // 30 thí nghiệm, 6 khu (khu 6 gộp giâm cành và chiết cành, 16/12/2026)
     { id: 'sldv', name: 'Lab Sinh lí động vật', icon: '🫀', color: '#E5534B', models: ['M3', 'M4', 'M5', 'M7', 'M9'],
       zones: ['1. Dinh dưỡng và tiêu hóa', '2. Hô hấp', '3. Tuần hoàn', '4. Miễn dịch', '5. Bài tiết và cân bằng nội môi', '6. Thần kinh và tập tính', '7. Sinh trưởng và phát triển'],
       zoneShort: ['Tiêu hóa', 'Hô hấp', 'Tuần hoàn', 'Miễn dịch', 'Bài tiết, nội môi', 'Thần kinh', 'Sinh trưởng'],
@@ -35,9 +35,9 @@ window.NL = window.NL || {};
       zoneShort: ['Di truyền phân tử', 'Di truyền NST', 'Biến dị', 'Di truyền quần thể', 'Tiến hóa'],
       perRow: [3, 3, 2, 2, 3] },   // 26 thí nghiệm, 5 khu (bảng thống kê 14/12/2026)
     { id: 'sth', name: 'Lab Sinh thái học', icon: '🌳', color: '#6B9E3A', models: ['M8'],
-      zones: ['1. Môi trường và nhân tố sinh thái', '2. Quần thể', '3. Quần xã'],
-      zoneShort: ['Nhân tố sinh thái', 'Quần thể', 'Quần xã'],
-      perRow: [3, 3, 2] }   // 16 thí nghiệm, 3 khu
+      zones: ['1. Môi trường và nhân tố sinh thái', '2. Quần thể', '3. Quần xã', '4. Hệ sinh thái'],
+      zoneShort: ['Nhân tố sinh thái', 'Quần thể', 'Quần xã', 'Hệ sinh thái'],
+      perRow: [3, 3, 3, 3] }   // 24 thí nghiệm, 4 khu
   ];
   const ZONE_COLORS = ['#4FA8E0', '#F2A93B', '#E86A92', '#9B6BD6', '#2BB6A8', '#3FB37F'];
 
@@ -207,6 +207,14 @@ window.NL = window.NL || {};
     { lab: 'sth', zone: 3, code: '3.2', icon: '🧮', short: 'Chỉ số đa dạng Shannon', desc: 'Từ số liệu ô tiêu chuẩn, đếm số loài và tính chỉ số đa dạng Shannon để so sánh các khu vực.', name: 'Tính độ phong phú của loài và chỉ số đa dạng Shannon từ số liệu ô tiêu chuẩn', src: 'Đề xuất' },
     { lab: 'sth', zone: 3, code: '3.3', icon: '🦠', short: 'Cạnh tranh giữa hai loài trùng giày', desc: 'Nuôi riêng và nuôi chung hai loài trùng giày; khi nuôi chung, một loài bị loại dần (Gause, 1934).', name: 'Gause (1934): cạnh tranh giữa hai loài trùng giày', src: 'Đề xuất' },
     { lab: 'sth', zone: 3, code: '3.4', icon: '🌾', short: 'Diễn thế trong bình cỏ khô', desc: 'Ngâm cỏ khô trong nước ao, quan sát mẫu dưới kính hiển vi theo ngày, ghi lại các nhóm sinh vật xuất hiện và thay thế nhau.', name: 'Diễn thế sinh thái trong bình nước ngâm cỏ khô: theo dõi sự thay thế các nhóm vi sinh vật và động vật nguyên sinh theo thời gian', src: 'Đề xuất' },
+    { lab: 'sth', zone: 3, code: '3.5', icon: '🍊', short: 'Vật ăn thịt – con mồi (Huffaker)', desc: 'Nuôi hai loài bọ ve trên các quả cam với cách bố trí khác nhau, đếm số lượng mỗi loài theo thời gian và vẽ đồ thị.', name: 'Quan hệ vật ăn thịt – con mồi: nuôi bọ ve ăn thực vật và bọ ve ăn thịt trên các quả cam xếp xen, theo dõi số lượng hai loài theo thời gian (Huffaker, 1958)', src: 'Đề xuất' },
+    { lab: 'sth', zone: 3, code: '3.6', icon: '🌱', short: 'Quan hệ ức chế – cảm nhiễm', desc: 'Tưới dịch chiết lá ở nhiều nồng độ lên hạt của loài khác, so tỉ lệ nảy mầm và chiều dài rễ với đối chứng.', name: 'Quan hệ ức chế – cảm nhiễm: tưới dịch chiết lá của một số loài cây lên hạt của loài khác, đo tỉ lệ nảy mầm và chiều dài rễ mầm', src: 'Đề xuất' },
+    { lab: 'sth', zone: 4, code: '4.1', icon: '🐠', short: 'Thiết kế bể cá', desc: 'Thiết kế bể cá với đủ thành phần vô sinh, sinh vật sản xuất, tiêu thụ, phân giải và theo dõi bể có giữ được cân bằng không.', name: 'Thiết kế một hệ sinh thái nhân tạo (bể cá cảnh)', src: 'SGK' },
+    { lab: 'sth', zone: 4, code: '4.2', icon: '🐌', short: 'Trao đổi CO₂ trong hệ sinh thái kín', desc: 'Đặt các bình kín chỉ có ốc, chỉ có rong, có cả hai, để sáng và để tối; bromothymol blue chuyển vàng khi CO₂ tăng, chuyển xanh lam khi CO₂ giảm.', name: 'Trao đổi CO₂ trong bình kín có ốc và rong, chỉ thị bromothymol blue, để sáng và tối', src: 'Đề xuất' },
+    { lab: 'sth', zone: 4, code: '4.3', icon: '🔺', short: 'Hiệu suất sinh thái và tháp năng lượng', desc: 'Từ số liệu năng lượng các bậc dinh dưỡng, tính hiệu suất sinh thái giữa các bậc và dựng tháp năng lượng.', name: 'Tính hiệu suất sinh thái và dựng tháp năng lượng từ số liệu các bậc dinh dưỡng', src: 'Đề xuất' },
+    { lab: 'sth', zone: 4, code: '4.4', icon: '🟢', short: 'Phú dưỡng', desc: 'Thêm phân N, P vào bình nước ao và để một bình đối chứng, theo dõi màu nước và mật độ tảo theo ngày.', name: 'Phú dưỡng: thêm phân N, P vào bình nước ao, theo dõi tảo phát triển', src: 'Đề xuất' },
+    { lab: 'sth', zone: 4, code: '4.5', icon: '🫙', short: 'Đo sản lượng sơ cấp bằng bình sáng – bình tối', desc: 'Đặt cặp bình sáng và bình tối chứa nước ao ở các độ sâu, đo O₂ hoà tan trước và sau để tính sản lượng sơ cấp thô và tinh.', name: 'Sản lượng sơ cấp của thuỷ vực: phương pháp bình sáng – bình tối, đo lượng O₂ hoà tan trước và sau khi đặt bình trong nước (Gaarder và Gran, 1927)', src: 'Đề xuất' },
+    { lab: 'sth', zone: 4, code: '4.6', icon: '🍂', short: 'Phân giải lá rụng bằng túi lưới', desc: 'Chôn các túi lưới chứa lá khô có mắt lưới to và nhỏ, định kì lấy lên cân để so tốc độ phân giải.', name: 'Tốc độ phân giải lá rụng: chôn túi lưới chứa lá khô trong đất, cân khối lượng còn lại theo thời gian, so túi mắt lưới to và mắt lưới nhỏ', src: 'Đề xuất' },
     { lab: 'vsv', zone: 4, code: '4.4', icon: '🧬', short: 'Xác định vật chất di truyền của virus', desc: 'Ghép vỏ protein của chủng virus này với RNA của chủng kia; virus con mang đặc điểm của chủng cho RNA (Fraenkel-Conrat và Singer).', name: 'Fraenkel-Conrat và Singer (1957): virus khảm thuốc lá lai, RNA là vật chất di truyền', src: 'Đề xuất' }
   ];
 

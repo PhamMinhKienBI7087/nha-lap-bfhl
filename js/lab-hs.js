@@ -122,7 +122,7 @@ NL.hs = (function () {
       return st.g;
     }
     function build(api) {
-      st = { g: null, rows: [], obs: [], concl: {}, calc: [], runs: {}, hint: null, data: parts.map(() => ({})), auto: null, miss: 0, blocked: parts.map(() => ({})), par: parts.map(p => { const o = {}; (p.params || []).forEach(q => { o[q.key] = q.value; }); return o; }) };
+      st = { g: null, rows: [], obs: [], concl: {}, calc: [], runs: {}, info: {}, means: parts.map(() => ({})), hint: null, data: parts.map(() => ({})), auto: null, miss: 0, blocked: parts.map(() => ({})), par: parts.map(p => { const o = {}; (p.params || []).forEach(q => { o[q.key] = q.value; }); return o; }) };
       const g = clear(api);
       api.text(g, 350, 250, cfg.icon || '🧪', 90);
       api.text(g, 350, 300, cfg.name, 26);
@@ -220,8 +220,87 @@ NL.hs = (function () {
       one();
     }
 
+    // ---------- ghi hiện tượng từng mẫu rồi kết luận (dùng chung cho mọi kiểu phép thử) ----------
+    // vs[i] của vessels(): { x, y, top, S, gap, flat }. Cảnh tự vẽ có thể cho thẳng { rx, ry, rr } (vòng khoanh) và { tx, ty, ts } (dấu ✓).
+    function recordObs(api, g, t, ti, samples, vs) {
+      const P = v => ({
+        rx: v.rx !== undefined ? v.rx : v.x, ry: v.ry !== undefined ? v.ry : (v.flat ? v.y : v.y - 50 * v.S), rr: v.rr || Math.min(46 * v.S, vs.length > 1 ? v.gap / 2 - 3 : 999),
+        tx: v.tx !== undefined ? v.tx : v.x, ty: v.ty !== undefined ? v.ty : (v.flat ? v.y + 49 * v.S : v.top - 10), ts: v.ts || (v.flat ? 15 * v.S : 22 * v.S)
+      });
+      let i = 0, tbl = null; const done = [], opts = shuffle([...new Set(t.res.map(r => r.t).concat(t.more || []))]), p0 = P(vs[0]);
+      const ring = api.el('circle', { cx: p0.rx, cy: p0.ry, r: p0.rr, fill: 'none', stroke: '#F2C94C', 'stroke-width': 5, 'stroke-dasharray': '8 6' }, g);
+      const nextOne = () => {
+        if (i >= samples.length) {
+          ring.remove(); st.auto = null; if (ctl) ctl.remove();
+          if (t.infer) {
+            setHint('Trả lời câu hỏi kết luận ở khung bên phải');
+            askIn(t.infer, '🧠 Kết luận', () => {
+              st.concl[ti] = t.infer.o[t.infer.a];
+              const fin = () => { api.say('Đã ghi xong phép thử này'); api.done(); };
+              if (t.infer.more) NL.learn.card({ kicker: '🔬 ' + (t.infer.moreTitle || 'Giải thích kĩ hơn'), pic: typeof t.infer.pic === 'function' ? t.infer.pic() : t.infer.pic, text: t.infer.more, sub: t.infer.moreSub || '', btn: 'Đã hiểu ➜' }, fin); else fin();
+            });
+          } else { api.say('Đã ghi xong phép thử này'); api.done(); }
+          return;
+        }
+        const q = P(vs[i]); ring.setAttribute('cx', q.rx); ring.setAttribute('cy', q.ry); ring.setAttribute('r', q.rr);
+        api.say(`Em thấy gì ở mẫu «${samples[i].n}»? Chọn ở bảng bên phải`); setHint('Nhìn mẫu đang được khoanh, rồi chọn hiện tượng ở bảng bên phải');
+      };
+      const ctl = api.choices({
+        label: 'Hiện tượng quan sát được', items: opts.map(o => ({ t: o, v: o })), value: null, onPick(v) {
+          if (i >= samples.length) return;
+          if (v !== t.res[i].t) { st.miss++; NL.game.toast('Chưa khớp. Em nhìn lại mẫu đang được khoanh nhé'); return; }
+          const q = P(vs[i]); NL.audio.play('pop'); api.text(g, q.tx, q.ty, '✓', q.ts, '#2E9E5B');
+          done.push([samples[i].s || samples[i].n, v]); tbl.set(done); st.obs.push([ti, samples[i].s || samples[i].n, v]);
+          i++; nextOne();
+        }
+      });
+      ctl.card.classList.add('hs-glow');
+      tbl = api.table(['Mẫu', 'Hiện tượng']); tbl.card.classList.add('hs-tbl'); refit(api, 'panel', true);
+      st.auto = () => { if (i < samples.length) { ctl.set(t.res[i].t); return 'pick'; } return false; };
+      nextOne();
+    }
+
+    // ---------- phép thử có cảnh tự vẽ: học sinh tự tay kéo dụng cụ theo từng bước (đặt ghim, đưa đèn cồn tới ống…) ----------
+    // t.stage(api, g, env) vẽ cảnh và trả về { title:[x,y], ext, vs, items:[{id,x,y,s,draw,hidden}], steps:[{item,to:[x,y],snap:[x,y],r,say,hint,before,run(done,el,env)}], ready, recExt, recTitle }
+    function runStage(api, ti) {
+      const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api); badge(api);
+      const env = { fs, PH, samples, vessels: (sm, kind, G) => vessels(api, g, sm, kind, G), say: m => api.say(m), wait: (sec, f) => api.wait(sec, f), toast: m => NL.game.toast(m), sound: n => NL.audio.play(n) };
+      const sc = t.stage(api, g, env);
+      const ttl = api.text(g, sc.title[0], sc.title[1], t.n, fs(22));
+      const F = fit(api, g, sc.ext, 'full'), items = {};
+      (sc.items || []).forEach(it => {
+        const d = api.g(api.svg, F.X(it.x), F.Y(it.y)); d._hx = it.x; d._hy = it.y; d._bs = it.s || 1; d._extra = ` scale(${F.k * d._bs})`; api.place(d);
+        it.draw(d); if (it.hidden) d.style.display = 'none'; st.items.push(d); items[it.id] = d;
+      });
+      // đưa một dụng cụ tới toạ độ của cảnh (và nhớ chỗ mới để khi căn lại bố cục nó không nhảy về chỗ cũ)
+      env.move = (d, x, y, ms, cb) => { d._hx = x; d._hy = y; api.tween(d, F.X(x), F.Y(y), ms || 300, cb); };
+      env.items = items;
+      let k = 0;
+      const next = () => {
+        if (k >= sc.steps.length) {
+          api.wait(0.5, () => {
+            if (sc.recExt && F.box) { F.box.setAttribute('x', sc.recExt[0]); F.box.setAttribute('y', sc.recExt[1]); F.box.setAttribute('width', sc.recExt[2] - sc.recExt[0]); F.box.setAttribute('height', sc.recExt[3] - sc.recExt[1]); }
+            if (sc.recTitle) ttl.setAttribute('x', sc.recTitle);
+            (sc.recGone || []).forEach(e => e.remove());
+            (sc.recHide || []).forEach(id => { if (items[id]) { api.setOn(items[id], false); items[id].style.display = 'none'; } });
+            recordObs(api, g, t, ti, samples, sc.vs);
+          });
+          return;
+        }
+        const s = sc.steps[k++], d = items[s.item], sn = s.snap || s.to, target = {};
+        const aim = () => Object.assign(target, { x: F.X(s.to[0]), y: F.Y(s.to[1]), r: (s.r || 90) * F.k, sx: F.X(sn[0]), sy: F.Y(sn[1]) });
+        aim(); F.on.push(aim);
+        if (s.before) s.before(d, env);
+        d.style.display = ''; api.say(s.say); setHint(s.hint || s.say);
+        api.setOn(d, true);
+        api.draggable(d, { target, onDrop: () => { d._hx = sn[0]; d._hy = sn[1]; setHint('Em quan sát hiện tượng trên bàn'); s.run(next, d, env); } });
+      };
+      decide(api, t.pre, () => { if (sc.ready) sc.ready(); next(); });
+    }
+
     // ---------- phép thử định tính ----------
     function runTest(api, ti) {
+      if (tests[ti].stage) return runStage(api, ti);
       const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api), shelf = !!(cfg.shelf && t.reagent);
       const flat = t.vessel === 'well' || t.vessel === 'pad';
       badge(api);
@@ -235,38 +314,12 @@ NL.hs = (function () {
       const mk = (r, x, y) => { const d = api.g(api.svg, F.X(x), F.Y(y)); d._hx = x; d._hy = y; d._bs = BS; d._extra = ` scale(${F.k * BS})`; api.place(d); A.dropper(api, d, 0, 0, '', r.c); const lf = PH() > 1 ? 14.5 : 14; (r.s || r.n).split('|').forEach((ln, k) => api.text(d, 0, 61 + k * (lf + 2), ln, lf, '#1F4E79', 800)); st.items.push(d); return d; };
       // Lọ được bày sẵn ngay từ đầu, kể cả khi còn phải trả lời câu chọn cách làm
       const stock = !t.reagent ? [] : (shelf ? R.map((q, k) => mk(q.reagent, xr(k), yr)) : [mk(t.reagent, xr(0), yr)]);
-      let tbl = null, done = [], bath = [];
+      let bath = [];
       const finalCol = () => vs.forEach((v, i) => v.set(t.res[i].c, t.res[i]));
       const record = () => {
         // Không có kệ lọ: nút thao tác đã dùng xong nên cột bên phải trống, mẫu được căn lại cho to hơn khi ghi hiện tượng
         if (!nB && F.box) { F.box.setAttribute('width', Lo.G.cx * 2 - Lo.ext[0] * 2); ttl.setAttribute('x', Lo.G.cx); }
-        let i = 0; const opts = shuffle([...new Set(t.res.map(r => r.t).concat(t.more || []))]);
-        const ring = api.el('circle', { cx: vs[0].x, cy: flat ? vs[0].y : vs[0].y - 50 * vs[0].S, r: Math.min(46 * vs[0].S, vs.length > 1 ? vs[0].gap / 2 - 3 : 999), fill: 'none', stroke: '#F2C94C', 'stroke-width': 5, 'stroke-dasharray': '8 6' }, g);
-        const nextOne = () => {
-          if (i >= samples.length) {
-            ring.remove(); st.auto = null; if (ctl) ctl.remove();
-            if (t.infer) {
-              setHint('Trả lời câu hỏi kết luận ở khung bên phải');
-              askIn(t.infer, '🧠 Kết luận', () => { st.concl[ti] = t.infer.o[t.infer.a]; api.say('Đã ghi xong phép thử này'); api.done(); });
-            } else { api.say('Đã ghi xong phép thử này'); api.done(); }
-            return;
-          }
-          ring.setAttribute('cx', vs[i].x); ring.setAttribute('cy', flat ? vs[i].y : vs[i].y - 50 * vs[i].S);
-          api.say(`Em thấy gì ở mẫu «${samples[i].n}»? Chọn ở bảng bên phải`); setHint('Nhìn mẫu đang được khoanh, rồi chọn hiện tượng ở bảng bên phải');
-        };
-        const ctl = api.choices({
-          label: 'Hiện tượng quan sát được', items: opts.map(o => ({ t: o, v: o })), value: null, onPick(v) {
-            if (i >= samples.length) return;
-            if (v !== t.res[i].t) { st.miss++; NL.game.toast('Chưa khớp. Em nhìn lại mẫu đang được khoanh nhé'); return; }
-            NL.audio.play('pop'); api.text(g, vs[i].x, flat ? vs[i].y + 49 * vs[i].S : vs[i].top - 10, '✓', flat ? 15 * vs[i].S : 22 * vs[i].S, '#2E9E5B');
-            done.push([samples[i].s || samples[i].n, v]); tbl.set(done); st.obs.push([ti, samples[i].s || samples[i].n, v]);
-            i++; nextOne();
-          }
-        });
-        ctl.card.classList.add('hs-glow');
-        tbl = api.table(['Mẫu', 'Hiện tượng']); tbl.card.classList.add('hs-tbl'); refit(api, 'panel', true);
-        st.auto = () => { if (i < samples.length) { ctl.set(t.res[i].t); return 'pick'; } return false; };
-        nextOne();
+        recordObs(api, g, t, ti, samples, vs);
       };
       const act = () => {
         if (!t.action && !t.heat) { finalCol(); api.wait(0.5, record); return; }
@@ -388,11 +441,20 @@ NL.hs = (function () {
       const d = st.data[pi], dp = p.y.dp || 0, rows = [];
       p.x.values.forEach((_, xi) => p.series.forEach((s, si) => {
         const a = (d[xi] || [])[si]; if (!a || !a.length) return;
-        rows.push([xLab(p, xi)].concat(p.series.length > 1 ? [s.n] : [], [a.map(v => vn(v, dp)).join(' · ')], (p.reps || 1) > 1 ? [vn(mean(a), dp + 1), vn(se(a), dp + 1)] : []));
+        // kiểu học sinh tự đọc số: trung bình và sai số chuẩn chỉ hiện sau khi học sinh tự tính đúng trung bình
+        const wait = p.read && !st.means[pi][xi];
+        rows.push([xLab(p, xi)].concat(p.series.length > 1 ? [s.n] : [], [a.map(v => p.read ? vn(v) : vn(v, dp)).join(' · ')], (p.reps || 1) > 1 ? (wait ? ['…', '…'] : [vn(mean(a), dp + 1), vn(se(a), dp + 1)]) : []));
       }));
       return rows;
     }
-    const partHead = p => [p.x.col || p.x.n].concat(p.series.length > 1 ? ['Dãy'] : [], (p.reps || 1) > 1 ? ['Các lần đo', 'Trung bình', 'SE'] : [p.y.n]);
+    const partHead = p => [p.x.col || p.x.n].concat(p.series.length > 1 ? ['Dãy'] : [], (p.reps || 1) > 1 ? ['Các lần đo', 'Trung bình', 'Sai số chuẩn (SE)'] : [p.y.n]);
+    const SE_NOTE = '<div class="hs-note"><b>Sai số chuẩn (SE)</b> = độ lệch chuẩn của các lần đo ÷ √(số lần đo). SE cho biết giá trị trung bình có thể lệch khoảng bao nhiêu; SE càng nhỏ thì trung bình càng đáng tin.</div>';
+    // bảng số liệu của phần đo: tự thêm chú thích sai số chuẩn dưới bảng
+    function partTable(api, p) {
+      const t = api.table(partHead(p)), set0 = t.set; t.card.classList.add('hs-tbl', 'hs-num');
+      if ((p.reps || 1) > 1) t.set = rows => { set0(rows); t.card.insertAdjacentHTML('afterbegin', SE_NOTE); };
+      t.set([]); return t;
+    }
     function partChart(p, pi) {
       const d = st.data[pi], f = p.plot ? p.plot.f : v => v, dp = p.plot ? (p.plot.dp || 0) : (p.y.dp || 0) + 1;
       const yLabel = p.plot ? p.plot.n : `${p.y.n}${p.y.unit ? ' (' + p.y.unit + ')' : ''}`;
@@ -402,11 +464,11 @@ NL.hs = (function () {
     }
     function runPart(api, pi) {
       const p = parts[pi], d = st.data[pi], reps = p.reps || 1, g = clear(api); badge(api);
-      api.text(g, 350, 60, p.title, fs(20));
       const par = st.par[pi], blocked = st.blocked[pi];
       let led, sc = null;
-      if (p.scene) { sc = p.scene(api, g); led = api.text(g, 350, 100, '', fs(20), '#1F4E79', 800); }
+      if (p.scene) { sc = p.scene(api, g); api.text(g, sc.cx || 350, 60, p.title, fs(20)); led = api.text(g, sc.cx || 350, 100, '', fs(sc.cx ? 17 : 20), '#1F4E79', 800); }
       else {
+        api.text(g, 350, 60, p.title, fs(20));
         api.el('rect', { x: 180, y: 150, width: 340, height: 170, rx: 22, fill: '#DCE7F1', stroke: '#9FB4C8', 'stroke-width': 4 }, g);
         api.el('rect', { x: 210, y: 180, width: 280, height: 70, rx: 12, fill: '#1E2A36' }, g);
         led = api.text(g, 350, 228, '– –', 34, '#59F28A', 800);
@@ -417,6 +479,7 @@ NL.hs = (function () {
       const started = () => Object.keys(d).length > 0;
       const parTxt = () => (p.params || []).map(q => `${q.n} = ${vn(par[q.key])} ${q.unit || ''}`).join('; ');
       const show = (xi, vals) => {
+        if (p.read) { led.textContent = xLab(p, xi) + ' · ' + (p.read.led || 'em đọc số đo'); if (sc && sc.show) sc.show(xi, vals); return; }
         led.textContent = (sc ? xLab(p, xi) + ':  ' : '') + vals.map((v, si) => (sc && p.series.length > 1 ? p.series[si].n + ' ' : '') + vn(v, p.y.dp || 0) + (sc && p.y.unit ? ' ' + p.y.unit : '')).join('  |  ');
         if (sc && sc.show) sc.show(xi, vals);
       };
@@ -429,23 +492,31 @@ NL.hs = (function () {
 
       // ----- kiểu "run": mỗi lần bấm là một lượt làm trọn vẹn, số liệu ở mọi mốc tự ghi lần lượt -----
       if (p.mode === 'run') {
-        let runs = st.runs[pi] || 0, busy = false;
-        const card = api.panel(`<button class="btn small pop hs-go" type="button">▶ ${p.verb || 'Chạy một lượt'}</button><div class="warn-line" style="font-size:13px"></div>`);
-        const tbl = api.table(partHead(p)); tbl.card.classList.add('hs-tbl'); refit(api, 'panel', true);
+        let runs = st.runs[pi] || 0, busy = false, told = false;
+        const maxR = Math.max(reps, p.maxReps || reps), verb = p.verb || 'Chạy một lượt';
+        const card = api.panel(`<button class="btn small pop hs-go" type="button">▶ ${verb}</button><div class="warn-line" style="font-size:13px"></div>`);
+        const tbl = partTable(api, p); refit(api, 'panel', true);
         const refresh = () => {
           tbl.set(partRows(p, pi));
-          card.querySelector('.warn-line').textContent = runs >= reps ? `Đã đủ ${reps} lượt. Em xem đồ thị nhé` : `Đã làm ${runs}/${reps} lượt`;
-          setHint(runs >= reps ? 'Bấm nút «Xem đồ thị» ở góc dưới' : `Bấm nút «${p.verb || 'Chạy một lượt'}» ở bảng bên phải`);
-          if (runs >= reps) api.done('Xem đồ thị ➜', true);
+          const more = runs >= reps && runs < maxR;
+          card.querySelector('.hs-go').textContent = more ? `▶ ${p.verbMore || verb + ' nữa'}` : `▶ ${verb}`;
+          card.querySelector('.hs-go').style.display = runs >= maxR ? 'none' : '';
+          card.querySelector('.warn-line').textContent = runs >= maxR ? `Đã làm ${runs} lượt. Em xem đồ thị nhé` : (more ? `Đã làm ${runs} lượt (đủ tối thiểu ${reps}). Em có thể làm thêm, tối đa ${maxR} lượt, để trung bình đáng tin hơn; hoặc xem đồ thị` : `Đã làm ${runs}/${reps} lượt`);
+          setHint(runs >= reps ? (more ? 'Làm thêm một lượt ở bảng bên phải, hoặc bấm «Xem đồ thị» ở góc dưới' : 'Bấm nút «Xem đồ thị» ở góc dưới') : `Bấm nút «${verb}» ở bảng bên phải`);
+          if (runs >= reps && !told) { told = true; api.done('Xem đồ thị ➜', true); }
         };
         const go = () => {
           if (busy) return;
-          if (runs >= reps) { NL.game.toast(`Đã đủ ${reps} lượt rồi`); return; }
+          if (runs >= maxR) { NL.game.toast(`Đã đủ ${maxR} lượt rồi`); return; }
           if (pctl.length) lockPar();
           busy = true; setHint('Đang chạy, em theo dõi số đo trên bàn'); let xi = 0;
           const tick = () => {
             const stop = xi < p.x.values.length && p.limit && p.limit.f(p.x.values[xi], par);
-            if (xi >= p.x.values.length || stop) { if (stop) NL.game.toast(p.limit.say); busy = false; runs++; st.runs[pi] = runs; NL.audio.play('ting'); refresh(); return; }
+            if (xi >= p.x.values.length || stop) {
+              if (stop) NL.game.toast(p.limit.say); busy = false; runs++; st.runs[pi] = runs; NL.audio.play('ting'); refresh();
+              if (p.info && runs === 2 && !st.info[pi]) { st.info[pi] = true; NL.learn.card({ kicker: '🔎 ' + (p.infoTitle || 'Vì sao các lần đo không trùng nhau?'), text: p.info, btn: 'Đã hiểu ➜' }); }
+              return;
+            }
             if (!d[xi]) d[xi] = p.series.map(() => []);
             show(xi, p.series.map((s, si) => { const v = measure(p, s, xi, par); d[xi][si].push(v); return v; }));
             tbl.set(partRows(p, pi)); NL.audio.play('pop'); xi++; api.wait(p.tick || 0.45, tick);
@@ -459,39 +530,78 @@ NL.hs = (function () {
 
       let xi = 0;
       const sel = api.choices({ label: p.x.pick || (p.x.n + (p.x.unit ? ` (${p.x.unit})` : '')), items: p.x.values.map((_, i) => ({ t: xLab(p, i), v: i })), value: 0, onPick(v) { xi = v; } });
-      const card = api.panel(`<button class="btn small pop hs-go" type="button">📏 ${p.verb || 'Đo'}</button><div class="warn-line" style="font-size:13px"></div>`);
-      const tbl = api.table(partHead(p)); tbl.card.classList.add('hs-tbl'); refit(api, 'panel', true);
-      const full = i => !!blocked[i] || (d[i] && d[i].every(a => a.length >= reps));
-      const okX = i => !blocked[i] && d[i] && d[i].every(a => a.length >= reps);
+      const card = api.panel(`<button class="btn small pop hs-go" type="button">📏 ${p.verb || 'Đo'}</button><div class="hs-kp" style="display:none"></div><div class="warn-line" style="font-size:13px"></div>`);
+      // ----- học sinh tự đọc số trên dụng cụ rồi nhập bằng bàn phím số của trang (không gọi bàn phím điện thoại) -----
+      const rd = p.read, means = st.means[pi], kpBox = card.querySelector('.hs-kp'), goBtn = card.querySelector('.hs-go');
+      let pend = null, kpVal = '', kpCb = null;
+      const kpDraw = () => { kpBox.querySelector('.hs-kp-v').textContent = kpVal || '…'; };
+      const kpOk = () => { const v = parseFloat(kpVal.replace(',', '.')); if (!kpVal || isNaN(v)) { NL.game.toast('Em nhập số trước đã'); return; } if (kpCb(v) === false) { kpVal = ''; kpDraw(); } };
+      const kpAsk = (label, cb) => {
+        kpVal = ''; kpCb = cb; goBtn.style.display = 'none'; kpBox.style.display = '';
+        kpBox.innerHTML = `<div class="hs-kp-l">${label}</div><div class="hs-kp-d"><span class="hs-kp-v">…</span> <small>${p.y.unit || ''}</small></div><div class="hs-kp-g">${['1', '2', '3', '4', '5', '6', '⌫', '7', '8', '9', '0', ','].map(k => `<button type="button" class="hs-kp-k" data-k="${k}">${k}</button>`).join('')}<button type="button" class="hs-kp-ok">✔ Ghi</button></div>`;
+        sel.card.style.display = 'none'; card.querySelector('.warn-line').style.display = 'none';
+        kpBox.querySelectorAll('.hs-kp-k').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; if (k === '⌫') kpVal = kpVal.slice(0, -1); else if (k === ',') { if (kpVal && kpVal.indexOf(',') < 0) kpVal += ','; } else if (kpVal.length < 5) kpVal += k; NL.audio.play('click'); kpDraw(); }));
+        kpBox.querySelector('.hs-kp-ok').addEventListener('click', kpOk);
+        card.classList.add('hs-glow');
+      };
+      const kpHide = () => { kpBox.style.display = 'none'; kpBox.innerHTML = ''; goBtn.style.display = ''; card.classList.remove('hs-glow'); kpCb = null; sel.card.style.display = ''; card.querySelector('.warn-line').style.display = ''; };
+      const askMean = i => {
+        const a = d[i][0], m = Math.round(mean(a) * 10) / 10; pend = { xi: i, mean: m };
+        api.say(`${xLab(p, i)}: em tính trung bình của ${a.length} lần đo`); setHint('Cộng các lần đo rồi chia cho số lần, nhập kết quả ở bảng bên phải');
+        kpAsk(`Trung bình của ${a.map(v => vn(v)).join('; ')} là bao nhiêu? (lấy 1 chữ số thập phân)`, v => {
+          if (Math.abs(v - m) > 0.051) { st.miss++; NL.game.toast('Chưa đúng. Trung bình = tổng các lần đo ÷ số lần đo'); return false; }
+          means[i] = true; pend = null; kpHide(); NL.audio.play('ting'); refresh();
+          if (p.info && !st.info[pi]) { st.info[pi] = true; NL.learn.card({ kicker: '🔎 ' + (p.infoTitle || 'Vì sao các lần đo không trùng nhau?'), text: p.info, btn: 'Đã hiểu ➜' }); }
+        });
+      };
+      const tbl = partTable(api, p); refit(api, 'panel', true);
+      const full = i => !!blocked[i] || (d[i] && d[i].every(a => a.length >= reps) && (!rd || means[i]));
+      const okX = i => !blocked[i] && d[i] && d[i].every(a => a.length >= reps) && (!rd || means[i]);
       const refresh = () => {
         tbl.set(partRows(p, pi));
         const can = p.x.values.filter(x => !(p.limit && p.limit.f(x, par))).length;
         const n = p.x.values.filter((_, i) => okX(i)).length, need = Math.min(p.min || 3, p.x.values.length, can);
-        card.querySelector('.warn-line').textContent = n >= need ? 'Đủ số liệu rồi. Em có thể đo thêm hoặc xem đồ thị' : `Cần đo đủ ${need} giá trị, mỗi giá trị ${reps} lần (đã xong ${n})`;
+        card.querySelector('.warn-line').textContent = n >= need ? 'Đủ số liệu rồi. Em có thể đo thêm hoặc xem đồ thị' : `Cần đo đủ ${need} ${p.x.noun || 'giá trị'}, mỗi ${p.x.noun || 'giá trị'} ${reps} lần (đã xong ${n})`;
         setHint(n >= need ? 'Bấm nút «Xem đồ thị» ở góc dưới, hoặc đo thêm' : 'Chọn một giá trị ở bảng bên phải rồi bấm nút đo');
         if (n >= need) api.done('Xem đồ thị ➜', true);
       };
       const go = () => {
+        if (pend) { NL.game.toast('Em nhập số đang đọc trước đã'); return; }
         if (blocked[xi]) { NL.game.toast(p.limit.say); return; }
-        if (full(xi)) { NL.game.toast('Giá trị này đã đo đủ. Em chọn giá trị khác nhé'); return; }
+        if (full(xi)) { NL.game.toast(p.x.noun ? `Đã đo đủ ${p.x.noun} này. Em chọn ${p.x.noun} khác nhé` : 'Giá trị này đã đo đủ. Em chọn giá trị khác nhé'); return; }
         if (p.limit && p.limit.f(p.x.values[xi], par)) { blocked[xi] = true; NL.game.toast(p.limit.say); refresh(); return; }
         if (pctl.length) lockPar();
         if (!d[xi]) d[xi] = p.series.map(() => []);
+        if (rd) {
+          // số thật của lần này (lẻ tới 0,1); học sinh đọc trên thước, được chấp nhận nếu lệch không quá rd.tol
+          const i = xi, v = Math.round(measure(Object.assign({}, p, { y: Object.assign({}, p.y, { res: 0 }) }), p.series[0], i, par) * 10) / 10, n = d[i][0].length + 1;
+          pend = { xi: i, v }; show(i, [v]); NL.audio.play('pop');
+          api.say(rd.say || 'Em đọc số đo trên dụng cụ rồi nhập vào bảng bên phải'); setHint(rd.hint || 'Đọc số đo rồi nhập ở bảng bên phải');
+          kpAsk(`${xLab(p, i)} · lần ${n}/${reps}: ${rd.ask || 'em đọc được bao nhiêu?'}`, val => {
+            if (Math.abs(val - v) > rd.tol + 1e-9) { st.miss++; NL.game.toast(rd.wrong || 'Chưa khớp với dụng cụ. Em đọc lại nhé'); return false; }
+            d[i][0].push(val); pend = null; kpHide(); NL.audio.play('ting');
+            if (d[i][0].length >= reps) askMean(i); else refresh();
+          });
+          return;
+        }
         show(xi, p.series.map((s, si) => { const v = measure(p, s, xi, par); d[xi][si].push(v); return v; }));
         NL.audio.play('ting'); refresh();
       };
       card.querySelector('.hs-go').addEventListener('click', go);
       st.auto = () => {
+        if (pend) { kpVal = vn(pend.mean !== undefined ? pend.mean : Math.round(pend.v)); kpOk(); return 'read'; }
         const i = p.x.values.findIndex((_, k) => !full(k)); if (i < 0) return false;
         sel.set(i); go(); return 'measure';
       };
+      // quay lại trạm khi còn ống đã đo đủ số lần nhưng chưa tính trung bình
+      if (rd) { const j = p.x.values.findIndex((_, k) => d[k] && d[k][0].length >= reps && !means[k]); if (j >= 0) askMean(j); }
       refresh();
       });
     }
     function runChart(api, pi, isLast) {
       const p = parts[pi]; clear(api); badge(api); st.auto = null; setHint('Đọc đồ thị bên trái, rồi trả lời hoặc bấm nút ở góc dưới');
       st.fo = hsChart(api, { title: cfg.name, chart: partChart(p, pi), table: { head: partHead(p), rows: partRows(p, pi) } });
-      const fin = () => { const t = api.table(partHead(p)); t.card.classList.add('hs-tbl'); t.set(partRows(p, pi)); api.done(isLast() ? 'Trả lời câu hỏi ➜' : 'Phần tiếp theo ➜', true); };
+      const fin = () => { const t = partTable(api, p); t.set(partRows(p, pi)); api.done(isLast() ? 'Trả lời câu hỏi ➜' : 'Phần tiếp theo ➜', true); };
       const d = st.data[pi], got = p.x.values.map((_, xi) => xi).filter(xi => d[xi] && d[xi].every(a => a && a.length));
       const c = p.calc ? p.calc(got.map(xi => ({ x: p.x.values[xi], m: d[xi].map(mean) })), st.par[pi]) : null;
       if (c) askIn(c, '🧮 Tính từ số liệu của em', () => { st.calc = [[c.label || 'Kết quả tính', c.o[c.a]]]; fin(); }, true);
@@ -516,7 +626,7 @@ NL.hs = (function () {
       let table, chart;
       if (hasP && tests.length) {
         // bài có cả phép đo và phép thử: một bảng chung, cột đầu là tên phần
-        table = { head: ['Phần', 'Mẫu hoặc giá trị', 'Số đo hoặc hiện tượng', 'Trung bình', 'SE'], rows: [] };
+        table = { head: ['Phần', 'Mẫu hoặc giá trị', 'Số đo hoặc hiện tượng', 'Trung bình', 'Sai số chuẩn (SE)'], rows: [] };
         const addP = (p, pi) => {
           const d = st.data[pi], dp = p.y.dp || 0;
           p.x.values.forEach((_, xi) => p.series.forEach((s, si) => { const a = (d[xi] || [])[si]; if (!a || !a.length) return; table.rows.push([short(p), xLab(p, xi) + (p.series.length > 1 ? ' · ' + s.n : ''), a.map(v => vn(v, dp)).join(' · ') + (p.y.unit ? ' ' + p.y.unit : ''), a.length > 1 ? vn(mean(a), dp + 1) : '', a.length > 1 ? vn(se(a), dp + 1) : '']); }));

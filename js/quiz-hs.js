@@ -51,9 +51,9 @@ Object.assign(NL.QUIZ, {
   {"q":"Bông tẩm CuSO₄ khan ở miệng ống nghiệm dùng để phát hiện chất nào?","o":["Khí CO₂","Hơi nước","Khí NH₃","Khí O₂"],"a":1,"e":"CuSO₄ khan màu trắng, gặp nước chuyển màu xanh lam."},
   {"q":"Bông tẩm CuSO₄ khan hoá xanh khi đun mẫu khô chứng tỏ mẫu chứa nguyên tố nào?","o":["Carbon","Hydrogen","Nitrogen","Đồng"],"a":1,"e":"Hơi nước (H₂O) sinh ra từ mẫu chứng tỏ mẫu có hydrogen."},
   {"q":"Trong phép thử với CuSO₄ khan, vì sao ống nghiệm đun mẫu phải khô?","o":["Nước làm mẫu không cháy","Nước sẵn có cũng làm CuSO₄ khan hoá xanh","Nước làm thuỷ tinh đổi màu","Nước tạo ra khí NH₃"],"a":1,"e":"Phải loại mọi nguồn nước khác thì mới kết luận được hơi nước sinh ra từ mẫu."},
-  {"q":"Khi nung lòng trắng trứng với vôi tôi xút, khí nào làm giấy quỳ đỏ ẩm hoá xanh?","o":["CO₂","NH₃","O₂","H₂"],"a":1,"e":"NH₃ tan trong nước tạo môi trường base."},
-  {"q":"Trong phép thử nung với vôi tôi xút, vì sao giấy quỳ đỏ phải được làm ẩm?","o":["Để giấy không cháy","Để giấy dính vào ống","Để NH₃ tan vào nước","Để làm nguội khí"],"a":2,"e":"Chất chỉ thị trên giấy quỳ chỉ đổi màu trong dung dịch."},
-  {"q":"Trong phép thử nung với vôi tôi xút, mẫu nào làm giấy quỳ đỏ ẩm hoá xanh?","o":["Đường","Lòng trắng trứng","Cả hai mẫu","Không mẫu nào"],"a":1,"e":"Lòng trắng trứng là protein, có nitrogen; đường không có nitrogen."},
+  {"q":"Khi đun nóng lòng trắng trứng với vôi tôi xút, khí nào làm giấy quỳ đỏ ẩm hoá xanh?","o":["CO₂","NH₃","O₂","H₂"],"a":1,"e":"NH₃ tan trong nước tạo môi trường base."},
+  {"q":"Trong phép thử đun nóng với vôi tôi xút, vì sao giấy quỳ đỏ phải được làm ẩm?","o":["Để giấy không cháy","Để giấy dính vào ống","Để NH₃ tan vào nước","Để làm nguội khí"],"a":2,"e":"Chất chỉ thị trên giấy quỳ chỉ đổi màu trong dung dịch."},
+  {"q":"Trong phép thử đun nóng với vôi tôi xút, mẫu nào làm giấy quỳ đỏ ẩm hoá xanh?","o":["Đường","Lòng trắng trứng","Cả hai mẫu","Không mẫu nào"],"a":1,"e":"Lòng trắng trứng là protein, có nitrogen; đường không có nitrogen."},
   {"q":"Giấy quỳ đỏ ẩm hoá xanh chứng tỏ lòng trắng trứng chứa nguyên tố nào mà đường không có?","o":["Nitrogen","Carbon","Hydrogen","Oxygen"],"a":0,"e":"Khí NH₃ sinh ra chứng tỏ protein có nitrogen."}
  ]
 });

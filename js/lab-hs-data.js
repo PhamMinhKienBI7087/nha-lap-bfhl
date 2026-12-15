@@ -11,7 +11,7 @@
   // ================= KHU 1 =================
   // ---- Khu 1: nguồn đối chiếu ghi ở Project doc claude/nguon-tham-khao-nha-lap-hoa-sinh-khu-1.md ----
   // Hình nhỏ trong thẻ "Sai nhanh, học nhanh": vẽ đúng hậu quả của cách làm sai
-  const F = NL.hs.fs, CL = '#CFE6F7', INK = '#1F4E79', EDGE = '#5C7389';
+  const F = NL.hs.fs, A = NL.art, CL = '#CFE6F7', INK = '#1F4E79', EDGE = '#5C7389';
   const svg = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" font-family="'Baloo 2',sans-serif" font-weight="800">${body}</svg>`;
   const lbl = (x, y, t, c, sz) => `<text x="${x}" y="${y}" font-size="${sz || 13}" text-anchor="middle" fill="${c || INK}">${t}</text>`;
   // ống nghiệm nhỏ: liq màu dung dịch; o.ppt kết tủa; o.top miếng bông hoặc giấy ở miệng ống; o.solid chất rắn ở đáy
@@ -27,7 +27,19 @@
   };
   const pTubes = list => svg(130 * list.length, 146, list.map((a, i) => mTube(65 + 130 * i, a[0], a[1], a[2])).join(''));
   const beaker = (x, y, w, h, liq, lv) => `<path d="M${x} ${y} L${x} ${y + h - 6} Q${x} ${y + h} ${x + 6} ${y + h} L${x + w - 6} ${y + h} Q${x + w} ${y + h} ${x + w} ${y + h - 6} L${x + w} ${y}" fill="rgba(255,255,255,.5)" stroke="#8FB0CC" stroke-width="3"/>` + (liq ? `<rect x="${x + 3}" y="${y + h - lv}" width="${w - 6}" height="${lv - 3}" rx="3" fill="${liq}"/>` : '');
+  const surfPic = () => {
+    const mol = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="#5BB4EA" stroke="#2B6CA8" stroke-width="1.5"/>`;
+    const sur = (x, y) => `<path d="M${x} ${y - 6} l-4 -8 l8 -8 l-8 -8 l8 -8" fill="none" stroke="#C9742A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="7" fill="#F2C94C" stroke="#B8860B" stroke-width="1.5"/>`;
+    let b = `<rect x="6" y="70" width="188" height="84" rx="8" fill="${CL}"/><rect x="206" y="70" width="188" height="84" rx="8" fill="${CL}"/>`;
+    for (let i = 0; i < 9; i++) { b += mol(20 + i * 20, 80) + mol(30 + (i % 8) * 20, 100) + mol(20 + i * 20, 120) + mol(30 + (i % 8) * 20, 140); }
+    for (let i = 0; i < 9; i++) { b += (i % 2 ? mol(220 + i * 20, 80) : sur(220 + i * 20, 78)) + mol(230 + (i % 8) * 20, 100) + mol(220 + i * 20, 120) + mol(230 + (i % 8) * 20, 140); }
+    b += `<rect x="70" y="60" width="60" height="8" rx="4" fill="#66727F"/><rect x="270" y="136" width="60" height="8" rx="4" fill="#66727F" transform="rotate(-6 300 140)"/>`;
+    b += lbl(100, 22, 'Nước sạch', INK, 14) + lbl(100, 40, 'khoảng 72 mN/m: ghim nổi', INK, 12) + lbl(300, 22, 'Có chất tẩy rửa', INK, 14) + lbl(300, 40, 'khoảng 30–40 mN/m: ghim chìm', INK, 12);
+    b += lbl(100, 172, 'phân tử nước hút nhau mạnh', '#2B6CA8', 12) + lbl(300, 172, 'đầu ưa nước · đuôi kị nước', '#8A5A12', 12);
+    return svg(400, 180, b);
+  };
   const PIC = {
+    surf: surfPic,
     hcl: () => pTubes([['Dịch tro + AgNO₃', CL, { ppt: '#FFFFFF', sub: 'kết tủa trắng' }], ['Chỉ HCl + AgNO₃', CL, { ppt: '#FFFFFF', sub: 'cũng kết tủa trắng' }]]),
     h2so4: () => pTubes([['Dịch tro + BaCl₂', CL, { ppt: '#FFFFFF', sub: 'kết tủa trắng' }], ['Chỉ H₂SO₄ + BaCl₂', CL, { ppt: '#FFFFFF', sub: 'cũng kết tủa trắng' }]]),
     oxAcid: () => pTubes([['Dịch tro còn HNO₃', CL, { sub: 'không kết tủa' }], ['Nước cất', CL, { sub: 'không kết tủa' }]]),
@@ -151,29 +163,133 @@
     note: 'Quy trình hoà tro bằng HNO₃ loãng, thử Ca²⁺ trong môi trường acetic acid và ủ ấm phép thử molybdate theo giáo trình phân tích hoá nông nghiệp (ĐH Wisconsin). Độ đậm của màu đỏ với KSCN phụ thuộc lượng sắt trong mẫu tro và chưa có số liệu đối chiếu.'
   });
 
-  // Cảnh trạm mao dẫn: 3 ống có bán kính trong 1,0; 0,5; 0,25 mm; thước chia mm; 4 px = 1 mm
-  const capScene = (api, g) => {
-    const y0 = 420, k = 4, xs = [230, 350, 470], w = [18, 10, 5], lab = ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'];
-    api.el('rect', { x: 120, y: y0 - 70 * k, width: 30, height: 70 * k + 10, rx: 4, fill: '#F6E7B8', stroke: '#C9A94E', 'stroke-width': 2 }, g);
-    for (let mm = 0; mm <= 70; mm += 5) {
-      api.el('rect', { x: 120, y: y0 - mm * k - 1, width: mm % 10 ? 10 : 18, height: 2, fill: '#7A5C12' }, g);
-      if (mm % 10 === 0) api.text(g, 100, y0 - mm * k + 5, String(mm), F(13), '#7A5C12', 700);
-    }
-    api.text(g, 118, y0 - 70 * k - 12, 'mm', F(13), '#7A5C12', 700);
-    const cols = xs.map((x, i) => {
-      api.el('rect', { x: x - w[i] / 2 - 3, y: y0 - 68 * k, width: w[i] + 6, height: 68 * k + 26, rx: 3, fill: 'rgba(255,255,255,.55)', stroke: '#9FB4C8', 'stroke-width': 2 }, g);
-      const c = api.el('rect', { x: x - w[i] / 2, y: y0, width: w[i], height: 26, fill: '#2F80C9' }, g);
-      api.text(g, x, y0 - 68 * k - 12, lab[i], F(14), '#1F4E79', 800);
-      return c;
-    });
-    api.el('rect', { x: 170, y: y0, width: 360, height: 34, rx: 6, fill: 'rgba(47,128,201,.55)', stroke: '#2B6CA8', 'stroke-width': 2 }, g);
-    api.el('rect', { x: 150, y: y0 - 1, width: 400, height: 2, fill: '#2B6CA8' }, g);
-    api.text(g, 350, y0 + 60, 'Khay nước pha màu · mặt nước ở vạch 0', F(14), '#1F4E79', 700);
+  // ---- HS 1.2 trạm A: ba cốc nước nhìn ngang; học sinh tự tay dùng nhíp đặt ghim, rồi nhỏ nước rửa bát ----
+  const STEEL = '#66727F', SOAP = '#7ED08A';
+  // Cốc nước nhìn ngang. (x, yb) là tâm đáy cốc; m phóng to cả cốc. Trong cốc dùng toạ độ riêng: đáy ở y = 0, mặt nước ở y = -118.
+  const cup = (api, g, x, yb, m) => {
+    const c = api.g(g, x, yb); c._extra = ` scale(${m})`; api.place(c);
+    const ys = -118, top = -178, W = 72;
+    const surf = dip => dip ? `M${-W} ${ys} L-38 ${ys} C-29 ${ys} -29 ${ys + 7} -23 ${ys + 7} L23 ${ys + 7} C29 ${ys + 7} 29 ${ys} 38 ${ys} L${W} ${ys}` : `M${-W} ${ys} L${W} ${ys}`;
+    const water = api.el('path', { d: '', fill: 'rgba(91,180,234,.5)' }, c), line = api.el('path', { d: '', fill: 'none', stroke: '#2B6CA8', 'stroke-width': 2.5 }, c);
+    const setS = dip => { water.setAttribute('d', surf(dip) + ` L${W} -6 Q${W} -3 ${W - 4} -3 L${-W + 4} -3 Q${-W} -3 ${-W} -6 Z`); line.setAttribute('d', surf(dip)); };
+    setS(false);
+    const pin = api.g(c, 0, ys + 4); api.el('rect', { x: -22, y: -3, width: 44, height: 6, rx: 3, fill: STEEL }, pin); pin.style.display = 'none';
+    api.el('path', { d: `M${-W - 3} ${top} L${-W - 3} -8 Q${-W - 3} 0 ${-W + 5} 0 L${W - 5} 0 Q${W + 3} 0 ${W + 3} -8 L${W + 3} ${top}`, fill: 'rgba(220,240,255,.18)', stroke: A.GLASS, 'stroke-width': 4 }, c);
+    api.el('rect', { x: -W + 6, y: top + 12, width: 5, height: 150, rx: 2.5, fill: 'rgba(255,255,255,.6)' }, c);
     return {
+      float() { setS(true); pin._extra = ''; api.place(pin, 0, ys + 4); pin.style.display = ''; },
+      // ghim rơi từ mặt nước xuống đáy cốc; a0 là góc lúc đầu (90 = dựng đứng)
+      sink(a0, cb) {
+        setS(false); pin.style.display = ''; const t0 = performance.now(), y0 = ys + (a0 ? 18 : 4), y1 = -9;
+        const f = now => { const k = Math.min(1, (now - t0) / 900), e = k * k; pin._extra = ` rotate(${a0 + (-5 - a0) * Math.min(1, k * 1.3)})`; api.place(pin, 6 * e, y0 + (y1 - y0) * e); if (k < 1) requestAnimationFrame(f); else if (cb) cb(); };
+        requestAnimationFrame(f);
+      }
+    };
+  };
+  const pinStage = (api, g, env) => {
+    const m = 1.45, xs = [200, 460, 720], yb = 482, ys = yb - 118 * m, cups = xs.map(x => cup(api, g, x, yb, m)), HX = 945, PY = 300, SY = 448;
+    env.samples.forEach((s, i) => api.text(g, xs[i], yb - 178 * m - 18, s.s, F(17), INK, 800));
+    const deco = api.g(g, 0, 0);
+    api.text(deco, HX, PY - 94 * m - 16, 'Nhíp kẹp ghim giấy', F(14), INK, 800);
+    api.el('rect', { x: HX - 62, y: SY + 54, width: 124, height: 9, rx: 4, fill: '#C99A6B' }, deco);
+    const home = d => env.move(d, HX, PY, 350);
+    const orient = v => d => { d._h.style.display = v ? 'none' : ''; d._v.style.display = v ? '' : 'none'; };
+    const place = (i, vertical, say) => ({
+      item: 'pin', to: [xs[i], ys - 40], snap: [xs[i], vertical ? ys - 36 * m : ys + 4 * m], r: 150, before: orient(vertical), say, hint: 'Kéo nhíp kẹp ghim đang sáng tới cốc nước đang được chỉ',
+      run(done, d) {
+        env.wait(0.4, () => {
+          d._h.style.display = 'none'; d._v.style.display = 'none';
+          if (vertical) cups[i].sink(90, () => { home(d); done(); });
+          else { cups[i].float(); env.sound('pop'); env.wait(0.6, () => { home(d); done(); }); }
+        });
+      }
+    });
+    return {
+      title: [550, 52], ext: [80, 30, 1025, 540], recExt: [80, 30, 840, 540], recTitle: 460, recHide: ['pin', 'soap'], recGone: [deco],
+      vs: xs.map(x => ({ rx: x, ry: yb - 89 * m, rr: 124, tx: x, ty: yb + 44, ts: 30 })),
+      items: [
+        { id: 'pin', x: HX, y: PY, s: m, draw(d) {
+          api.el('path', { d: 'M-10 -80 L-2.5 -5 M10 -80 L2.5 -5', fill: 'none', stroke: '#8D99A6', 'stroke-width': 5, 'stroke-linecap': 'round' }, d);
+          api.el('rect', { x: -13, y: -94, width: 26, height: 18, rx: 6, fill: '#6B7682' }, d);
+          d._h = api.el('rect', { x: -22, y: -3, width: 44, height: 6, rx: 3, fill: STEEL }, d);
+          d._v = api.el('rect', { x: -3, y: -6, width: 6, height: 44, rx: 3, fill: STEEL }, d); d._v.style.display = 'none';
+        } },
+        { id: 'soap', x: HX, y: SY, s: 1.3, draw(d) { A.dropper(api, d, 0, 0, '', SOAP); api.text(d, 0, 64, 'Nước rửa bát', 14, INK, 800); } }
+      ],
+      steps: [
+        place(0, false, 'Cốc 1: kéo nhíp tới, hạ ghim nằm ngang thật nhẹ lên mặt nước'),
+        place(1, true, 'Cốc 2: kéo nhíp tới, lần này hạ ghim dựng đứng'),
+        place(2, false, 'Cốc 3: kéo nhíp tới, hạ ghim nằm ngang như ở cốc 1'),
+        { item: 'soap', to: [xs[2], ys - 40], snap: [xs[2] + 62, ys - 120], r: 150, say: 'Ghim ở cốc 3 đang nổi. Kéo lọ nước rửa bát tới, nhỏ 1 giọt xuống mặt nước cạnh ghim', hint: 'Kéo lọ nước rửa bát đang sáng tới cốc 3',
+          run(done, d) { env.wait(0.3, () => A.drop(api, g, xs[2] + 62, ys - 62, ys, SOAP, () => { env.sound('pop'); env.wait(0.35, () => cups[2].sink(0, () => { env.move(d, HX, SY, 350); done(); })); })); } }
+      ]
+    };
+  };
+
+  // ---- HS 1.2 trạm B: 3 ống mao dẫn có bán kính trong 1,0; 0,5; 0,25 mm; thước chia tới 1 mm (4 đơn vị = 1 mm); kính lúp để đọc đáy mặt khum ----
+  const capScene = (api, g) => {
+    const y0 = 440, k = 4, xs = [225, 325, 425], w = [18, 10, 5], lab = ['1,0', '0,5', '0,25'], RU = '#7A5C12';
+    api.el('rect', { x: 110, y: y0 - 70 * k - 6, width: 34, height: 70 * k + 16, rx: 4, fill: '#F6E7B8', stroke: '#C9A94E', 'stroke-width': 2 }, g);
+    for (let mm = 0; mm <= 70; mm++) {
+      api.el('rect', { x: 110, y: y0 - mm * k - (mm % 5 ? 0.5 : 1), width: mm % 10 === 0 ? 22 : (mm % 5 === 0 ? 15 : 8), height: mm % 5 ? 1 : 2, fill: RU }, g);
+      if (mm % 10 === 0) api.text(g, 90, y0 - mm * k + 5, String(mm), F(13), RU, 700);
+    }
+    api.text(g, 112, y0 - 70 * k - 16, 'mm', F(13), RU, 700);
+    api.text(g, 325, y0 - 68 * k - 14 - F(14) * 1.3, 'Bán kính trong của ống (mm)', F(13), '#6C88A3', 700);
+    const tubes = xs.map((x, i) => {
+      const t = api.g(g, x, 0);
+      api.el('rect', { x: -w[i] / 2 - 3, y: y0 - 68 * k, width: w[i] + 6, height: 68 * k + 26, rx: 3, fill: 'rgba(255,255,255,.55)', stroke: '#9FB4C8', 'stroke-width': 2 }, t);
+      const c = api.el('rect', { x: -w[i] / 2, y: y0, width: w[i], height: 26, fill: '#2F80C9' }, t);
+      api.text(g, x, y0 - 68 * k - 14, lab[i], F(14), INK, 800);
+      return { t, c, h: 0 };
+    });
+    api.el('rect', { x: 170, y: y0, width: 310, height: 34, rx: 6, fill: 'rgba(47,128,201,.55)', stroke: '#2B6CA8', 'stroke-width': 2 }, g);
+    api.el('rect', { x: 144, y: y0 - 1, width: 352, height: 2, fill: '#2B6CA8' }, g);
+    api.text(g, 325, y0 + 60, 'Khay nước pha màu · mặt nước ở vạch 0', F(14), INK, 700);
+    // kính lúp: phóng to 8 mm quanh mặt nước trong ống vừa cắm, mỗi mm một vạch có số
+    const LX = 540, LY = 132, LW = 240, LH = 320, U = LH / 8, id = 'hsLens' + Math.round(Math.random() * 1e6);
+    api.text(g, LX + LW / 2, LY - 12, 'Kính lúp · mắt nhìn ngang mặt nước', F(13), INK, 800);
+    const cp = api.el('clipPath', { id }, g); api.el('rect', { x: LX, y: LY, width: LW, height: LH, rx: 14 }, cp);
+    api.el('rect', { x: LX, y: LY, width: LW, height: LH, rx: 14, fill: '#FFFFFF' }, g);
+    const lens = api.el('g', { 'clip-path': `url(#${id})` }, g);
+    api.el('rect', { x: LX, y: LY, width: LW, height: LH, rx: 14, fill: 'none', stroke: INK, 'stroke-width': 3.5 }, g);
+    const tip = api.text(g, LX + LW / 2, LY + LH / 2, 'Cắm một ống để đọc thước', F(13), '#6C88A3', 700);
+    const link = api.el('path', { d: '', fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '5 4' }, g), dot = api.el('circle', { r: 10, cx: 0, cy: 0, fill: 'none', stroke: INK, 'stroke-width': 2.5 }, g); dot.style.display = 'none';
+    const draw = v => {
+      lens.innerHTML = ''; tip.textContent = '';
+      const c = Math.round(v), ym = LY + LH / 2, Y = mm => ym - (mm - c) * U, RW = 96;
+      api.el('rect', { x: LX, y: LY, width: RW, height: LH, fill: '#F6E7B8' }, lens);
+      for (let mm = c - 5; mm <= c + 5; mm++) {
+        if (mm < 0) continue;
+        const big = mm % 5 === 0, len = mm % 10 === 0 ? 44 : (big ? 34 : 20);
+        api.el('rect', { x: LX + RW - len, y: Y(mm) - (big ? 1.5 : 1), width: len, height: big ? 3 : 2, fill: RU }, lens);
+        api.el('rect', { x: LX + RW, y: Y(mm) - 0.5, width: LW - RW, height: 1, fill: 'rgba(122,92,18,.3)' }, lens);
+        api.text(lens, LX + 28, Y(mm) + F(13) * 0.35, String(mm), F(big ? 15 : 13), RU, big ? 800 : 700);
+      }
+      const xa = LX + 138, xb = LX + 202, yv = Y(v), e = U * 0.4;
+      api.el('path', { d: `M${xa} ${LY + LH + 6} L${xa} ${yv - e} Q${(xa + xb) / 2} ${yv + e} ${xb} ${yv - e} L${xb} ${LY + LH + 6} Z`, fill: '#2F80C9', opacity: .88 }, lens);
+      api.el('rect', { x: xa - 6, y: LY, width: 6, height: LH, fill: '#9FB4C8' }, lens);
+      api.el('rect', { x: xb, y: LY, width: 6, height: LH, fill: '#9FB4C8' }, lens);
+    };
+    return {
+      cx: 300,
+      // mỗi lần đo: nhấc ống lên khỏi khay, cắm lại, chờ cột nước dâng rồi mới hiện kính lúp
       show(xi, vals) {
-        const c = cols[xi], h1 = vals[0] * k, h0 = (+c.getAttribute('height')) - 26; let f = 0;
-        const step = () => { f++; const h = h0 + (h1 - h0) * f / 12; c.setAttribute('y', y0 - h); c.setAttribute('height', h + 26); if (f < 12) setTimeout(step, 30); };
-        step();
+        const T = tubes[xi], v = vals[0], t0 = performance.now(), h0 = T.h;
+        lens.innerHTML = ''; tip.textContent = 'Đang nhấc ống lên và cắm lại…'; dot.style.display = 'none'; link.setAttribute('d', '');
+        const setH = h => { T.c.setAttribute('y', y0 - h * k); T.c.setAttribute('height', h * k + 26); };
+        const f = now => {
+          const u = (now - t0) / 1200;
+          if (u < 0.3) { api.place(T.t, xs[xi], -50 * (u / 0.3)); setH(h0 * (1 - u / 0.3)); }
+          else if (u < 0.5) { api.place(T.t, xs[xi], -50 * (1 - (u - 0.3) / 0.2)); setH(0); }
+          else if (u < 1) { api.place(T.t, xs[xi], 0); setH(v * (1 - Math.pow(1 - (u - 0.5) / 0.5, 2))); }
+          else {
+            api.place(T.t, xs[xi], 0); setH(v); T.h = v; draw(v);
+            dot.style.display = ''; dot.setAttribute('cx', xs[xi]); dot.setAttribute('cy', y0 - v * k); link.setAttribute('d', `M${xs[xi] + 10} ${y0 - v * k} L${LX} ${LY + LH / 2}`); return;
+          }
+          requestAnimationFrame(f);
+        };
+        requestAnimationFrame(f);
       }
     };
   };
@@ -185,7 +301,7 @@
     order: ['t0', 'p0', 't1'], paramLabel: 'Nội dung', param: 'Ba trạm: sức căng bề mặt · mao dẫn (3 ống, mỗi ống đo 3 lần) · dung môi',
     tests: [
       {
-        n: 'Trạm A · Sức căng bề mặt', label: 'Trạm A', short: 'A · Sức căng bề mặt', more: ['Ghim lơ lửng giữa cốc nước'], vessel: 'well', action: '📎 Đặt ghim', actionSay: 'Chạm nút để thử ba cách với ba cốc nước',
+        n: 'Trạm A · Sức căng bề mặt', label: 'Trạm A', short: 'A · Sức căng bề mặt', more: ['Ghim lơ lửng giữa cốc nước'], stage: pinStage,
         pre: {
           n: 'Cách đặt ghim', q: 'Em đưa ghim giấy lên mặt nước bằng cách nào?', o: [
             { t: 'Dùng nhíp hạ ghim thật nhẹ xuống mặt nước', ok: true, good: 'Đặt thật nhẹ để không phá vỡ lớp phân tử nước ở bề mặt. Chính lớp này đỡ được chiếc ghim.' },
@@ -193,7 +309,7 @@
         },
         samples: [{ n: 'Đặt nhẹ, ghim nằm ngang', s: 'Nằm ngang', c: LBL }, { n: 'Đặt nhẹ, ghim dựng đứng', s: 'Dựng đứng', c: LBL }, { n: 'Ghim đang nổi, nhỏ 1 giọt nước rửa bát bên cạnh', s: 'Thêm nước rửa bát', c: LBL }],
         res: [{ t: 'Ghim nổi, mặt nước lõm quanh ghim', c: '#B7DBF3', pin: 'float', k: 3 }, { t: 'Ghim chìm xuống đáy', c: '#8FC0E4', pin: 'sunk', k: 0 }, { t: 'Ghim chìm xuống đáy', c: '#8FC0E4', pin: 'sunk', k: 0 }],
-        infer: { q: 'Vì sao một giọt nước rửa bát làm ghim đang nổi bị chìm?', o: ['Chất tẩy rửa làm giảm sức căng bề mặt của nước', 'Chất tẩy rửa làm ghim nặng thêm', 'Chất tẩy rửa làm nước nhẹ đi'], a: 0, why: 'Khối lượng của ghim và khối lượng riêng của nước gần như không đổi.', e: 'Phân tử chất tẩy rửa chen vào giữa các phân tử nước ở bề mặt, làm yếu lực liên kết giữa chúng.' }
+        infer: { q: 'Vì sao một giọt nước rửa bát làm ghim đang nổi bị chìm?', o: ['Chất tẩy rửa làm giảm sức căng bề mặt của nước', 'Chất tẩy rửa làm ghim nặng thêm', 'Chất tẩy rửa làm nước nhẹ đi'], a: 0, why: 'Khối lượng của ghim và khối lượng riêng của nước gần như không đổi.', e: 'Chất tẩy rửa làm sức căng bề mặt của nước giảm mạnh, nên mặt nước không còn đỡ nổi ghim.', pic: () => PIC.surf(), moreTitle: 'Vì sao chất tẩy rửa làm giảm sức căng bề mặt?', more: 'Ở mặt thoáng, mỗi phân tử nước chỉ bị các phân tử nước bên cạnh và phía dưới hút bằng liên kết hydrogen, nên lớp nước trên cùng co lại như một màng căng. Đó là sức căng bề mặt, ở nước sạch khoảng 72 mN/m. Màng này đỡ được ghim nằm ngang vì ghim tì lên một đoạn mặt nước dài; ghim dựng đứng chỉ chạm một chỗ rất nhỏ nên lực đỡ không đủ. Phân tử chất tẩy rửa có một đầu ưa nước và một đuôi kị nước. Chúng tập trung ở mặt thoáng: đầu ưa nước nằm trong nước, đuôi kị nước chĩa ra không khí, chiếm chỗ của các phân tử nước ở bề mặt.', moreSub: 'Các đuôi kị nước hút nhau yếu hơn nhiều so với liên kết hydrogen giữa các phân tử nước, nên sức căng bề mặt giảm còn khoảng 30 đến 40 mN/m, không còn đủ để đỡ trọng lượng của ghim.' }
       },
       {
         n: 'Trạm C · Nước là dung môi', label: 'Trạm C', short: 'C · Dung môi', more: ['Tan một phần, dung dịch đục'], reagent: { n: 'Nước', c: LBL }, action: '🥄 Khuấy', actionSay: 'Chạm nút để khuấy đều bốn cốc',
@@ -203,15 +319,17 @@
       }
     ],
     parts: [{
-      title: 'Trạm B · Mao dẫn', label: 'Trạm B', short: 'B · Mao dẫn', icon: '📏', verb: 'Cắm ống và đọc thước', scene: capScene,
+      title: 'Trạm B · Mao dẫn', label: 'Trạm B', short: 'B · Mao dẫn', icon: '📏', verb: 'Nhấc ống lên, cắm lại và đọc', scene: capScene,
+      read: { tol: 1, led: 'đọc qua kính lúp', ask: 'cột nước cao bao nhiêu mm?', say: 'Nhìn kính lúp: tìm vạch thước ngang với đáy mặt khum rồi nhập số ở bảng bên phải', hint: 'Đọc vạch ngang với đáy mặt khum trong kính lúp, nhập số ở bảng bên phải', wrong: 'Chưa khớp với thước. Em tìm vạch ngang với chỗ thấp nhất của mặt nước trong ống' },
+      infoTitle: 'Vì sao cùng một ống mà ba lần đo không trùng nhau?', info: 'Mỗi lần đo em nhấc ống lên rồi cắm lại. Thành trong của ống mỗi lần ướt không đều như nhau, nên cột nước dừng ở độ cao hơi khác; mắt đọc thước cũng có sai số. Không lần nào là «sai»: ta đo 3 lần rồi lấy trung bình, và dùng sai số chuẩn (SE) để biết trung bình đó đáng tin đến đâu.',
       pre: {
         n: 'Cách đọc thước', q: 'Khi đọc độ cao cột nước trên thước, em đặt mắt ở đâu?', o: [
           { t: 'Ngang với đáy mặt khum của cột nước', ok: true, good: 'Khi mắt ngang với đáy mặt khum, tia nhìn vuông góc với thước nên số đọc không bị lệch.' },
           { t: 'Nhìn chếch từ trên xuống', pic: PIC.eye, bad: 'Số đọc bị lệch so với giá trị thật vì tia nhìn không vuông góc với thước (sai số thị sai). Mỗi lần nhìn một góc khác, em lại được một số khác.', sub: 'Luôn đặt mắt ngang với vạch cần đọc.' }]
       },
-      x: { n: 'Nghịch đảo bán kính 1/r', unit: '1/mm', pick: 'Chọn ống mao dẫn', col: 'Ống', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
+      x: { n: 'Nghịch đảo bán kính 1/r', unit: '1/mm', pick: 'Chọn ống mao dẫn', col: 'Ống', noun: 'ống', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
       series: [{ n: 'Nước', f: x => 14.84 * x }], y: { n: 'Độ cao cột nước', unit: 'mm', dp: 0, res: 1 }, noise: { sd: 1 }, reps: 3, min: 3, chart: 'line',
-      say: 'Chọn một ống ở bảng bên phải rồi bấm nút để cắm ống vào khay và đọc thước. Mỗi ống đo 3 lần',
+      say: 'Chọn một ống rồi bấm nút để nhấc ống lên và cắm lại. Em đọc thước qua kính lúp, mỗi ống 3 lần',
       chartSay: 'Trục ngang là 1/r. Ba điểm gần như thẳng hàng: ống càng nhỏ, cột nước càng cao',
       unknown: { n: 'Ống thứ tư không ghi bán kính', v: 37, q: 'Dóng lên đồ thị, bán kính trong của ống này gần giá trị nào nhất?', o: ['0,8 mm', '0,4 mm', '0,2 mm'], a: 1, e: 'h ≈ 37 mm ứng với 1/r ≈ 2,5 trên đường thẳng, tức r ≈ 0,4 mm.' }
     }],
@@ -219,7 +337,7 @@
     sub: 'Thép nặng hơn nước; ghim nổi vì các phân tử nước ở bề mặt liên kết hydrogen với nhau thành một lớp như màng căng.',
     quiz: [{ q: 'Mạch gỗ của cây rất nhỏ. Điều đó giúp gì cho việc đưa nước lên cao?', options: [{ t: 'Ống càng nhỏ thì lực mao dẫn nâng cột nước càng cao', ok: true }, { t: 'Ống nhỏ làm nước nhẹ đi', why: 'Khối lượng riêng của nước không đổi.' }, { t: 'Ống nhỏ làm nước bay hơi nhanh hơn', why: 'Em xem lại đồ thị độ cao theo 1/r.' }], explain: 'Độ cao cột nước mao dẫn tỉ lệ nghịch với bán kính ống.' }],
     conclusion: 'Nước có sức căng bề mặt, có tính mao dẫn (độ cao cột nước tỉ lệ nghịch với bán kính ống, h = 2γ/(ρgr)) và hoà tan tốt chất ion, chất phân cực nhưng không hoà tan chất không phân cực.',
-    note: 'Giá trị chuẩn tính theo định luật Jurin với γ = 0,0728 N/m ở 20 °C, góc dính ướt coi bằng 0° (thuỷ tinh sạch); thước chia 1 mm, số đọc dao động với độ lệch chuẩn giả định 1 mm. Ống thật bị bẩn sẽ cho cột nước thấp hơn.'
+    note: 'Giá trị chuẩn tính theo định luật Jurin với γ = 0,0728 N/m ở 20 °C, góc dính ướt coi bằng 0° (thuỷ tinh sạch). Mỗi lần đo là một lần nhấc ống lên rồi cắm lại; độ cao cột nước giữa các lần lệch nhau với độ lệch chuẩn giả định 1 mm. Học sinh tự đọc thước chia 1 mm, số đọc được chấp nhận khi lệch không quá 1 mm. Sai số chuẩn (SE) = độ lệch chuẩn ÷ √(số lần đo). Ống thật bị bẩn sẽ cho cột nước thấp hơn.'
   });
 
   // Dầu đậu nành: nhiệt dung riêng tăng theo nhiệt độ (Garcia Rojas và cs. 2013): 1,918 ở 20 °C … 2,095 J/(g·K) ở 80 °C
@@ -263,8 +381,9 @@
       x: { n: 'Thời gian đun', unit: 's', values: [0, 30, 60, 90, 120, 150, 180, 210] },
       series: [{ n: 'Nước', c: '#5BB4EA', f: (t, i, par) => heat(() => 4.18, t, par) }, { n: 'Dầu', c: '#F2994A', f: (t, i, par) => heat(cOil, t, par) }],
       limit: { f: (t, par) => heat(cOil, t, par) > 80, say: 'Dầu sắp vượt 80 °C nên tắt bếp ở đây cho an toàn' },
-      y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.5 }, reps: 3, min: 3, chart: 'line',
-      say: 'Chọn khối lượng và công suất bếp, rồi bấm «Đun một lượt». Cứ 30 giây nhiệt độ hai cốc được ghi lại. Làm 3 lượt',
+      y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.5 }, reps: 3, maxReps: 6, verbMore: 'Đun thêm một lượt', min: 3, chart: 'line',
+      infoTitle: 'Vì sao hai lượt đun không cho số đo trùng hẳn nhau?', info: 'Nhiệt kế chia tới 1 °C nên mỗi lần đọc có thể lệch ngẫu nhiên khoảng nửa độ chia. Vì vậy cùng một mốc thời gian, mỗi lượt cho số đọc hơi khác. Ta lấy trung bình các lượt; đun càng nhiều lượt thì sai số chuẩn (SE) càng nhỏ, tức trung bình càng đáng tin. Sau 3 lượt em có thể đun thêm, tối đa 6 lượt.',
+      say: 'Chọn khối lượng và công suất bếp rồi bấm «Đun một lượt». Làm ít nhất 3 lượt',
       chartSay: 'So độ dốc hai đường: đường nào dốc hơn thì chất đó nóng lên nhanh hơn',
       calc(pts) {
         const a = pts[0], b = pts[pts.length - 1], dW = b.m[0] - a.m[0], dO = b.m[1] - a.m[1], f = v => v.toFixed(1).replace('.', ',') + ' J/(g·°C)';
@@ -283,19 +402,111 @@
     quiz: [{ q: 'Vì sao phải lấy nước và dầu cùng khối lượng chứ không phải cùng thể tích?', options: [{ t: 'Nhiệt dung riêng được tính cho một đơn vị khối lượng', ok: true }, { t: 'Vì dầu nhẹ hơn nên dễ tràn', why: 'Lí do nằm ở định nghĩa của đại lượng đang so sánh.' }, { t: 'Vì cân chính xác hơn ống đong', why: 'Dù dụng cụ nào chính xác hơn, đại lượng so sánh vẫn tính theo khối lượng.' }], explain: 'Q = m·c·Δt: muốn so c thì m và Q phải như nhau.' },
       { q: 'Nhiệt dung riêng cao của nước có ý nghĩa gì với cơ thể sinh vật?', options: [{ t: 'Giúp nhiệt độ cơ thể ít dao động khi môi trường nóng lên hay lạnh đi', ok: true }, { t: 'Giúp nước trong cơ thể bay hơi nhanh hơn', why: 'Bay hơi liên quan đến nhiệt hoá hơi, không phải nhiệt dung riêng.' }, { t: 'Giúp cơ thể nóng lên nhanh khi vận động', why: 'Nhiệt dung riêng cao làm nhiệt độ thay đổi chậm, không phải nhanh.' }], explain: 'Tế bào chứa nhiều nước nên phải nhận hoặc mất nhiều nhiệt thì nhiệt độ mới thay đổi đáng kể.' }],
     conclusion: 'Nước có nhiệt dung riêng cao: phải nhận nhiều nhiệt mới tăng 1 °C, vì phần lớn nhiệt dùng để phá liên kết hydrogen. Nhờ đó nước điều hoà nhiệt cho cơ thể và môi trường.',
-    note: 'Mô hình: mỗi giây nhiệt độ tăng P/(m·c), nhiệt độ đầu 25 °C, bỏ qua thất thoát nhiệt (bếp thật sẽ cho độ tăng nhỏ hơn). Nhiệt dung riêng của dầu đậu nành theo Garcia Rojas và cs. (2013); nhiệt kế chia 1 °C, số đọc dao động với độ lệch chuẩn giả định 0,5 °C.'
+    note: 'Mô hình: mỗi giây nhiệt độ tăng P/(m·c), nhiệt độ đầu 25 °C, bỏ qua thất thoát nhiệt (bếp thật sẽ cho độ tăng nhỏ hơn). Nhiệt dung riêng của dầu đậu nành theo Garcia Rojas và cs. (2013); nhiệt kế chia 1 °C, số đọc dao động với độ lệch chuẩn giả định 0,5 °C (nửa độ chia) rồi làm tròn tới 1 °C. Sai số chuẩn (SE) = độ lệch chuẩn ÷ √(số lượt đun).'
   });
 
+  // ---- HS 1.4: ống nghiệm khô kẹp nằm ngang trên giá sắt, miệng hơi chúc xuống; học sinh tự đưa đèn cồn tới đáy từng ống ----
+  const CHAR = ['#E8C860', '#9A6A32', '#2B211C'];
+  const lampItem = (api, x, y, s) => ({ id: 'lamp', x, y, s, draw(d) { const l = A.lamp(api, d, 0, 0); d.fire = l.fire; api.text(d, 0, 114, 'Đèn cồn', 14, INK, 800); } });
+  // kind: 'char' đun khan rồi chuyển ống sang giá · 'water' bông tẩm CuSO₄ khan ở miệng ống · 'ammonia' giấy quỳ đỏ ẩm ở miệng ống
+  const burnStage = kind => (api, g, env) => {
+    const S = env.samples, isChar = kind === 'char', z = isChar ? 1.05 : 1.3, y = isChar ? 215 : 235, xs = isChar ? [105, 385] : [120, 500];
+    const base = kind === 'ammonia' ? ['#EFE8D2', '#F3F1EA'] : ['#F1E7C6', '#FFFFFF'];
+    const o = kind === 'water' ? { plug: '#F4F4F0' } : (kind === 'ammonia' ? { paper: '#E46A6A', gas: 'rgba(150,185,140,.9)' } : { gas: 'rgba(120,120,120,.75)' });
+    const rg = api.g(g, 0, 0), rigs = xs.map((x, i) => A.hrig(api, rg, x, y, Object.assign({ z, solid: base[i] }, o)));
+    rigs.forEach(r => r.show(false));
+    const cap = kind === 'ammonia' ? ['Trứng khô + vôi tôi xút', 'Đường + vôi tôi xút'] : (isChar ? S.map(q => q.s) : ['Trứng khô', 'Đường']);
+    xs.forEach((x, i) => api.text(rg, x + z * 60, y - z * 90, cap[i], F(15), INK, 800));
+    if (!isChar) rigs.forEach(r => { const t = kind === 'water' ? 'Bông tẩm CuSO₄ khan' : 'Giấy quỳ đỏ ẩm'; api.text(rg, r.mouth[0] + 30 + t.length * F(12) * 0.29, r.mouth[1] + 44 * z, t, F(12), '#6C88A3', 700); });
+    const table = rigs[0].table, LH = isChar ? [655, table - 94 * z - 2] : [865, table - 94 * z - 2];
+    let vs, rackCap = null;
+    if (isChar) {
+      vs = env.vessels(S, 'tube', { cx: 835, yb: table, S: 1.5, gap: 112, lf: F(16) });
+      vs.forEach(v => { v.node.style.display = 'none'; });
+      rackCap = api.text(g, 835, table - 148 * 1.5 - 14, 'Giá ống nghiệm', F(13), '#6C88A3', 700);
+    } else {
+      const at = r => (kind === 'water' ? r.plug : r.paper);
+      vs = rigs.map(r => ({ rx: at(r)[0], ry: at(r)[1], rr: 44, tx: at(r)[0] + 4, ty: at(r)[1] - 52, ts: 28 }));
+    }
+    const last = i => i === xs.length - 1;
+    const heat = i => ({
+      item: 'lamp', to: [rigs[i].wick[0], rigs[i].wick[1] + 55 * z], snap: rigs[i].wick, r: 120 * z,
+      say: `Kéo đèn cồn tới dưới đáy ống «${cap[i]}» để đun`, hint: 'Kéo đèn cồn đang sáng tới dưới đáy ống nghiệm đang được chỉ',
+      run(done, d) {
+        const r = rigs[i], t = r.tube, end = () => { if (last(i)) { d.fire(false); rigs.forEach(q => q.vapour(false)); env.move(d, LH[0], LH[1], 400); } done(); };
+        d.fire(true); env.sound('bubble');
+        if (isChar) {
+          r.vapour(true); env.say(`«${cap[i]}»: mẫu ngả vàng…`);
+          A.fade(c => t.setSolid(c), [base[i], CHAR[0]], 1400, () => { env.say(`«${cap[i]}»: …chuyển sang nâu…`); A.fade(c => t.setSolid(c), [CHAR[0], CHAR[1]], 1400, () => { env.say(`«${cap[i]}»: …rồi hoá đen`); A.fade(c => t.setSolid(c), [CHAR[1], CHAR[2]], 1400, () => { r.vapour(false); env.wait(0.5, end); }); }); });
+        } else if (kind === 'water') {
+          env.say(`Đun «${cap[i]}»: em nhìn thành ống gần miệng và miếng bông`);
+          A.fade(c => t.setSolid(c), [base[i], CHAR[0], CHAR[1]], 3200);
+          env.wait(0.9, () => { t.drops(true); A.fade(c => t.setPlug(c), ['#F4F4F0', '#A9CDEB', '#4E9BD8'], 2300, () => env.wait(0.5, end)); });
+        } else {
+          env.say(`Đun nóng mạnh «${cap[i]}»: em nhìn mẩu giấy quỳ ở miệng ống`); r.vapour(true);
+          A.fade(c => t.setSolid(c), [base[i], i ? '#D9B978' : '#CDB58A'], 3000);
+          if (i === 0) env.wait(0.9, () => A.fade(c => t.setPaper(c), ['#E46A6A', '#9A6CB0', '#4C6FD0'], 2300, () => env.wait(0.5, end)));
+          else env.wait(3.4, end);
+        }
+      }
+    });
+    const steps = xs.map((_, i) => heat(i)), items = [lampItem(api, LH[0], LH[1], z)];
+    if (isChar) xs.forEach((x, i) => {
+      items.push({ id: 'tube' + i, x, y, s: z, hidden: true, draw(d) { A.htube(api, d, 0, 0, { solid: CHAR[2] }); } });
+      steps.push({
+        item: 'tube' + i, to: [vs[i].x, table - 110], snap: [vs[i].x - 70, table - 230], r: 105, before() { rigs[i].show(false); },
+        say: `Tắt đèn, chờ ống nguội bớt. Dùng kẹp chuyển ống «${cap[i]}» sang giá ống nghiệm để nhìn rõ`, hint: 'Kéo ống nghiệm đang sáng sang giá ống nghiệm ở bên phải',
+        run(done, d) { d.style.display = 'none'; vs[i].node.style.display = ''; vs[i].set(CHAR[2], { solid: true }); env.sound('pop'); done(); }
+      });
+    });
+    const right = isChar ? 960 : 940, bottom = table + (isChar ? 72 : 40);
+    // ghi hiện tượng: bài đun khan chỉ còn giá ống nghiệm (giá sắt đã dùng xong được cất đi); hai bài kia giữ nguyên hai giá sắt, cất đèn cồn
+    return { title: [(75 + right) / 2, 52], ext: [75, 30, right, bottom], vs, items, steps, ready() { rigs.forEach(r => r.show(true)); }, recHide: ['lamp'], recGone: isChar ? [rg, rackCap] : [], recExt: isChar ? [705, 30, 965, bottom] : [75, 30, 790, bottom], recTitle: isChar ? 835 : 432 };
+  };
+  // Khẳng định C: ba ống mẫu trộn CuO có nút và ống dẫn khí, khí sục vào ba ống nước vôi trong
+  const limeStage = (api, g, env) => {
+    const S = env.samples, yb = 470, y = 195;
+    const vs = env.vessels(S.map(q => ({ n: q.n, s: 'Nước vôi trong', c: q.c })), 'tube', { cx: 560, yb, S: 1.2, gap: 285, lf: F(14) });
+    const cap = ['Trứng khô + CuO', 'Đường + CuO', 'Chỉ có CuO (đối chứng)'], sol = ['#4A4038', '#3E3E40', '#2A2A2C'];
+    const rigs = vs.map((v, i) => {
+      const x = v.x - 192, r = A.hrig(api, g, x, y, { L: 125, solid: sol[i], stopper: true }), m = r.mouth;
+      api.text(g, x + 70, y - 90, cap[i], F(14), INK, 800);
+      const dpath = `M${m[0] + 4} ${m[1] + 1} L${v.x - 30} ${m[1] + 4} Q${v.x} ${m[1] + 6} ${v.x} ${m[1] + 38} L${v.x} ${yb - 50}`;
+      api.el('path', { d: dpath, fill: 'none', stroke: A.GLASS, 'stroke-width': 7, 'stroke-linecap': 'round' }, g);
+      api.el('path', { d: dpath, fill: 'none', stroke: 'rgba(255,255,255,.8)', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, g);
+      Object.assign(v, { tx: v.x + 44, ty: v.top + 34, ts: 26 });
+      return r;
+    });
+    const LH = [165, yb - 96];
+    return {
+      title: [490, 52], ext: [60, 30, 920, yb + 62], vs, items: [lampItem(api, LH[0], LH[1], 1)], recHide: ['lamp'],
+      steps: rigs.map((r, i) => ({
+        item: 'lamp', to: [r.wick[0], r.wick[1] + 55], snap: r.wick, r: 115,
+        say: `Kéo đèn cồn tới dưới đáy ống «${cap[i]}» để đun`, hint: 'Kéo đèn cồn đang sáng tới dưới đáy ống nghiệm đang được chỉ',
+        run(done, d) {
+          const v = vs[i], end = () => { if (i === rigs.length - 1) { d.fire(false); env.move(d, LH[0], LH[1], 400); } done(); };
+          d.fire(true); env.sound('bubble');
+          if (i < 2) {
+            env.say(`Đun «${cap[i]}»: khí sinh ra sục vào ống nước vôi trong bên cạnh`); A.bubbles(api, g, v.x, yb - 56, yb - 92, 3200, 7);
+            env.wait(1.3, () => v.set(CLR, { milky: true })); env.wait(2.6, () => v.set(CLR, { milky: true, ppt: '#FFFFFF' })); env.wait(3.5, end);
+          } else {
+            env.say('Đun ống chỉ có CuO: lúc đầu có vài bọt khí do không khí trong ống nóng lên nở ra'); A.bubbles(api, g, v.x, yb - 56, yb - 92, 900, 4);
+            env.wait(3.0, end);
+          }
+        }
+      }))
+    };
+  };
   D({
     id: 'HS14', code: 'HS 1.4', name: 'Nhận biết nguyên tố C, H, N', icon: '⚛️', grade: G10 + ' · Các nguyên tố hoá học trong tế bào', draft: false,
     hook: 'Miếng thịt nướng quá lửa thì cháy đen và khét. Màu đen và mùi khét ấy cho biết điều gì?',
     goal: 'Làm sao chứng minh chất hữu cơ của tế bào chứa C, H và N?',
-    predict: { q: 'Mẫu nào làm giấy quỳ đỏ ẩm hoá xanh khi nung với vôi tôi xút?', o: ['Cả lòng trắng trứng và đường', 'Chỉ lòng trắng trứng', 'Chỉ đường', 'Không mẫu nào'], a: 1 },
+    predict: { q: 'Mẫu nào làm giấy quỳ đỏ ẩm hoá xanh khi đun nóng với vôi tôi xút?', o: ['Cả lòng trắng trứng và đường', 'Chỉ lòng trắng trứng', 'Chỉ đường', 'Không mẫu nào'], a: 1 },
     param: 'Bột lòng trắng trứng khô và đường kính · 4 phép thử',
     samples: [{ n: 'Bột lòng trắng trứng khô', s: 'Trứng khô', c: '#F1E7C6', solid: true }, { n: 'Đường kính', s: 'Đường', c: '#FFFFFF', solid: true }],
     tests: [
       {
-        n: 'Đun khan mẫu · Màu của mẫu', short: 'Đun khan', more: ['Mẫu chảy lỏng, vẫn màu trắng', 'Mẫu bay hơi hết'], action: '🔥 Đun', actionSay: 'Chạm nút để hơ đều rồi đun đáy hai ống',
+        n: 'Đun khan mẫu · Màu của mẫu', short: 'Đun khan', more: ['Mẫu chảy lỏng, vẫn màu trắng', 'Mẫu bay hơi hết'], stage: burnStage('char'),
         pre: {
           n: 'Chuẩn bị ống nghiệm', q: 'Em chuẩn bị ống nghiệm để đun mẫu rắn như thế nào?', o: [
             { t: 'Ống khô, kẹp nằm ngang, miệng hơi chúc xuống', ok: true, good: 'Ống khô để chắc chắn hơi nước (nếu có) là do mẫu sinh ra. Miệng ống hơi chúc xuống để nước ngưng không chảy ngược về đáy ống đang nóng làm nứt ống.' },
@@ -306,25 +517,25 @@
         infer: { q: 'Mẫu hoá đen như than gợi ý chất hữu cơ chứa nguyên tố nào?', o: ['Carbon (C)', 'Hydrogen (H)', 'Nitrogen (N)'], a: 0, why: 'Chất rắn màu đen còn lại sau khi đun khan là than.', e: 'Than là carbon. Màu đen mới là dấu hiệu gợi ý; phép thử tiếp theo với CuO và nước vôi trong sẽ khẳng định.' }
       },
       {
-        n: 'Khẳng định C · CuO và nước vôi trong', short: 'CuO + nước vôi trong', more: ['Nước vôi hoá xanh lam'], action: '🔥 Đun', actionSay: 'Chạm nút để đun ba ống mẫu; khí sinh ra được dẫn vào ba ống nước vôi trong trên giá',
+        n: 'Khẳng định C · CuO và nước vôi trong', short: 'CuO + nước vôi trong', more: ['Nước vôi hoá xanh lam'], stage: limeStage,
         samples: [{ n: 'Nước vôi nhận khí từ ống trứng + CuO', s: 'Trứng + CuO', c: CLR }, { n: 'Nước vôi nhận khí từ ống đường + CuO', s: 'Đường + CuO', c: CLR }, { n: 'Nước vôi nhận khí từ ống chỉ có CuO (đối chứng)', s: 'Chỉ CuO', c: CLR }],
         res: [{ t: 'Nước vôi trong vẩn đục trắng', c: CLR, milky: true, ppt: '#FFFFFF', k: 3 }, { t: 'Nước vôi trong vẩn đục trắng', c: CLR, milky: true, ppt: '#FFFFFF', k: 3 }, { t: 'Nước vôi vẫn trong', c: CLR, k: 0 }],
         infer: { q: 'Khí làm nước vôi trong vẩn đục là CO₂. Ống chỉ có CuO không tạo khí này. Vậy carbon trong CO₂ đến từ đâu?', o: ['Từ mẫu hữu cơ: mẫu chứa carbon (C)', 'Từ CuO', 'Từ nước vôi trong'], a: 0, why: 'Em so với ống đối chứng chỉ có CuO.', e: 'CuO oxi hoá carbon của mẫu thành CO₂; CO₂ gặp Ca(OH)₂ tạo CaCO₃ kết tủa trắng. Đây là bằng chứng hoá học khẳng định cả protein và đường đều chứa C.' }
       },
       {
-        n: 'Tìm H · Bông tẩm CuSO₄ khan', short: 'Bông CuSO₄ khan', vessel: 'pad', more: ['Bông vẫn trắng', 'Bông chuyển đen'], action: '🔥 Đun', actionSay: 'Chạm nút để đun tiếp và nhìn miếng bông ở miệng ống', samples: [{ n: 'Bông ở ống lòng trắng trứng', s: 'Ống trứng', c: '#F4F4F0' }, { n: 'Bông ở ống đường', s: 'Ống đường', c: '#F4F4F0' }],
+        n: 'Tìm H · Bông tẩm CuSO₄ khan', short: 'Bông CuSO₄ khan', stage: burnStage('water'), more: ['Bông vẫn trắng', 'Bông chuyển đen'], samples: [{ n: 'Bông ở ống lòng trắng trứng', s: 'Ống trứng', c: '#F4F4F0' }, { n: 'Bông ở ống đường', s: 'Ống đường', c: '#F4F4F0' }],
         res: [{ t: 'Bông trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }, { t: 'Bông trắng chuyển xanh lam', c: '#4E9BD8', k: 3 }],
         infer: { q: 'CuSO₄ khan màu trắng hoá xanh lam khi gặp nước. Hiện tượng này chứng tỏ mẫu chứa nguyên tố nào?', o: ['Hydrogen (H), vì đun mẫu sinh ra hơi nước', 'Carbon (C), vì đun mẫu sinh ra CO₂', 'Đồng (Cu), vì bông có màu xanh'], a: 0, why: 'Chất làm CuSO₄ khan đổi màu là nước. Nước gồm những nguyên tố nào?', e: 'Hơi nước (H₂O) sinh ra khi đun mẫu khô chứng tỏ trong mẫu có H.' }
       },
       {
-        n: 'Tìm N · Nung với vôi tôi xút', short: 'Vôi tôi xút + quỳ đỏ ẩm', vessel: 'pad', more: ['Quỳ mất màu, hoá trắng'], action: '🔥 Nung', actionSay: 'Chạm nút để nung hai ống đã trộn vôi tôi xút', samples: [{ n: 'Giấy quỳ ở ống lòng trắng trứng', s: 'Ống trứng', c: '#E46A6A' }, { n: 'Giấy quỳ ở ống đường', s: 'Ống đường', c: '#E46A6A' }],
+        n: 'Tìm N · Đun nóng với vôi tôi xút', short: 'Vôi tôi xút + quỳ đỏ ẩm', stage: burnStage('ammonia'), more: ['Quỳ mất màu, hoá trắng'], samples: [{ n: 'Giấy quỳ ở ống lòng trắng trứng', s: 'Ống trứng', c: '#E46A6A' }, { n: 'Giấy quỳ ở ống đường', s: 'Ống đường', c: '#E46A6A' }],
         pre: {
           n: 'Chuẩn bị giấy quỳ', q: 'Giấy quỳ đỏ đặt ở miệng ống cần được chuẩn bị thế nào?', o: [
             { t: 'Nhúng nước cất cho ẩm', ok: true, good: 'Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đỏ hoá xanh, nên giấy quỳ phải ẩm.' },
-            { t: 'Để khô', pic: PIC.dryPaper, bad: 'Nung xong, giấy quỳ ở cả hai ống đều không đổi màu, dù ở ống lòng trắng trứng có mùi khai. Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu.', sub: 'Chất chỉ thị trên giấy quỳ chỉ đổi màu trong dung dịch, nên giấy phải ẩm.' }]
+            { t: 'Để khô', pic: PIC.dryPaper, bad: 'Đun xong, giấy quỳ ở cả hai ống đều không đổi màu, dù ở ống lòng trắng trứng có mùi khai. Khí NH₃ phải tan vào nước mới tạo môi trường base làm quỳ đổi màu.', sub: 'Chất chỉ thị trên giấy quỳ chỉ đổi màu trong dung dịch, nên giấy phải ẩm.' }]
         },
         res: [{ t: 'Quỳ đỏ hoá xanh', c: '#4C6FD0', k: 3 }, { t: 'Quỳ không đổi màu', c: '#E46A6A', k: 0 }],
-        infer: { q: 'Khí làm quỳ ẩm hoá xanh là NH₃. Điều này chứng tỏ lòng trắng trứng (protein) chứa nguyên tố nào mà đường không có?', o: ['Nitrogen (N)', 'Oxygen (O)', 'Hydrogen (H)'], a: 0, why: 'Em so thành phần của NH₃ với kết quả ở ống đường.', e: 'Nung với vôi tôi xút, nitrogen trong protein thoát ra dưới dạng NH₃. Đường chỉ gồm C, H, O nên không cho NH₃.' }
+        infer: { q: 'Khí làm quỳ ẩm hoá xanh là NH₃. Điều này chứng tỏ lòng trắng trứng (protein) chứa nguyên tố nào mà đường không có?', o: ['Nitrogen (N)', 'Oxygen (O)', 'Hydrogen (H)'], a: 0, why: 'Em so thành phần của NH₃ với kết quả ở ống đường.', e: 'Khi đun nóng mạnh với vôi tôi xút, nitrogen trong protein thoát ra dưới dạng NH₃. Đường chỉ gồm C, H, O nên không cho NH₃.' }
       }
     ],
     chartTest: 3,

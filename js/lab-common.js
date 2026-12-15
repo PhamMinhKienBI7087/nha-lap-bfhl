@@ -68,6 +68,7 @@ NL.lab = (function () {
     let x = p0.x, y = p0.y;
     if (tg) {
       if (!ghostRing) ghostRing = el('circle', { cx: tg.x, cy: tg.y, r: Math.min(tg.r || 90, 60), class: 'drop-ring' }, svg);
+      else { ghostRing.setAttribute('cx', tg.x); ghostRing.setAttribute('cy', tg.y); } // đích có thể đổi chỗ khi cảnh được căn lại
       const e = k < 0.15 ? 0 : k > 0.8 ? 1 : (k - 0.15) / 0.65, ee = e * e * (3 - 2 * e);
       x = p0.x + (tg.x - p0.x) * ee; y = p0.y + (tg.y - p0.y) * ee;
       ghost.setAttribute('opacity', k > 0.9 ? (1 - k) * 8 : .85);

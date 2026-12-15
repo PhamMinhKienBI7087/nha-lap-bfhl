@@ -351,7 +351,7 @@
       if (tr && inRect(tr, g.x, g.y)) { onTrigger(tr); return; }   // đang đứng sẵn ở bục: hiện lại nút, không tự mở
       g.path = NL.findPath(s, g.x, g.y, stand.x + stand.w / 2, stand.y + stand.d + 0.5); g.followId = null; return;
     }
-    if (bench && !g.teacher) {   // chỉ đi tới bàn; tới nơi hiện nút "Làm thí nghiệm", không tự mở
+    if (bench && !g.teacher) {   // chỉ đi tới bàn; tới nơi hiện nút "Vào", không tự mở
       g.pendingBench = null; g.pendingModel = null; g.followId = null;
       const bx = bench.x + bench.w / 2, by = bench.y + bench.d + 0.7, tr = s.triggers.find(t => (t.type === 'bench' || t.type === 'soon') && inRect(t, bx, by - 0.1));
       if (tr && inRect(tr, g.x, g.y)) { onTrigger(tr); return; }
@@ -524,7 +524,8 @@
   }
   function benchPrompt(on, exp, label, tr) {
     const el = $('guide');
-    if (on) askPrompt(tr, String(label || '').replace(/^🔬\s*/, ''), '🔬 Làm thí nghiệm', () => openLab(exp), tr && tr.desc);
+    // giống biển ở cửa phòng: tên bàn và một nút «Vào», không kèm khung mô tả (thầy Kiên, 16/12/2026)
+    if (on) askPrompt(tr, String(label || '').replace(/^🔬\s*/, ''), '🔬 Vào', () => openLab(exp));
     else { el.style.pointerEvents = 'none'; el.classList.remove('ask'); promptOf = null; }
     $('btnLab').classList.toggle('hidden', !!on || !NL.scenes[g.scene].lab || g.teacher);
   }

@@ -621,3 +621,6 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .chart-zoom-card svg{width:100%;height:auto;max-height:84vh}
 .chart-zoom-x{font-weight:800;color:#6C88A3;font-size:14px;margin-top:4px}
 .chart-zoom-tip{font-size:12px;font-weight:700;color:#6C88A3;text-align:center}
+
+/* điện thoại nằm ngang: dòng gợi ý gọn lại để không che nhãn mẫu ở đáy bàn thí nghiệm */
+@media (max-height:500px){#lab .hint{bottom:5px;padding:3px 12px;font-size:12px;border-width:2px;border-radius:13px}}

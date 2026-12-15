@@ -321,14 +321,14 @@
     parts: [{
       title: 'Trạm B · Mao dẫn', label: 'Trạm B', short: 'B · Mao dẫn', icon: '📏', verb: 'Nhấc ống lên, cắm lại và đọc', scene: capScene,
       read: { tol: 1, led: 'đọc qua kính lúp', ask: 'cột nước cao bao nhiêu mm?', say: 'Nhìn kính lúp: tìm vạch thước ngang với đáy mặt khum rồi nhập số ở bảng bên phải', hint: 'Đọc vạch ngang với đáy mặt khum trong kính lúp, nhập số ở bảng bên phải', wrong: 'Chưa khớp với thước. Em tìm vạch ngang với chỗ thấp nhất của mặt nước trong ống' },
-      infoTitle: 'Vì sao cùng một ống mà ba lần đo không trùng nhau?', info: 'Mỗi lần đo em nhấc ống lên rồi cắm lại. Thành trong của ống mỗi lần ướt không đều như nhau, nên cột nước dừng ở độ cao hơi khác; mắt đọc thước cũng có sai số. Không lần nào là «sai»: ta đo 3 lần rồi lấy trung bình, và dùng sai số chuẩn (SE) để biết trung bình đó đáng tin đến đâu.',
+      infoTitle: 'Vì sao cùng một ống mà ba lần đo không trùng nhau?', info: 'Thước chỉ chia tới 1 mm, nên mỗi lần đọc chỉ chính xác trong khoảng nửa vạch chia; mỗi lần nhấc ống lên rồi cắm lại, mặt khum cũng không dừng đúng y một chỗ. Không lần nào là «sai»: ta đo 3 lần rồi lấy trung bình, và dùng sai số chuẩn (SE) để biết trung bình đó đáng tin đến đâu.',
       pre: {
         n: 'Cách đọc thước', q: 'Khi đọc độ cao cột nước trên thước, em đặt mắt ở đâu?', o: [
           { t: 'Ngang với đáy mặt khum của cột nước', ok: true, good: 'Khi mắt ngang với đáy mặt khum, tia nhìn vuông góc với thước nên số đọc không bị lệch.' },
           { t: 'Nhìn chếch từ trên xuống', pic: PIC.eye, bad: 'Số đọc bị lệch so với giá trị thật vì tia nhìn không vuông góc với thước (sai số thị sai). Mỗi lần nhìn một góc khác, em lại được một số khác.', sub: 'Luôn đặt mắt ngang với vạch cần đọc.' }]
       },
       x: { n: 'Nghịch đảo bán kính 1/r', unit: '1/mm', pick: 'Chọn ống mao dẫn', col: 'Ống', noun: 'ống', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
-      series: [{ n: 'Nước', f: x => 14.84 * x }], y: { n: 'Độ cao cột nước', unit: 'mm', dp: 0, res: 1 }, noise: { sd: 1 }, reps: 3, min: 3, chart: 'line',
+      series: [{ n: 'Nước', f: x => 14.84 * x }], y: { n: 'Độ cao cột nước', unit: 'mm', dp: 0, res: 1 }, noise: { sd: 0.29 }, reps: 3, min: 3, chart: 'line',
       say: 'Chọn một ống rồi bấm nút để nhấc ống lên và cắm lại. Em đọc thước qua kính lúp, mỗi ống 3 lần',
       chartSay: 'Trục ngang là 1/r. Ba điểm gần như thẳng hàng: ống càng nhỏ, cột nước càng cao',
       unknown: { n: 'Ống thứ tư không ghi bán kính', v: 37, q: 'Dóng lên đồ thị, bán kính trong của ống này gần giá trị nào nhất?', o: ['0,8 mm', '0,4 mm', '0,2 mm'], a: 1, e: 'h ≈ 37 mm ứng với 1/r ≈ 2,5 trên đường thẳng, tức r ≈ 0,4 mm.' }
@@ -337,7 +337,7 @@
     sub: 'Thép nặng hơn nước; ghim nổi vì các phân tử nước ở bề mặt liên kết hydrogen với nhau thành một lớp như màng căng.',
     quiz: [{ q: 'Mạch gỗ của cây rất nhỏ. Điều đó giúp gì cho việc đưa nước lên cao?', options: [{ t: 'Ống càng nhỏ thì lực mao dẫn nâng cột nước càng cao', ok: true }, { t: 'Ống nhỏ làm nước nhẹ đi', why: 'Khối lượng riêng của nước không đổi.' }, { t: 'Ống nhỏ làm nước bay hơi nhanh hơn', why: 'Em xem lại đồ thị độ cao theo 1/r.' }], explain: 'Độ cao cột nước mao dẫn tỉ lệ nghịch với bán kính ống.' }],
     conclusion: 'Nước có sức căng bề mặt, có tính mao dẫn (độ cao cột nước tỉ lệ nghịch với bán kính ống, h = 2γ/(ρgr)) và hoà tan tốt chất ion, chất phân cực nhưng không hoà tan chất không phân cực.',
-    note: 'Giá trị chuẩn tính theo định luật Jurin với γ = 0,0728 N/m ở 20 °C, góc dính ướt coi bằng 0° (thuỷ tinh sạch). Mỗi lần đo là một lần nhấc ống lên rồi cắm lại; độ cao cột nước giữa các lần lệch nhau với độ lệch chuẩn giả định 1 mm. Học sinh tự đọc thước chia 1 mm, số đọc được chấp nhận khi lệch không quá 1 mm. Sai số chuẩn (SE) = độ lệch chuẩn ÷ √(số lần đo). Ống thật bị bẩn sẽ cho cột nước thấp hơn.'
+    note: 'Giá trị chuẩn tính theo định luật Jurin với γ = 0,0728 N/m ở 20 °C, góc dính ướt coi bằng 0° (thuỷ tinh sạch). Mỗi lần đo là một lần nhấc ống lên rồi cắm lại; số đọc mỗi lần lệch ngẫu nhiên với độ lệch chuẩn 0,29 mm, bằng độ chia của thước ÷ √12 (cách tính độ không đảm bảo do độ phân giải của dụng cụ theo hướng dẫn GUM). Học sinh tự đọc thước chia 1 mm, số đọc được chấp nhận khi lệch không quá 1 mm. Sai số chuẩn (SE) = độ lệch chuẩn ÷ √(số lần đo). Ống thật bị bẩn sẽ cho cột nước thấp hơn.'
   });
 
   // Dầu đậu nành: nhiệt dung riêng tăng theo nhiệt độ (Garcia Rojas và cs. 2013): 1,918 ở 20 °C … 2,095 J/(g·K) ở 80 °C
@@ -381,7 +381,7 @@
       x: { n: 'Thời gian đun', unit: 's', values: [0, 30, 60, 90, 120, 150, 180, 210] },
       series: [{ n: 'Nước', c: '#5BB4EA', f: (t, i, par) => heat(() => 4.18, t, par) }, { n: 'Dầu', c: '#F2994A', f: (t, i, par) => heat(cOil, t, par) }],
       limit: { f: (t, par) => heat(cOil, t, par) > 80, say: 'Dầu sắp vượt 80 °C nên tắt bếp ở đây cho an toàn' },
-      y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.5 }, reps: 3, maxReps: 6, verbMore: 'Đun thêm một lượt', min: 3, chart: 'line',
+      y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.29 }, reps: 3, maxReps: 6, verbMore: 'Đun thêm một lượt', min: 3, chart: 'line',
       infoTitle: 'Vì sao hai lượt đun không cho số đo trùng hẳn nhau?', info: 'Nhiệt kế chia tới 1 °C nên mỗi lần đọc có thể lệch ngẫu nhiên khoảng nửa độ chia. Vì vậy cùng một mốc thời gian, mỗi lượt cho số đọc hơi khác. Ta lấy trung bình các lượt; đun càng nhiều lượt thì sai số chuẩn (SE) càng nhỏ, tức trung bình càng đáng tin. Sau 3 lượt em có thể đun thêm, tối đa 6 lượt.',
       say: 'Chọn khối lượng và công suất bếp rồi bấm «Đun một lượt». Làm ít nhất 3 lượt',
       chartSay: 'So độ dốc hai đường: đường nào dốc hơn thì chất đó nóng lên nhanh hơn',
@@ -402,7 +402,7 @@
     quiz: [{ q: 'Vì sao phải lấy nước và dầu cùng khối lượng chứ không phải cùng thể tích?', options: [{ t: 'Nhiệt dung riêng được tính cho một đơn vị khối lượng', ok: true }, { t: 'Vì dầu nhẹ hơn nên dễ tràn', why: 'Lí do nằm ở định nghĩa của đại lượng đang so sánh.' }, { t: 'Vì cân chính xác hơn ống đong', why: 'Dù dụng cụ nào chính xác hơn, đại lượng so sánh vẫn tính theo khối lượng.' }], explain: 'Q = m·c·Δt: muốn so c thì m và Q phải như nhau.' },
       { q: 'Nhiệt dung riêng cao của nước có ý nghĩa gì với cơ thể sinh vật?', options: [{ t: 'Giúp nhiệt độ cơ thể ít dao động khi môi trường nóng lên hay lạnh đi', ok: true }, { t: 'Giúp nước trong cơ thể bay hơi nhanh hơn', why: 'Bay hơi liên quan đến nhiệt hoá hơi, không phải nhiệt dung riêng.' }, { t: 'Giúp cơ thể nóng lên nhanh khi vận động', why: 'Nhiệt dung riêng cao làm nhiệt độ thay đổi chậm, không phải nhanh.' }], explain: 'Tế bào chứa nhiều nước nên phải nhận hoặc mất nhiều nhiệt thì nhiệt độ mới thay đổi đáng kể.' }],
     conclusion: 'Nước có nhiệt dung riêng cao: phải nhận nhiều nhiệt mới tăng 1 °C, vì phần lớn nhiệt dùng để phá liên kết hydrogen. Nhờ đó nước điều hoà nhiệt cho cơ thể và môi trường.',
-    note: 'Mô hình: mỗi giây nhiệt độ tăng P/(m·c), nhiệt độ đầu 25 °C, bỏ qua thất thoát nhiệt (bếp thật sẽ cho độ tăng nhỏ hơn). Nhiệt dung riêng của dầu đậu nành theo Garcia Rojas và cs. (2013); nhiệt kế chia 1 °C, số đọc dao động với độ lệch chuẩn giả định 0,5 °C (nửa độ chia) rồi làm tròn tới 1 °C. Sai số chuẩn (SE) = độ lệch chuẩn ÷ √(số lượt đun).'
+    note: 'Mô hình: mỗi giây nhiệt độ tăng P/(m·c), nhiệt độ đầu 25 °C, bỏ qua thất thoát nhiệt (bếp thật sẽ cho độ tăng nhỏ hơn). Nhiệt dung riêng của dầu đậu nành theo Garcia Rojas và cs. (2013); nhiệt kế chia 1 °C, số đọc lệch ngẫu nhiên với độ lệch chuẩn 0,29 °C (độ chia ÷ √12, theo hướng dẫn GUM về độ phân giải của dụng cụ) rồi làm tròn tới 1 °C; chưa tính các nguồn dao động khác của thí nghiệm thật như thất thoát nhiệt. Sai số chuẩn (SE) = độ lệch chuẩn ÷ √(số lượt đun).'
   });
 
   // ---- HS 1.4: ống nghiệm khô kẹp nằm ngang trên giá sắt, miệng hơi chúc xuống; học sinh tự đưa đèn cồn tới đáy từng ống ----

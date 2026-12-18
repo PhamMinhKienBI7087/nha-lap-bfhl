@@ -761,7 +761,7 @@
   const Q31A = {
         n: 'Dung môi', q: 'Em thêm chất nào vào mẫu trước?', o: [
           { t: 'Ethanol', ok: true, good: 'Lipid tan trong ethanol. Hoà tan lipid của mẫu vào ethanol trước thì khi gặp nước lipid mới tách ra thành các giọt rất nhỏ.' },
-          { t: 'Nước', bad: 'Dầu nổi thành một lớp vàng trên mặt nước, không đục đều. Không so sánh được giữa các mẫu.', sub: 'Lipid không tan trong nước, phải hoà tan trong ethanol trước.' }]
+          { t: 'Nước', bad: 'Hai giọt dầu nổi thành váng trên mặt nước, không tan và không làm nước đục đều. Em không so sánh được giữa các mẫu.', sub: 'Lipid không tan trong nước, phải hoà tan trong ethanol trước.' }]
       };
   const Q31B = {
         n: 'Cách gạn', q: 'Sau khi lắc và để lắng, em rót gì sang ống nước cất?', o: [
@@ -809,7 +809,7 @@
         ],
         res: [1, 1, 1, 1, 0, 0, 0].map(r => r ? { t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 } : { t: 'Giữ màu xanh lam', c: BEN, k: 0 }),
         infer: {
-          q: 'Glucose, fructose, galactose, maltose cho kết tủa đỏ gạch; sucrose và hồ tinh bột thì không. Bốn đường đầu có điểm gì chung?', o: ['Đều còn nhóm khử tự do (đường khử)', 'Đều là đường đơn', 'Đều có vị ngọt'], a: 0,
+          q: 'Glucose, fructose, galactose, maltose cho kết tủa đỏ gạch; sucrose và hồ tinh bột thì không. Bốn đường đầu có điểm gì chung?', o: ['Đều còn nhóm khử tự do (đường khử)', 'Đều là đường đơn', 'Đều có vị ngọt'], a: 0, whys: ['', 'Maltose là đường đôi nhưng vẫn cho kết tủa đỏ gạch.', 'Sucrose cũng ngọt nhưng ống sucrose giữ màu xanh lam.'],
           why: 'Maltose là đường đôi; sucrose cũng ngọt nhưng không đổi màu.', e: 'Bốn đường này là đường khử: phân tử còn nhóm khử tự do nên khử được Cu²⁺.',
           moreTitle: 'Vì sao sucrose và tinh bột không khử được Benedict?',
           more: 'Đường khử còn một nhóm –OH hemiacetal tự do (ở ketose là hemiketal) nên mở vòng được và lộ nhóm khử. Khi đun trong kiềm, nhóm này khử Cu²⁺ (xanh lam) thành Cu₂O, kết tủa đỏ gạch. Fructose là ketose nhưng trong môi trường kiềm chuyển hoá qua lại với dạng aldose nên vẫn dương tính.',
@@ -829,7 +829,7 @@
           { bath: BATH, seq: benSeq([1, 0]), clock: benClock }
         ],
         res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }],
-        infer: { q: 'Ống A cho kết tủa đỏ gạch, ống B thì không. Điều gì đã xảy ra với sucrose ở ống A?', o: ['Acid đã thuỷ phân sucrose thành glucose và fructose', 'Sucrose bị đun nóng nên tự thành đường khử', 'NaHCO₃ phản ứng với Benedict tạo màu đỏ'], a: 0, why: 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', e: 'Acid xúc tác cắt liên kết glycoside của sucrose, giải phóng glucose và fructose là hai đường khử. Ống B cho thấy chỉ đun nóng thì sucrose chưa bị thuỷ phân.' }
+        infer: { q: 'Ống A cho kết tủa đỏ gạch, ống B thì không. Điều gì đã xảy ra với sucrose ở ống A?', o: ['Acid đã thuỷ phân sucrose thành glucose và fructose', 'Sucrose bị đun nóng nên tự thành đường khử', 'NaHCO₃ phản ứng với Benedict tạo màu đỏ'], a: 0, whys: ['', 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', 'Thuốc thử Benedict vốn đã chứa muối carbonate mà vẫn xanh lam; NaHCO₃ chỉ trung hoà acid còn dư.'], why: 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', e: 'Acid xúc tác cắt liên kết glycoside của sucrose, giải phóng glucose và fructose là hai đường khử. Ống B cho thấy chỉ đun nóng thì sucrose chưa bị thuỷ phân.' }
       }
     ]
   };
@@ -846,7 +846,7 @@
         flow: [{ pour: { n: 'Lugol', c: IOD }, to: [BLK, BLK, BLK, BLK, IOD, IOD, IOD, IOD], say: 'Chọn đúng lọ Lugol rồi kéo thả vào đĩa: lọ nhỏ một giọt lên từng giếng' }],
         res: [BLK, BLK, BLK, BLK].map(c => ({ t: 'Xanh tím', c, k: 4 })).concat([IOD, IOD, IOD, IOD].map(c => ({ t: 'Vàng nâu (màu của iodine)', c, k: 0 }))),
         infer: {
-          q: 'Bông (cellulose) cũng cấu tạo từ glucose như tinh bột nhưng không cho màu xanh tím. Vì sao?', o: ['Mạch cellulose thẳng, không cuộn xoắn để giữ iodine', 'Cellulose không chứa glucose', 'Bông hút hết iodine vào trong'], a: 0, why: 'Cellulose và tinh bột đều là chuỗi glucose; khác nhau ở cách các gốc glucose nối với nhau.',
+          q: 'Bông (cellulose) cũng cấu tạo từ glucose như tinh bột nhưng không cho màu xanh tím. Vì sao?', o: ['Mạch cellulose thẳng, không cuộn xoắn để giữ iodine', 'Cellulose không chứa glucose', 'Bông hút hết iodine vào trong'], a: 0, whys: ['', 'Cellulose và tinh bột đều là chuỗi glucose; khác nhau ở cách các gốc glucose nối với nhau.', 'Giọt iodine trên bông vẫn giữ nguyên màu vàng nâu, không mất đi.'], why: 'Cellulose và tinh bột đều là chuỗi glucose; khác nhau ở cách các gốc glucose nối với nhau.',
           e: 'Màu xanh tím chỉ xuất hiện khi iodine nằm được trong lòng vòng xoắn của mạch amylose.',
           moreTitle: 'Vì sao iodine cho màu xanh tím với tinh bột?',
           more: 'Mạch amylose của tinh bột cuộn thành vòng xoắn. Iodine cùng với ion iodide của dung dịch Lugol xếp thành chuỗi trong lòng vòng xoắn; chuỗi này hấp thụ ánh sáng mạnh nên có màu xanh tím. Thành phần chính xác của chuỗi iodine vẫn đang được nghiên cứu.',
@@ -869,7 +869,7 @@
         },
         flow: [{ bath: 'Cốc nước|lạnh', cold: true, seq: [['#CFC9C0'], ['#9A95B5'], ['#5A548F'], [BLK]], clock: ['đang nguội', 'đang nguội', 'đang nguội', 'đã nguội'], ms: 800, say: 'Em nhấc ống nghiệm lên rồi kéo thả vào cốc nước lạnh', outSay: 'Em kéo ống nghiệm lên khỏi cốc nước lạnh để quan sát' }],
         res: [{ t: 'Xanh tím trở lại', c: BLK, k: 4 }],
-        infer: { q: 'Màu xanh tím trở lại khi nguội chứng tỏ điều gì?', o: ['Tinh bột còn nguyên; nóng chỉ làm vòng xoắn duỗi ra tạm thời', 'Tinh bột đã biến thành đường rồi biến trở lại', 'Iodine đã bay hơi hết rồi quay lại'], a: 0, why: 'Nếu tinh bột đã bị cắt thành đường thì màu không thể trở lại.', e: 'Khi nóng, vòng xoắn amylose duỗi ra, iodine thoát khỏi lòng xoắn nên mất màu; khi nguội, mạch xoắn lại và màu trở lại. Tinh bột không bị phân huỷ.' }
+        infer: { q: 'Màu xanh tím trở lại khi nguội chứng tỏ điều gì?', o: ['Tinh bột còn nguyên; nóng chỉ làm vòng xoắn duỗi ra tạm thời', 'Tinh bột đã biến thành đường rồi biến trở lại', 'Iodine đã bay hơi hết rồi quay lại'], a: 0, whys: ['', 'Nếu tinh bột đã bị cắt thành đường thì màu không thể trở lại.', 'Nếu iodine đã bay hơi hết thì khi nguội không còn iodine để lên màu.'], why: 'Nếu tinh bột đã bị cắt thành đường thì màu không thể trở lại.', e: 'Khi nóng, vòng xoắn amylose duỗi ra, iodine thoát khỏi lòng xoắn nên mất màu; khi nguội, mạch xoắn lại và màu trở lại. Tinh bột không bị phân huỷ.' }
       }
     ]
   };
@@ -891,7 +891,7 @@
         flow: [{ bath: BATH, seq: [['#FAE6EA', '#A8154F', '#B02A5C', CLR], [PINK, '#8E1243', '#8E1243', CLR]], clock: ['đun tiếp', 'đủ 5 phút'], say: 'Em nhấc giá ống lên rồi kéo thả lại vào nồi cách thuỷ để đun tiếp' }],
         res: [{ t: 'Hồng nhạt', c: PINK, k: 1 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Không màu', c: CLR, k: 0 }],
         infer: {
-          q: 'Sau 5 phút, ống glucose cũng hồng. Vì sao phép thử vẫn phân biệt được glucose với fructose?', o: ['Vì sau 1 phút chỉ ketose kịp lên màu: phép thử dựa vào tốc độ phản ứng', 'Vì glucose không bao giờ lên màu', 'Vì fructose có màu đỏ sẵn'], a: 0, why: 'Em so hai cột kết quả: sau 1 phút và sau 5 phút.', e: 'Ketose lên màu nhanh, aldose lên màu rất chậm; đọc đúng mốc 1 phút thì hai loại đường tách bạch.',
+          q: 'Sau 5 phút, ống glucose cũng hồng. Vì sao phép thử vẫn phân biệt được glucose với fructose?', o: ['Vì sau 1 phút chỉ ketose kịp lên màu: phép thử dựa vào tốc độ phản ứng', 'Vì glucose không bao giờ lên màu', 'Vì fructose có màu đỏ sẵn'], a: 0, whys: ['', 'Ở cột sau 5 phút, ống glucose đã chuyển hồng nhạt.', 'Lúc mới thêm thuốc thử, ống fructose không màu; màu đỏ chỉ xuất hiện khi đun.'], why: 'Em so hai cột kết quả: sau 1 phút và sau 5 phút.', e: 'Ketose lên màu nhanh, aldose lên màu rất chậm; đọc đúng mốc 1 phút thì hai loại đường tách bạch.',
           moreTitle: 'Vì sao ketose lên màu nhanh hơn aldose?',
           more: 'Trong acid nóng, đường 6 carbon bị tách nước thành hydroxymethylfurfural; chất này ngưng tụ với resorcinol trong thuốc thử tạo sản phẩm màu đỏ. Ketose (fructose) bị tách nước nhanh hơn nhiều so với aldose (glucose), nên lên màu sớm.',
           moreSub: 'Sucrose cho màu đỏ vì acid trong thuốc thử thuỷ phân sucrose, giải phóng fructose.'
@@ -912,7 +912,7 @@
       ],
       res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }],
       infer: {
-        q: 'Vì sao ống nước trở nên trắng đục khi rót phần ethanol của ống dầu ăn và ống lạc vào?', o: ['Lipid tách ra thành vô số giọt rất nhỏ lơ lửng trong nước', 'Lipid phản ứng với nước tạo kết tủa trắng', 'Ethanol có màu trắng'], a: 0, why: 'Ống nước cất và ống nước đường cũng có ethanol nhưng vẫn trong.', e: 'Đây là hiện tượng vật lí: lipid không tan trong nước nên tách thành các giọt rất nhỏ, tạo nhũ tương.',
+        q: 'Vì sao ống nước trở nên trắng đục khi rót phần ethanol của ống dầu ăn và ống lạc vào?', o: ['Lipid tách ra thành vô số giọt rất nhỏ lơ lửng trong nước', 'Lipid phản ứng với nước tạo kết tủa trắng', 'Ethanol có màu trắng'], a: 0, whys: ['', 'Không có chất mới nào sinh ra: lipid chỉ tách khỏi dung môi thành những giọt rất nhỏ.', 'Ống nước cất và ống nước đường cũng nhận ethanol nhưng vẫn trong.'], why: 'Ống nước cất và ống nước đường cũng có ethanol nhưng vẫn trong.', e: 'Đây là hiện tượng vật lí: lipid không tan trong nước nên tách thành các giọt rất nhỏ, tạo nhũ tương.',
         moreTitle: 'Nhũ tương hình thành như thế nào?',
         more: 'Phân tử lipid phần lớn là mạch hydrocarbon không phân cực nên tan trong ethanol, không tan trong nước. Khi rót vào nước, ethanol hoà vào nước; lipid không còn dung môi nên tách ra thành vô số giọt rất nhỏ lơ lửng. Hệ đó gọi là nhũ tương.',
         moreSub: 'Các giọt nhỏ tán xạ ánh sáng theo mọi hướng nên ống nước trông trắng đục. Không có phản ứng hoá học nào xảy ra.'
@@ -932,7 +932,7 @@
       ],
       res: ['#FFF3B8', '#FFF3B8', '#FFF3B8', '#FFF3B8'].map(c => ({ t: 'Vết trong mờ, ánh sáng xuyên qua', c, k: 4 })).concat([{ t: 'Không còn vết', c: PAPER, k: 0 }, { t: 'Không còn vết', c: PAPER, k: 0 }]),
       infer: {
-        q: 'Vì sao vết dầu, bơ, mỡ lợn, lạc không mất đi sau khi sấy, còn vết nước và ethanol thì mất?', o: ['Lipid không bay hơi ở nhiệt độ thường nên vẫn nằm trong giấy', 'Lipid phản ứng với giấy tạo chất mới', 'Máy sấy không thổi tới các ô đó'], a: 0, why: 'Cả 6 ô đều được sấy như nhau.', e: 'Nước và ethanol bay hơi hết; lipid ở lại trong các khe giữa những sợi giấy.',
+        q: 'Vì sao vết dầu, bơ, mỡ lợn, lạc không mất đi sau khi sấy, còn vết nước và ethanol thì mất?', o: ['Lipid không bay hơi ở nhiệt độ thường nên vẫn nằm trong giấy', 'Lipid phản ứng với giấy tạo chất mới', 'Máy sấy không thổi tới các ô đó'], a: 0, whys: ['', 'Không có chất mới sinh ra: dầu chỉ thấm vào khe giữa các sợi giấy.', 'Cả 6 ô đều được sấy như nhau.'], why: 'Cả 6 ô đều được sấy như nhau.', e: 'Nước và ethanol bay hơi hết; lipid ở lại trong các khe giữa những sợi giấy.',
         moreTitle: 'Vì sao chỗ thấm dầu lại trong mờ?',
         more: 'Giấy gồm các sợi cellulose xen với những khe đầy không khí. Ánh sáng bị đổi hướng nhiều lần ở ranh giới giữa sợi và không khí nên giấy trắng đục. Chất lỏng thấm vào thay chỗ không khí trong các khe; ánh sáng đi từ sợi sang chất lỏng ít bị đổi hướng hơn nên đi qua giấy nhiều hơn: vết trong mờ.',
         moreSub: 'Nước và ethanol bay hơi, không khí trở lại các khe nên vết mất. Lipid không bay hơi ở nhiệt độ thường nên vết còn mãi. Dầu có chiết suất gần với sợi giấy hơn nhiều so với không khí, vì vậy chỗ thấm dầu ít tán xạ ánh sáng.'
@@ -951,7 +951,7 @@
       ],
       res: [{ t: 'Lớp dầu ở trên đỏ cam, lớp nước gần không màu', c: '#EEF2F6', layer: '#E0703A', k: 4 }, { t: 'Chỉ một lớp, cả ống đỏ cam nhạt', c: '#F2C4A6', k: 0 }],
       infer: {
-        q: 'Sudan III làm lớp dầu có màu bằng cách nào?', o: ['Hoà tan vào dầu vì cùng không phân cực', 'Phản ứng hoá học với dầu tạo chất mới màu đỏ', 'Bám lên thành ống nghiệm'], a: 0, why: 'Màu nằm trong lớp dầu, không ở thành ống; và không có chất mới sinh ra.', e: 'Sudan III không phân cực nên tan trong lipid và gần như không tan trong nước.',
+        q: 'Sudan III làm lớp dầu có màu bằng cách nào?', o: ['Hoà tan vào dầu vì cùng không phân cực', 'Phản ứng hoá học với dầu tạo chất mới màu đỏ', 'Bám lên thành ống nghiệm'], a: 0, whys: ['', 'Không có chất mới sinh ra: thuốc nhuộm chỉ tan vào dầu.', 'Màu nằm trong cả lớp dầu, không chỉ ở thành ống.'], why: 'Màu nằm trong lớp dầu, không ở thành ống; và không có chất mới sinh ra.', e: 'Sudan III không phân cực nên tan trong lipid và gần như không tan trong nước.',
         moreTitle: 'Vì sao thuốc nhuộm chỉ vào lớp dầu?',
         more: 'Sudan III là phân tử không phân cực, nên tan trong lipid (cũng không phân cực) và gần như không tan trong nước (phân cực). Lipid có màu là do thuốc nhuộm hoà tan vào đó. Đây là sự hoà tan, không tạo ra chất mới.',
         moreSub: 'Dầu có khối lượng riêng nhỏ hơn nước nên lớp dầu đã nhuộm nổi lên trên. Ở ống nước cất không có dầu để thuốc nhuộm tan vào: thuốc nhuộm phân tán thành những hạt rất nhỏ, cả ống có màu đỏ cam nhạt và không tách lớp.'
@@ -983,7 +983,7 @@
       ],
       res: [{ t: 'Bọt dày, bền', c: '#F6F8FA', milky: true, k: 4 }, { t: 'Không bọt, dầu và nước tách lớp lại', c: CLR, layer: OIL, k: 0 }],
       infer: {
-        q: 'Vì sao sản phẩm sau khi đun với NaOH tạo bọt còn dầu ăn thì không?', o: ['Dầu đã bị thuỷ phân thành xà phòng: muối sodium của acid béo', 'Vì trong sản phẩm còn NaOH', 'Vì sản phẩm nhẹ hơn dầu'], a: 0, why: 'Chất tạo bọt là chất mới sinh ra từ dầu.', e: 'Triglyceride + 3 NaOH → glycerol + 3 muối sodium của acid béo (xà phòng).',
+        q: 'Vì sao sản phẩm sau khi đun với NaOH tạo bọt còn dầu ăn thì không?', o: ['Dầu đã bị thuỷ phân thành xà phòng: muối sodium của acid béo', 'Vì trong sản phẩm còn NaOH', 'Vì sản phẩm nhẹ hơn dầu'], a: 0, whys: ['', 'NaOH không phải chất tạo bọt; chất tạo bọt là xà phòng mới sinh ra từ dầu.', 'Nhẹ hay nặng không quyết định việc tạo bọt: dầu ăn cũng nhẹ hơn nước mà không tạo bọt.'], why: 'Chất tạo bọt là chất mới sinh ra từ dầu.', e: 'Triglyceride + 3 NaOH → glycerol + 3 muối sodium của acid béo (xà phòng).',
         moreTitle: 'Xà phòng hình thành và hoạt động thế nào?',
         more: 'Triglyceride gồm một glycerol liên kết với ba acid béo bằng ba liên kết ester. Khi đun với kiềm, cả ba liên kết bị cắt, tạo glycerol và ba muối sodium của acid béo; muối đó là xà phòng. Ethanol giúp dầu và dung dịch kiềm trộn lẫn vào nhau.',
         moreSub: 'Phân tử xà phòng có đầu –COO⁻ ưa nước và đuôi hydrocarbon kị nước. Đuôi cắm vào giọt dầu, đầu quay ra nước, nên xà phòng tạo bọt và kéo được dầu mỡ vào nước.'
@@ -1244,7 +1244,7 @@
       ],
       res: [{ t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Vàng cam', c: ORG, k: 2 }, { t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 }],
       infer: {
-        q: 'Càng đun lâu với acid, giọt thử iodine càng nhạt còn phản ứng Benedict càng mạnh. Vì sao?', o: ['Mạch tinh bột bị cắt ngắn dần, tạo thêm ngày càng nhiều đầu khử', 'Iodine bay hơi dần, Benedict đặc dần', 'Acid phản ứng trực tiếp với iodine và Benedict'], a: 0, why: 'Ống B cũng được đun nhưng giọt thử vẫn xanh tím.', e: 'Acid xúc tác cắt mạch tinh bột thành dextrin, rồi maltose và glucose.',
+        q: 'Càng đun lâu với acid, giọt thử iodine càng nhạt còn phản ứng Benedict càng mạnh. Vì sao?', o: ['Mạch tinh bột bị cắt ngắn dần, tạo thêm ngày càng nhiều đầu khử', 'Iodine bay hơi dần, Benedict đặc dần', 'Acid phản ứng trực tiếp với iodine và Benedict'], a: 0, whys: ['', 'Ống B cũng được đun cùng nồi nhưng giọt thử vẫn xanh tím.', 'Ở phút 0, ống A đã có acid mà giọt thử vẫn xanh tím và mẫu thử Benedict vẫn xanh lam.'], why: 'Ống B cũng được đun nhưng giọt thử vẫn xanh tím.', e: 'Acid xúc tác cắt mạch tinh bột thành dextrin, rồi maltose và glucose.',
         moreTitle: 'Chuyện gì xảy ra với mạch tinh bột?',
         more: 'Ion H⁺ xúc tác cắt liên kết α-1,4-glycoside bằng nước. Mạch tinh bột ngắn dần thành các dextrin, rồi maltose và glucose. Mạch càng ngắn thì vòng xoắn giữ iodine càng ngắn: dextrin dài cho màu tím, dextrin ngắn hơn cho nâu đỏ, dextrin rất ngắn, maltose và glucose không cho màu.',
         moreSub: 'Mỗi liên kết bị cắt tạo thêm một đầu khử, nên phản ứng Benedict mạnh dần. Ống B cho thấy chỉ đun nóng, không có acid, thì trong thời gian này tinh bột chưa bị thuỷ phân đáng kể.'
@@ -1413,7 +1413,7 @@
     tests: [{ n: 'Nhỏ mẫu lên giấy, sấy khô rồi soi trước đèn', vessel: 'well', action: '💨 Sấy khô và soi đèn', samples: [{ n: 'Dầu ăn', c: '#D8D2B8' }, { n: 'Bơ', c: '#D8D2B8' }, { n: 'Mỡ lợn', c: '#D8D2B8' }, { n: 'Hạt lạc', s: 'Lạc', c: '#D8D2B8' }, { n: 'Nước', c: '#D8D2B8' }, { n: 'Ethanol', c: '#D8D2B8' }], res: [{ t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Không còn vết', c: '#F4F4F0', k: 0 }, { t: 'Không còn vết', c: '#F4F4F0', k: 0 }] }],
     truth: 'chỉ dầu ăn, bơ, mỡ lợn và lạc để lại vết trong mờ.',
     sub: 'Khi còn ướt, vết nước và vết ethanol cũng trong mờ; hai vết này mất đi khi giấy khô.',
-    quiz: [{ q: 'Vì sao phải chờ giấy khô rồi mới soi đèn?', options: [{ t: 'Khi còn ướt, vết nước cũng trong mờ nên dễ kết luận nhầm', ok: true }, { t: 'Giấy ướt dễ rách', why: 'Lí do liên quan tới việc phân biệt nước với lipid.' }, { t: 'Lipid chỉ xuất hiện khi khô', why: 'Lipid có sẵn trong mẫu từ đầu.' }], explain: 'Nước bay hơi hết, còn lipid không bay hơi nên vết vẫn ở lại.' }],
+    quiz: [{ q: 'Vì sao phải chờ giấy khô rồi mới soi đèn?', options: [{ t: 'Khi còn ướt, vết nước cũng trong mờ nên dễ kết luận nhầm', ok: true }, { t: 'Giấy ướt dễ rách', why: 'Giấy ướt đúng là dễ rách, nhưng lí do chính là khi còn ướt vết nước cũng trong mờ như vết dầu.' }, { t: 'Lipid chỉ xuất hiện khi khô', why: 'Lipid có sẵn trong mẫu từ đầu.' }], explain: 'Nước bay hơi hết, còn lipid không bay hơi nên vết vẫn ở lại.' }],
     conclusion: 'Lipid không bay hơi, lấp khe giữa các sợi giấy nên ánh sáng đi qua nhiều hơn: vết trong mờ không mất đi.'
   });
 

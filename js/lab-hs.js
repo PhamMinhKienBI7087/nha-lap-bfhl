@@ -48,7 +48,7 @@ NL.hs = (function () {
   })();
   // Câu hỏi ngay trong bài (kết luận sau phép thử, tính từ số liệu): đảo phương án, không tính vào số sao
   function askIn(f, kicker, cb, keepOrder) {
-    const opts = f.o.map((t, k) => ({ t, ok: k === f.a, why: f.why || 'Em đối chiếu lại với hiện tượng vừa quan sát.' }));
+    const opts = f.o.map((t, k) => ({ t, ok: k === f.a, why: (f.whys && f.whys[k]) || f.why || 'Em đối chiếu lại với hiện tượng vừa quan sát.' }));
     NL.learn.ask({ dock: true, kicker, q: f.q, options: keepOrder ? opts : shuffle(opts), explain: f.e || '' }, r => cb(r));
   }
   // Đồ thị đặt lệch trái để bảng số liệu và khung câu hỏi bên phải không che

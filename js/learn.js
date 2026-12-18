@@ -163,6 +163,8 @@ NL.learn = (function () {
     // Ẩn câu hỏi để xem biểu đồ, hình ảnh phía sau; khung thu thành thanh nhỏ ở cạnh dưới
     const hideBtn = box.querySelector('.quiz-hide');
     hideBtn.addEventListener('click', () => { NL.audio.play('click'); const on = box.classList.toggle('min'); hideBtn.textContent = on ? '📝 Hiện câu hỏi' : '👁 Ẩn câu hỏi'; });
+    // Thẻ dự đoán: khi thu nhỏ để xem bàn thí nghiệm, bàn vẫn chưa thao tác được; chạm vào bàn thì thẻ hiện lại.
+    if (opt.predict) { box.classList.add('pred'); box.addEventListener('click', e => { if (e.target === box && box.classList.contains('min')) { box.classList.remove('min'); hideBtn.textContent = '👁 Ẩn câu hỏi'; NL.game && NL.game.toast && NL.game.toast('Em dự đoán và bấm «Xác nhận dự đoán» trước, rồi mới bắt đầu làm thí nghiệm nhé'); } }); }
     let wrongOnce = false, firstChoice = null, pick = null;
     const fb = box.querySelector('.quiz-fb'), next = box.querySelector('.quiz-next');
     // Dự đoán: chọn rồi vẫn đổi được, chỉ ghi lại khi bấm nút xác nhận.

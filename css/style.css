@@ -643,3 +643,4 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* bảng số liệu đo: không ngắt dòng giữa các lần đo */
 .lab-side .hs-num{max-width:min(440px,52vw)}
 .lab-side .hs-num td{white-space:nowrap}
+.lab-side .hs-num td:first-child{white-space:normal;max-width:150px}

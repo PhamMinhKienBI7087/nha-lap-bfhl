@@ -739,12 +739,12 @@
   const brick = { c: BRICK, ppt: '#9C3A20' }, MK = (c) => ({ c: c || '#F6F5EA', milky: true });
   const STOP = { tool: 'stopper', n: 'Nút|cao su', anim: 'shake' };
   const benSeq = red => [red.map(r => r ? GRN2 : BEN), red.map(r => r ? YEL2 : BEN), red.map(r => r ? ORG : BEN), red.map(r => r ? brick : BEN)];
-  const benClock = ['bắt đầu đun', 'đang đun', 'đang đun', 'đủ thời gian'];
+  const benClock = ['bắt đầu đun', 'đang đun', 'đang đun', 'đủ 5 phút'];
   const NEUT = {
     n: 'Trước khi thử Benedict', q: 'Mẫu vừa đun với HCl còn acid. Trước khi thử Benedict, em làm gì?', o: [
       { t: 'Trung hoà bằng NaHCO₃ tới khi hết sủi bọt', ok: true, good: 'Thuốc thử Benedict chỉ hoạt động trong môi trường kiềm. NaHCO₃ phản ứng với acid còn dư, giải phóng khí CO₂; hết sủi bọt nghĩa là acid đã hết.' },
-      { t: 'Thử Benedict ngay', bad: 'Đun xong, ống vẫn xanh lam dù đường khử đã được tạo ra: âm tính giả. Acid còn dư đã làm mất môi trường kiềm của thuốc thử Benedict.', sub: 'Phải trung hoà acid trước khi thử Benedict.' },
-      { t: 'Thêm HCl cho phản ứng mạnh hơn', bad: 'Ống vẫn xanh lam. Càng nhiều acid thì thuốc thử Benedict càng không hoạt động được, vì phản ứng cần môi trường kiềm.', sub: 'Phải trung hoà acid trước khi thử Benedict.' }]
+      { t: 'Thử Benedict ngay', bad: 'Vừa rót Benedict vào, ống sủi bọt: acid còn dư phản ứng với sodium carbonate, chất tạo môi trường kiềm của thuốc thử. Thuốc thử mất dần tính kiềm nên kết quả không còn tin được: ống có thể vẫn xanh lam dù đường khử đã được tạo ra (âm tính giả).', sub: 'Phải trung hoà acid trước khi thử Benedict.' },
+      { t: 'Thêm HCl cho phản ứng mạnh hơn', bad: 'Càng nhiều acid thì chất kiềm của thuốc thử Benedict càng bị trung hoà hết. Phản ứng khử Cu²⁺ cần môi trường kiềm nên ống giữ màu xanh lam dù đã có đường khử.', sub: 'Phải trung hoà acid trước khi thử Benedict.' }]
   };
   // Câu chọn cách làm, mỗi câu được hỏi đúng tại bước thao tác mà nó thuộc về (bước { ask } trong flow)
   const Q21A = {
@@ -754,7 +754,7 @@
         };
   const Q24 = {
           n: 'Thời điểm đọc', q: 'Em sắp đun cả giá ống trong nồi cách thuỷ. Em sẽ đọc màu lúc nào?', o: [
-            { t: 'Đúng mốc chuẩn, đọc mọi ống cùng lúc', ok: true, good: 'Phép thử Seliwanoff phân biệt hai loại đường bằng tốc độ lên màu, nên mọi ống phải được đun cùng thời gian và đọc cùng một lúc.' },
+            { t: 'Đúng mốc 1 phút, đọc mọi ống cùng lúc', ok: true, good: 'Phép thử Seliwanoff phân biệt hai loại đường bằng tốc độ lên màu, nên mọi ống phải được đun cùng thời gian và đọc cùng một lúc.' },
             { t: 'Chờ thật lâu cho màu đậm hẳn', bad: 'Đun lâu, ống glucose cũng chuyển hồng. Em không còn phân biệt được ống nào là ketose.', sub: 'Phép thử dựa vào tốc độ phản ứng, không dựa vào việc có hay không có màu.' },
             { t: 'Đọc từng ống ngay khi thấy đổi màu', bad: 'Mỗi ống được đọc ở một thời điểm khác nhau nên không so sánh được với nhau.', sub: 'Mọi ống phải đọc cùng một mốc thời gian.' }]
         };
@@ -812,7 +812,7 @@
           q: 'Glucose, fructose, galactose, maltose cho kết tủa đỏ gạch; sucrose và hồ tinh bột thì không. Bốn đường đầu có điểm gì chung?', o: ['Đều còn nhóm khử tự do (đường khử)', 'Đều là đường đơn', 'Đều có vị ngọt'], a: 0,
           why: 'Maltose là đường đôi; sucrose cũng ngọt nhưng không đổi màu.', e: 'Bốn đường này là đường khử: phân tử còn nhóm khử tự do nên khử được Cu²⁺.',
           moreTitle: 'Vì sao sucrose và tinh bột không khử được Benedict?',
-          more: 'Đường khử có nhóm –OH hemiacetal tự do nên mở vòng được và lộ nhóm khử. Khi đun trong kiềm, nhóm này khử Cu²⁺ (xanh lam) thành Cu₂O, kết tủa đỏ gạch. Fructose là ketose nhưng trong môi trường kiềm chuyển hoá qua lại với dạng aldose nên vẫn dương tính.',
+          more: 'Đường khử còn một nhóm –OH hemiacetal tự do (ở ketose là hemiketal) nên mở vòng được và lộ nhóm khử. Khi đun trong kiềm, nhóm này khử Cu²⁺ (xanh lam) thành Cu₂O, kết tủa đỏ gạch. Fructose là ketose nhưng trong môi trường kiềm chuyển hoá qua lại với dạng aldose nên vẫn dương tính.',
           moreSub: 'Ở sucrose, hai carbon mang nhóm khử của glucose và fructose đã liên kết với nhau nên không còn nhóm khử tự do. Tinh bột chỉ có một đầu khử trên cả mạch rất dài nên không đổi màu. Màu lục, vàng, cam là do lượng Cu₂O còn ít lẫn với màu xanh lam.'
         }
       },
@@ -849,7 +849,7 @@
           q: 'Bông (cellulose) cũng cấu tạo từ glucose như tinh bột nhưng không cho màu xanh tím. Vì sao?', o: ['Mạch cellulose thẳng, không cuộn xoắn để giữ iodine', 'Cellulose không chứa glucose', 'Bông hút hết iodine vào trong'], a: 0, why: 'Cellulose và tinh bột đều là chuỗi glucose; khác nhau ở cách các gốc glucose nối với nhau.',
           e: 'Màu xanh tím chỉ xuất hiện khi iodine nằm được trong lòng vòng xoắn của mạch amylose.',
           moreTitle: 'Vì sao iodine cho màu xanh tím với tinh bột?',
-          more: 'Mạch amylose của tinh bột cuộn thành vòng xoắn. Các ion polyiodide (I₃⁻, I₅⁻) trong dung dịch Lugol xếp thành chuỗi trong lòng vòng xoắn, tạo phức hấp thụ ánh sáng mạnh nên có màu xanh tím.',
+          more: 'Mạch amylose của tinh bột cuộn thành vòng xoắn. Iodine cùng với ion iodide của dung dịch Lugol xếp thành chuỗi trong lòng vòng xoắn; chuỗi này hấp thụ ánh sáng mạnh nên có màu xanh tím. Thành phần chính xác của chuỗi iodine vẫn đang được nghiên cứu.',
           moreSub: 'Glucose và sucrose là phân tử nhỏ, không có vòng xoắn. Cellulose là mạch thẳng do liên kết β-1,4 nên cũng không tạo được lòng xoắn giữ iodine.'
         }
       },
@@ -865,7 +865,7 @@
         pre: {
           n: 'Kiểm tra tinh bột', q: 'Màu xanh tím đã mất khi ống nóng lên. Tinh bột đã bị phân huỷ chưa? Em làm gì để kiểm tra?', o: [
             { t: 'Làm nguội ống rồi quan sát màu', ok: true, good: 'Nếu tinh bột còn nguyên thì khi nguội màu sẽ trở lại. Đây là cách kiểm tra trực tiếp nhất.' },
-            { t: 'Giữ ống trong nước sôi thêm cho chắc', bad: 'Ống vẫn không màu và em vẫn chưa biết tinh bột còn hay mất.', sub: 'Muốn biết một thay đổi có thuận nghịch không, hãy đưa mẫu về điều kiện ban đầu.' }]
+            { t: 'Giữ ống trong nước sôi thêm cho chắc', bad: 'Ống vẫn không màu và em vẫn chưa biết tinh bột còn hay mất. Đun càng lâu thì iodine càng thoát dần khỏi dung dịch; khi đó để nguội màu cũng có thể không trở lại.', sub: 'Muốn biết một thay đổi có thuận nghịch không, hãy đưa mẫu về điều kiện ban đầu.' }]
         },
         flow: [{ bath: 'Cốc nước|lạnh', cold: true, seq: [['#CFC9C0'], ['#9A95B5'], ['#5A548F'], [BLK]], clock: ['đang nguội', 'đang nguội', 'đang nguội', 'đã nguội'], ms: 800, say: 'Em nhấc ống nghiệm lên rồi kéo thả vào cốc nước lạnh', outSay: 'Em kéo ống nghiệm lên khỏi cốc nước lạnh để quan sát' }],
         res: [{ t: 'Xanh tím trở lại', c: BLK, k: 4 }],
@@ -877,23 +877,23 @@
   UP.HS24 = {
     tests: [
       {
-        n: 'Seliwanoff · Đọc ở mốc chuẩn', short: 'Mốc chuẩn', more: ['Hồng nhạt', 'Xanh lam'], decoy: [{ n: 'Benedict', c: BEN }],
+        n: 'Seliwanoff · Đọc sau 1 phút đun', short: 'Sau 1 phút', more: ['Hồng nhạt', 'Xanh lam'], decoy: [{ n: 'Benedict', c: BEN }],
         flow: [
           { pour: SELI, to: CLR, say: 'Chọn đúng lọ thuốc thử Seliwanoff rồi kéo thả vào giá ống' },
           { ask: Q24 },
-          { bath: BATH, seq: [[CLR, '#F6D5DC', CLR, CLR], [CLR, '#E88AA8', '#F2C3CF', CLR], [CLR, CHERRY, '#D2456E', CLR]], clock: ['bắt đầu đun', 'đang đun', 'tới mốc chuẩn'], outSay: 'Tới mốc chuẩn rồi. Em kéo giá ống lên khỏi nồi để đọc màu' }
+          { bath: BATH, seq: [[CLR, '#F6D5DC', CLR, CLR], [CLR, '#E88AA8', '#F2C3CF', CLR], [CLR, CHERRY, '#D2456E', CLR]], clock: ['bắt đầu đun', 'đang đun', 'đủ 1 phút'], outSay: 'Đủ 1 phút rồi. Em kéo giá ống lên khỏi nồi để đọc màu' }
         ],
         res: [{ t: 'Không màu', c: CLR, k: 0 }, { t: 'Đỏ anh đào', c: CHERRY, k: 4 }, { t: 'Đỏ', c: '#D2456E', k: 3 }, { t: 'Không màu', c: CLR, k: 0 }]
       },
       {
-        n: 'Seliwanoff · Đun kéo dài tới mốc muộn', short: 'Mốc muộn', more: ['Xanh lam'],
+        n: 'Seliwanoff · Đun tiếp, đọc sau 5 phút', short: 'Sau 5 phút', more: ['Xanh lam'],
         samples: [{ n: 'Glucose', c: CLR }, { n: 'Fructose', c: CHERRY }, { n: 'Sucrose', c: '#D2456E' }, { n: 'Nước cất', c: CLR }],
-        flow: [{ bath: BATH, seq: [['#FAE6EA', '#A8154F', '#B02A5C', CLR], [PINK, '#8E1243', '#8E1243', CLR]], clock: ['đun tiếp', 'tới mốc muộn'], say: 'Em nhấc giá ống lên rồi kéo thả lại vào nồi cách thuỷ để đun tiếp' }],
+        flow: [{ bath: BATH, seq: [['#FAE6EA', '#A8154F', '#B02A5C', CLR], [PINK, '#8E1243', '#8E1243', CLR]], clock: ['đun tiếp', 'đủ 5 phút'], say: 'Em nhấc giá ống lên rồi kéo thả lại vào nồi cách thuỷ để đun tiếp' }],
         res: [{ t: 'Hồng nhạt', c: PINK, k: 1 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Không màu', c: CLR, k: 0 }],
         infer: {
-          q: 'Ở mốc muộn, ống glucose cũng hồng. Vì sao phép thử vẫn phân biệt được glucose với fructose?', o: ['Vì ở mốc chuẩn chỉ ketose kịp lên màu: phép thử dựa vào tốc độ phản ứng', 'Vì glucose không bao giờ lên màu', 'Vì fructose có màu đỏ sẵn'], a: 0, why: 'Em so hai cột kết quả: mốc chuẩn và mốc muộn.', e: 'Ketose lên màu nhanh, aldose lên màu rất chậm; đọc đúng mốc chuẩn thì hai loại đường tách bạch.',
+          q: 'Sau 5 phút, ống glucose cũng hồng. Vì sao phép thử vẫn phân biệt được glucose với fructose?', o: ['Vì sau 1 phút chỉ ketose kịp lên màu: phép thử dựa vào tốc độ phản ứng', 'Vì glucose không bao giờ lên màu', 'Vì fructose có màu đỏ sẵn'], a: 0, why: 'Em so hai cột kết quả: sau 1 phút và sau 5 phút.', e: 'Ketose lên màu nhanh, aldose lên màu rất chậm; đọc đúng mốc 1 phút thì hai loại đường tách bạch.',
           moreTitle: 'Vì sao ketose lên màu nhanh hơn aldose?',
-          more: 'Trong acid nóng, đường 6 carbon bị khử nước thành hydroxymethylfurfural; chất này ngưng tụ với resorcinol trong thuốc thử tạo sản phẩm màu đỏ. Ketose (fructose) bị khử nước nhanh hơn nhiều so với aldose (glucose), nên lên màu sớm.',
+          more: 'Trong acid nóng, đường 6 carbon bị tách nước thành hydroxymethylfurfural; chất này ngưng tụ với resorcinol trong thuốc thử tạo sản phẩm màu đỏ. Ketose (fructose) bị tách nước nhanh hơn nhiều so với aldose (glucose), nên lên màu sớm.',
           moreSub: 'Sucrose cho màu đỏ vì acid trong thuốc thử thuỷ phân sucrose, giải phóng fructose.'
         }
       }
@@ -904,15 +904,15 @@
       n: 'Phép thử nhũ tương', short: 'Nhũ tương', more: ['Đục nhẹ', 'Tách thành hai lớp'],
       pre: Q31A,
       flow: [
-        { pour: { n: 'Ethanol', c: CLR }, to: ['#F2EDC4', '#E6D2A8', MILK, CLR, CLR], say: 'Kéo lọ ethanol tới giá ống mẫu' },
-        Object.assign({}, STOP, { to: ['#F1EFD2', '#E2D3AE', MILK, CLR, CLR], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc đều các ống' }),
-        { wait: 'Để lắng: cặn lạc lắng dần xuống đáy, phần ethanol ở trên trong lại', seq: [[null, { c: '#EFE9D2', ppt: '#C9A66B' }, null, null, null]], ms: 1200 },
+        { pour: { n: 'Ethanol', c: CLR }, to: [{ c: CLR, ppt: '#E3C85A' }, { c: CLR, ppt: '#C9A66B' }, CLR, CLR], say: 'Mỗi ống chỉ có một ít mẫu (2 giọt chất lỏng hoặc một thìa nhỏ lạc giã). Kéo lọ ethanol tới giá ống mẫu' },
+        Object.assign({}, STOP, { to: ['#F6F4E2', '#E2D3AE', CLR, CLR], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc mạnh tới khi dầu tan hết vào ethanol' }),
+        { wait: 'Để lắng: cặn lạc lắng dần xuống đáy, phần ethanol ở trên trong lại', seq: [[null, { c: '#EFE9D2', ppt: '#C9A66B' }, null, null]], ms: 1200 },
         { ask: Q31B },
-        { tool: 'tubes', n: 'Giá ống|nước cất', toast: 'Trên giá bây giờ là 5 ống nước cất, mỗi ống đã nhận phần ethanol trong của mẫu cùng nhãn', seq: [['#F3F2E6', '#F3F2E6', '#F6F4EA', CLR, CLR], [MK('#F5F3EC'), MK('#F5F3EC'), MK('#F5F3EC'), CLR, CLR]], ms: 1000, say: 'Kéo giá ống nước cất tới: em gạn phần ethanol trong của mỗi ống mẫu sang một ống nước cất cùng nhãn' }
+        { tool: 'tubes', n: 'Giá ống|nước cất', toast: 'Trên giá bây giờ là 4 ống nước cất, mỗi ống đã nhận phần ethanol trong của mẫu cùng nhãn', seq: [['#F3F2E6', { c: '#F3F2E6' }, CLR, CLR], [MK('#F5F3EC'), MK('#F5F3EC'), CLR, CLR]], ms: 1000, say: 'Kéo giá ống nước cất tới: em gạn phần ethanol trong của mỗi ống mẫu sang một ống nước cất cùng nhãn' }
       ],
-      res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }],
+      res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', milky: true, k: 4 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }],
       infer: {
-        q: 'Vì sao ống nước trở nên trắng đục khi rót dịch chiết của dầu ăn, lạc, sữa vào?', o: ['Lipid tách ra thành vô số giọt rất nhỏ lơ lửng trong nước', 'Lipid phản ứng với nước tạo kết tủa trắng', 'Ethanol có màu trắng'], a: 0, why: 'Ống nước cất và ống nước đường cũng có ethanol nhưng vẫn trong.', e: 'Đây là hiện tượng vật lí: lipid không tan trong nước nên tách thành các giọt rất nhỏ, tạo nhũ tương.',
+        q: 'Vì sao ống nước trở nên trắng đục khi rót phần ethanol của ống dầu ăn và ống lạc vào?', o: ['Lipid tách ra thành vô số giọt rất nhỏ lơ lửng trong nước', 'Lipid phản ứng với nước tạo kết tủa trắng', 'Ethanol có màu trắng'], a: 0, why: 'Ống nước cất và ống nước đường cũng có ethanol nhưng vẫn trong.', e: 'Đây là hiện tượng vật lí: lipid không tan trong nước nên tách thành các giọt rất nhỏ, tạo nhũ tương.',
         moreTitle: 'Nhũ tương hình thành như thế nào?',
         more: 'Phân tử lipid phần lớn là mạch hydrocarbon không phân cực nên tan trong ethanol, không tan trong nước. Khi rót vào nước, ethanol hoà vào nước; lipid không còn dung môi nên tách ra thành vô số giọt rất nhỏ lơ lửng. Hệ đó gọi là nhũ tương.',
         moreSub: 'Các giọt nhỏ tán xạ ánh sáng theo mọi hướng nên ống nước trông trắng đục. Không có phản ứng hoá học nào xảy ra.'
@@ -922,49 +922,49 @@
   const PAPER = '#F4F4EE', WET = '#C9C3A8';
   UP.HS32 = {
     tests: [{
-      n: 'Vết mờ trên giấy', short: 'Vết mờ', vessel: 'pad', more: ['Vết chuyển xanh tím'],
-      samples: ['Dầu ăn', 'Bơ', 'Hạt lạc', 'Nước', 'Ethanol', 'Nước đường'].map((n, i) => ({ n, s: i === 2 ? 'Lạc' : n, c: PAPER })),
+      n: 'Vết mờ trên giấy', short: 'Vết mờ', vessel: 'pad', more: ['Vết sẫm màu, không trong', 'Vết chuyển xanh tím'],
+      samples: ['Dầu ăn', 'Bơ', 'Mỡ lợn', 'Hạt lạc', 'Nước', 'Ethanol'].map((n, i) => ({ n, s: i === 3 ? 'Lạc' : n, c: PAPER })),
       flow: [
-        { tool: 'pipette', n: 'Ống|nhỏ giọt', to: WET, say: 'Kéo ống nhỏ giọt tới tờ giấy: em nhỏ từng mẫu lỏng lên đúng ô, chà bơ và hạt lạc lên ô của chúng', toast: 'Cả 6 ô đều có vết ướt sẫm màu' },
+        { tool: 'pipette', n: 'Ống|nhỏ giọt', to: WET, say: 'Kéo ống nhỏ giọt tới tờ giấy: em nhỏ từng mẫu lỏng lên đúng ô, chà bơ, mỡ lợn và hạt lạc lên ô của chúng', toast: 'Cả 6 ô đều có vết ướt sẫm màu' },
         { ask: Q32 },
-        { tool: 'dryer', n: 'Máy sấy', seq: [[null, null, null, '#D6D1BC', '#ECEAE0', '#CFC9B2'], [null, null, null, '#E6E3D6', PAPER, '#D8D2BE'], [null, null, null, PAPER, PAPER, '#DDD8C8']], ms: 900, say: 'Kéo máy sấy tới tờ giấy để sấy khô' },
-        { tool: 'light', n: 'Hộp đèn', to: ['#FFF3B8', '#FFF3B8', '#FFF3B8', PAPER, PAPER, '#DDD8C8'], say: 'Kéo hộp đèn tới sau tờ giấy để soi' }
+        { tool: 'dryer', n: 'Máy sấy', seq: [[null, null, null, null, '#D6D1BC', '#ECEAE0'], [null, null, null, null, '#E6E3D6', PAPER], [null, null, null, null, PAPER, PAPER]], ms: 900, say: 'Kéo máy sấy tới tờ giấy để sấy khô' },
+        { tool: 'light', n: 'Hộp đèn', to: ['#FFF3B8', '#FFF3B8', '#FFF3B8', '#FFF3B8', PAPER, PAPER], say: 'Kéo hộp đèn tới sau tờ giấy để soi' }
       ],
-      res: ['#FFF3B8', '#FFF3B8', '#FFF3B8'].map(c => ({ t: 'Vết trong mờ, ánh sáng xuyên qua', c, k: 4 })).concat([{ t: 'Không còn vết', c: PAPER, k: 0 }, { t: 'Không còn vết', c: PAPER, k: 0 }, { t: 'Vết đục, không trong', c: '#DDD8C8', k: 1 }]),
+      res: ['#FFF3B8', '#FFF3B8', '#FFF3B8', '#FFF3B8'].map(c => ({ t: 'Vết trong mờ, ánh sáng xuyên qua', c, k: 4 })).concat([{ t: 'Không còn vết', c: PAPER, k: 0 }, { t: 'Không còn vết', c: PAPER, k: 0 }]),
       infer: {
-        q: 'Vì sao vết dầu, bơ, lạc không mất đi sau khi sấy, còn vết nước và ethanol thì mất?', o: ['Lipid không bay hơi ở nhiệt độ thường nên vẫn nằm trong giấy', 'Lipid phản ứng với giấy tạo chất mới', 'Máy sấy không thổi tới các ô đó'], a: 0, why: 'Cả 6 ô đều được sấy như nhau.', e: 'Nước và ethanol bay hơi hết; lipid ở lại trong các khe giữa những sợi giấy.',
+        q: 'Vì sao vết dầu, bơ, mỡ lợn, lạc không mất đi sau khi sấy, còn vết nước và ethanol thì mất?', o: ['Lipid không bay hơi ở nhiệt độ thường nên vẫn nằm trong giấy', 'Lipid phản ứng với giấy tạo chất mới', 'Máy sấy không thổi tới các ô đó'], a: 0, why: 'Cả 6 ô đều được sấy như nhau.', e: 'Nước và ethanol bay hơi hết; lipid ở lại trong các khe giữa những sợi giấy.',
         moreTitle: 'Vì sao chỗ thấm dầu lại trong mờ?',
         more: 'Giấy gồm các sợi cellulose xen với những khe đầy không khí. Ánh sáng bị đổi hướng nhiều lần ở ranh giới giữa sợi và không khí nên giấy trắng đục. Chất lỏng thấm vào thay chỗ không khí trong các khe; ánh sáng đi từ sợi sang chất lỏng ít bị đổi hướng hơn nên đi qua giấy nhiều hơn: vết trong mờ.',
-        moreSub: 'Nước và ethanol bay hơi, không khí trở lại các khe nên vết mất. Lipid không bay hơi ở nhiệt độ thường nên vết còn mãi. Vết nước đường khô lại thành vết đục: đó là đường, không phải lipid.'
+        moreSub: 'Nước và ethanol bay hơi, không khí trở lại các khe nên vết mất. Lipid không bay hơi ở nhiệt độ thường nên vết còn mãi. Dầu có chiết suất gần với sợi giấy hơn nhiều so với không khí, vì vậy chỗ thấm dầu ít tán xạ ánh sáng.'
       }
     }]
   };
   UP.HS33 = {
-    samples: [{ n: 'Dầu ăn + nước', s: 'Dầu + nước', c: CLR, layer: OIL }, { n: 'Sữa nguyên kem', s: 'Sữa', c: MILK }, { n: 'Nước cất', c: CLR }],
+    samples: [{ n: 'Ống 1: dầu ăn + nước', s: 'Dầu + nước', c: CLR, layer: OIL }, { n: 'Ống 2: nước cất (đối chứng)', s: 'Nước cất', c: CLR }],
     tests: [{
-      n: 'Nhỏ Sudan III, lắc rồi để yên', short: 'Sudan III', more: ['Cả ống đỏ đều', 'Lớp nước ở dưới đỏ cam'], decoy: [{ n: 'Lugol', c: IOD }],
+      n: 'Nhỏ Sudan III, lắc rồi để yên', short: 'Sudan III', more: ['Lớp nước ở dưới đỏ cam, lớp dầu không màu', 'Cả ống không màu'], decoy: [{ n: 'Lugol', c: IOD }],
       flow: [
-        { pour: { n: 'Sudan III', s: 'Sudan III', c: RED }, to: [{ c: CLR, layer: '#C8452F' }, '#F3CFC6', { c: CLR, layer: '#C8452F' }], say: 'Chọn đúng lọ Sudan III rồi kéo thả vào giá ống' },
-        Object.assign({}, STOP, { to: ['#F1B8AE', '#F1B6A6', '#EBD9D6'], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc đều' }),
+        { pour: { n: 'Sudan III', s: 'Sudan III', c: RED }, to: [{ c: CLR, layer: '#C8452F' }, { c: CLR, layer: '#C8452F' }], say: 'Chọn đúng lọ Sudan III rồi kéo thả vào giá ống' },
+        Object.assign({}, STOP, { to: ['#F1B8AE', '#F2C4A6'], say: 'Kéo nút cao su tới giá ống: em đậy nút rồi lắc đều' }),
         { ask: Q33 },
-        { wait: 'Để yên: các giọt dầu đã nhuộm đỏ nổi dần lên và gộp lại thành lớp', seq: [[{ c: '#F3D5CE', layer: '#E88A5A' }, null, null], [{ c: '#EEF2F6', layer: '#E0703A' }, { c: '#F1B6A6', layer: '#D9534A' }, '#E7D9D6']], clock: ['đang tách lớp', 'đã tách lớp'], ms: 1300 }
+        { wait: 'Để yên: các giọt dầu đã nhuộm đỏ nổi dần lên và gộp lại thành lớp', seq: [[{ c: '#F3D5CE', layer: '#E88A5A' }, null], [{ c: '#EEF2F6', layer: '#E0703A' }, '#F2C4A6']], clock: ['đang tách lớp', 'đã tách lớp'], ms: 1300 }
       ],
-      res: [{ t: 'Lớp dầu ở trên đỏ cam, lớp nước gần không màu', c: '#EEF2F6', layer: '#E0703A', k: 4 }, { t: 'Hồng, có váng đỏ nổi', c: '#F1B6A6', layer: '#D9534A', k: 2 }, { t: 'Nước gần không màu, thuốc nhuộm không tan vào nước', c: '#E7D9D6', k: 0 }],
+      res: [{ t: 'Lớp dầu ở trên đỏ cam, lớp nước gần không màu', c: '#EEF2F6', layer: '#E0703A', k: 4 }, { t: 'Chỉ một lớp, cả ống đỏ cam nhạt', c: '#F2C4A6', k: 0 }],
       infer: {
         q: 'Sudan III làm lớp dầu có màu bằng cách nào?', o: ['Hoà tan vào dầu vì cùng không phân cực', 'Phản ứng hoá học với dầu tạo chất mới màu đỏ', 'Bám lên thành ống nghiệm'], a: 0, why: 'Màu nằm trong lớp dầu, không ở thành ống; và không có chất mới sinh ra.', e: 'Sudan III không phân cực nên tan trong lipid và gần như không tan trong nước.',
         moreTitle: 'Vì sao thuốc nhuộm chỉ vào lớp dầu?',
         more: 'Sudan III là phân tử không phân cực, nên tan trong lipid (cũng không phân cực) và gần như không tan trong nước (phân cực). Lipid có màu là do thuốc nhuộm hoà tan vào đó. Đây là sự hoà tan, không tạo ra chất mới.',
-        moreSub: 'Dầu có khối lượng riêng nhỏ hơn nước nên lớp dầu đã nhuộm nổi lên trên. Trong hạt lạc, lipid dự trữ nằm thành các giọt dầu trong tế bào nên các giọt này bắt màu đỏ cam khi nhuộm.'
+        moreSub: 'Dầu có khối lượng riêng nhỏ hơn nước nên lớp dầu đã nhuộm nổi lên trên. Ở ống nước cất không có dầu để thuốc nhuộm tan vào: thuốc nhuộm phân tán thành những hạt rất nhỏ, cả ống có màu đỏ cam nhạt và không tách lớp.'
       }
     }]
   };
   UP.HS34 = {
     seqScene: soapScene,
-    seqItems: ['Đeo kính bảo hộ và găng tay', 'Cho dầu ăn, ethanol và dung dịch NaOH vào bát sứ', 'Đun nhẹ và khuấy hỗn hợp', 'Tách xà phòng khỏi hỗn hợp', 'Vớt lớp rắn trắng nổi lên'],
+    seqItems: ['Đeo kính bảo hộ và găng tay', 'Cho dầu ăn, ethanol và dung dịch NaOH vào bát sứ', 'Đun nhẹ trên bếp điện và khuấy hỗn hợp', 'Tách xà phòng khỏi hỗn hợp', 'Vớt lớp rắn trắng nổi lên'],
     seqAsk: {
       2: {
         n: 'Thời điểm ngừng đun', q: 'Em đun và khuấy hỗn hợp tới khi nào thì dừng?', o: [
-          { t: 'Khi hết váng dầu, hỗn hợp sánh và đồng nhất', ok: true, good: 'Hết váng dầu nghĩa là dầu đã phản ứng hết với kiềm. Khuấy liên tục để dầu và dung dịch kiềm luôn tiếp xúc nhau.' },
+          { t: 'Khi hết váng dầu, hỗn hợp sánh và đồng nhất', ok: true, good: 'Hết váng dầu nghĩa là dầu đã phản ứng hết với kiềm. Khuấy liên tục để dầu và dung dịch kiềm luôn tiếp xúc nhau. Em dùng bếp điện, không dùng ngọn lửa trần, vì hơi ethanol dễ bắt lửa.' },
           { t: 'Ngay khi hỗn hợp vừa nóng lên', bad: 'Sản phẩm còn lẫn nhiều dầu. Khi lắc với nước, ống gần như không có bọt.', sub: 'Phải đun tới khi hết váng dầu.' }]
       },
       3: {
@@ -1039,7 +1039,7 @@
           q: 'Hai thuốc thử này phân biệt được DNA với RNA là nhờ nhận biết thành phần nào của nucleotide?', o: ['Đường: deoxyribose ở DNA, ribose ở RNA', 'Nhóm phosphate', 'Nitrogenous base'], a: 0, why: 'DNA và RNA đều có nhóm phosphate; hai thuốc thử lại cho màu khác nhau với hai loại nucleic acid.', e: 'Diphenylamine cho màu xanh lam với deoxyribose; orcinol cho màu xanh lục với ribose.',
           moreTitle: 'Hai thuốc thử nhận ra hai loại đường như thế nào?',
           more: 'DNA và RNA khác nhau ở đường: deoxyribose thiếu một nhóm –OH ở carbon số 2 so với ribose. Khi đun trong acid, deoxyribose của DNA biến đổi thành một aldehyde, chất này phản ứng với diphenylamine cho màu xanh lam; ribose không tạo được chất đó nên RNA không lên màu.',
-          moreSub: 'Cũng trong acid nóng, ribose của RNA bị khử nước thành furfural, chất này phản ứng với orcinol cho màu xanh lục. Ống nước cất giữ màu vàng nhạt: đó là màu của chính thuốc thử, không phải dương tính.'
+          moreSub: 'Cũng trong acid nóng, ribose của RNA bị tách nước thành furfural, chất này phản ứng với orcinol cho màu xanh lục. Ống nước cất giữ màu vàng nhạt: đó là màu của chính thuốc thử, không phải dương tính.'
         }
       }
     ]
@@ -1227,7 +1227,7 @@
           { t: 'Nước cất + HCl', bad: 'Ống này không có tinh bột nên giọt thử với iodine luôn vàng. Nó không cho biết tinh bột có tự biến đổi khi đun hay không.', sub: 'Ống đối chứng phải có tinh bột.' }]
       },
       title: 'Thử iodine theo thời gian đun', verb: 'Lấy một giọt từ mỗi ống', scene: spotLevels([0, 2, 4, 6, 8, 10, 12, 14]),
-      series: [{ n: 'Ống A (có acid)', c: '#B36AE2', f: t => 1 + Math.round(4 * Math.exp(-0.3 * t)) }],
+      series: [{ n: 'Ống A (có acid)', c: '#B36AE2', f: t => [5, 5, 4, 4, 3, 2, 1, 1][Math.round(t / 2)] }],
       y: { n: 'Mức màu của ống A', unit: '', dp: 0, res: 1, max: 8 },
       read: { tol: 0.4, expect: v => Math.round(v), led: 'so màu giọt của ống A với thang màu', ask: 'giọt của ống A ứng với mức màu nào (từ 1 đến 5)?', say: 'So màu giọt vừa nhỏ của ống A (hàng trên, ô đang khoanh) với thang màu ở dưới rồi nhập mức màu', hint: 'Tìm trên thang màu ô giống màu giọt của ống A nhất, nhập số ghi dưới ô đó', wrong: 'Chưa khớp. Em so lại màu giọt của ống A với thang màu' },
       say: 'Chọn từng mốc thời gian rồi lấy một giọt từ mỗi ống nhỏ vào giếng có iodine. Các mốc thời gian là số minh hoạ',
@@ -1240,7 +1240,7 @@
       flow: [
         { tool: 'spoon', n: 'Thìa|NaHCO₃', to: null, say: 'Kéo thìa NaHCO₃ tới giá ống để trung hoà acid trong ba mẫu', toast: 'Ba mẫu sủi bọt khí CO₂ rồi hết sủi: acid đã được trung hoà' },
         { pour: { n: 'Benedict', c: BEN }, to: BEN, say: 'Kéo lọ Benedict tới giá ống' },
-        { bath: BATH, seq: [[BEN, GRN2, GRN2], [BEN, YEL2, ORG], [BEN, ORG, brick]], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }
+        { bath: BATH, seq: [[BEN, GRN2, GRN2], [BEN, YEL2, ORG], [BEN, ORG, brick]], clock: ['bắt đầu đun', 'đang đun', 'đủ 5 phút'] }
       ],
       res: [{ t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Vàng cam', c: ORG, k: 2 }, { t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 }],
       infer: {
@@ -1357,12 +1357,12 @@
 
   D({
     id: 'HS23', code: 'HS 2.3', name: 'Thuỷ phân tinh bột', icon: '⏱️', grade: G10 + ' · Carbohydrate',
-    hook: 'Từ bột sắn, nhà máy làm ra đường glucose và mạch nha. Bằng cách nào?',
+    hook: 'Năm 1811, nhà hoá học Kirchhoff đun tinh bột khoai tây với acid sulfuric loãng và thu được một thứ si-rô ngọt. Tinh bột đã biến thành gì?',
     goal: 'Tinh bột biến đổi thế nào theo thời gian khi bị đun với acid?',
     predict: { q: 'Càng đun lâu với acid, màu của giọt thử với iodine sẽ thế nào?', o: ['Đậm dần', 'Nhạt dần về vàng', 'Không đổi'], a: 1 },
     parts: [{
       title: 'Lấy mẫu thử iodine theo thời gian đun', icon: '🧪', verb: 'Lấy mẫu thử iodine', x: { n: 'Thời gian đun', unit: 'phút', values: [0, 2, 4, 6, 8, 10, 12, 14] },
-      series: [{ n: 'Ống A (có acid)', c: '#B36AE2', f: t => 1 + Math.round(4 * Math.exp(-0.3 * t)) }, { n: 'Ống B (không acid)', c: '#5BB4EA', f: () => 5 }],
+      series: [{ n: 'Ống A (có acid)', c: '#B36AE2', f: t => [5, 5, 4, 4, 3, 2, 1, 1][Math.round(t / 2)] }, { n: 'Ống B (không acid)', c: '#5BB4EA', f: () => 5 }],
       y: { n: 'Mức màu iodine', unit: '5 xanh tím → 1 vàng', dp: 0, res: 1 }, reps: 1, min: 6, chart: 'line',
       say: 'Chọn từng mốc thời gian rồi lấy mẫu từ hai ống (A | B)', chartSay: 'Mức 5 là xanh tím (còn nguyên tinh bột), mức 1 là vàng (hết tinh bột)'
     }],
@@ -1380,13 +1380,13 @@
     predict: { q: 'Ống nào đổi màu đỏ sớm nhất khi đun với thuốc thử Seliwanoff?', o: ['Glucose', 'Fructose', 'Cả hai cùng lúc'], a: 1 },
     samples: [{ n: 'Glucose', c: CLR }, { n: 'Fructose', c: CLR }, { n: 'Sucrose', c: CLR }, { n: 'Nước cất', c: CLR }],
     tests: [
-      { n: 'Seliwanoff: đọc ở mốc thời gian chuẩn', reagent: { n: 'Seliwanoff', s: 'Seliwan.', c: CLR }, heat: true, res: [{ t: 'Không màu', c: CLR, k: 0 }, { t: 'Đỏ anh đào', c: CHERRY, k: 4 }, { t: 'Đỏ', c: '#D2456E', k: 3 }, { t: 'Không màu', c: CLR, k: 0 }] },
+      { n: 'Seliwanoff: đọc sau 1 phút đun', reagent: { n: 'Seliwanoff', s: 'Seliwan.', c: CLR }, heat: true, res: [{ t: 'Không màu', c: CLR, k: 0 }, { t: 'Đỏ anh đào', c: CHERRY, k: 4 }, { t: 'Đỏ', c: '#D2456E', k: 3 }, { t: 'Không màu', c: CLR, k: 0 }] },
       { n: 'Seliwanoff: đun kéo dài', action: '🔥 Đun tiếp', res: [{ t: 'Hồng nhạt', c: PINK, k: 1 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Không màu', c: CLR, k: 0 }] }
     ],
-    unknown: { n: 'Mẫu lạ đọc ở mốc thời gian chuẩn', q: 'Mẫu lạ chứa loại đường nào?', labels: ['Mẫu lạ'], pool: [{ label: 'Có fructose (như mật ong)', r: [{ c: CHERRY }] }, { label: 'Chỉ có glucose', r: [{ c: CLR }] }] },
+    unknown: { n: 'Mẫu lạ đọc sau 1 phút đun', q: 'Mẫu lạ chứa loại đường nào?', labels: ['Mẫu lạ'], pool: [{ label: 'Có fructose (như mật ong)', r: [{ c: CHERRY }] }, { label: 'Chỉ có glucose', r: [{ c: CLR }] }] },
     truth: 'fructose (ketose) lên màu đỏ anh đào nhanh nhất.',
     sub: 'Glucose chỉ hồng nhạt khi đun lâu, nên phải đọc kết quả đúng mốc thời gian.',
-    quiz: [{ q: 'Vì sao sucrose cũng cho màu đỏ với Seliwanoff?', options: [{ t: 'Acid trong thuốc thử thuỷ phân sucrose, giải phóng fructose', ok: true }, { t: 'Sucrose là một ketose', why: 'Sucrose là đường đôi gồm glucose và fructose.' }, { t: 'Thuốc thử phản ứng với mọi loại đường như nhau', why: 'Glucose ở mốc chuẩn không lên màu.' }], explain: 'Thuốc thử chứa HCl; khi đun, sucrose bị thuỷ phân ra fructose.' }],
+    quiz: [{ q: 'Vì sao sucrose cũng cho màu đỏ với Seliwanoff?', options: [{ t: 'Acid trong thuốc thử thuỷ phân sucrose, giải phóng fructose', ok: true }, { t: 'Sucrose là một ketose', why: 'Sucrose là đường đôi gồm glucose và fructose.' }, { t: 'Thuốc thử phản ứng với mọi loại đường như nhau', why: 'Glucose ở mốc 1 phút không lên màu.' }], explain: 'Thuốc thử chứa HCl; khi đun, sucrose bị thuỷ phân ra fructose.' }],
     conclusion: 'Ketose (fructose) phản ứng với Seliwanoff nhanh hơn nhiều so với aldose (glucose). Phép thử dựa vào tốc độ nên phải đọc đúng thời điểm.'
   });
 
@@ -1395,11 +1395,11 @@
     id: 'HS31', code: 'HS 3.1', name: 'Phản ứng nhũ tương hoá lipid', icon: '🥛', grade: G10 + ' · Thực hành nhận biết một số phân tử sinh học',
     hook: 'Dầu ăn không tan trong nước. Vậy làm thế nào để biết một mẫu thức ăn có chất béo hay không?',
     goal: 'Mẫu thực phẩm nào chứa lipid?',
-    predict: { q: 'Nhóm nào làm nước đục trắng khi rót phần ethanol vào?', o: ['Dầu ăn, lạc, sữa', 'Nước đường và nước cất', 'Tất cả các mẫu'], a: 0 },
-    samples: [{ n: 'Dầu ăn', c: OIL }, { n: 'Lạc giã nhỏ', s: 'Lạc', c: '#E6D2A8' }, { n: 'Sữa nguyên kem', s: 'Sữa', c: MILK }, { n: 'Nước đường', c: CLR }, { n: 'Nước cất', c: CLR }],
-    tests: [{ n: 'Lắc với ethanol, gạn phần trong rót vào nước', reagent: { n: 'Ethanol', c: CLR }, action: '💧 Rót vào nước', mid: CLR, res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', k: 3 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }] }],
+    predict: { q: 'Nhóm nào làm nước đục trắng khi rót phần ethanol vào?', o: ['Dầu ăn và lạc', 'Nước đường và nước cất', 'Tất cả các mẫu'], a: 0 },
+    samples: [{ n: 'Dầu ăn', c: OIL, lv: 0.07 }, { n: 'Lạc giã nhỏ', s: 'Lạc', c: '#C9A66B', solid: true }, { n: 'Nước đường', c: CLR, lv: 0.07 }, { n: 'Nước cất', c: CLR, lv: 0.07 }],
+    tests: [{ n: 'Lắc với ethanol, gạn phần trong rót vào nước', reagent: { n: 'Ethanol', c: CLR }, action: '💧 Rót vào nước', mid: CLR, res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', k: 4 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }] }],
     unknown: { n: 'Mẫu lạ sau khi rót vào nước', q: 'Mẫu lạ có lipid không?', labels: ['Mẫu lạ'], pool: [{ label: 'Có lipid', r: [{ c: '#F5F3EC' }] }, { label: 'Không có lipid', r: [{ c: CLR }] }] },
-    truth: 'dầu ăn, lạc và sữa làm nước đục trắng.',
+    truth: 'dầu ăn và lạc làm nước đục trắng.',
     sub: 'Lipid tan trong ethanol nhưng không tan trong nước, nên khi gặp nước tách thành các giọt rất nhỏ lơ lửng.',
     quiz: [{ q: 'Vì sao nước trở nên trắng đục?', options: [{ t: 'Các giọt lipid rất nhỏ lơ lửng trong nước tán xạ ánh sáng', ok: true }, { t: 'Lipid phản ứng với nước tạo chất kết tủa trắng', why: 'Không có phản ứng hoá học nào ở đây.' }, { t: 'Ethanol có màu trắng', why: 'Ethanol trong suốt; ống nước cất vẫn trong.' }], explain: 'Đây là nhũ tương: lipid phân tán thành giọt nhỏ trong nước.' }],
     conclusion: 'Mẫu có lipid tạo nhũ tương trắng đục khi dịch chiết ethanol được rót vào nước.'
@@ -1409,10 +1409,10 @@
     id: 'HS32', code: 'HS 3.2', name: 'Vết trong mờ', icon: '📄', grade: G10 + ' · Lipid',
     hook: 'Tờ giấy gói bánh rán có những vệt trong, soi lên đèn nhìn xuyên qua được.',
     goal: 'Vì sao lipid để lại vết trong mờ trên giấy còn nước thì không?',
-    predict: { q: 'Sau khi sấy khô, những ô nào còn vết trong mờ?', o: ['Dầu ăn, bơ, lạc', 'Nước và ethanol', 'Tất cả các ô'], a: 0 },
-    tests: [{ n: 'Nhỏ mẫu lên giấy, sấy khô rồi soi trước đèn', vessel: 'well', action: '💨 Sấy khô và soi đèn', samples: [{ n: 'Dầu ăn', c: '#D8D2B8' }, { n: 'Bơ', c: '#D8D2B8' }, { n: 'Hạt lạc', s: 'Lạc', c: '#D8D2B8' }, { n: 'Nước', c: '#D8D2B8' }, { n: 'Ethanol', c: '#D8D2B8' }, { n: 'Nước đường', c: '#D8D2B8' }], res: [{ t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Không còn vết', c: '#F4F4F0', k: 0 }, { t: 'Không còn vết', c: '#F4F4F0', k: 0 }, { t: 'Vết đục, không trong', c: '#D9D5CB', k: 1 }] }],
-    truth: 'chỉ dầu ăn, bơ và lạc để lại vết trong mờ.',
-    sub: 'Nước đường khô để lại vết đục do đường kết tinh, không phải vết trong mờ.',
+    predict: { q: 'Sau khi sấy khô, những ô nào còn vết trong mờ?', o: ['Dầu ăn, bơ, mỡ lợn, lạc', 'Nước và ethanol', 'Tất cả các ô'], a: 0 },
+    tests: [{ n: 'Nhỏ mẫu lên giấy, sấy khô rồi soi trước đèn', vessel: 'well', action: '💨 Sấy khô và soi đèn', samples: [{ n: 'Dầu ăn', c: '#D8D2B8' }, { n: 'Bơ', c: '#D8D2B8' }, { n: 'Mỡ lợn', c: '#D8D2B8' }, { n: 'Hạt lạc', s: 'Lạc', c: '#D8D2B8' }, { n: 'Nước', c: '#D8D2B8' }, { n: 'Ethanol', c: '#D8D2B8' }], res: [{ t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Vết trong mờ', c: '#FFF6C9', k: 4 }, { t: 'Không còn vết', c: '#F4F4F0', k: 0 }, { t: 'Không còn vết', c: '#F4F4F0', k: 0 }] }],
+    truth: 'chỉ dầu ăn, bơ, mỡ lợn và lạc để lại vết trong mờ.',
+    sub: 'Khi còn ướt, vết nước và vết ethanol cũng trong mờ; hai vết này mất đi khi giấy khô.',
     quiz: [{ q: 'Vì sao phải chờ giấy khô rồi mới soi đèn?', options: [{ t: 'Khi còn ướt, vết nước cũng trong mờ nên dễ kết luận nhầm', ok: true }, { t: 'Giấy ướt dễ rách', why: 'Lí do liên quan tới việc phân biệt nước với lipid.' }, { t: 'Lipid chỉ xuất hiện khi khô', why: 'Lipid có sẵn trong mẫu từ đầu.' }], explain: 'Nước bay hơi hết, còn lipid không bay hơi nên vết vẫn ở lại.' }],
     conclusion: 'Lipid không bay hơi, lấp khe giữa các sợi giấy nên ánh sáng đi qua nhiều hơn: vết trong mờ không mất đi.'
   });
@@ -1422,10 +1422,10 @@
     hook: 'Muốn nhìn thấy giọt mỡ trong tế bào dưới kính hiển vi, người ta nhuộm bằng gì?',
     goal: 'Thuốc nhuộm Sudan III đi vào lớp dầu hay lớp nước, và vì sao?',
     predict: { q: 'Sau khi lắc và để yên, lớp nào trong ống dầu + nước có màu đỏ?', o: ['Lớp trên (dầu)', 'Lớp dưới (nước)', 'Cả hai lớp'], a: 0 },
-    samples: [{ n: 'Dầu ăn + nước', s: 'Dầu + nước', c: '#DCD68F' }, { n: 'Sữa nguyên kem', s: 'Sữa', c: MILK }, { n: 'Nước cất', c: CLR }],
-    tests: [{ n: 'Nhỏ Sudan III, lắc rồi để yên', reagent: { n: 'Sudan III', s: 'Sudan III', c: RED }, action: '⏳ Lắc và để yên', mid: PINK, res: [{ t: 'Lớp dầu ở trên đỏ cam', c: '#E0703A', k: 4 }, { t: 'Hồng, có váng đỏ nổi', c: '#F1B6A6', k: 2 }, { t: 'Nước gần không màu, thuốc nhuộm không tan vào nước', c: '#E7D9D6', k: 0 }] }],
+    samples: [{ n: 'Dầu ăn + nước', s: 'Dầu + nước', c: '#DCD68F' }, { n: 'Nước cất (đối chứng)', s: 'Nước cất', c: CLR }],
+    tests: [{ n: 'Nhỏ Sudan III, lắc rồi để yên', reagent: { n: 'Sudan III', s: 'Sudan III', c: RED }, action: '⏳ Lắc và để yên', mid: PINK, res: [{ t: 'Lớp dầu ở trên đỏ cam', c: '#E0703A', k: 4 }, { t: 'Chỉ một lớp, đỏ cam nhạt', c: '#F2C4A6', k: 0 }] }],
     truth: 'lớp dầu ở trên bắt màu đỏ cam.',
-    sub: 'Sudan III không phân cực nên tan trong lipid; dầu nhẹ hơn nước nên nổi lên trên.',
+    sub: 'Sudan III không phân cực nên tan trong lipid; dầu nhẹ hơn nước nên nổi lên trên. Ống nước cất không có dầu nên chỉ có một lớp màu nhạt.',
     quiz: [{ q: 'Sudan III làm lipid có màu bằng cách nào?', options: [{ t: 'Hoà tan vào lipid vì cùng không phân cực', ok: true }, { t: 'Phản ứng hoá học với lipid tạo chất mới màu đỏ', why: 'Đây là hiện tượng hoà tan, không tạo chất mới.' }, { t: 'Bám lên thành ống nghiệm', why: 'Màu nằm trong lớp dầu chứ không ở thành ống.' }], explain: 'Chất không phân cực tan tốt trong dung môi không phân cực.' }],
     conclusion: 'Sudan III tan trong lipid nên lớp dầu, mỡ bắt màu đỏ cam; lớp nước hầu như không bắt màu.'
   });

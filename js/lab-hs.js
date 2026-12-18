@@ -223,7 +223,7 @@ NL.hs = (function () {
           else if (res.fib) for (let i = 0; i < res.fib * 2; i++) api.el('path', { d: `M${-10 + (i % 2) * 2} ${-65 + i * 2.6} q4 -3 8 0 t8 0`, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: res.fib > 1 ? 1 : .7 }, ov);
           if (res.rod) { api.el('line', { x1: 9, y1: -150, x2: -2, y2: -66, stroke: '#9CC4DF', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, ov); api.el('ellipse', { cx: -1, cy: -70, rx: 7, ry: 9, fill: '#FFFFFF', stroke: edge, 'stroke-width': 0.9 }, ov); }
         };
-        if (s.solid) set(s.c || '#FFFFFF', { solid: true }); else t.fill(s.c || A.LIQ, 0.42);
+        if (s.solid) set(s.c || '#FFFFFF', { solid: true }); else t.fill(s.c || A.LIQ, s.lv || 0.42);
         return { x, y: yb, top: yb - 148 * S, S, gap, set, node: t, solid: !!s.solid, c0: s.c };
       });
     }

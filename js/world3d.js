@@ -519,9 +519,14 @@ NL.w3 = (function () {
       case 'stand': {
         add(mesh(new T.CylinderGeometry(0.42, 0.48, H(o.h) + 0.35, 24), mat('#D7E6F2', { roughness: 0.4 }), g, [cx, (H(o.h) + 0.35) / 2, cz]));
         const top = H(o.h) + 0.35;
+        if (o.mcode && !o.open) {   // bục của mô hình đang xây dựng: không phát sáng, thẻ tên nhạt màu
+          emojiSprite(o.icon, 0.4, g, [cx, top + 0.38, cz]);
+          label(o.lines.join('\n'), { parent: g, pos: [cx, top + 0.95, cz], h: 0.2, bg: '#8FA3B5', color: '#fff' });
+          break;
+        }
         const glow = mesh(new T.CylinderGeometry(0.34, 0.4, 0.5, 24, 1, true), new T.MeshBasicMaterial({ color: 0x78E6FF, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false }), g, [cx, top + 0.25, cz], false);
         const ic = emojiSprite(o.icon, 0.5, g, [cx, top + 0.55, cz]);
-        label(o.no + ' · ' + o.short, { parent: g, pos: [cx, top + 1.05, cz], h: 0.22, bg: o.done ? '#3FB37F' : '#2F80C0', color: '#fff' });
+        label(o.lines ? o.lines.join('\n') : o.no + ' · ' + o.short, { parent: g, pos: [cx, top + 1.05, cz], h: 0.22, bg: o.zoneColor || (o.done ? '#3FB37F' : '#2F80C0'), color: '#fff' });
         an.push(t => { ic.position.y = top + 0.55 + Math.sin(t * 2 + o.x * 1.7) * 0.06; glow.material.opacity = 0.16 + 0.08 * Math.sin(t * 3); });
         break;
       }

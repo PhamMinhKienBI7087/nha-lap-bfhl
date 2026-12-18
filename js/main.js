@@ -346,7 +346,7 @@
     const bench = s.objects.find(o => o.kind === 'bench' && w.x > o.x - 0.3 && w.x < o.x + o.w + 0.3 && w.y > o.y - 0.6 && w.y < o.y + o.d + 0.4);
     const stand = s.objects.find(o => o.kind === 'stand' && w.x > o.x - 0.3 && w.x < o.x + o.w + 0.3 && w.y > o.y - 0.8 && w.y < o.y + o.d + 0.4);
     if (stand && !g.teacher) {
-      const tr = s.triggers.find(t => t.model === stand.model);
+      const tr = s.triggers.find(t => (stand.key ? t.stand === stand.key : t.model === stand.model));
       g.pendingModel = null; g.pendingBench = null;
       if (tr && inRect(tr, g.x, g.y)) { onTrigger(tr); return; }   // đang đứng sẵn ở bục: hiện lại nút, không tự mở
       g.path = NL.findPath(s, g.x, g.y, stand.x + stand.w / 2, stand.y + stand.d + 0.5); g.followId = null; return;

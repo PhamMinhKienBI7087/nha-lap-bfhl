@@ -220,11 +220,63 @@ window.NL = window.NL || {};
 
   const S = NL.scenes;
   const tint = (hex, k) => { const n = parseInt(hex.slice(1), 16), m = v => Math.round(v + (255 - v) * k); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255)})`; };
+  // =====================================================================================================
+  // KHU MÔ HÌNH của 7 lab, theo bảng "Thống kê mô hình tầng Sinh – Nhà Láp" (bản thầy Kiên duyệt, đọc ngày 18/12/2026): 190 mô hình.
+  // Mỗi dòng: [mã, tên mô hình (đúng như bảng), biểu tượng, id mô hình 3D đã có trên web hoặc 'exp:<mã thí nghiệm>' nếu bảng ghi "Đã có"].
+  // Thêm mô hình: thêm MỘT dòng vào đúng lab. Mô hình chưa dựng thì để trống ô thứ tư: bục vẫn có trong phòng, ghi "đang được xây dựng".
+  // =====================================================================================================
+  NL.MODEL_ROOMS = {
+    hs: { zones: ['Nước và các nguyên tố hóa học', 'Carbohydrate', 'Lipid', 'Nucleic acid', 'Protein và amino acid', 'Enzyme và năng lượng'], short: ['Nước, nguyên tố', 'Carbohydrate', 'Lipid', 'Nucleic acid', 'Protein', 'Enzyme, năng lượng'], items: [
+      ['1.1', 'Vai trò các nguyên tố đa lượng, vi lượng', '🧮'], ['1.2', 'Nguyên tử carbon và mạch carbon', '⚛️'], ['1.3', 'Phân tử nước và liên kết hydrogen', '💧'], ['1.4', 'Tính chất và vai trò sinh học của nước', '🌊'],
+      ['2.1', 'Đường đơn và đường đôi', '🍬'], ['2.2', 'Đường đa: dự trữ và cấu trúc', '🥔'],
+      ['3.1', 'Các loại lipid', '🧈'], ['3.2', 'Phospholipid tự xếp thành lớp kép', '🫧'],
+      ['4.1', 'Phân tử DNA và RNA', '🧬', 'M2'], ['4.2', 'DNA trong xác định huyết thống và truy tìm tội phạm', '🔍'],
+      ['5.1', 'Amino acid và liên kết peptide', '🔗'], ['5.2', 'Bốn bậc cấu trúc protein', '🧶'],
+      ['6.1', 'Cấu trúc và cơ chế tác động của enzyme', '🧩'], ['6.2', 'Enzyme làm giảm năng lượng hoạt hoá', '⛰️'], ['6.3', 'Chất ức chế và điều hoà hoạt động enzyme', '🚦'], ['6.4', 'Phân tử ATP và chu trình ATP – ADP', '🔋']] },
+    tb: { zones: ['Các cấp độ tổ chức sống', 'Cấu trúc tế bào', 'Trao đổi chất và chuyển hoá năng lượng', 'Thông tin tế bào, chu kì tế bào và phân bào', 'Công nghệ tế bào'], short: ['Cấp độ tổ chức', 'Cấu trúc tế bào', 'Trao đổi chất', 'Chu kì, phân bào', 'Công nghệ tế bào'], items: [
+      ['1.1', 'Thu phóng các cấp độ tổ chức sống', '🔭'], ['1.2', 'Đặc điểm chung của các cấp độ tổ chức sống: hệ mở, tự điều chỉnh', '♻️'],
+      ['2.1', 'Kích thước tế bào và tỉ lệ diện tích bề mặt / thể tích (S/V)', '📐'], ['2.2', 'Tế bào nhân sơ (vi khuẩn)', '🦠'], ['2.3', 'Tế bào nhân thực (động vật và thực vật) và các bào quan', '🧫', 'M1'], ['2.4', 'Màng sinh chất theo mô hình khảm động', '🫧'],
+      ['3.1', 'Vận chuyển thụ động và chủ động qua màng', '↔️'], ['3.2', 'Nhập bào và xuất bào', '📦'], ['3.3', 'Chuỗi truyền electron trên màng thylakoid (pha sáng quang hợp)', '☀️'], ['3.4', 'Chuỗi truyền electron và tổng hợp ATP ở màng trong ti thể (hô hấp tế bào, kèm nhánh lên men)', '🔋'],
+      ['4.1', 'Thông tin giữa các tế bào', '📡'], ['4.2', 'Chu kì tế bào, điểm kiểm soát và ung thư', '🔄'], ['4.3', 'Nguyên phân', '➗'], ['4.4', 'Giảm phân', '🧬'],
+      ['5.1', 'Tính toàn năng và các giai đoạn của công nghệ tế bào', '🌱'], ['5.2', 'Tế bào gốc và sự biệt hoá', '🌟']] },
+    vsv: { zones: ['Sinh trưởng và sinh sản', 'Ứng dụng vi sinh vật', 'Virus'], short: ['Sinh trưởng, sinh sản', 'Ứng dụng', 'Virus'], items: [
+      ['1.1', 'Các hình thức sinh sản của vi sinh vật', '🦠'], ['1.2', 'Nội bào tử vi khuẩn', '🛡️'], ['1.3', 'Nuôi cấy không liên tục và các pha sinh trưởng', '📈'], ['1.4', 'Nuôi cấy liên tục', '🔁'], ['1.5', 'Các yếu tố ảnh hưởng đến sinh trưởng của vi sinh vật', '🌡️'], ['1.6', 'Kháng sinh tác động lên tế bào vi khuẩn', '💊'],
+      ['2.1', 'Lên men lactic làm đông tụ sữa (sữa chua)', '🥛'], ['2.2', 'Lên men rượu ở nấm men', '🍞'], ['2.3', 'Nồi lên men công nghiệp', '🏭'], ['2.4', 'Xử lí nước thải và thu khí sinh học', '♻️'],
+      ['3.1', 'Cấu tạo virus', '🧿'], ['3.2', 'Quá trình nhân lên của virus; chu trình tan và tiềm tan', '🔄'], ['3.3', 'HIV xâm nhập tế bào T và phiên mã ngược', '🎗️'], ['3.4', 'Virus cúm và sự xuất hiện biến thể', '🤧'], ['3.5', 'Virus thực vật lan truyền trong cây', '🍃'], ['3.6', 'Viroid và prion', '🧵']] },
+    sltv: { zones: ['Trao đổi nước và khoáng', 'Quang hợp và hô hấp', 'Cảm ứng', 'Sinh trưởng và phát triển', 'Sinh sản'], short: ['Nước, khoáng', 'Quang hợp, hô hấp', 'Cảm ứng', 'Sinh trưởng', 'Sinh sản'], items: [
+      ['1.1', 'Rễ, lông hút và con đường nước vào rễ', '🌱'], ['1.2', 'Dòng mạch gỗ và dòng mạch rây', '🌿'], ['1.3', 'Cơ chế đóng mở khí khổng', '👄'], ['1.4', 'Vai trò các nguyên tố khoáng và dấu hiệu thiếu khoáng', '🧂'], ['1.5', 'Hấp thụ và biến đổi nitrate, ammonium', '⚗️'], ['1.6', 'Ảnh hưởng của nhân tố môi trường đến trao đổi nước và khoáng', '🌦️'], ['1.7', 'Tưới tiêu và bón phân hợp lí', '🚿'], ['1.8', 'Mô hình thuỷ canh', '🥬'],
+      ['2.1', 'Lá – cơ quan quang hợp', '🍃'], ['2.2', 'Sắc tố quang hợp và phổ hấp thụ ánh sáng', '🌈'], ['2.3', 'Con đường C3, C4 và CAM', '🌵'], ['2.4', 'Các nhân tố ảnh hưởng đến quang hợp và năng suất cây trồng', '🌾'], ['2.5', 'Các giai đoạn hô hấp và quan hệ với quang hợp', '🔥'], ['2.6', 'Các nhân tố ảnh hưởng đến hô hấp và bảo quản nông sản', '🧊'],
+      ['3.1', 'Auxin và vận động hướng động', '🌻'], ['3.2', 'Hướng nước, hướng hoá và hướng tiếp xúc', '🧭'], ['3.3', 'Ứng động sinh trưởng: hoa nở theo nhiệt độ và ánh sáng', '🌷'], ['3.4', 'Ứng động sức trương ở cây trinh nữ', '🌿'], ['3.5', 'Vận động theo nhịp ngày đêm của lá cây họ Đậu', '🌙'], ['3.6', 'Cây bắt mồi', '🪰'],
+      ['4.1', 'Vòng đời thực vật có hoa', '🔄'], ['4.2', 'Hạt nảy mầm và huy động chất dự trữ', '🫘'], ['4.3', 'Mô phân sinh, sinh trưởng sơ cấp và thứ cấp', '🌳'], ['4.4', 'Hormone thực vật và sự tương quan', '🧪'], ['4.5', 'Quang chu kì và phytochrome', '🌗'], ['4.6', 'Điều khiển ra hoa và chín quả trong sản xuất', '🍌'],
+      ['5.1', 'Cấu tạo hoa, thụ phấn và thụ tinh kép', '🌺', 'M6'], ['5.2', 'Thụ phấn nhờ gió và nhờ côn trùng', '🐝'], ['5.3', 'Sự hình thành và phát triển của quả', '🍅'], ['5.4', 'Các hình thức sinh sản vô tính ở thực vật', '🪴']] },
+    sldv: { zones: ['Dinh dưỡng và tiêu hoá', 'Hô hấp', 'Tuần hoàn', 'Miễn dịch', 'Bài tiết và cân bằng nội môi', 'Thần kinh và tập tính', 'Sinh trưởng và phát triển', 'Sinh sản'], short: ['Tiêu hoá', 'Hô hấp', 'Tuần hoàn', 'Miễn dịch', 'Bài tiết, nội môi', 'Thần kinh', 'Sinh trưởng', 'Sinh sản'], items: [
+      ['1.1', 'Các hình thức tiêu hoá ở động vật', '🪱'], ['1.2', 'Tiêu hoá ở thú ăn thịt và thú ăn thực vật', '🐄'], ['1.3', 'Hệ tiêu hoá người', '🍽️', 'M7'], ['1.4', 'Biến đổi hoá học thức ăn ở mức phân tử', '⚗️'], ['1.5', 'Hấp thu chất dinh dưỡng ở ruột non', '🧽'], ['1.6', 'Viêm loét dạ dày do vi khuẩn Helicobacter pylori', '🦠'],
+      ['2.1', 'Các hình thức trao đổi khí', '🐟'], ['2.2', 'Hệ hô hấp người và phổi người hút thuốc', '🫁', 'M5'], ['2.3', 'Trao đổi khí ở phế nang và vận chuyển khí trong máu', '🩸'], ['2.4', 'Bệnh về hô hấp và cách phòng', '😷'],
+      ['3.1', 'Các dạng hệ tuần hoàn', '🔁'], ['3.2', 'Tim và hệ tuần hoàn người', '🫀', 'M3'], ['3.3', 'Hệ dẫn truyền tim và chu kì tim', '💓'], ['3.4', 'Huyết áp và vận tốc máu trong hệ mạch', '🩺'], ['3.5', 'Điều hoà hoạt động tim mạch', '🎚️'], ['3.6', 'Bệnh tim mạch và lối sống', '🏃'],
+      ['4.1', 'Hệ miễn dịch: miễn dịch không đặc hiệu và đặc hiệu', '🛡️'], ['4.2', 'Kháng nguyên và kháng thể', '🔑'], ['4.3', 'Nhóm máu ABO, Rh và truyền máu', '🅰️'], ['4.4', 'Vaccine và đáp ứng miễn dịch lần đầu, lần sau', '💉'], ['4.5', 'Dị ứng', '🤧'], ['4.6', 'HIV, ung thư, tự miễn phá vỡ hệ miễn dịch', '🎗️'],
+      ['5.1', 'Cơ chế chung điều hoà nội môi', '⚖️'], ['5.2', 'Sản phẩm thải chứa nitrogen và các dạng cơ quan bài tiết', '🧫'], ['5.3', 'Thận, nephron và quá trình tạo nước tiểu', '🫘'], ['5.4', 'Bệnh về thận và bảo vệ hệ bài tiết', '🚰'], ['5.5', 'Gan điều hoà nồng độ các chất trong máu', '🧃'], ['5.6', 'Điều hoà thân nhiệt', '🌡️'],
+      ['6.1', 'Các dạng hệ thần kinh', '🪼'], ['6.2', 'Não bộ và tuỷ sống người', '🧠'], ['6.3', 'Neuron và synapse', '⚡', 'M4'], ['6.4', 'Điện thế nghỉ, điện thế hoạt động và lan truyền xung thần kinh', '📈'], ['6.5', 'Chất gây nghiện tác động lên synapse', '🚭'], ['6.6', 'Cung phản xạ', '🔨'], ['6.7', 'Mắt và tai người', '👁️', 'M9'], ['6.8', 'Tập tính bẩm sinh và tập tính học được', '🐕'],
+      ['7.1', 'Biến thái ở tằm và ở ếch', '🐸'], ['7.2', 'Các giai đoạn phát triển của người', '👶'], ['7.3', 'Hormone điều hoà sinh trưởng và phát triển', '🧪'], ['7.4', 'Nhân tố bên ngoài và điều khiển sinh trưởng ở vật nuôi, ở người', '🐖'],
+      ['8.1', 'Các hình thức sinh sản vô tính ở động vật', '🪸'], ['8.2', 'Thụ tinh ngoài, thụ tinh trong; đẻ trứng và đẻ con', '🥚'], ['8.3', 'Cơ quan sinh dục người', '🚻'], ['8.4', 'Thụ tinh và phát triển phôi thai người', '🤰'], ['8.5', 'Điều hoà sinh sản ở động vật', '🔄'], ['8.6', 'Điều khiển sinh sản ở vật nuôi và sinh đẻ có kế hoạch ở người', '📅']] },
+    dtth: { zones: ['Di truyền phân tử', 'Di truyền nhiễm sắc thể', 'Biến dị', 'Di truyền quần thể và di truyền học người', 'Tiến hoá'], short: ['Di truyền phân tử', 'Di truyền NST', 'Biến dị', 'Quần thể, di truyền người', 'Tiến hoá'], items: [
+      ['1.1', 'Tái bản DNA', '🧬'], ['1.2', 'Cấu trúc gene và hoàn thiện mRNA ở sinh vật nhân thực', '✂️'], ['1.3', 'Phiên mã', '📝'], ['1.4', 'Dịch mã và mã di truyền', '🔤'], ['1.5', 'Mối quan hệ DNA – RNA – protein – tính trạng', '➡️'], ['1.6', 'Cơ chế điều hoà operon Lac', '🎛️'], ['1.7', 'Kĩ thuật PCR và giải trình tự DNA', '🧪'], ['1.8', 'Công nghệ DNA tái tổ hợp', '🧷'],
+      ['2.1', 'Cấu trúc siêu hiển vi của nhiễm sắc thể', '🧶'], ['2.2', 'Trao đổi chéo và hoán vị gene', '🔀'], ['2.3', 'Liên kết gene và bản đồ di truyền', '🗺️'], ['2.4', 'Di truyền ngoài nhân và kĩ thuật thay thế ti thể', '🔋'],
+      ['3.1', 'Các dạng đột biến điểm', '❗'], ['3.2', 'Tác nhân gây đột biến và sửa chữa DNA', '☢️'], ['3.3', 'Đột biến cấu trúc nhiễm sắc thể', '🧶', 'M10'], ['3.4', 'Đột biến số lượng nhiễm sắc thể', '🔢'],
+      ['4.1', 'Cân bằng Hardy–Weinberg và các nhân tố làm thay đổi tần số allele', '🎲', 'exp:2J'], ['4.2', 'Cấu trúc di truyền quần thể tự thụ phấn và giao phối gần', '🌾'], ['4.3', 'Xây dựng phả hệ', '👪'], ['4.4', 'Lập bộ nhiễm sắc thể người (karyotype)', '🔬'], ['4.5', 'Xét nghiệm tiền sản không xâm lấn (NIPT)', '🩸'], ['4.6', 'Sinh thiết tua nhau thai', '🧫'], ['4.7', 'Chọc dò dịch ối', '💉'], ['4.8', 'Chẩn đoán di truyền phôi trước chuyển phôi', '🥚'], ['4.9', 'Liệu pháp gene', '💊'], ['4.10', 'Chỉnh sửa gene bằng CRISPR–Cas9', '✂️'],
+      ['5.1', 'Bằng chứng tiến hoá', '🦴'], ['5.2', 'Cơ chế hình thành loài', '🐦'], ['5.3', 'Ba giai đoạn phát sinh sự sống', '🌋'], ['5.4', 'Các đại địa chất và biến cố lớn', '🦕'], ['5.5', 'Cây sự sống và phát sinh chủng loại', '🌳'], ['5.6', 'Các giai đoạn phát sinh loài người', '🚶']] },
+    sth: { zones: ['Môi trường và nhân tố sinh thái', 'Quần thể', 'Quần xã', 'Hệ sinh thái', 'Sinh quyển và bảo tồn'], short: ['Nhân tố sinh thái', 'Quần thể', 'Quần xã', 'Hệ sinh thái', 'Sinh quyển, bảo tồn'], items: [
+      ['1.1', 'Bốn loại môi trường sống', '🏞️'], ['1.2', 'Quan hệ qua lại giữa sinh vật và môi trường', '🔁'], ['1.3', 'Giới hạn sinh thái', '📊'], ['1.4', 'Thích nghi của sinh vật với ánh sáng và nhiệt độ', '☀️'], ['1.5', 'Thích nghi của sinh vật với độ ẩm và nước', '🌵'], ['1.6', 'Nhịp sinh học', '⏰'],
+      ['2.1', 'Quan hệ hỗ trợ và cạnh tranh trong quần thể', '🐺'], ['2.2', 'Đặc trưng của quần thể', '👥'], ['2.3', 'Kích thước quần thể tối thiểu và nguy cơ tuyệt chủng', '⚠️'], ['2.4', 'Tăng trưởng quần thể theo đường cong J và S', '📈'], ['2.5', 'Chiến lược sống r và K', '🐘'], ['2.6', 'Biến động số lượng cá thể theo chu kì', '🐇'], ['2.7', 'Khai thác quần thể bền vững', '🎣'], ['2.8', 'Quần thể người và tháp dân số', '🏙️'],
+      ['3.1', 'Cấu trúc không gian của quần xã', '🌲'], ['3.2', 'Các mối quan hệ giữa các loài trong quần xã', '🤝'], ['3.3', 'Ổ sinh thái và sự phân li ổ', '🐦'], ['3.4', 'Khống chế sinh học', '🐞'], ['3.5', 'Loài ngoại lai xâm hại', '🐌'], ['3.6', 'Hiệu ứng rìa và phân mảnh nơi sống', '🧩'],
+      ['4.1', 'Các kiểu hệ sinh thái', '🌍'], ['4.2', 'Chuỗi và lưới thức ăn', '🕸️'], ['4.3', 'Dòng năng lượng và tháp sinh thái', '🔺', 'M8'], ['4.4', 'Sản lượng sơ cấp của các hệ sinh thái trên Trái Đất', '🌿'], ['4.5', 'Chu trình nước, carbon và nitrogen', '♻️'], ['4.6', 'Diễn thế nguyên sinh và thứ sinh', '🌋'], ['4.7', 'Hệ sinh thái nông nghiệp và mô hình VAC', '🐟'], ['4.8', 'Ấm lên toàn cầu, phì dưỡng và sa mạc hoá', '🌡️'],
+      ['5.1', 'Các khu sinh học trên Trái Đất', '🗺️'], ['5.2', 'Đa dạng sinh học Việt Nam và các loài nguy cấp', '🐅'], ['5.3', 'Thiết kế khu bảo tồn', '🏕️'], ['5.4', 'Phục hồi hệ sinh thái', '🌱'], ['5.5', 'Đô thị hoá và sinh thái nhân văn', '🏘️'], ['5.6', 'Phát triển bền vững và dấu chân sinh thái', '👣']] }
+  };
+
   const sceneId = L => 'lab7-' + L.id, modelSceneId = L => 'lab7-' + L.id + '-mh';
   const modelsOf = L => (L.models || []).map(id => NL.MODELS && NL.MODELS.find(m => m.id === id)).filter(Boolean);
   // cửa vào phòng mô hình, đặt trên tường bắc của phòng lab
   function modelDoor(s, L, a) {
-    const b = a + 2.6, n = modelsOf(L).length;
+    const b = a + 2.6, R = NL.MODEL_ROOMS[L.id], n = R ? R.items.length : modelsOf(L).length;
     s.deco.push({ kind: 'door', side: 'N', a, b, label: '🧊 Phòng mô hình', color: '#2F80C0', locked: false, sub: n ? n + ' mô hình' : 'Chưa có mô hình', high: false });
     s.triggers.push({ x1: a - 0.15, y1: 0, x2: b + 0.15, y2: 0.9, type: 'goto', to: modelSceneId(L), spawn: 'default' });
     s.spawns.fromModels = { x: (a + b) / 2, y: 1.6 };
@@ -383,31 +435,59 @@ window.NL = window.NL || {};
     return s;
   }
 
-  // ---------- phòng mô hình của một lab: phòng nhỏ, các bục xếp lưới 4 cột; thêm id vào L.models là có thêm bục ----------
+  // ---------- phòng mô hình của một lab (dựng lại 18/12/2026 theo bảng "Thống kê mô hình tầng Sinh") ----------
+  // Cùng cách xếp với phòng lab: một lối đi thẳng từ cửa vào, các khu mô hình nằm hai bên (khu số lẻ bên trái, số chẵn bên phải), khu 1 gần cửa nhất.
+  // Mỗi mô hình là một bục có biểu tượng và thẻ "mã · tên". Bục của mô hình đã dựng thì phát sáng và mở được; bục còn lại ghi "đang được xây dựng".
+  const MPX = 3, MRI = 3, MRP = 4, MPER = n => (n <= 4 ? 2 : 3);
+  const tagName = nm => (nm.length > 58 ? nm.split(/ \(|: |; /)[0] : nm);
   function modelRoom7(L) {
-    const ms = modelsOf(L), COLS = 4, rows = Math.max(2, Math.ceil(ms.length / COLS)), w = 13, d = Math.ceil(1.4 + rows * 3.4 + 1.6);
+    const R = NL.MODEL_ROOMS[L.id] || { zones: [], short: [], items: [] };
+    const items = R.items.map(q => ({ code: q[0], zone: +q[0].split('.')[0], name: q[1], icon: q[2], ref: q[3] || '' })), nz = R.zones.length;
+    const ready = items.filter(it => it.ref).length;
+    const nOf = z => items.filter(it => it.zone === z + 1).length, perOf = z => MPER(nOf(z)), rowsOf = z => Math.max(1, Math.ceil(nOf(z) / perOf(z)));
+    const zwOf = z => 1 + (Math.min(perOf(z), Math.max(1, nOf(z))) - 1) * MPX + 1 + 1, zoneD = z => MRP + (rowsOf(z) - 1) * MRI;
+    const side = left => R.zones.map((_, z) => z).filter(z => (z % 2 === 0) === left);
+    const LW = Math.max(6, ...side(true).map(zwOf)), RW = Math.max(6, ...side(false).map(zwOf));
+    const prs = Math.ceil(nz / 2), aisleX = X0 + LW, w = aisleX + AISLE + RW + 1;
+    const pairD = r => Math.max(zoneD(2 * r), 2 * r + 1 < nz ? zoneD(2 * r + 1) : 0);
+    const pairY = r => { let y = TOP; for (let k = prs - 1; k > r; k--) y += pairD(k); return y; };
+    const d = nz ? pairY(0) + pairD(0) + 2 : 9;
+    const rects = R.zones.map((nm, z) => { const left = z % 2 === 0, r = Math.floor(z / 2); return { no: z + 1, left, name: nm, short: R.short[z] || nm, color: ZONE_COLORS[z % ZONE_COLORS.length], x: left ? aisleX - zwOf(z) : aisleX + AISLE, y: pairY(r), w: zwOf(z), d: pairD(r), per: perOf(z) }; });
+    const inR = (r, x, y) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.d;
     const s = {
-      id: modelSceneId(L), title: 'Tầng 4′ · Phòng mô hình · ' + L.name, floor: F, w, d, walls: true, lab7: L.id,
-      floorColor(x, y) { return (x + y) % 2 ? '#EEF4FA' : '#E2ECF5'; },
-      deco: [
-        { kind: 'board', side: 'N', a: 1, b: 5.4, lines: ['🧊 Phòng mô hình', L.icon + ' ' + L.name, ms.length ? 'Đi tới bục để xem' : 'Chưa có mô hình'], head: '#2F80C0' },
-        { kind: 'window', side: 'N', a: 6.2, b: 8.8 },
-        { kind: 'window', side: 'N', a: 9.6, b: 12.2 },
-        { kind: 'window', side: 'W', a: 2, b: 4.6 }
-      ],
+      id: modelSceneId(L), title: 'Tầng 4′ · Phòng mô hình · ' + L.name, floor: F, w, d, walls: true, lab7: L.id, zones: rects, camZoom: 0.82,
+      floorColor(x, y) {
+        const zn = rects.find(r => inR(r, x, y));
+        if (zn) return tint(zn.color, (x + y) % 2 ? 0.8 : 0.87);
+        if (x >= aisleX && x < aisleX + AISLE) return (x + y) % 2 ? '#DCEAF7' : '#CFE2F3';
+        return (x + y) % 2 ? '#EEF4FA' : '#E2ECF5';
+      },
+      deco: [{ kind: 'board', side: 'N', a: Math.max(0.8, aisleX - 3.4), b: Math.min(w - 0.8, aisleX + AISLE + 3.4), lines: ['🧊 Phòng mô hình · ' + L.name.replace('Lab ', ''), nz + ' khu · ' + items.length + ' mô hình', ready ? 'Bục phát sáng: xem được ngay (' + ready + ')' : 'Các mô hình đang được xây dựng'], head: '#2F80C0' }],
       objects: [
-        { kind: 'plant', x: 0.3, y: d - 1.1, w: 0.8, d: 0.8, solid: true }, { kind: 'plant', x: w - 1.1, y: d - 1.1, w: 0.8, d: 0.8, solid: true },
-        { kind: 'plant', x: w - 1.1, y: 0.3, w: 0.8, d: 0.8, solid: true }
+        { kind: 'plant', x: 0.2, y: 0.3, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: 0.3, w: 0.7, d: 0.7, solid: true },
+        { kind: 'plant', x: 0.2, y: d - 1.1, w: 0.7, d: 0.7, solid: true }, { kind: 'plant', x: w - 1, y: d - 1.1, w: 0.7, d: 0.7, solid: true }
       ],
-      triggers: [{ x1: 5.5, y1: d - 0.5, x2: 7.5, y2: d, type: 'goto', to: sceneId(L), spawn: 'fromModels' }],
-      mats: [{ x: 5.5, y: d - 0.8, w: 2, label: 'Về ' + L.name }], tags: [],
-      spawns: { default: { x: 6.5, y: d - 1.4 } },
+      triggers: [{ x1: aisleX, y1: d - 0.5, x2: aisleX + AISLE, y2: d, type: 'goto', to: sceneId(L), spawn: 'fromModels' }],
+      mats: [{ x: aisleX, y: d - 0.8, w: 2, label: 'Về ' + L.name }], tags: [],
+      spawns: { default: { x: aisleX + AISLE / 2, y: d - 1.4 } },
       guide: null
     };
-    ms.forEach((m, k) => {
-      const x = 1.5 + (k % COLS) * 2.5, y = 1.5 + Math.floor(k / COLS) * 3.5;
-      s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: m.icon, no: m.no, short: m.short, model: m.id, solid: true });
-      s.triggers.push({ x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, type: 'model', model: m.id });
+    if (aisleX - 3.4 >= 4.4) s.deco.push({ kind: 'window', side: 'N', a: 1, b: 3.6 });
+    if (aisleX + AISLE + 3.4 <= w - 4.4) s.deco.push({ kind: 'window', side: 'N', a: w - 3.6, b: w - 1 });
+    for (let y = 2.5; y + 2.6 <= d - 2; y += 4) s.deco.push({ kind: 'window', side: 'W', a: y, b: y + 2.6 });
+    rects.forEach(zn => {
+      const fy = zn.y + zn.d - MRP;   // hàng bục đầu tiên của khu (gần cửa nhất)
+      s.objects.push({ kind: 'zsign', mode: 'mat', no: zn.no, name: zn.name, short: zn.short, color: zn.color, left: zn.left, h: 0, x: zn.left ? aisleX - 3.4 : aisleX + AISLE + 0.2, y: fy + 2.55, w: 3.2, d: 1.1, solid: false, flat: true });
+      items.filter(it => it.zone === zn.no).forEach((it, k) => {
+        const col = k % zn.per, x = zn.left ? aisleX - 1 - 1 - col * MPX : aisleX + AISLE + 1 + col * MPX, y = fy - Math.floor(k / zn.per) * MRI + 0.5;
+        const m = /^M\d+$/.test(it.ref) ? (NL.MODELS || []).find(q => q.id === it.ref) : null, exp = /^exp:/.test(it.ref) ? it.ref.slice(4) : '', open = !!(m || exp), key = L.id + '-' + it.code;
+        s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: it.icon, no: CODE(it.code), short: it.name, mcode: CODE(it.code), key, lines: wrapLines(CODE(it.code) + ' · ' + tagName(it.name), 24), zoneColor: zn.color, open, model: m ? m.id : undefined, solid: true });
+        const tr = { x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, stand: key };
+        if (m) Object.assign(tr, { type: 'model', model: m.id });
+        else if (exp) Object.assign(tr, { type: 'bench', exp, label: `🧊 ${CODE(it.code)} · ${it.name}` });
+        else Object.assign(tr, { type: 'soon', text: `${CODE(it.code)} · ${it.name}: mô hình đang được xây dựng`, label: `🚧 ${CODE(it.code)} · ${it.name}` });
+        s.triggers.push(tr);
+      });
     });
     return s;
   }
@@ -449,6 +529,25 @@ window.NL = window.NL || {};
   const drawBase = NL.drawObject;
   NL.drawObject = function (c, o, t) {
     if (o.kind === 'zsign') { drawZoneSign(c, o); return; }
+    if (o.kind === 'stand' && o.mcode) {
+      NL.box(c, o.x, o.y, o.w, o.d, o.h, o.open ? '#D7E6F2' : '#E4E9EE', { top: '#FFFFFF' });
+      const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2), b = o.open ? Math.sin(t * 2 + o.x * 1.7) * 4 : 0, top = p.y - o.h;
+      if (o.open) {
+        const gr = c.createRadialGradient(p.x, top - 30 + b, 4, p.x, top - 30 + b, 34); gr.addColorStop(0, 'rgba(120,230,255,.55)'); gr.addColorStop(1, 'rgba(120,230,255,0)');
+        c.fillStyle = gr; c.beginPath(); c.arc(p.x, top - 30 + b, 34, 0, 7); c.fill();
+        c.fillStyle = 'rgba(120,220,255,.35)'; c.beginPath(); c.moveTo(p.x - 18, top - 4); c.lineTo(p.x + 18, top - 4); c.lineTo(p.x + 8, top - 26 + b); c.lineTo(p.x - 8, top - 26 + b); c.fill();
+      }
+      c.save(); if (!o.open) c.globalAlpha = 0.8;
+      c.font = (o.open ? 30 : 24) + "px 'Segoe UI Emoji','Apple Color Emoji',sans-serif"; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(o.icon, p.x, top - (o.open ? 32 : 16) + b); c.restore();
+      const lines = o.lines, fs = 11.5, lh = fs * 1.2, h = lh * lines.length + fs * 0.7, by = top - (o.open ? 56 : 36);
+      c.font = `800 ${fs}px 'Baloo 2', sans-serif`;
+      const w = Math.max(...lines.map(q => c.measureText(q).width)) + fs * 1.4, cy = by - h / 2;
+      c.fillStyle = o.open ? o.zoneColor : tint(o.zoneColor, 0.62); NL.rr(c, p.x - w / 2, cy - h / 2, w, h, Math.min(h / 2, 13)); c.fill();
+      if (o.open) { c.strokeStyle = '#FFE27A'; c.lineWidth = 2.5; NL.rr(c, p.x - w / 2, cy - h / 2, w, h, Math.min(h / 2, 13)); c.stroke(); }
+      c.fillStyle = o.open ? '#fff' : '#1F4E79'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      lines.forEach((q, k) => c.fillText(q, p.x, cy - h / 2 + fs * 0.35 + lh * (k + 0.5) + 1));
+      return;
+    }
     if (!o.code) { drawBase(c, o, t); return; }
     const p = NL.iso(o.x + o.w / 2, o.y + o.d / 2), top = p.y - o.h, lines = o.lines || [o.code + ' · ' + o.short];
     if (o.open) drawBase(c, o, t);

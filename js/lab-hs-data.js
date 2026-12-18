@@ -1392,7 +1392,7 @@
 
   // ================= KHU 3 =================
   D({
-    id: 'HS31', code: 'HS 3.1', name: 'Phản ứng nhũ tương hoá lipid', icon: '🥛', grade: G10 + ' · Thực hành nhận biết một số phân tử sinh học',
+    id: 'HS31', code: 'HS 3.1', name: 'Phép thử nhũ tương', icon: '🥛', grade: G10 + ' · Thực hành nhận biết một số phân tử sinh học',
     hook: 'Dầu ăn không tan trong nước. Vậy làm thế nào để biết một mẫu thức ăn có chất béo hay không?',
     goal: 'Mẫu thực phẩm nào chứa lipid?',
     predict: { q: 'Nhóm nào làm nước đục trắng khi rót phần ethanol vào?', o: ['Dầu ăn và lạc', 'Nước đường và nước cất', 'Tất cả các mẫu'], a: 0 },

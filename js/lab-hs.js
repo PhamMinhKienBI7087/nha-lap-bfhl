@@ -173,10 +173,10 @@ NL.hs = (function () {
     function layout(samples, kind, nB, act) {
       const n = samples.length, flat = kind === 'well' || kind === 'pad', L0 = 100, BS = 1.4, yr = 250;
       const S = flat ? (n <= 3 ? 1.9 : n === 4 ? 1.6 : 1.3) : (n <= 3 ? 1.7 : n === 4 ? 1.6 : n === 5 ? 1.4 : 1.2);
-      const lf = fs(flat ? 16 : (S > 1.3 ? 18 : 16)), unit = flat ? 78 * S : 72 * S, edge = flat ? 120 * S : 80 * S;
+      const lf = fs(flat ? 16 : (S > 1.3 ? 18 : 16)), unit = flat ? 78 * S : 72 * S, edge = flat ? 120 * S : 112 * S, cap = !flat && n >= 6 ? 760 : 620;
       const need = Math.max.apply(null, samples.map(q => (q.s || q.n).length)) * lf * 0.6 + 14;
       let gap = Math.max(unit, Math.min(need, flat ? 190 : (n <= 3 ? 185 : 150)));
-      if (n > 1 && gap * (n - 1) + edge > 620) gap = Math.max(flat ? 66 * S : 44 * S, (620 - edge) / (n - 1));
+      if (n > 1 && gap * (n - 1) + edge > cap) gap = Math.max(flat ? 66 * S : 44 * S, (cap - edge) / (n - 1));
       const rackW = gap * (n - 1) + edge, cx = L0 + rackW / 2, rackR = L0 + rackW, cy = 300, yb = 462;
       const xr = k => rackR + 100 + 118 * k;
       let right = rackR, btn = null;
@@ -189,25 +189,51 @@ NL.hs = (function () {
     function vessels(api, g, samples, kind, G) {
       G = G || {};
       const n = samples.length, S = G.S || 1, yb = G.yb || 438, cy = G.cy || 430, gap = G.gap || Math.min(100, 540 / Math.max(1, n - 1)), x0 = (G.cx || 350) - gap * (n - 1) / 2, flat = kind === 'well' || kind === 'pad';
-      const lf = G.lf || fs(flat ? 14 : (S > 1 ? 18 : 15));
-      // chỉ so le nhãn khi nhãn dài hơn khoảng cách giữa hai mẫu
-      const stag = Math.max.apply(null, samples.map(q => (q.s || q.n).length)) * lf * 0.58 > gap - 6;
+      const lf = (G.lf || fs(flat ? 14 : (S > 1 ? 18 : 15))) * (PH() > 1 && n >= 5 ? 1.25 : 1);   // điện thoại: nhãn to hơn, phần vừa-một-hàng ở cuối hàm sẽ thu lại nếu chật
+      const labs = [];
+      // Giá ống nghiệm bằng gỗ: hai tấm bên, tấm trên có lỗ cho ống xuyên qua, tấm đáy đỡ ống. Phần sau vẽ trước ống, mép trước của tấm trên vẽ sau ống.
+      const W1 = '#EDD3A6', W2 = '#DDB67F', W3 = '#C79A62', WE = '#A47645', xl = x0 - 40 * S, xr2 = x0 + gap * (n - 1) + 40 * S, dd = 6 * S, yT = yb - 104 * S, sw = 1.3 * S;
+      const topFace = y => api.el('path', { d: `M${xl} ${y} L${xr2} ${y} L${xr2 + dd} ${y - dd} L${xl + dd} ${y - dd} Z`, fill: W1, stroke: WE, 'stroke-width': sw, 'stroke-linejoin': 'round' }, g);
+      const sideBoard = x => {
+        api.el('path', { d: `M${x + 11 * S} ${yb - 120 * S} l${dd} ${-dd} l0 ${134 * S} l${-dd} ${dd} Z`, fill: W3, stroke: WE, 'stroke-width': sw, 'stroke-linejoin': 'round' }, g);
+        api.el('rect', { x, y: yb - 120 * S, width: 11 * S, height: 134 * S, rx: 2.5 * S, fill: W2, stroke: WE, 'stroke-width': sw }, g);
+      };
+      const rackBack = () => {
+        sideBoard(xr2);
+        topFace(yb + 3 * S); api.el('rect', { x: xl, y: yb + 3 * S, width: xr2 - xl, height: 10 * S, fill: W2, stroke: WE, 'stroke-width': sw }, g);
+        topFace(yT);
+        samples.forEach((_, i) => api.el('ellipse', { cx: x0 + gap * i + dd / 2, cy: yT - dd / 2, rx: 17 * S, ry: 2.5 * S, fill: '#8A6540' }, g));
+      };
+      const rackFront = () => { api.el('rect', { x: xl, y: yT, width: xr2 - xl, height: 8 * S, fill: W2, stroke: WE, 'stroke-width': sw }, g); sideBoard(xl - 11 * S); };
       if (flat) api.el('rect', { x: x0 - 60 * S, y: cy - 55 * S, width: gap * (n - 1) + 120 * S, height: 110 * S, rx: 18 * S, fill: '#FFFFFF', stroke: '#D5DEE8', 'stroke-width': 3 }, g);
-      else api.el('rect', { x: x0 - 40 * S, y: yb - 8 * S, width: gap * (n - 1) + 80 * S, height: 24 * S, rx: 6 * S, fill: '#C99A6B' }, g);
-      return samples.map((s, i) => {
-        const x = x0 + gap * i, up = (stag && i % 2) ? lf * 1.25 : 0;
+      else rackBack();
+      const out = samples.map((s, i) => {
+        const x = x0 + gap * i;
         if (flat) {
           const w = api.g(g, x, cy); w._extra = ` scale(${S})`; api.place(w);
           const r = Math.min(30, gap / S / 2 - 8);
           const c = kind === 'pad' ? api.el('rect', { x: -r, y: -r * 0.7, width: 2 * r, height: 1.4 * r, rx: 9, fill: s.c || '#F1F4F7', stroke: '#B9C6D3', 'stroke-width': 3 }, w)
             : api.el('circle', { cx: 0, cy: 0, r, fill: s.c || '#F1F4F7', stroke: '#D5DEE8', 'stroke-width': 3 }, w);
+          // s.art: hình của chính mẫu vật trong giếng (hồ, lát củ, hạt cơm, bột, bông, giọt dung dịch); nhỏ thuốc thử thì mẫu đổi màu
+          const art = kind === 'well' && s.art, ob = art ? api.g(w, 0, 0) : null, E = 'rgba(70,80,90,.6)';
+          const drawArt = col => {
+            ob.innerHTML = ''; const a = s.art, f = d => col || d;
+            if (col && a !== 'sol') api.el('ellipse', { cx: 0, cy: 2, rx: r * 0.84, ry: r * 0.74, fill: col, opacity: 0.38 }, ob);
+            if (a === 'sol') { api.el('ellipse', { cx: 0, cy: 1, rx: r * 0.72, ry: r * 0.64, fill: f('rgba(190,225,245,.62)'), stroke: col ? E : '#8DB9D8', 'stroke-width': 1.5 }, ob); api.el('path', { d: `M${-r * 0.42} ${-r * 0.2} q${r * 0.2} ${-r * 0.24} ${r * 0.5} ${-r * 0.16}`, fill: 'none', stroke: 'rgba(255,255,255,.9)', 'stroke-width': 2.4, 'stroke-linecap': 'round' }, ob); }
+            else if (a === 'paste') { api.el('path', { d: `M${-r * 0.66} ${r * 0.1} Q${-r * 0.7} ${-r * 0.5} ${-r * 0.1} ${-r * 0.5} Q${r * 0.7} ${-r * 0.56} ${r * 0.66} ${r * 0.05} Q${r * 0.6} ${r * 0.56} ${-r * 0.05} ${r * 0.5} Q${-r * 0.6} ${r * 0.5} ${-r * 0.66} ${r * 0.1} Z`, fill: f('#ECEEE4'), stroke: E, 'stroke-width': 1.3 }, ob); api.el('path', { d: `M${-r * 0.36} ${-r * 0.2} q${r * 0.2} ${-r * 0.18} ${r * 0.44} ${-r * 0.1}`, fill: 'none', stroke: 'rgba(255,255,255,.8)', 'stroke-width': 2.2, 'stroke-linecap': 'round' }, ob); }
+            else if (a === 'slice') { api.el('ellipse', { cx: 0, cy: 0, rx: r * 0.74, ry: r * 0.56, fill: f('#F4E3A1'), stroke: col ? E : '#B28D3A', 'stroke-width': 2.2 }, ob); api.el('ellipse', { cx: 0, cy: 0, rx: r * 0.56, ry: r * 0.4, fill: 'none', stroke: col ? 'rgba(255,255,255,.35)' : 'rgba(170,135,55,.5)', 'stroke-width': 1.2, 'stroke-dasharray': '3 3' }, ob); }
+            else if (a === 'rice') [[-.36, -.16, 20], [.06, -.32, -15], [.4, -.05, 40], [-.1, .06, -30], [.26, .28, 10], [-.4, .26, -10], [0, .4, 25]].forEach(q => api.el('ellipse', { cx: q[0] * r, cy: q[1] * r, rx: r * 0.25, ry: r * 0.11, transform: `rotate(${q[2]} ${q[0] * r} ${q[1] * r})`, fill: f('#FFFFFA'), stroke: col ? 'rgba(255,255,255,.45)' : E, 'stroke-width': 1.1 }, ob));
+            else if (a === 'flour') { api.el('path', { d: `M${-r * 0.72} ${r * 0.34} Q${-r * 0.46} ${-r * 0.6} 0 ${-r * 0.52} Q${r * 0.5} ${-r * 0.56} ${r * 0.72} ${r * 0.34} Q0 ${r * 0.58} ${-r * 0.72} ${r * 0.34} Z`, fill: f('#FBF7EA'), stroke: E, 'stroke-width': 1.3 }, ob); [[-.3, .05], [.1, -.2], [.32, .12], [-.05, .25], [-.2, -.25]].forEach(q => api.el('circle', { cx: q[0] * r, cy: q[1] * r, r: 1.3, fill: col ? 'rgba(255,255,255,.4)' : '#D8CFB8' }, ob)); }
+            else if (a === 'cotton') [[-.32, .06, .34], [.06, -.22, .37], [.36, .08, .31], [.02, .26, .33], [-.1, -.02, .32]].forEach(q => api.el('circle', { cx: q[0] * r, cy: q[1] * r, r: q[2] * r, fill: f('#FFFFFF'), stroke: col ? 'rgba(90,60,20,.45)' : '#B4BFCA', 'stroke-width': 1.2 }, ob));
+          };
+          if (art) { c.setAttribute('fill', '#F1F4F7'); drawArt(s.c0 || null); }
           const ov = api.g(w, 0, 0);
-          api.text(g, x, cy - 55 * S - 10 - up, s.s || s.n, lf, '#1F4E79', 800);
-          return { x, y: cy, top: cy - 34 * S, S, gap, flat: true, set: (col, res) => { c.setAttribute('fill', col); ov.innerHTML = ''; if (res && res.pin) pin(api, ov, res.pin); }, node: c };
+          labs.push(api.text(g, x, cy - 55 * S - 10, s.s || s.n, lf, '#1F4E79', 800));
+          return { x, y: cy, top: cy - 34 * S, S, gap, flat: true, set: (col, res) => { if (art) drawArt(col); else c.setAttribute('fill', col); ov.innerHTML = ''; if (res && res.pin) pin(api, ov, res.pin); }, node: c };
         }
         const wrap = api.g(g, x, yb); wrap._extra = ` scale(${S})`; api.place(wrap);
         const t = A.tube(api, wrap, 0, 0, { h: 140 });
-        api.text(g, x, yb + 24 * S + lf + up, s.s || s.n, lf, '#1F4E79', 800);
+        labs.push(api.text(g, x, yb + 24 * S + lf, s.s || s.n, lf, '#1F4E79', 800));
         const ov = api.g(t, 0, 0), edge = 'rgba(60,80,100,.55)';
         const heap = (col, h) => api.el('path', { d: `M-13 ${-15 - h} L-13 -15 A13 13 0 0 0 13 -15 L13 ${-15 - h} Q0 ${-22 - h} -13 ${-15 - h} Z`, fill: col, stroke: edge, 'stroke-width': 1.2 }, ov);
         // res: { solid } chất rắn dưới đáy ống · { ppt } kết tủa lắng và lơ lửng · { milky } vẩn đục · { layer } lớp nổi phía trên
@@ -221,11 +247,18 @@ NL.hs = (function () {
           // { fib } sợi tủa trắng ở mặt phân cách hai lớp (0..3 hoặc 'bits' = vụn); { rod } que đang cuộn sợi
           if (res.fib === 'bits') [[-7, -62], [-1, -58], [6, -63], [2, -52], [-5, -50], [7, -55]].forEach(q => api.el('rect', { x: q[0], y: q[1], width: 3.2, height: 2, fill: '#FFFFFF', stroke: edge, 'stroke-width': 0.5 }, ov));
           else if (res.fib) for (let i = 0; i < res.fib * 2; i++) api.el('path', { d: `M${-10 + (i % 2) * 2} ${-65 + i * 2.6} q4 -3 8 0 t8 0`, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.2, 'stroke-linecap': 'round', opacity: res.fib > 1 ? 1 : .7 }, ov);
+          // { fizz: 1..3 } bọt khí đang sủi trong ống (bọt chạy lên nhờ CSS .hs-fz)
+          if (res.fizz) { for (let b = 0; b < res.fizz * 4; b++) { const q = api.el('circle', { cx: -9 + (b * 7) % 19, cy: -24 - (b * 11) % 26, r: 1.5 + (b % 3) * 0.7, fill: 'rgba(255,255,255,.92)', stroke: edge, 'stroke-width': 0.7, class: 'hs-fz' }, ov); q.style.animationDelay = (-(b * 0.19) % 1).toFixed(2) + 's'; } if (res.fizz > 1) [-9, -4.5, 0, 4.5, 9].forEach((x2, b) => api.el('circle', { cx: x2, cy: -82 - (b % 2), r: 2.6, fill: '#FFFFFF', stroke: edge, 'stroke-width': 0.7 }, ov)); }
           if (res.rod) { api.el('line', { x1: 9, y1: -150, x2: -2, y2: -66, stroke: '#9CC4DF', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, ov); api.el('ellipse', { cx: -1, cy: -70, rx: 7, ry: 9, fill: '#FFFFFF', stroke: edge, 'stroke-width': 0.9 }, ov); }
         };
         if (s.solid) set(s.c || '#FFFFFF', { solid: true }); else t.fill(s.c || A.LIQ, s.lv || 0.42);
         return { x, y: yb, top: yb - 148 * S, S, gap, set, node: t, solid: !!s.solid, c0: s.c };
       });
+      if (!flat) rackFront();
+      // Nhãn mẫu nằm trên một hàng: nhãn dài hơn khoảng cách hai mẫu thì thu nhỏ chữ; chỉ so le khi phải thu nhỏ quá 22%.
+      let mw = 0; labs.forEach(tx => { let w0 = 0; try { w0 = tx.getComputedTextLength(); } catch (e) { w0 = 0; } if (!w0) w0 = tx.textContent.length * lf * 0.58; if (w0 > mw) mw = w0; });
+      if (mw > gap - 8 && n > 1) { const k2 = (gap - 8) / mw; if (k2 >= 0.78) labs.forEach(tx => tx.setAttribute('font-size', (lf * k2).toFixed(1))); else labs.forEach((tx, i) => { if (i % 2) tx.setAttribute('y', +tx.getAttribute('y') + (flat ? -1 : 1) * lf * 1.25); }); }
+      return out;
     }
     function actionBtn(api, g, label, at, cb) {
       const b = api.g(g, at ? at[0] : 700, at ? at[1] : 190), z = PH() > 1 ? 1.3 : 1;
@@ -402,8 +435,23 @@ NL.hs = (function () {
         const pv = k ? t.flow[k - 1] : null; if (pv && pv.toast) NL.game.toast(pv.toast);
         if (k >= t.flow.length) { finish(); return; }
         const s = t.flow[k++];
-        if (s.ask) { decide(api, s.ask, () => api.wait(0.32, next)); return; }   // câu chọn cách làm hỏi đúng tại bước thao tác mà nó thuộc về
+        if (s.ask) { decide(api, s.ask, () => api.wait(0.32, next)); return; }
+        if (s.info) { NL.learn.card({ kicker: '🔬 ' + s.info.k, text: s.info.t, sub: s.info.sub || '', btn: 'Đã hiểu ➜' }, () => api.wait(0.2, next)); return; }   // thẻ giải thích ngay tại bước vừa làm
+        if (s.see) { seeStep(s); return; }   // câu chọn cách làm hỏi đúng tại bước thao tác mà nó thuộc về
         if (s.pour) pourStep(s); else if (s.bath) bathStep(s); else if (s.wait) { api.say(s.wait); setHint('Em quan sát hiện tượng trên bàn'); staged(s.seq || [s.to], s.ms, s.clock, s.only, next); } else toolStep(s);
+      };
+      // Ghi hiện tượng ngay giữa chuỗi thao tác (ví dụ lúc ống còn nóng), trước khi làm bước tiếp theo
+      const seeStep = s => {
+        const o = s.see, list = s.only || all, want = i => Array.isArray(o.res) ? o.res[i] : o.res, back = st.fit && st.fit.mode; let j = 0;
+        const opts = shuffle([...new Set(list.map(want).concat(o.more || []))]);
+        api.say(o.q || 'Em thấy gì lúc này? Chọn ở bảng bên phải'); setHint('Nhìn mẫu rồi chọn hiện tượng ở bảng bên phải');
+        const ctl = api.choices({ label: 'Hiện tượng quan sát được', items: opts.map(x => ({ t: x, v: x })), value: null, onPick(v) {
+          const i = list[j]; if (v !== want(i)) { st.miss++; NL.game.toast('Chưa khớp. Em nhìn lại mẫu trên bàn nhé'); return; }
+          NL.audio.play('pop'); st.obs.push([ti, (samples[i].s || samples[i].n) + ' · ' + o.n, v]); j++;
+          if (j >= list.length) { ctl.remove(); st.auto = null; if (back) refit(api, back); api.wait(0.32, next); }
+        } });
+        ctl.card.classList.add('hs-glow'); if (!clearOf(api, ctl.card)) refit(api, 'panel', true);
+        st.auto = () => { if (j < list.length) { ctl.set(want(list[j])); return 'pick'; } return false; };
       };
       const pourStep = s => {
         const me = B.findIndex(b => b.n === s.pour.n), list = s.only || all, tg = aimAt(s.only, 34 + 40 * BS);
@@ -436,7 +484,7 @@ NL.hs = (function () {
         } });
       };
       const bathStep = s => {
-        const S = vs[0].S, xa = vs[0].x - 54 * S, xb = vs[vs.length - 1].x + 54 * S, y1 = vs[0].y - 92 * S, y2 = vs[0].y + 19 * S, LIFT = 105, nm = lc(s.bath);
+        const S = vs[0].S, xa = vs[0].x - 62 * S, xb = vs[vs.length - 1].x + 62 * S, y1 = vs[0].y - 92 * S, y2 = vs[0].y + 19 * S, LIFT = 105, nm = lc(s.bath);
         const bg = api.g(g, 0, 0);
         api.el('rect', { x: xa, y: y1, width: xb - xa, height: y2 - y1, rx: 12, fill: 'rgba(255,255,255,.4)', stroke: '#7FA6C4', 'stroke-width': 4 }, bg);
         api.el('rect', { x: xa + 4, y: y1 + 20 * S, width: xb - xa - 8, height: y2 - y1 - 20 * S - 4, rx: 9, fill: s.cold ? 'rgba(120,190,245,.5)' : 'rgba(110,185,235,.4)' }, bg);
@@ -444,7 +492,9 @@ NL.hs = (function () {
         api.el('circle', { cx: xb + 24, cy: y2 - 66, r: 6, fill: s.cold ? '#5BB4EA' : '#F2542D' }, bg);
         s.bath.split('|').forEach((ln, j) => api.text(bg, xb + (PH() > 1 ? 86 : 74), y2 - 36 + j * (PH() > 1 ? 23 : 19), ln, PH() > 1 ? 19 : 15, '#FFFFFF', 800));
         tools.forEach(d => { d._was = d.style.display; d.style.display = 'none'; });
-        const tgt = dy => { const o = {}, f = () => Object.assign(o, { x: F.X(0), y: F.Y(dy), r: 80 * F.k, sx: F.X(0), sy: F.Y(dy) }); f(); F.on.push(f); return o; };
+        const tgt = dy => { const o = {}, f = () => Object.assign(o, { x: F.X(0), y: F.Y(dy), r: 120 * F.k, sx: F.X(0), sy: F.Y(dy) }); f(); F.on.push(f); return o; };
+        // khung nét đứt chỉ rõ chỗ thả giá ống
+        const zone = (dy, label) => { const z = api.g(bg, 0, 0), zy = vs[0].top + dy - 12, zh = vs[0].y + 16 * S - vs[0].top + 24; api.el('rect', { x: xa, y: zy, width: xb - xa, height: zh, rx: 14, fill: 'rgba(242,153,74,.10)', stroke: '#F2994A', 'stroke-width': 3.5, 'stroke-dasharray': '10 7' }, z); const tw = label.length * fs(16) * 0.56 + 26; api.el('rect', { x: (xa + xb) / 2 - tw / 2, y: zy - 14, width: tw, height: 28, rx: 14, fill: '#F2994A' }, z); api.text(z, (xa + xb) / 2, zy + 6, label, fs(16), '#FFFFFF', 800); return z; };
         api.say(s.say || `Em nhấc giá ống lên rồi kéo thả cả giá vào ${nm}`); setHint('Kéo giá ống đang sáng thả xuống nồi');
         rk._hy = -LIFT;
         api.tween(rk, F.X(0), F.Y(-LIFT), 350, () => {
@@ -453,7 +503,7 @@ NL.hs = (function () {
             rk._hy = 0; setHint('Em quan sát hiện tượng trên bàn'); NL.audio.play('bubble');
             staged(s.seq || [s.to], s.ms || 1000, s.clock, s.only, () => {
               api.say(s.outSay || 'Đủ thời gian rồi. Em kéo giá ống lên khỏi nồi'); setHint('Kéo giá ống đang sáng lên khỏi nồi');
-              api.setOn(rk, true);
+              api.setOn(rk, true); zone(-LIFT, '⬆ Thả giá ống vào khung này');
               api.draggable(rk, { target: tgt(-LIFT), onDrop: () => {
                 rk._hy = -LIFT; bg.remove();
                 api.wait(0.3, () => api.tween(rk, F.X(0), F.Y(0), 350, () => { rk._hy = 0; tools.forEach(d => { d.style.display = d._was || ''; }); next(); }));
@@ -584,13 +634,22 @@ NL.hs = (function () {
     function runUnknown(api) {
       const u = cfg.unknown, g = clear(api); badge(api);
       const pick = u.pool[Math.floor(Math.random() * u.pool.length)];
-      const us = pick.r.map((r, i) => ({ n: u.tests ? tests[u.tests[i]].n : 'Phép thử', s: u.labels ? u.labels[i] : 'Phép thử ' + (i + 1), c: r.c })), Lo = layout(us, u.vessel, 0, false);
+      const us = [];
+      pick.r.forEach((r, i) => {
+        us.push({ n: u.tests ? tests[u.tests[i]].n : 'Phép thử', s: u.labels ? u.labels[i] : 'Phép thử ' + (i + 1), c: r.c, art: r.art || u.art, _res: r });
+        const tt = tests[u.tests ? u.tests[i] : 0], sm = tt && (tt.samples || cfg.samples);
+        if (!tt || !tt.res || !sm || u.noRef || (tt.vessel || '') !== (u.vessel || '')) return;
+        let hi = 0, lo = 0; tt.res.forEach((q, j) => { if ((q.k || 0) > (tt.res[hi].k || 0)) hi = j; if ((q.k || 0) <= (tt.res[lo].k || 0)) lo = j; });
+        if ((tt.res[hi].k || 0) === (tt.res[lo].k || 0)) return;
+        [hi, lo].forEach(j => us.push({ n: 'Ống chuẩn: ' + sm[j].n, s: 'Chuẩn: ' + (sm[j].s || sm[j].n), c: tt.res[j].c, art: sm[j].art, _res: tt.res[j], ref: true }));
+      });
+      const hasRef = us.some(q => q.ref), Lo = layout(us, u.vessel, 0, false);
       api.text(g, Lo.title[0], Lo.title[1], u.n, fs(22));
       const vs = vessels(api, g, us, u.vessel, Lo.G);
-      vs.forEach((v, i) => v.set(pick.r[i].c));
+      vs.forEach((v, i) => v.set(us[i].c, us[i]._res));
       fit(api, g, Lo.ext, 'panel');
-      api.say('Mình đã làm sẵn các phép thử với mẫu lạ. Em quan sát rồi kết luận');
-      api.ask({ dock: true, kicker: '🔍 Mẫu lạ', q: u.q, options: u.pool.map(p => ({ t: p.label, ok: p === pick, why: 'Em so màu với các ống chuẩn vừa làm.' })), explain: pick.why || 'Đúng với hiện tượng quan sát được.' }, () => {
+      api.say(hasRef ? 'Mình đã làm sẵn phép thử với mẫu lạ và đặt cạnh các ống chuẩn em vừa làm. Em so sánh rồi kết luận' : 'Mình đã làm sẵn các phép thử với mẫu lạ. Em quan sát rồi kết luận');
+      api.ask({ dock: true, kicker: '🔍 Mẫu lạ', q: u.q, options: u.pool.map(p => ({ t: p.label, ok: p === pick, why: 'Em so mẫu lạ với các ống chuẩn đặt bên cạnh.' })), explain: pick.why || 'Đúng với hiện tượng quan sát được.' }, () => {
         st.unk = [u.n, pick.label]; api.done();
       });
     }

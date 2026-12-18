@@ -821,15 +821,16 @@
         samples: [{ n: 'Ống A: sucrose + HCl', s: 'A · có HCl', c: CLR }, { n: 'Ống B: sucrose + nước cất (đối chứng)', s: 'B · đối chứng', c: CLR }],
         flow: [
           { pour: { n: 'HCl loãng', s: 'HCl', c: CLR }, only: [0], to: CLR, say: 'Kéo lọ HCl tới ống A' },
+          { info: { k: 'Vì sao thêm HCl thì sucrose bị thuỷ phân?', t: 'Phân tử sucrose gồm một gốc glucose nối với một gốc fructose bằng liên kết glycoside. Nước cắt được liên kết này, nhưng nếu chỉ có nước thì phản ứng xảy ra rất chậm. Ion H⁺ của acid là chất xúc tác: H⁺ gắn vào nguyên tử oxygen của liên kết glycoside, làm liên kết này yếu đi và dễ bị phân tử nước cắt khi đun nóng.', sub: 'Sucrose + H₂O → glucose + fructose (xúc tác H⁺, đun nóng). Acid không bị tiêu hao, nên sau khi đun trong ống A vẫn còn acid. Ống B không có acid, dùng để so sánh.' } },
           { pour: { n: 'Nước cất', c: CLR }, only: [1], to: CLR, say: 'Kéo lọ nước cất tới ống B: ống này làm đối chứng, không có acid' },
           { bath: BATH, seq: [[CLR, CLR], [CLR, CLR]], clock: ['đang đun', 'đủ thời gian'], say: 'Em nhấc giá ống lên rồi kéo thả cả giá vào nồi cách thuỷ để đun hai ống như nhau' },
           { ask: NEUT },
-          { tool: 'spoon', n: 'Thìa|NaHCO₃', only: [0], to: [CLR], say: 'Kéo thìa NaHCO₃ tới ống A để trung hoà acid', toast: 'Ống A sủi bọt khí CO₂ rồi hết sủi: acid đã được trung hoà' },
+          { tool: 'spoon', n: 'Thìa|NaHCO₃', seq: [[{ c: CLR, fizz: 3 }, CLR], [{ c: CLR, fizz: 3 }, CLR], [{ c: CLR, fizz: 2 }, CLR], [{ c: CLR, fizz: 1 }, CLR], [CLR, CLR]], ms: 900, clock: ['ống A sủi bọt mạnh', 'thêm NaHCO₃: ống A vẫn sủi bọt', 'bọt ở ống A ít dần', 'bọt ở ống A ít dần', 'ống A hết sủi bọt'], say: 'Kéo thìa NaHCO₃ tới giá ống: em cho vào cả hai ống, thêm từng ít một cho tới khi ống A hết sủi bọt', toast: 'Ống A sủi bọt khí CO₂ vì còn acid; ống B không có acid nên không sủi bọt. Hai ống được xử lí giống hệt nhau, chỉ khác ở chỗ có acid hay không' },
           { pour: { n: 'Benedict', c: BEN }, to: BEN, say: 'Kéo lọ Benedict tới cả hai ống' },
           { bath: BATH, seq: benSeq([1, 0]), clock: benClock }
         ],
         res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, ppt: '#9C3A20', k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }],
-        infer: { q: 'Ống A cho kết tủa đỏ gạch, ống B thì không. Điều gì đã xảy ra với sucrose ở ống A?', o: ['Acid đã thuỷ phân sucrose thành glucose và fructose', 'Sucrose bị đun nóng nên tự thành đường khử', 'NaHCO₃ phản ứng với Benedict tạo màu đỏ'], a: 0, whys: ['', 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', 'Thuốc thử Benedict vốn đã chứa muối carbonate mà vẫn xanh lam; NaHCO₃ chỉ trung hoà acid còn dư.'], why: 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', e: 'Acid xúc tác cắt liên kết glycoside của sucrose, giải phóng glucose và fructose là hai đường khử. Ống B cho thấy chỉ đun nóng thì sucrose chưa bị thuỷ phân.' }
+        infer: { q: 'Ống A cho kết tủa đỏ gạch, ống B thì không. Điều gì đã xảy ra với sucrose ở ống A?', o: ['Acid đã thuỷ phân sucrose thành glucose và fructose', 'Sucrose bị đun nóng nên tự thành đường khử', 'NaHCO₃ phản ứng với Benedict tạo màu đỏ'], a: 0, whys: ['', 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', 'Ống B cũng được thêm NaHCO₃ và Benedict như ống A nhưng vẫn xanh lam; NaHCO₃ chỉ trung hoà acid còn dư.'], why: 'Ống B cũng được đun như ống A nhưng không có acid và vẫn xanh lam.', e: 'Acid xúc tác cắt liên kết glycoside của sucrose, giải phóng glucose và fructose là hai đường khử. Ống B được đun, thêm NaHCO₃ và Benedict y như ống A, chỉ thiếu acid, và vẫn xanh lam: chỉ đun nóng thì sucrose chưa bị thuỷ phân.' }
       }
     ]
   };
@@ -837,7 +838,7 @@
     tests: [
       {
         n: 'Phần A · Nhỏ dung dịch iodine (Lugol)', short: 'A · Nhỏ iodine', vessel: 'well', decoy: [{ n: 'Benedict', c: BEN }],
-        samples: [{ n: 'Hồ tinh bột', s: 'Tinh bột' }, { n: 'Khoai tây' }, { n: 'Cơm' }, { n: 'Bột mì' }, { n: 'Glucose' }, { n: 'Sucrose' }, { n: 'Bông (cellulose)', s: 'Bông' }, { n: 'Nước cất' }],
+        samples: [{ n: 'Hồ tinh bột', s: 'Tinh bột', art: 'paste' }, { n: 'Lát khoai tây', s: 'Khoai tây', art: 'slice' }, { n: 'Cơm', art: 'rice' }, { n: 'Bột mì', art: 'flour' }, { n: 'Dung dịch glucose', s: 'Glucose', art: 'sol' }, { n: 'Dung dịch sucrose', s: 'Sucrose', art: 'sol' }, { n: 'Bông (cellulose)', s: 'Bông', art: 'cotton' }, { n: 'Nước cất', art: 'sol' }],
         pre: {
           n: 'Mẫu đối chứng', q: 'Để tin được kết quả, trên đĩa cần có những giếng đối chứng nào?', o: [
             { t: 'Một giếng nước cất và một giếng hồ tinh bột', ok: true, good: 'Giếng nước cất cho biết màu của riêng dung dịch iodine (đối chứng âm). Giếng hồ tinh bột cho biết màu khi chắc chắn có tinh bột (đối chứng dương).' },
@@ -854,20 +855,18 @@
         }
       },
       {
-        n: 'Phần B · Làm nóng ống đã nhỏ iodine', short: 'B · Làm nóng', more: ['Chuyển đỏ gạch', 'Xanh tím đậm hơn'],
+        n: 'Phần B · Làm nóng rồi để nguội', short: 'B · Nóng rồi nguội', more: ['Vẫn không màu', 'Chuyển đỏ gạch'],
         samples: [{ n: 'Ống hồ tinh bột + iodine', s: 'Tinh bột + iodine', c: BLK }],
-        flow: [{ bath: 'Cốc nước|đang sôi', seq: [['#5A548F'], ['#9A95B5'], ['#CFC9C0'], ['#E8DDB0']], clock: ['đang nóng lên', 'đang nóng lên', 'đang nóng lên', 'đã nóng'], ms: 800, say: 'Em nhấc ống nghiệm lên rồi kéo thả vào cốc nước đang sôi', outSay: 'Em kéo ống nghiệm lên khỏi cốc nước sôi để quan sát' }],
-        res: [{ t: 'Mất màu xanh tím', c: '#E8DDB0', k: 0 }]
-      },
-      {
-        n: 'Phần B · Làm nguội ống vừa làm nóng', short: 'B · Làm nguội', more: ['Vẫn không màu', 'Chuyển đỏ gạch'],
-        samples: [{ n: 'Ống vừa làm nóng (đã mất màu)', s: 'Ống vừa làm nóng', c: '#E8DDB0' }],
-        pre: {
-          n: 'Kiểm tra tinh bột', q: 'Màu xanh tím đã mất khi ống nóng lên. Tinh bột đã bị phân huỷ chưa? Em làm gì để kiểm tra?', o: [
-            { t: 'Làm nguội ống rồi quan sát màu', ok: true, good: 'Nếu tinh bột còn nguyên thì khi nguội màu sẽ trở lại. Đây là cách kiểm tra trực tiếp nhất.' },
-            { t: 'Giữ ống trong nước sôi thêm cho chắc', bad: 'Ống vẫn không màu và em vẫn chưa biết tinh bột còn hay mất. Đun càng lâu thì iodine càng thoát dần khỏi dung dịch; khi đó để nguội màu cũng có thể không trở lại.', sub: 'Muốn biết một thay đổi có thuận nghịch không, hãy đưa mẫu về điều kiện ban đầu.' }]
-        },
-        flow: [{ bath: 'Cốc nước|lạnh', cold: true, seq: [['#CFC9C0'], ['#9A95B5'], ['#5A548F'], [BLK]], clock: ['đang nguội', 'đang nguội', 'đang nguội', 'đã nguội'], ms: 800, say: 'Em nhấc ống nghiệm lên rồi kéo thả vào cốc nước lạnh', outSay: 'Em kéo ống nghiệm lên khỏi cốc nước lạnh để quan sát' }],
+        flow: [
+          { bath: 'Cốc nước|đang sôi', seq: [['#5A548F'], ['#9A95B5'], ['#CFC9C0'], ['#E8DDB0']], clock: ['đang nóng lên', 'đang nóng lên', 'đang nóng lên', 'đã nóng'], ms: 800, say: 'Em nhấc ống nghiệm lên rồi kéo thả vào cốc nước đang sôi', outSay: 'Em kéo ống nghiệm lên khỏi cốc nước sôi để quan sát' },
+          { see: { n: 'khi còn nóng', q: 'Ống vừa lấy ra khỏi cốc nước sôi. Em thấy màu của ống thế nào? Chọn ở bảng bên phải', res: 'Mất màu xanh tím', more: ['Xanh tím đậm hơn', 'Chuyển đỏ gạch'] } },
+          { ask: {
+            n: 'Kiểm tra tinh bột', q: 'Màu xanh tím đã mất khi ống nóng lên. Tinh bột đã bị phân huỷ chưa? Em làm gì để kiểm tra?', o: [
+              { t: 'Để ống nguội tự nhiên rồi quan sát màu', ok: true, good: 'Nếu tinh bột còn nguyên thì khi nguội màu sẽ trở lại. Em chỉ cần để ống trên giá ở nhiệt độ phòng; đồng hồ trên màn hình sẽ tua nhanh để em không phải chờ lâu.' },
+              { t: 'Giữ ống trong nước sôi thêm cho chắc', bad: 'Ống vẫn không màu và em vẫn chưa biết tinh bột còn hay mất. Đun càng lâu thì iodine càng thoát dần khỏi dung dịch; khi đó để nguội màu cũng có thể không trở lại.', sub: 'Muốn biết một thay đổi có thuận nghịch không, hãy đưa mẫu về điều kiện ban đầu.' }]
+          } },
+          { wait: 'Ống nghiệm để yên trên giá ở nhiệt độ phòng. Đồng hồ đang tua nhanh: em theo dõi màu của ống', seq: [['#E8DDB0'], ['#CFC9C0'], ['#9A95B5'], ['#5A548F'], [BLK]], clock: ['⏩ tua nhanh · ống còn nóng', '⏩ tua nhanh · ống nguội dần', '⏩ tua nhanh · ống nguội dần', '⏩ tua nhanh · ống gần nguội', 'ống đã nguội bằng nhiệt độ phòng'], ms: 1200 }
+        ],
         res: [{ t: 'Xanh tím trở lại', c: BLK, k: 4 }],
         infer: { q: 'Màu xanh tím trở lại khi nguội chứng tỏ điều gì?', o: ['Tinh bột còn nguyên; nóng chỉ làm vòng xoắn duỗi ra tạm thời', 'Tinh bột đã biến thành đường rồi biến trở lại', 'Iodine đã bay hơi hết rồi quay lại'], a: 0, whys: ['', 'Nếu tinh bột đã bị cắt thành đường thì màu không thể trở lại.', 'Nếu iodine đã bay hơi hết thì khi nguội không còn iodine để lên màu.'], why: 'Nếu tinh bột đã bị cắt thành đường thì màu không thể trở lại.', e: 'Khi nóng, vòng xoắn amylose duỗi ra, iodine thoát khỏi lòng xoắn nên mất màu; khi nguội, mạch xoắn lại và màu trở lại. Tinh bột không bị phân huỷ.' }
       }
@@ -1238,7 +1237,7 @@
       n: 'Mẫu từ ống A: thử Benedict', short: 'Benedict', more: ['Xanh lục'], pre: NEUT,
       samples: [{ n: 'Mẫu lấy ở phút 0', s: 'Phút 0', c: MILK }, { n: 'Mẫu lấy ở giữa quá trình', s: 'Giữa chừng', c: CLR }, { n: 'Mẫu lấy ở cuối', s: 'Cuối', c: CLR }],
       flow: [
-        { tool: 'spoon', n: 'Thìa|NaHCO₃', to: null, say: 'Kéo thìa NaHCO₃ tới giá ống để trung hoà acid trong ba mẫu', toast: 'Ba mẫu sủi bọt khí CO₂ rồi hết sủi: acid đã được trung hoà' },
+        { tool: 'spoon', n: 'Thìa|NaHCO₃', seq: [3, 3, 2, 1].map(f => [{ c: MILK, fizz: f }, { c: CLR, fizz: f }, { c: CLR, fizz: f }]).concat([[MILK, CLR, CLR]]), ms: 900, clock: ['ba mẫu sủi bọt mạnh', 'thêm NaHCO₃: vẫn sủi bọt', 'bọt ít dần', 'bọt ít dần', 'hết sủi bọt'], say: 'Kéo thìa NaHCO₃ tới giá ống: em thêm từng ít một cho tới khi cả ba mẫu hết sủi bọt', toast: 'Ba mẫu sủi bọt khí CO₂ rồi hết sủi: acid đã được trung hoà' },
         { pour: { n: 'Benedict', c: BEN }, to: BEN, say: 'Kéo lọ Benedict tới giá ống' },
         { bath: BATH, seq: [[BEN, GRN2, GRN2], [BEN, YEL2, ORG], [BEN, ORG, brick]], clock: ['bắt đầu đun', 'đang đun', 'đủ 5 phút'] }
       ],
@@ -1332,7 +1331,7 @@
       { n: 'Đun với thuốc thử Benedict', reagent: { n: 'Benedict', c: BEN }, heat: true, res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }] },
       { n: 'Sucrose đun với HCl, trung hoà bằng NaHCO₃, rồi thử Benedict', reagent: { n: 'Benedict', c: BEN }, heat: true, samples: [{ n: 'Sucrose đã thuỷ phân', s: 'Đã thuỷ phân', c: CLR }, { n: 'Sucrose chưa xử lí', s: 'Chưa xử lí', c: CLR }], res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }] }
     ],
-    unknown: { n: 'Mẫu lạ X đã đun với Benedict', q: 'Mẫu X có đường khử không?', labels: ['Mẫu X'], pool: [{ label: 'Có đường khử', r: [{ c: BRICK }] }, { label: 'Có ít đường khử', r: [{ c: '#A7B04A' }], why: 'Màu vàng lục cho biết lượng đường khử thấp.' }, { label: 'Không có đường khử', r: [{ c: BEN }] }] },
+    unknown: { n: 'Mẫu lạ X đã đun với Benedict, đặt cạnh hai ống chuẩn', q: 'Mẫu X có đường khử không?', labels: ['Mẫu X'], pool: [{ label: 'Có đường khử', r: [{ c: BRICK, ppt: '#9C3A20' }] }, { label: 'Có ít đường khử', r: [{ c: '#A7B04A' }], why: 'Màu vàng lục nằm giữa xanh lam của ống chuẩn nước cất và đỏ gạch của ống chuẩn glucose: lượng đường khử thấp.' }, { label: 'Không có đường khử', r: [{ c: BEN }] }] },
     truth: 'sucrose, hồ tinh bột và nước cất giữ màu xanh lam.',
     sub: 'Sucrose không còn nhóm khử tự do; sau khi thuỷ phân thành glucose và fructose thì cho kết tủa đỏ gạch.',
     quiz: [{ q: 'Fructose là ketose nhưng vẫn cho kết tủa đỏ gạch. Giải thích nào đúng?', options: [{ t: 'Trong môi trường kiềm, fructose chuyển thành dạng có nhóm aldehyde', ok: true }, { t: 'Fructose bị thuỷ phân thành glucose', why: 'Fructose là đường đơn, không thuỷ phân được nữa.' }, { t: 'Benedict phản ứng với mọi loại đường', why: 'Sucrose là đường nhưng không phản ứng.' }], explain: 'Thuốc thử Benedict có tính kiềm, làm ketose đồng phân hoá thành aldose.' }],
@@ -1345,10 +1344,10 @@
     goal: 'Mẫu nào chứa tinh bột, và vì sao iodine đổi màu khi gặp tinh bột?',
     predict: { q: 'Bông là cellulose, cũng cấu tạo từ glucose như tinh bột. Nhỏ iodine lên bông sẽ có màu gì?', o: ['Xanh tím', 'Giữ màu vàng nâu', 'Đỏ gạch'], a: 1 },
     tests: [
-      { n: 'Nhỏ dung dịch iodine', vessel: 'well', reagent: { n: 'iodine', s: 'Iodine', c: IOD }, samples: [{ n: 'Hồ tinh bột', s: 'Tinh bột' }, { n: 'Khoai tây' }, { n: 'Cơm' }, { n: 'Bột mì' }, { n: 'Glucose' }, { n: 'Sucrose' }, { n: 'Bông (cellulose)', s: 'Bông' }, { n: 'Nước cất' }], res: [BLK, BLK, BLK, BLK].map(c => ({ t: 'Xanh tím', c, k: 4 })).concat([IOD, IOD, IOD, IOD].map(c => ({ t: 'Vàng nâu', c, k: 0 }))) },
+      { n: 'Nhỏ dung dịch iodine', vessel: 'well', reagent: { n: 'iodine', s: 'Iodine', c: IOD }, samples: [{ n: 'Hồ tinh bột', s: 'Tinh bột', art: 'paste' }, { n: 'Lát khoai tây', s: 'Khoai tây', art: 'slice' }, { n: 'Cơm', art: 'rice' }, { n: 'Bột mì', art: 'flour' }, { n: 'Dung dịch glucose', s: 'Glucose', art: 'sol' }, { n: 'Dung dịch sucrose', s: 'Sucrose', art: 'sol' }, { n: 'Bông (cellulose)', s: 'Bông', art: 'cotton' }, { n: 'Nước cất', art: 'sol' }], res: [BLK, BLK, BLK, BLK].map(c => ({ t: 'Xanh tím', c, k: 4 })).concat([IOD, IOD, IOD, IOD].map(c => ({ t: 'Vàng nâu', c, k: 0 }))) },
       { n: 'Hồ tinh bột đã nhỏ iodine: đun nóng rồi để nguội', action: '🔥 Đun rồi làm nguội', samples: [{ n: 'Ống đang nóng', s: 'Đang nóng', c: BLK }, { n: 'Ống đã nguội', s: 'Đã nguội', c: BLK }], res: [{ t: 'Mất màu xanh tím', c: '#E8DDB0', k: 0 }, { t: 'Xanh tím trở lại', c: BLK, k: 4 }] }
     ],
-    unknown: { n: 'Mẫu thực phẩm lạ đã nhỏ iodine', vessel: 'well', q: 'Mẫu này có tinh bột không?', labels: ['Mẫu lạ'], pool: [{ label: 'Có tinh bột', r: [{ c: BLK }] }, { label: 'Không có tinh bột', r: [{ c: IOD }] }] },
+    unknown: { n: 'Mẫu thực phẩm lạ đã nhỏ iodine, đặt cạnh hai giếng chuẩn', vessel: 'well', art: 'flour', q: 'Mẫu này có tinh bột không?', labels: ['Mẫu lạ'], pool: [{ label: 'Có tinh bột', r: [{ c: BLK }] }, { label: 'Không có tinh bột', r: [{ c: IOD }] }] },
     truth: 'bông giữ màu vàng nâu của iodine.',
     sub: 'Mạch cellulose thẳng, không có vòng xoắn để giữ iodine như amylose của tinh bột.',
     quiz: [{ q: 'Vì sao đun nóng thì mất màu xanh tím, để nguội màu lại trở lại?', options: [{ t: 'Nóng làm vòng xoắn amylose duỗi ra, nguội thì xoắn lại và giữ iodine như cũ', ok: true }, { t: 'Nóng làm tinh bột biến thành đường', why: 'Nếu vậy thì khi nguội màu không thể trở lại.' }, { t: 'Iodine bay hơi hết khi nóng', why: 'Nếu bay hết thì khi nguội không còn iodine để lên màu.' }], explain: 'Màu xanh tím là do iodine nằm trong lòng vòng xoắn, không phải một chất mới bền.' }],

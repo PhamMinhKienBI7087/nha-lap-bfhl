@@ -196,7 +196,7 @@
     api.note('Phân tử nước bám vào thành thuỷ tinh (lực bám dính) và kéo theo các phân tử nước khác nhờ liên kết hydrogen (lực liên kết): nước <b>tự dâng lên</b> trong ống nhỏ, ngược chiều trọng lực. <b>Ống càng hẹp, nước dâng càng cao.</b> Hiện tượng này góp phần đưa nước từ rễ lên lá trong các mạch gỗ rất nhỏ của cây.');
     api.button('▶️ Cắm ống lại từ đầu', () => { k = 0; run = true; });
     // kính lúp: chỗ nước tiếp xúc với thành ống nhỏ
-    const LC = [-4.9, 1.9, 0.4], L = lens(api, LC, 1.3, 'Sát thành ống thuỷ tinh');
+    const LC = [-4.3, 1.9, 0.4], L = lens(api, LC, 1.3, 'Sát thành ống thuỷ tinh');
     const wallM = new T.Mesh(new T.PlaneGeometry(0.34, 2.3), new T.MeshBasicMaterial({ color: 0xBAE6FD, transparent: true, opacity: 0.75 })); wallM.position.set(-0.95, 0, 0.03); wallM.userData.noPick = true; L.add(wallM);
     const WP = [[-0.5, 0.75, Math.PI], [-0.5, 0.0, Math.PI], [-0.5, -0.75, Math.PI], [0.15, 0.4, 2.2], [0.15, -0.4, 4.0], [0.8, 0.0, 3.0]].map(([x, y, a]) => { w2d(api, L, x, y, a); return new T.Vector3(x, y, 0.06); });
     K.hbonds(api, [[WP[0], WP[3]], [WP[1], WP[3]], [WP[1], WP[4]], [WP[2], WP[4]], [WP[3], WP[5]], [WP[4], WP[5]]], { parent: L, r: 0.028, dots: 3 });
@@ -226,7 +226,7 @@
     api.note('Muốn tách một phân tử nước khỏi nước lỏng phải cắt các liên kết hydrogen đang giữ nó, nên nước bay hơi cần <b>rất nhiều nhiệt</b>: khoảng <b>586 cal cho mỗi gam nước</b>. Nhiệt đó lấy từ mặt da, vì vậy đổ mồ hôi làm cơ thể mát đi. Cây thoát hơi nước qua lá cũng được làm mát theo cách này.');
     info = api.note('');
     // kính lúp: mặt một giọt mồ hôi, một phân tử đang thoát ra
-    const LC = [-4.7, 2.25, 0.4], L = lens(api, LC, 1.3, 'Mặt một giọt mồ hôi');
+    const LC = [-4.4, 2.25, 0.4], L = lens(api, LC, 1.3, 'Mặt một giọt mồ hôi');
     const liq = new T.Mesh(new T.PlaneGeometry(2.5, 1.05), new T.MeshBasicMaterial({ color: 0x0EA5E9, transparent: true, opacity: 0.28 })); liq.position.set(0, -0.72, 0.02); liq.userData.noPick = true; L.add(liq);
     const BP = [[-0.75, -0.45, 1.6], [0, -0.35, 1.3], [0.75, -0.45, 1.9], [-0.4, -1.0, 4.4], [0.4, -1.0, 5.0]].map(([x, y, a]) => { w2d(api, L, x, y, a); return new T.Vector3(x, y, 0.06); });
     K.hbonds(api, [[BP[0], BP[1]], [BP[1], BP[2]], [BP[0], BP[3]], [BP[1], BP[3]], [BP[1], BP[4]], [BP[2], BP[4]]], { parent: L, r: 0.028, dots: 3 });

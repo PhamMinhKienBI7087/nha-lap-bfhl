@@ -204,7 +204,7 @@
     if (g.unlocked) $('emoSpecial').classList.remove('locked');
     if (isTouch) $('joy').classList.add('on');
     if (TN) { g.tut.elevator = 1; goScene('lab-' + TN, 'default'); $('btnLab').click(); return; }
-    if (MH) { g.tut.elevator = 1; goScene({ 4: 'models', 3: 'models3', 2: 'models2' }[NL.MODELS.find(m => m.id === MH).floor], 'default'); openModel(MH); return; }
+    if (MH) { g.tut.elevator = 1; const mm = NL.MODELS.find(m => m.id === MH); goScene(mm.floor === '4p' ? 'lab7-' + mm.lab + '-mh' : { 4: 'models', 3: 'models3', 2: 'models2' }[mm.floor], 'default'); openModel(MH); return; }
     goScene('outside', 'default');
     if (!g.tutDone) {
       $('tutMove').textContent = isTouch ? 'Kéo cần tròn ở góc trái để đi, hoặc chạm xuống sàn' : 'Đi bằng phím mũi tên hoặc W A S D, hoặc bấm chuột xuống sàn';

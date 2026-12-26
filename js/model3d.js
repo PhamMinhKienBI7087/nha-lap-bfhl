@@ -264,6 +264,7 @@ NL.m3d = (function () {
   // Thẻ "Ôn tập mô hình (10 câu)" cố định ở đầu bảng điều khiển, hiện ở mọi tab
   function quizCard() {
     const sc = ((NL.game && NL.game.models) || {})[st.id], n = ((NL.QUIZ && NL.QUIZ[st.id]) || []).length;
+    if (!n) return;   // mô hình chưa có câu hỏi ôn tập thì không hiện thẻ
     const d = document.createElement('div'); d.className = 'm3d-ctl m3d-quizcard';
     d.innerHTML = `<div class="m3d-row"><span>📝 Ôn tập mô hình (${n || 10} câu)</span></div><div class="m3d-quizsub">${sc ? `Lần tốt nhất: đúng ngay ${sc.score}/${sc.total} câu` : 'Xem xong, làm thử để điểm vào báo cáo'}</div><button class="btn small pop">${sc ? 'Ôn lại' : 'Làm ngay'}</button>`;
     d.querySelector('button').onclick = () => { NL.audio.play('click'); runQuiz(); };
@@ -271,7 +272,7 @@ NL.m3d = (function () {
   }
   // Lời mời ôn tập: sau 2 phút xem mô hình, hoặc khi em bấm đóng lần đầu mà chưa làm
   function invite(why) {
-    if (!st || st.quizDone || st.invited) return;
+    if (!st || st.quizDone || st.invited || !((NL.QUIZ && NL.QUIZ[st.id]) || []).length) return;
     st.invited = true; clearTimeout(st.quizT);
     root.querySelectorAll('.m3d-invite').forEach(x => x.remove());
     const d = document.createElement('div'); d.className = 'm3d-invite';
@@ -285,7 +286,7 @@ NL.m3d = (function () {
   }
   function close() {
     if (!st) return;
-    if (!st.quizDone && !st.invited && !root.querySelector('.quiz')) { invite('close'); return; }
+    if (!st.quizDone && !st.invited && !root.querySelector('.quiz') && ((NL.QUIZ && NL.QUIZ[st.id]) || []).length) { invite('close'); return; }
     clearTimeout(st.quizT); root.querySelectorAll('.m3d-invite').forEach(x => x.remove());
     cancelAnimationFrame(raf);
     st.def.destroy && st.def.destroy(api);

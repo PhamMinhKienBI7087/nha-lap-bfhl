@@ -6,6 +6,9 @@
 // draft: true nghĩa là bài chưa được thầy duyệt (chốt 27/12/2026); web hiện nhãn "bản dựng thử".
 window.NL = window.NL || {};
 NL.hs = (function () {
+  // Mọi đồ vật kéo thả của Lab Hóa sinh: học sinh phải kéo ít nhất 30% quãng đường về phía đích thì mới tính là thả trúng
+  // (27/12/2026: trước đó, đồ vật nằm sẵn trong vòng đích chỉ cần chạm một cái là được tính như đã kéo).
+  const hsDrag = (api, d, opt) => { api.draggable(d, opt); d._need = 0.3; };
   const A = NL.art;
   const PAL = ['#5BB4EA', '#F2994A', '#3FB37F', '#B36AE2'];
   const vn = (v, dp) => (dp === undefined ? String(v) : (+v).toFixed(dp)).replace('.', ',');
@@ -437,7 +440,9 @@ NL.hs = (function () {
         if (s.before) s.before(d, env);
         d.style.display = ''; api.say(s.say); setHint(s.hint || s.say);
         api.setOn(d, true);
-        api.draggable(d, { target, onDrop: () => { d._hx = sn[0]; d._hy = sn[1]; setHint('Em quan sát hiện tượng trên bàn'); s.run(next, d, env); } });
+        hsDrag(api, d, { target, onDrop: () => { d._hx = sn[0]; d._hy = sn[1]; setHint('Em quan sát hiện tượng trên bàn'); s.run(next, d, env); } });
+        // thả trượt thì dụng cụ về đúng chỗ nghỉ của nó (d._hx, d._hy), kể cả khi lúc được bật sáng nó còn đang trượt về kệ
+        const rest = () => { if (d._on) d._home = { x: F.X(d._hx), y: F.Y(d._hy) }; }; rest(); F.on.push(rest);
       };
       decide(api, t.pre, () => { if (sc.ready) sc.ready(); next(); });
     }
@@ -520,7 +525,7 @@ NL.hs = (function () {
         api.say(s.say || `Kéo lọ ${s.pour.n} tới giá mẫu`); setHint(B.length > 1 ? 'Chọn đúng lọ trên kệ rồi kéo thả vào mẫu' : `Kéo lọ ${s.pour.n} đang sáng thả vào mẫu`);
         [me].concat(B.map((_, i) => i).filter(i => i !== me)).forEach(i => {
           const d = bots[i]; api.setOn(d, true);
-          api.draggable(d, { target: tg, onDrop: () => {
+          hsDrag(api, d, { target: tg, onDrop: () => {
             if (i !== me) { st.miss++; NL.game.toast(t.missSay ? t.missSay(B[i].n.replace('|', ' ')) : `Bước này chưa dùng lọ ${B[i].n.replace('|', ' ')}. Em đọc lại hướng dẫn rồi chọn lọ khác nhé`); api.tween(d, F.X(xr(i)), F.Y(yr), 300, () => api.setOn(d, true)); return; }
             offAll(); setHint('Em quan sát hiện tượng trên bàn');
             let j = 0;
@@ -538,7 +543,7 @@ NL.hs = (function () {
         const i = T.findIndex(x => x.n === s.n), d = tools[i], tg = aimAt(s.only, s.under ? -(vs[0].y - vs[0].top) - 52 : 46);
         d.style.display = ''; api.say(s.say || `Kéo ${lc(s.n)} tới giá mẫu`); setHint(s.hint || `Kéo ${lc(s.n)} đang sáng thả vào mẫu`);
         api.setOn(d, true);
-        api.draggable(d, { target: tg, onDrop: () => {
+        hsDrag(api, d, { target: tg, onDrop: () => {
           setHint('Em quan sát hiện tượng trên bàn'); NL.audio.play('bubble');
           const end = () => { api.tween(d, F.X(xr(i)), F.Y(yt), 350, () => { if (!t.flow.slice(k).some(x => x.n === s.n)) d.style.display = 'none'; }); api.wait(0.4, next); };
           const go = () => { if (s.seq) staged(s.seq, s.ms, s.clock, s.only, end); else api.wait((s.ms || 900) / 1000, () => { putAll(s.to, s.only); end(); }); };
@@ -561,12 +566,12 @@ NL.hs = (function () {
         rk._hy = -LIFT;
         api.tween(rk, F.X(0), F.Y(-LIFT), 350, () => {
           api.setOn(rk, true);
-          api.draggable(rk, { target: tgt(0), onDrop: () => {
+          hsDrag(api, rk, { target: tgt(0), onDrop: () => {
             rk._hy = 0; setHint('Em quan sát hiện tượng trên bàn'); NL.audio.play('bubble');
             staged(s.seq || [s.to], s.ms || 1000, s.clock, s.only, () => {
               api.say(s.outSay || `Đủ thời gian rồi. Em kéo giá ống lên khỏi ${nm1}`); setHint(`Kéo giá ống đang sáng lên khỏi ${nm1}`);
               api.setOn(rk, true); zone(-LIFT, '⬆ Thả giá ống vào khung này');
-              api.draggable(rk, { target: tgt(-LIFT), onDrop: () => {
+              hsDrag(api, rk, { target: tgt(-LIFT), onDrop: () => {
                 rk._hy = -LIFT; bg.remove();
                 api.wait(0.3, () => api.tween(rk, F.X(0), F.Y(0), 350, () => { rk._hy = 0; tools.forEach(d => { d.style.display = d._was || ''; }); next(); }));
               } });
@@ -635,7 +640,7 @@ NL.hs = (function () {
           const me = R.indexOf(t), all = [];
           [me].concat(R.map((_, k) => k).filter(k => k !== me)).forEach(k => {
             const d = stock[k]; all.push(d); api.setOn(d, true);
-            api.draggable(d, { target, onDrop: () => {
+            hsDrag(api, d, { target, onDrop: () => {
               if (k !== me) { st.miss++; NL.game.toast(`Lọ ${R[k].reagent.n} dùng cho phép thử khác. Em chọn lại lọ thuốc thử nhé`); api.tween(d, F.X(xr(k)), F.Y(yr), 300, () => api.setOn(d, true)); return; }
               all.forEach(x => api.setOn(x, false)); pour(d, xr(k), yr);
             } });
@@ -644,7 +649,7 @@ NL.hs = (function () {
         } else {
           const d = stock[0];
           api.setOn(d, true);
-          api.draggable(d, { target, onDrop: () => pour(d, xr(0), yr) });
+          hsDrag(api, d, { target, onDrop: () => pour(d, xr(0), yr) });
         }
       } else act();
       };
@@ -799,8 +804,8 @@ NL.hs = (function () {
       const b0 = p.plot && p.plot.base !== undefined ? (d[p.plot.base] || [])[0] : null, ref = b0 && b0.length ? mean(b0) : null;
       // đồ thị vẽ một đại lượng tính ra từ số đo (plot): chú giải không dùng tên dãy số đo gốc
       const nm = s => (p.plot && p.series.length === 1 ? (p.plot.legend || 'Trung bình các lần đo') : s.n);
-      if (p.chart === 'bar') return { legend: p.series.length > 1, labels: got.map(xi => String(xLab(p, xi)).replace(' · ', '\n')), yLabel, max: (p.plot && p.plot.max) || p.y.max, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], values: got.map(xi => +f(mean(d[xi][si]), ref).toFixed(dp)) })) };
-      return { type: 'line', legend: p.series.length > 1, xMin: p.x.min, xMax: p.x.max, yMin: p.y.min, yMax: p.y.max, xLabel: `${p.x.n}${p.x.unit ? ' (' + p.x.unit + ')' : ''}`, yLabel, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], points: got.map(xi => [p.x.values[xi], +f(mean(d[xi][si])).toFixed(dp)]) })) };
+      if (p.chart === 'bar') return { legend: p.series.length > 1, labels: got.map(xi => String(xLab(p, xi)).replace(' · ', '\n')), yLabel, max: (p.plot && p.plot.max) || p.y.max, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], values: got.map(xi => +f(mean(d[xi][si]), ref, p.x.values[xi]).toFixed(dp)) })) };
+      return { type: 'line', legend: p.series.length > 1, xMin: p.x.min, xMax: p.x.max, yMin: p.plot && p.plot.min !== undefined ? p.plot.min : p.y.min, yMax: p.plot && p.plot.max !== undefined ? p.plot.max : p.y.max, xLabel: `${p.x.n}${p.x.unit ? ' (' + p.x.unit + ')' : ''}`, yLabel, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], points: got.map(xi => [p.x.values[xi], +f(mean(d[xi][si]), ref, p.x.values[xi]).toFixed(dp)]) })) };   // plot.f(v, mốc, x): đại lượng vẽ có thể tính từ số đo và giá trị x (ví dụ tốc độ = lượng cơ chất ÷ thời gian)
     }
     function runPart(api, pi) {
       const p = parts[pi], d = st.data[pi], reps = p.reps || 1, g = clear(api); badge(api);
@@ -827,7 +832,7 @@ NL.hs = (function () {
         const tg = {}, sn = h.snap || h.to, aim = () => { if (hand === dd) Object.assign(tg, { x: F.X(h.to[0]), y: F.Y(h.to[1]), r: (h.r || 90) * F.k, sx: F.X(sn[0]), sy: F.Y(sn[1]) }); }; aim(); F.on.push(aim);
         if (h.say) api.say(h.say); if (h.hint) setHint(h.hint);
         api.setOn(dd, true);
-        api.draggable(dd, { target: tg, onDrop: () => { hand = null; const k = st.items.indexOf(dd); if (k >= 0) st.items.splice(k, 1); api.wait(0.2, () => dd.remove()); onDrop(); } });
+        hsDrag(api, dd, { target: tg, onDrop: () => { hand = null; const k = st.items.indexOf(dd); if (k >= 0) st.items.splice(k, 1); api.wait(0.2, () => dd.remove()); onDrop(); } });
         return true;
       };
       const started = () => Object.keys(d).length > 0;
@@ -961,7 +966,7 @@ NL.hs = (function () {
       };
       card.querySelector('.hs-go').addEventListener('click', go);
       st.auto = () => {
-        if (pend) { kpVal = vn(pend.mean !== undefined ? pend.mean : Math.round(pend.v)); kpOk(); return 'read'; }
+        if (pend) { kpVal = vn(pend.mean !== undefined ? pend.mean : (rd && rd.expect ? +(+pend.v).toFixed(2) : Math.round(pend.v))); kpOk(); return 'read'; }   // số đọc có nhịp riêng (ví dụ 0,5 phút) thì nhập đúng số đó
         const i = p.x.values.findIndex((_, k) => !full(k) && !okX(k)); if (i < 0) return false;
         if (useHand) { sel.set(i); xi = i; prepHand(); return 'pick'; }
         sel.set(i); go(); return 'measure';

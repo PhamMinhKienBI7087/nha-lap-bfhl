@@ -64,7 +64,7 @@ window.NL = window.NL || {};
     { lab: 'hs', zone: 5, code: '5.2', icon: '🍳', short: 'Biến tính protein', desc: 'Đun nóng, thêm acid hoặc cồn vào lòng trắng trứng; protein đông tụ và không trở lại như cũ.', name: 'Biến tính protein bởi nhiệt độ, acid, cồn', src: 'Đề xuất' },
     { lab: 'hs', zone: 5, code: '5.3', icon: '🟣', short: 'Phản ứng nhận biết amino acid', desc: 'Đun mẫu với ninhydrin; amino acid cho màu tím xanh, riêng proline cho màu vàng.', name: 'Nhận biết amino acid bằng ninhydrin', src: 'Đề xuất' },
     { lab: 'hs', zone: 5, code: '5.4', icon: '🧂', short: 'Kết tủa protein bằng muối', desc: 'Thêm (NH₄)₂SO₄ bão hoà vào lòng trắng trứng thấy tủa, thêm nước thì tủa tan lại; so sánh với protein biến tính.', name: 'Kết tủa protein bằng muối (NH₄)₂SO₄ bão hoà và hoà tan lại khi thêm nước', src: 'Đề xuất' },
-    { lab: 'hs', zone: 6, code: '6.1', icon: '🍚', short: 'Yếu tố ảnh hưởng đến amylase', desc: 'Ủ tinh bột với amylase ở các nhiệt độ và pH khác nhau, thử iodine theo thời gian để tìm điều kiện enzyme hoạt động mạnh nhất.', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK', exp: '2C', note: 'hiện mới có phần nhiệt độ' },
+    { lab: 'hs', zone: 6, code: '6.1', icon: '🍚', short: 'Yếu tố ảnh hưởng đến amylase', desc: 'Ủ tinh bột với amylase ở các nhiệt độ và pH khác nhau, thử iodine theo thời gian để tìm điều kiện enzyme hoạt động mạnh nhất.', name: 'Ảnh hưởng của nhiệt độ và pH đến hoạt tính thuỷ phân tinh bột của amylase', src: 'SGK' },
     { lab: 'hs', zone: 6, code: '6.2', icon: '⚗️', short: 'Enzyme và cơ chất', desc: 'Thay đổi lượng enzyme và lượng cơ chất, đo tốc độ phản ứng để thấy đồ thị tăng rồi chững lại khi bão hoà.', name: 'Ảnh hưởng của nồng độ enzyme và nồng độ cơ chất đến tốc độ phản ứng', src: 'Đề xuất' },
     { lab: 'hs', zone: 6, code: '6.3', icon: '🚦', short: 'Chất ức chế, chất hoạt hóa', desc: 'Thêm Cu²⁺ hoặc Cl⁻ vào ống chứa amylase nước bọt, so sánh thời gian mất màu iodine giữa các ống.', name: 'Chất ức chế và chất hoạt hoá enzyme (Cu²⁺ ức chế, Cl⁻ hoạt hoá amylase nước bọt)', src: 'Đề xuất' },
     { lab: 'hs', zone: 6, code: '6.4', icon: '🧺', short: 'Enzyme trong bột giặt', desc: 'Giặt vết lòng trắng trứng bằng bột giặt có và không có enzyme, ở nước lạnh, ấm, nóng; so sánh mức độ sạch.', name: 'Enzyme trong bột giặt phân huỷ vết bẩn protein', src: 'Đề xuất' },
@@ -290,7 +290,7 @@ window.NL = window.NL || {};
     if (cur) out.push(cur);
     return out;
   }
-  // Lab Hóa sinh: mỗi bàn có một thí nghiệm dựng bằng khung chung (js/lab-hs.js), mã HS + số bàn; riêng 6.1 dùng bài 2C có sẵn.
+  // Lab Hóa sinh: mỗi bàn có một thí nghiệm dựng bằng khung chung (js/lab-hs.js), mã HS + số bàn (bàn 6.1 dùng bài HS61 dựng theo khung chung từ 27/12/2026; bài 2C cũ vẫn mở được ở tầng 4 và qua ?tn=2C).
   NL.LAB_ITEMS.forEach(it => { if (it.lab === 'hs' && !it.exp) it.exp = 'HS' + it.code.replace('.', ''); });
   const isOpen = it => !!(it.exp && (/^HS\d\d$/.test(it.exp) || NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready)));
 

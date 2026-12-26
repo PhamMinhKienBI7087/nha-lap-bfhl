@@ -185,12 +185,14 @@ NL.learn = (function () {
       if (!o.ok) {
         wrongOnce = true; b.disabled = true; b.classList.add('wrong');
         fb.innerHTML = '💡 ' + decorate(o.why || 'Chưa đúng, em thử nghĩ lại nhé'); fb.className = 'quiz-fb warn'; bindTerms(fb);
-        NL.audio.play('click'); return;
+        NL.audio.play('click'); setTimeout(() => { try { fb.scrollIntoView({ block: 'nearest' }); } catch (err) { /* trình duyệt cũ */ } }, 60); return;
       }
       box.querySelectorAll('.quiz-opt').forEach(x => { x.disabled = true; });
       b.classList.add('right');
       fb.innerHTML = '✅ ' + decorate(opt.explain || 'Chính xác!'); fb.className = 'quiz-fb ok'; bindTerms(fb);
       NL.audio.play('ting'); next.classList.remove('hidden');
+      // thẻ dài hơn màn hình (điện thoại nằm ngang): cuộn tới lời giải thích và nút «Tiếp» để học sinh khỏi phải tự tìm
+      setTimeout(() => { try { next.scrollIntoView({ block: 'nearest' }); } catch (err) { /* trình duyệt cũ */ } }, 60);
     }));
     next.addEventListener('click', () => {
       if (opt.predict) { if (pick === null) return; firstChoice = pick; }

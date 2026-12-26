@@ -73,15 +73,22 @@ NL.hs = (function () {
   }
   function hsChart(api, res) {
     const size = () => { const R = region(api, 'panel'), w = Math.max(360, Math.min(820, R.xR - R.xL - 8)); return { w, x: Math.max(R.xL, (R.xL + R.xR) / 2 - w / 2) }; };
-    const z = size(), w = z.w;
-    const fo = api.el('foreignObject', { x: z.x, y: 14, width: w, height: 460 }, api.svg);
-    const div = document.createElement('div'); div.className = 'lab-chart';
-    div.innerHTML = NL.chartSVG(res.chart, w - 40, 350).replace(/<animate[^>]*\/>/g, '') + '<div class="rep-dl"><button class="btn small pop">📥 Tải file Excel</button><button class="btn small pop">🖼 Lưu ảnh biểu đồ</button></div>';
-    const bs = div.querySelectorAll('button'); bs[0].onclick = () => NL.exportData.csv(res); bs[1].onclick = () => NL.exportData.jpg(res);
-    fo.appendChild(div); NL.zoomable(div, res.chart);
-    // bảng số liệu hiện sau đồ thị và có thể rộng hơn dự tính: căn lại để bảng không che đồ thị
-    const v = div.querySelector('svg'); if (v && v.getAttribute('viewBox')) { v.style.width = '100%'; v.style.height = 'auto'; }
-    fo._relay = () => { const q = size(); fo.setAttribute('x', q.x); fo.setAttribute('width', q.w); };
+    const z = size();
+    const fo = api.el('foreignObject', { x: z.x, y: 14, width: z.w, height: 460 }, api.svg);
+    const div = document.createElement('div'); div.className = 'lab-chart'; fo.appendChild(div);
+    // Vẽ (và vẽ lại khi khung đổi bề rộng) theo đúng bề rộng đang có. Trên màn hình nhỏ cả cảnh bị co lại,
+    // nên chữ trên đồ thị được phóng bù (fz) để số trên trục và tên trục luôn cao khoảng 11–12 px trở lên.
+    const draw = w => {
+      let k = 1; try { k = api.svg.getScreenCTM().a || 1; } catch (e) { k = 1; }
+      const fz = Math.max(1, Math.min(1.9, 0.98 / k));
+      div.innerHTML = NL.chartSVG(Object.assign({}, res.chart, { fz }), w - 40, 350).replace(/<animate[^>]*\/>/g, '') + '<div class="rep-dl"><button class="btn small pop">📥 Tải file Excel</button><button class="btn small pop">🖼 Lưu ảnh biểu đồ</button></div>';
+      const bs = div.querySelectorAll('button'); bs[0].onclick = () => NL.exportData.csv(res); bs[1].onclick = () => NL.exportData.jpg(res);
+      NL.zoomable(div, res.chart);
+      const v = div.querySelector('svg'); if (v && v.getAttribute('viewBox')) { v.style.width = '100%'; v.style.height = 'auto'; }
+    };
+    draw(z.w);
+    // bảng số liệu hiện sau đồ thị và có thể rộng hơn dự tính: căn lại để bảng không che đồ thị, rồi vẽ lại cho vừa khung mới
+    fo._relay = () => { const q = size(); fo.setAttribute('x', q.x); fo.setAttribute('width', q.w); draw(q.w); };
     return fo;
   }
   // Chạm vào biểu đồ để phóng to toàn màn hình; chạm lần nữa để đóng
@@ -370,7 +377,7 @@ NL.hs = (function () {
         if (i >= samples.length) {
           ring.remove(); st.auto = null; if (ctl) ctl.remove();
           if (t.infer) {
-            setHint('Trả lời câu hỏi kết luận ở khung bên phải');
+            api.say('Từ các hiện tượng vừa ghi, em rút ra kết luận'); setHint('Trả lời câu hỏi kết luận ở khung bên phải');
             askIn(t.infer, '🧠 Kết luận', () => {
               st.concl[ti] = t.infer.o[t.infer.a];
               const fin = () => { api.say('Đã ghi xong phép thử này'); api.done(); };
@@ -442,8 +449,9 @@ NL.hs = (function () {
     //   { tool: 'rod', n: 'Đũa thuỷ tinh', anim, only, seq, to, ms, say }   kéo dụng cụ tới giá mẫu
     //   { wait: 'Để yên cho tách lớp', seq, clock, ms }       chờ; hiện tượng đổi dần
     // to và mỗi phần tử của seq: một mảng theo mẫu; mỗi ô là màu, hoặc { c, ppt, milky, layer, solid }, hoặc null (giữ nguyên)
-    function runFlow(api, ti) {
-      const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api), flat = isFlat(t.vessel);
+    // ov = { t, done }: chạy một phép thử phụ (mẫu lạ cạnh hai ống chuẩn) theo đúng chuỗi thao tác; xong thì gọi ov.done thay cho bước ghi hiện tượng
+    function runFlow(api, ti, ov) {
+      const t = ov ? ov.t : tests[ti], samples = t.samples || cfg.samples, g = clear(api), flat = isFlat(t.vessel);
       badge(api);
       const B = [], T = [];
       t.flow.forEach(s => { if (s.pour && !B.some(b => b.n === s.pour.n)) B.push(s.pour); if (s.tool && !T.some(x => x.n === s.n)) T.push(s); });
@@ -480,7 +488,7 @@ NL.hs = (function () {
         vs.forEach((v, i) => v.set(t.res[i].c, t.res[i]));
         bots.concat(tools).forEach(d => { d.style.display = 'none'; }); if (shelf) shelf.remove();
         if (F.box) { F.box.setAttribute('width', Lo.G.cx * 2 - Lo.ext[0] * 2); ttl.setAttribute('x', Lo.G.cx); }
-        api.wait(0.5, () => recordObs(api, rk, t, ti, samples, vs));
+        api.wait(0.5, () => (ov ? ov.done(rk, vs) : recordObs(api, rk, t, ti, samples, vs)));
       };
       const next = () => {
         offAll();
@@ -683,27 +691,71 @@ NL.hs = (function () {
     }
 
     // ---------- mẫu lạ ----------
+    // Học sinh tự làm lại phép thử với mẫu lạ, đặt cạnh ống chuẩn dương và ống chuẩn âm của chính phép thử đó, rồi mới kết luận.
+    // Ống chuẩn dương = mẫu có hiện tượng rõ nhất (res.k lớn nhất), ống chuẩn âm = mẫu có res.k nhỏ nhất.
+    function unkRefs(tt) {
+      const sm = tt && (tt.samples || cfg.samples); if (!tt || !tt.res || !tt.flow || !sm) return null;
+      let hi = 0, lo = 0; tt.res.forEach((q, j) => { if ((q.k || 0) > (tt.res[hi].k || 0)) hi = j; if ((q.k || 0) <= (tt.res[lo].k || 0)) lo = j; });
+      return (tt.res[hi].k || 0) === (tt.res[lo].k || 0) ? null : { hi, lo, sm };
+    }
+    // Phép thử phụ gồm ba mẫu [mẫu lạ, chuẩn dương, chuẩn âm], đi qua đúng các thao tác của phép thử gốc (bỏ câu hỏi và thẻ giải thích đã gặp).
+    // Mẫu lạ đổi màu theo mẫu gốc có cùng kết quả cuối; r.stop = mẫu dương tính yếu: chỉ theo ống chuẩn dương tới giai đoạn thứ r.stop rồi dừng ở màu của chính nó.
+    function unkTest(u, tt, r, ref) {
+      const hi = ref.hi, lo = ref.lo, sm = ref.sm, same = tt.res.findIndex(q => q.c === r.c), sx = same >= 0 ? same : (r.c !== tt.res[lo].c ? hi : lo), src = [sx, hi, lo];
+      const cell = (a, stage) => {
+        if (!Array.isArray(a)) return a;
+        const o = [a[sx], a[hi], a[lo]];
+        if (same < 0 && r.stop !== undefined && stage !== undefined && stage >= r.stop) o[0] = { c: r.c };
+        return o;
+      };
+      const flow = [];
+      tt.flow.forEach(s => {
+        if (s.ask || s.info || s.see) return;
+        const q = Object.assign({}, s); delete q.toast;
+        if (s.only) { q.only = src.map((v, j) => (s.only.includes(v) ? j : -1)).filter(j => j >= 0); if (!q.only.length) return; }
+        if (s.to !== undefined) q.to = cell(s.to);
+        if (s.seq) q.seq = s.seq.map((a, j) => cell(a, j));
+        flow.push(q);
+      });
+      const X = Object.assign({}, sm[sx], u.x || {}, { n: 'Mẫu lạ', s: 'Mẫu lạ' }); if (r.art || u.art) X.art = r.art || u.art;
+      const std = (j, kind) => Object.assign({}, sm[j], { n: `Ống chuẩn ${kind}: ${sm[j].n}`, s: 'Chuẩn: ' + (sm[j].s || sm[j].n) });
+      return { n: 'Mẫu lạ · ' + String(tt.n).replace(/^Phần [A-ZĐ] · /, ''), vessel: tt.vessel, decoy: tt.decoy, flow, samples: [X, std(hi, 'dương'), std(lo, 'âm')], res: [Object.assign({}, tt.res[sx], r), tt.res[hi], tt.res[lo]] };
+    }
     function runUnknown(api) {
-      const u = cfg.unknown, g = clear(api); badge(api);
-      const pick = u.pool[Math.floor(Math.random() * u.pool.length)];
-      const us = [];
-      pick.r.forEach((r, i) => {
-        us.push({ n: u.tests ? tests[u.tests[i]].n : 'Phép thử', s: u.labels ? u.labels[i] : 'Phép thử ' + (i + 1), c: r.c, art: r.art || u.art, _res: r });
-        const tt = tests[u.tests ? u.tests[i] : 0], sm = tt && (tt.samples || cfg.samples);
-        if (!tt || !tt.res || !sm || u.noRef || (tt.vessel || '') !== (u.vessel || '')) return;
-        let hi = 0, lo = 0; tt.res.forEach((q, j) => { if ((q.k || 0) > (tt.res[hi].k || 0)) hi = j; if ((q.k || 0) <= (tt.res[lo].k || 0)) lo = j; });
-        if ((tt.res[hi].k || 0) === (tt.res[lo].k || 0)) return;
-        [hi, lo].forEach(j => us.push({ n: 'Ống chuẩn: ' + sm[j].n, s: 'Chuẩn: ' + (sm[j].s || sm[j].n), c: tt.res[j].c, art: sm[j].art, _res: tt.res[j], ref: true }));
+      const u = cfg.unknown, pick = u.pool[Math.floor(Math.random() * u.pool.length)];
+      const jobs = pick.r.map((r, i) => { const tt = tests[u.tests ? u.tests[i] : 0]; return { r, tt, i, ref: !u.noRef && tt && (tt.vessel || '') === (u.vessel || '') ? unkRefs(tt) : null }; });
+      const doable = jobs.filter(j => j.ref), seen = [];
+      const ask = () => api.ask({ dock: true, kicker: '🔍 Mẫu lạ', q: u.q, options: u.pool.map(p => ({ t: p.label, ok: p === pick, why: pick.hint || 'Em so mẫu lạ với hai ống chuẩn đặt bên cạnh: mẫu lạ giống ống chuẩn nào hơn?' })), explain: pick.why || 'Đúng với hiện tượng quan sát được.' }, () => {
+        st.unk = [u.short || 'Xác định mẫu lạ', pick.label, seen.join('; ')]; api.done();
       });
-      const hasRef = us.some(q => q.ref), Lo = layout(us, u.vessel, 0, false);
-      api.text(g, Lo.title[0], Lo.title[1], u.n, fs(22));
-      const vs = vessels(api, g, us, u.vessel, Lo.G);
-      vs.forEach((v, i) => v.set(us[i].c, us[i]._res));
-      fit(api, g, Lo.ext, 'panel');
-      api.say(hasRef ? 'Mình đã làm sẵn phép thử với mẫu lạ và đặt cạnh các ống chuẩn em vừa làm. Em so sánh rồi kết luận' : 'Mình đã làm sẵn các phép thử với mẫu lạ. Em quan sát rồi kết luận');
-      api.ask({ dock: true, kicker: '🔍 Mẫu lạ', q: u.q, options: u.pool.map(p => ({ t: p.label, ok: p === pick, why: 'Em so mẫu lạ với các ống chuẩn đặt bên cạnh.' })), explain: pick.why || 'Đúng với hiện tượng quan sát được.' }, () => {
-        st.unk = [u.n, pick.label]; api.done();
-      });
+      // bảng tổng hợp: các ống của mẫu lạ đặt cạnh ống chuẩn (dùng khi mẫu lạ phải thử với nhiều thuốc thử, hoặc khi phép thử gốc không có chuỗi thao tác để làm lại)
+      const summary = made => {
+        const g = clear(api); badge(api); const us = [];
+        jobs.forEach(j => {
+          us.push({ n: j.tt ? j.tt.n : 'Phép thử', s: u.labels ? u.labels[j.i] : 'Phép thử ' + (j.i + 1), c: j.r.c, art: j.r.art || u.art, _res: j.r });
+          const ref = j.ref || (j.tt && !u.noRef && (j.tt.vessel || '') === (u.vessel || '') ? unkRefs(Object.assign({ flow: [] }, j.tt)) : null); if (!ref) return;
+          [ref.hi, ref.lo].forEach(q => us.push({ n: 'Ống chuẩn: ' + ref.sm[q].n, s: 'Chuẩn: ' + (ref.sm[q].s || ref.sm[q].n), c: j.tt.res[q].c, art: ref.sm[q].art, _res: j.tt.res[q], ref: true }));
+        });
+        const hasRef = us.some(q => q.ref), Lo = layout(us, u.vessel, 0, false);
+        api.text(g, Lo.title[0], Lo.title[1], u.n, fs(22));
+        const vs = vessels(api, g, us, u.vessel, Lo.G);
+        vs.forEach((v, i) => v.set(us[i].c, us[i]._res));
+        fit(api, g, Lo.ext, 'panel');
+        api.say(made ? 'Đây là các ống mẫu lạ em vừa làm, đặt cạnh các ống chuẩn. Em so sánh rồi kết luận' : (hasRef ? 'Mình đã làm sẵn phép thử với mẫu lạ và đặt cạnh các ống chuẩn em vừa làm. Em so sánh rồi kết luận' : 'Mình đã làm sẵn các phép thử với mẫu lạ. Em quan sát rồi kết luận'));
+        setHint('So màu của mẫu lạ với các ống chuẩn, rồi trả lời ở khung bên phải'); ask();
+      };
+      if (!doable.length) { summary(false); return; }
+      let k = 0;
+      const one = () => {
+        const j = doable[k++], t2 = unkTest(u, j.tt, j.r, j.ref);
+        runFlow(api, -1, { t: t2, done: () => {
+          seen.push((doable.length > 1 ? (j.tt.short || j.tt.n) + ': ' : '') + (t2.res[0].t || ''));
+          if (k < doable.length) { NL.game.toast('Xong thuốc thử thứ nhất. Em làm tiếp với thuốc thử còn lại'); api.wait(1.1, one); return; }
+          if (doable.length > 1) { api.wait(0.9, () => summary(true)); return; }
+          api.say('Em so ống mẫu lạ với hai ống chuẩn rồi kết luận'); setHint('So màu của mẫu lạ với hai ống chuẩn, rồi trả lời ở khung bên phải'); refit(api, 'panel', true); ask();
+        } });
+      };
+      one();
     }
 
     // ---------- phép đo định lượng ----------
@@ -726,7 +778,9 @@ NL.hs = (function () {
       }));
       return rows;
     }
-    const partHead = p => [p.x.col || p.x.n].concat(p.series.length > 1 ? ['Dãy'] : [], (p.reps || 1) > 1 ? ['Các lần đo', 'Trung bình', 'Sai số chuẩn (SE)'] : [p.y.n]);
+    // cột số đo ghi rõ đại lượng và đơn vị, để bảng đứng riêng (ở thẻ kết quả, file Excel) vẫn đọc được
+    const yHead = p => `${p.y.col || p.y.n}${p.y.unit ? ' (' + p.y.unit + ')' : ''}`;
+    const partHead = p => [p.x.col || p.x.n].concat(p.series.length > 1 ? ['Dãy'] : [], (p.reps || 1) > 1 ? [yHead(p) + ': các lần đo', 'Trung bình', 'Sai số chuẩn (SE)'] : [yHead(p)]);
     const SE_NOTE = '<div class="hs-note"><b>Sai số chuẩn (SE)</b> = độ lệch chuẩn của các lần đo ÷ √(số lần đo). SE cho biết giá trị trung bình có thể lệch khoảng bao nhiêu; SE càng nhỏ thì trung bình càng đáng tin.</div>';
     // bảng số liệu của phần đo: tự thêm chú thích sai số chuẩn dưới bảng
     function partTable(api, p) {
@@ -738,9 +792,12 @@ NL.hs = (function () {
       const d = st.data[pi], f = p.plot ? p.plot.f : v => v, dp = p.plot ? (p.plot.dp || 0) : (p.y.dp || 0) + 1;
       const yLabel = p.plot ? p.plot.n : `${p.y.n}${p.y.unit ? ' (' + p.y.unit + ')' : ''}`;
       const got = p.x.values.map((_, xi) => xi).filter(xi => d[xi] && d[xi].every(a => a && a.length));
-      if (p.chart === 'bar') return { labels: got.map(xi => xLab(p, xi)), yLabel, series: p.series.map((s, si) => ({ name: s.n, color: s.c || PAL[si], values: got.map(xi => +f(mean(d[xi][si])).toFixed(dp)) })) };
+      // plot.base = chỉ số của mẫu làm mốc so sánh: trung bình ĐO ĐƯỢC của mẫu đó được đưa vào plot.f(v, mốc), không dùng số đặt sẵn của mô hình
+      const b0 = p.plot && p.plot.base !== undefined ? (d[p.plot.base] || [])[0] : null, ref = b0 && b0.length ? mean(b0) : null;
+      // đồ thị vẽ một đại lượng tính ra từ số đo (plot): chú giải không dùng tên dãy số đo gốc
       const nm = s => (p.plot && p.series.length === 1 ? (p.plot.legend || 'Trung bình các lần đo') : s.n);
-      return { type: 'line', xMin: p.x.min, xMax: p.x.max, yMin: p.y.min, yMax: p.y.max, xLabel: `${p.x.n}${p.x.unit ? ' (' + p.x.unit + ')' : ''}`, yLabel, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], points: got.map(xi => [p.x.values[xi], +f(mean(d[xi][si])).toFixed(dp)]) })) };
+      if (p.chart === 'bar') return { legend: p.series.length > 1, labels: got.map(xi => String(xLab(p, xi)).replace(' · ', '\n')), yLabel, max: (p.plot && p.plot.max) || p.y.max, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], values: got.map(xi => +f(mean(d[xi][si]), ref).toFixed(dp)) })) };
+      return { type: 'line', legend: p.series.length > 1, xMin: p.x.min, xMax: p.x.max, yMin: p.y.min, yMax: p.y.max, xLabel: `${p.x.n}${p.x.unit ? ' (' + p.x.unit + ')' : ''}`, yLabel, series: p.series.map((s, si) => ({ name: nm(s), color: s.c || PAL[si], points: got.map(xi => [p.x.values[xi], +f(mean(d[xi][si])).toFixed(dp)]) })) };
     }
     function runPart(api, pi) {
       const p = parts[pi], d = st.data[pi], reps = p.reps || 1, g = clear(api); badge(api);
@@ -902,7 +959,7 @@ NL.hs = (function () {
         mine.forEach(o => rows.push([nameOf(t), o[1], o[2], '']));
         if (mine.length && st.concl[ti]) rows.push([nameOf(t), '➜ Kết luận', '', st.concl[ti]]);
       });
-      if (st.unk) rows.push([st.unk[0], 'Mẫu lạ', '', st.unk[1]]);
+      if (st.unk) rows.push([st.unk[0], 'Mẫu lạ', st.unk[2] || '', st.unk[1]]);
       return rows;
     }
     function result() {
@@ -919,9 +976,18 @@ NL.hs = (function () {
         (cfg.order || tests.map((_, i) => 't' + i).concat(parts.map((_, i) => 'p' + i))).forEach(k => { const i = +k.slice(1); if (k[0] === 't') addT(tests[i], i); else if (k[0] === 'p') addP(parts[i], i); });
         chart = partChart(parts[cp], cp);
       } else if (hasP) {
-        const one = parts.length === 1;
-        table = { head: (one ? [] : ['Phần']).concat(partHead(parts[cp])), rows: [] };
-        parts.forEach((p, pi) => { if (partHead(p).length === partHead(parts[cp]).length) partRows(p, pi).forEach(r => table.rows.push((one ? [] : [short(p)]).concat(r))); });
+        if (parts.length === 1) table = { head: partHead(parts[0]), rows: partRows(parts[0], 0) };
+        else {
+          // nhiều phần đo, mỗi phần một đại lượng riêng: từng dòng tự ghi đại lượng và đơn vị (không mượn tiêu đề cột của một phần cho phần khác)
+          table = { head: ['Phần', 'Giá trị thay đổi', 'Số đo (các lần đo)', 'Trung bình', 'Sai số chuẩn (SE)'], rows: [] };
+          parts.forEach((p, pi) => {
+            const d = st.data[pi], dp = p.y.dp || 0, nm = p.short || (/^Phần [A-Z]/.exec(p.title || '') || ['Phần ' + 'ABCDEF'[pi]])[0];
+            p.x.values.forEach((_, xi) => p.series.forEach((s, si) => {
+              const a = (d[xi] || [])[si]; if (!a || !a.length) return;
+              table.rows.push([nm, `${p.x.col || p.x.n}: ${xLab(p, xi)}${p.series.length > 1 ? ' · ' + s.n : ''}`, `${p.y.col || p.y.n}: ${a.map(v => (p.read ? vn(v) : vn(v, dp))).join(' · ')}${p.y.unit ? ' ' + p.y.unit : ''}`, a.length > 1 ? vn(mean(a), dp + 1) : '', a.length > 1 ? vn(se(a), dp + 1) : '']);
+            }));
+          });
+        }
         chart = partChart(parts[cp], cp);
       } else {
         table = { head: ['Phép thử', 'Mẫu', 'Hiện tượng', 'Kết luận'], rows: obsRows(short) };
@@ -961,14 +1027,14 @@ NL.hs = (function () {
     if (cfg.order && cfg.unknown && !order.includes('u')) add({ label: 'Mẫu lạ', text: 'Xác định mẫu lạ', enter: api => runUnknown(api) }, 'So màu của mẫu lạ với các mẫu chuẩn');
     if (!parts.length) add({
       label: 'Kết quả', text: 'Xem lại bảng kết quả',
-      enter(api) { const g = clear(api); badge(api); st.auto = null; api.text(g, 350, 240, '📋', 80); api.text(g, 350, 300, 'Đã hoàn thành các phép thử', fs(24)); const t = api.table(['Phép thử', 'Mẫu', 'Hiện tượng', 'Kết luận']); t.card.classList.add('hs-tbl'); t.set(obsRows(x => x.short || x.label || x.n)); fit(api, g, null, 'panel'); api.done('Trả lời câu hỏi ➜', true); }
+      enter(api) { const g = clear(api); badge(api); st.auto = null; api.text(g, 350, 240, '📋', 80); api.text(g, 350, 300, 'Đã hoàn thành các phép thử', fs(24)); const t = api.table(['Phép thử', 'Mẫu', 'Hiện tượng', 'Kết luận']); t.card.classList.add('hs-tbl', 'hs-review'); t.set(obsRows(x => x.short || x.label || x.n)); fit(api, g, null, 'panel'); api.done('Trả lời câu hỏi ➜', true); }
     }, 'Đọc lại bảng bên phải rồi bấm nút');
     steps[0].enter = first(steps[0].enter);
     steps[steps.length - 1].onNext = api => {
       if (st.fo) { st.fo.remove(); st.fo = null; }
       const pr = cfg.predict;
       const hasBank = !!(NL.QUIZ && NL.QUIZ[cfg.id] && NL.QUIZ[cfg.id].length); // có ngân hàng 10 câu thì rút 4 câu, thôi dùng câu tạm trong cấu hình
-      api.wrapUp({ right: pr ? pr.o[pr.a] : null, truth: cfg.truth || '', sub: cfg.sub, quiz: hasBank ? [] : (cfg.quiz || []), bank: hasBank ? 4 : 0, result: result() });
+      api.wrapUp({ right: pr ? pr.o[pr.a] : null, truth: cfg.truth || '', sub: cfg.sub, measured: parts.length > 0, quiz: hasBank ? [] : (cfg.quiz || []), bank: hasBank ? 4 : 0, result: result() });
     };
     NL.lab.register(cfg.id, { goal: cfg.goal, clearSide: true, build, steps, auto: () => (st && st.auto ? st.auto() : false) });
     if (!NL.EXPERIMENTS.some(e => e.id === cfg.id)) NL.EXPERIMENTS.push({ id: cfg.id, floor: NL.FLOOR_4P || 5, lab7: 'hs', ready: false, code: cfg.code, hook: cfg.hook, grade: cfg.grade, short: cfg.short || cfg.name, name: cfg.name, icon: cfg.icon });

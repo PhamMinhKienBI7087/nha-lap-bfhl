@@ -3,7 +3,12 @@ window.NL = window.NL || {};
 NL.chartSVG = function (spec, W, H) {
   if (spec.type === 'line') return NL.lineSVG(spec, W, H);
   if (spec.type === 'pie') return NL.pieSVG(spec, W, H);
-  const pad = { l: 46, r: 12, t: 30, b: 36 };
+  // spec.fz = hệ số phóng chữ (màn hình nhỏ làm cả cảnh co lại thì chữ trên đồ thị được phóng bù để vẫn đọc được)
+  const z = spec.fz || 1, F = n => +(n * z).toFixed(1);
+  const pad = { l: 46 * z, r: 12, t: 30 * z, b: 36 * z };
+  // chú giải: spec.legend === false thì bỏ; tên trục tung và chú giải không đủ chỗ trên một dòng thì chú giải xuống dòng hai (không đè chữ)
+  const lgS = spec.legend === false ? [] : spec.series.slice().reverse();
+  const lg2 = NL.chartLegendRow(spec.yLabel, lgS, W, pad, z); if (lg2) pad.t += 26 * z;   // thêm chỗ cho dòng chú giải và số ghi trên cột cao nhất
   const all = spec.series.flatMap(s => s.values);
   const top = Math.max(...all, 1) * 1.1;
   const stepV = spec.max ? spec.max / 4 : [1, 2, 5, 10, 20, 25, 50, 100].find(v => v * 4 >= top) || 100;
@@ -14,28 +19,34 @@ NL.chartSVG = function (spec, W, H) {
   for (let k = 0; k <= 4; k++) {
     const v = Math.round(max * k / 4), y = pad.t + ih - ih * k / 4;
     s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="#E3ECF4"/>`;
-    s += `<text x="${pad.l - 8}" y="${y + 4}" font-size="12" fill="#6C88A3" text-anchor="end">${v}</text>`;
+    s += `<text x="${pad.l - 8}" y="${y + 4 * z}" font-size="${F(12)}" fill="#6C88A3" text-anchor="end">${v}</text>`;
   }
   spec.labels.forEach((lb, gi) => {
     const gx = pad.l + gi * gw + gw / 2, tot = bw * spec.series.length;
     spec.series.forEach((se, si) => {
       const v = se.values[gi], h = ih * v / max, x = gx - tot / 2 + si * bw, y = pad.t + ih - h;
       s += `<rect x="${x + 2}" y="${y}" width="${bw - 4}" height="${h}" rx="6" fill="${se.color}"><animate attributeName="height" from="0" to="${h}" dur=".6s"/><animate attributeName="y" from="${pad.t + ih}" to="${y}" dur=".6s"/></rect>`;
-      s += `<text x="${x + bw / 2}" y="${y - 5}" font-size="13" font-weight="800" fill="#1F4E79" text-anchor="middle">${v}</text>`;
+      s += `<text x="${x + bw / 2}" y="${y - 5}" font-size="${F(13)}" font-weight="800" fill="#1F4E79" text-anchor="middle">${v}</text>`;
     });
     // nhãn có thể xuống dòng bằng \n (dòng hai chữ nhỏ hơn)
     const ls = String(lb).split('\n');
     s += ls.length > 1
-      ? `<text x="${gx}" y="${H - pad.b + 16}" font-size="14" font-weight="800" fill="#1F4E79" text-anchor="middle">${ls.map((t, i) => `<tspan x="${gx}" dy="${i ? 14 : 0}"${i ? ' font-size="12"' : ''}>${t}</tspan>`).join('')}</text>`
-      : `<text x="${gx}" y="${H - pad.b + 20}" font-size="14" font-weight="800" fill="#1F4E79" text-anchor="middle">${lb}</text>`;
+      ? `<text x="${gx}" y="${H - pad.b + 16 * z}" font-size="${F(14)}" font-weight="800" fill="#1F4E79" text-anchor="middle">${ls.map((t, i) => `<tspan x="${gx}" dy="${i ? 14 * z : 0}"${i ? ` font-size="${F(12)}"` : ''}>${t}</tspan>`).join('')}</text>`
+      : `<text x="${gx}" y="${H - pad.b + 20 * z}" font-size="${F(14)}" font-weight="800" fill="#1F4E79" text-anchor="middle">${lb}</text>`;
   });
-  s += `<text x="${pad.l}" y="16" font-size="13" font-weight="800" fill="#6C88A3">${spec.yLabel || ''}</text>`;
-  let lx = W - pad.r;
-  spec.series.slice().reverse().forEach(se => {
-    const w = se.name.length * 7 + 26; lx -= w;
-    s += `<rect x="${lx}" y="6" width="12" height="12" rx="3" fill="${se.color}"/><text x="${lx + 16}" y="16" font-size="13" font-weight="800" fill="#1F4E79">${se.name}</text>`;
+  s += `<text x="${pad.l}" y="${16 * z}" font-size="${F(13)}" font-weight="800" fill="#6C88A3">${spec.yLabel || ''}</text>`;
+  let lx = W - pad.r; const ly = lg2 ? 18 * z : 0;
+  lgS.forEach(se => {
+    const w = (se.name.length * 7 + 26) * z; lx -= w;
+    s += `<rect x="${lx}" y="${6 * z + ly}" width="${12 * z}" height="${12 * z}" rx="3" fill="${se.color}"/><text x="${lx + 16 * z}" y="${16 * z + ly}" font-size="${F(13)}" font-weight="800" fill="#1F4E79">${se.name}</text>`;
   });
   return s + '</svg>';
+};
+// true khi tên trục tung (bên trái) và chú giải (bên phải) không đủ chỗ đứng chung một dòng
+NL.chartLegendRow = function (yLabel, items, W, pad, z) {
+  if (!items.length) return false;
+  const lw = items.reduce((a, se) => a + (String(se.name).length * 7 + 26) * z, 0), yw = String(yLabel || '').length * 6.8 * z;
+  return pad.l + yw + 10 * z > W - pad.r - lw;
 };
 
 // Biểu đồ hình quạt: { labels, values, colors, title }
@@ -61,7 +72,10 @@ NL.pieSVG = function (spec, W, H) {
 
 // Biểu đồ đường: series[].points = [[x, y], ...]
 NL.lineSVG = function (spec, W, H) {
-  const pad = { l: 50, r: 14, t: 30, b: 40 };
+  const z = spec.fz || 1, F = n => +(n * z).toFixed(1);   // spec.fz: hệ số phóng chữ, như ở biểu đồ cột
+  const pad = { l: 50 * z, r: 14, t: 30 * z, b: 40 * z };
+  const lgS = spec.legend === false ? [] : spec.series.filter(se => se.name && !se.dash).reverse();
+  const lg2 = NL.chartLegendRow(spec.yLabel, lgS, W, pad, z); if (lg2) pad.t += 26 * z;   // thêm chỗ cho dòng chú giải và số ghi trên cột cao nhất
   const pts = spec.series.flatMap(s => s.points);
   const nice = v => [0.05, 0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000].find(k => k * 4 >= v) || Math.ceil(v / 4);
   const xMax = spec.xMax || nice(Math.max(...pts.map(p => p[0]), 1)) * 4, xMin = spec.xMin || 0;
@@ -74,23 +88,23 @@ NL.lineSVG = function (spec, W, H) {
   for (let k = 0; k <= 4; k++) {
     const v = yMin + (yMax - yMin) * k / 4, y = Y(v), xv = xMin + (xMax - xMin) * k / 4;
     s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y}" y2="${y}" stroke="#E3ECF4"/>`;
-    s += `<text x="${pad.l - 8}" y="${y + 4}" font-size="12" fill="#6C88A3" text-anchor="end">${fmt(v)}</text>`;
-    if (!L) s += `<text x="${X(xv)}" y="${H - pad.b + 18}" font-size="12" fill="#6C88A3" text-anchor="middle">${fmt(xv)}</text>`;
+    s += `<text x="${pad.l - 8}" y="${y + 4 * z}" font-size="${F(12)}" fill="#6C88A3" text-anchor="end">${fmt(v)}</text>`;
+    if (!L) s += `<text x="${X(xv)}" y="${H - pad.b + 18 * z}" font-size="${F(12)}" fill="#6C88A3" text-anchor="middle">${fmt(xv)}</text>`;
   }
-  if (L) (spec.xTicks || []).forEach(v => { s += `<line x1="${X(v)}" x2="${X(v)}" y1="${pad.t}" y2="${pad.t + ih}" stroke="#EEF3F8"/><text x="${X(v)}" y="${H - pad.b + 18}" font-size="12" fill="#6C88A3" text-anchor="middle">${v}</text>`; });
-  (spec.marks || []).forEach(m => { s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(m.y)}" y2="${Y(m.y)}" stroke="${m.color || '#E5534B'}" stroke-dasharray="6 5" stroke-width="2"/><text x="${W - pad.r}" y="${Y(m.y) - 5}" font-size="12" font-weight="800" fill="${m.color || '#E5534B'}" text-anchor="end">${m.label || ''}</text>`; });
+  if (L) (spec.xTicks || []).forEach(v => { s += `<line x1="${X(v)}" x2="${X(v)}" y1="${pad.t}" y2="${pad.t + ih}" stroke="#EEF3F8"/><text x="${X(v)}" y="${H - pad.b + 18 * z}" font-size="${F(12)}" fill="#6C88A3" text-anchor="middle">${v}</text>`; });
+  (spec.marks || []).forEach(m => { s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${Y(m.y)}" y2="${Y(m.y)}" stroke="${m.color || '#E5534B'}" stroke-dasharray="6 5" stroke-width="2"/><text x="${W - pad.r}" y="${Y(m.y) - 5}" font-size="${F(12)}" font-weight="800" fill="${m.color || '#E5534B'}" text-anchor="end">${m.label || ''}</text>`; });
   spec.series.forEach(se => {
     if (!se.points.length) return;
     // se.dots: chỉ chấm điểm đo, không nối; se.dash: đường lý thuyết nét đứt
     if (!se.dots) s += `<polyline fill="none" stroke="${se.color}" stroke-width="${se.dash ? 2.5 : 3.5}"${se.dash ? ' stroke-dasharray="8 6"' : ''} stroke-linejoin="round" stroke-linecap="round" points="${se.points.map(p => X(p[0]) + ',' + Y(p[1])).join(' ')}"/>`;
     if (!se.dash && (se.dots || se.points.length <= 24)) se.points.forEach(p => { s += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="#fff" stroke="${se.color}" stroke-width="3"/>`; });
   });
-  s += `<text x="${pad.l}" y="16" font-size="13" font-weight="800" fill="#6C88A3">${spec.yLabel || ''}</text>`;
-  s += `<text x="${W - pad.r}" y="${H - 4}" font-size="13" font-weight="800" fill="#6C88A3" text-anchor="end">${spec.xLabel || ''}</text>`;
-  let lx = W - pad.r;
-  spec.series.filter(se => se.name && !se.dash).reverse().forEach(se => {
-    const w = se.name.length * 7 + 26; lx -= w;
-    s += `<rect x="${lx}" y="6" width="12" height="12" rx="3" fill="${se.color}"/><text x="${lx + 16}" y="16" font-size="13" font-weight="800" fill="#1F4E79">${se.name}</text>`;
+  s += `<text x="${pad.l}" y="${16 * z}" font-size="${F(13)}" font-weight="800" fill="#6C88A3">${spec.yLabel || ''}</text>`;
+  s += `<text x="${W - pad.r}" y="${H - 4}" font-size="${F(13)}" font-weight="800" fill="#6C88A3" text-anchor="end">${spec.xLabel || ''}</text>`;
+  let lx = W - pad.r; const ly = lg2 ? 18 * z : 0;
+  lgS.forEach(se => {
+    const w = (se.name.length * 7 + 26) * z; lx -= w;
+    s += `<rect x="${lx}" y="${6 * z + ly}" width="${12 * z}" height="${12 * z}" rx="3" fill="${se.color}"/><text x="${lx + 16 * z}" y="${16 * z + ly}" font-size="${F(13)}" font-weight="800" fill="#1F4E79">${se.name}</text>`;
   });
   return s + '</svg>';
 };

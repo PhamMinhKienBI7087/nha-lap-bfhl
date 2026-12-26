@@ -189,6 +189,9 @@
     const q = (params.get('tn') || '').toLowerCase(); if (!q) return null;
     const alias = { bubbles: '2A', bot: '2A', plasmo: '2B', co: '2B', enzyme: '2C', mendel: '2D', dna: '2E', gel: '2E', hohap: '2F', tim: '2G', naymam: '2H', nguyenphan: '2I', quanthe: '2J', kimloai: 'H1', chuando: 'H2', dienli: 'H3', khi: 'H4', traodoi: 'H5', ester: 'H6', anmon: 'H7', dotchay: 'H8', thamtu: 'H9', dinhsat: 'H10', ohm: 'L1', song: 'L2', khucxa: 'L3', conlac: 'L4', rlc: 'L5', faraday: 'L6', young: 'L7', coanang: 'L8', conang: 'L8', dientro: 'L9', quangdien: 'L10' };
     const e = findRoom(alias[q] || q);
+    // bài của Lab Hóa sinh (tầng 4′) không có phòng riêng: ?tn=HS21 hoặc ?tn=hs2.1 mở thẳng bàn 2.1 trong phòng lab
+    const hs = q.replace(/[.\s]/g, '').toUpperCase();
+    if (!e && /^HS\d\d$/.test(hs) && NL.hs && NL.hs.list && NL.hs.list[hs]) return hs;
     return e ? e.id : null;
   })();
   // ?mh=1 … ?mh=10 (hoặc ?mh=M3, mô hình Hóa ?mh=HM3): vào thẳng phòng Mô hình 3D và mở mô hình đó
@@ -203,6 +206,7 @@
     NL.bots.avoidName(g.name);
     if (g.unlocked) $('emoSpecial').classList.remove('locked');
     if (isTouch) $('joy').classList.add('on');
+    if (TN && /^HS\d\d$/.test(TN)) { g.tut.elevator = 1; goScene('lab7-hs', 'default'); openLab(TN); return; }
     if (TN) { g.tut.elevator = 1; goScene('lab-' + TN, 'default'); $('btnLab').click(); return; }
     if (MH) { g.tut.elevator = 1; const mm = NL.MODELS.find(m => m.id === MH); goScene(mm.floor === '4p' ? 'lab7-' + mm.lab + '-mh' : { 4: 'models', 3: 'models3', 2: 'models2' }[mm.floor], 'default'); openModel(MH); return; }
     goScene('outside', 'default');

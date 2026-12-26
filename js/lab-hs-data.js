@@ -3,6 +3,7 @@
 (function () {
   // UP[mã] = phần dựng lại của một bài (xem khối "KHU 2 ĐẾN 5 · DỰNG LẠI" bên dưới); được ghép vào cấu hình trước khi đăng kí
   const UP = {};
+  const SOURCED = ['HS21', 'HS22', 'HS24', 'HS31', 'HS32', 'HS33', 'HS34', 'HS41', 'HS43', 'HS51', 'HS53'];
   const D = cfg => {
     const u = UP[cfg.id];
     if (u) {
@@ -13,6 +14,10 @@
       ['order', 'hook', 'predict'].forEach(k => { if (u[k]) cfg[k] = u[k]; });
       (u.partsPatch || []).forEach((q, i) => { if (cfg.parts && cfg.parts[i]) Object.assign(cfg.parts[i], q); });
     }
+    // Rà soát 26/12/2026: các bài dưới đây chỉ có hiện tượng định tính và mọi hiện tượng hiện trên màn hình đều đã có nguồn trong sổ nguồn của khu
+    // (Project: claude/nguon-tham-khao-nha-lap-hoa-sinh-khu-2-3.md và ...-khu-4-5-6.md) nên bỏ nhãn «Bản dựng thử».
+    // Còn giữ nhãn: 2.3 (mức màu theo từng mốc là số minh hoạ), 4.2 (mức nhạt của ống DNA với orcinol), 5.2 và 5.4 (hiện tượng tan lại chưa có nguồn tả trực tiếp), 6.2, 6.3, 6.4 (số minh hoạ).
+    if (SOURCED.includes(cfg.id) && cfg.draft === undefined) cfg.draft = false;
     return NL.hs.define(cfg);
   };
   // màu dung dịch
@@ -70,7 +75,7 @@
   // Cảnh chuẩn bị dịch lọc tro (HS 1.1): hình đổi theo từng thao tác học sinh làm đúng
   const ashScene = (api, g) => {
     const E = (t, a, par) => api.el(t, a, par || g), hid = n => { n.style.transition = 'opacity .5s'; n.style.opacity = 0; return n; }, on = n => { n.style.opacity = 1; }, off = n => { n.style.opacity = 0; };
-    const cap = (x, y, t) => api.text(g, x, y, t, F(13), INK, 700);
+    const cap = (x, y, t) => api.text(g, x, y, t, F(15), INK, 700);
     E('ellipse', { cx: 170, cy: 478, rx: 160, ry: 10, fill: 'rgba(31,78,121,.08)' });
     const ppe = api.text(g, 62, 150, '🥽🧤', 34); ppe.style.transition = 'opacity .5s'; ppe.style.opacity = .22;
     // giá 5 ống nghiệm
@@ -85,7 +90,7 @@
     E('rect', { x: 130, y: 232, width: 46, height: 52, rx: 9, fill: 'rgba(205,232,250,.75)', stroke: '#8FB0CC', 'stroke-width': 3 });
     E('rect', { x: 143, y: 216, width: 20, height: 18, rx: 3, fill: '#51667A' });
     E('rect', { x: 136, y: 248, width: 34, height: 20, rx: 3, fill: '#FFFFFF', stroke: '#B9C6D3', 'stroke-width': 1 });
-    const acid = api.text(g, 153, 263, '?', 12, INK, 800); cap(153, 306, 'Acid loãng');
+    const acid = api.text(g, 153, 264, '?', F(15), INK, 800); cap(153, 306, 'Acid loãng');
     // bếp điện và cốc hoà tro
     E('rect', { x: 26, y: 452, width: 136, height: 20, rx: 7, fill: '#4A5560' });
     E('rect', { x: 40, y: 446, width: 108, height: 8, rx: 4, fill: '#8C959E' });
@@ -203,7 +208,7 @@
     const m = 1.45, xs = [200, 460, 720], yb = 482, ys = yb - 118 * m, cups = xs.map(x => cup(api, g, x, yb, m)), HX = 945, PY = 300, SY = 448;
     env.samples.forEach((s, i) => api.text(g, xs[i], yb - 178 * m - 18, s.s, F(17), INK, 800));
     const deco = api.g(g, 0, 0);
-    api.text(deco, HX, PY - 94 * m - 16, 'Nhíp kẹp ghim giấy', F(14), INK, 800);
+    api.text(deco, HX, PY - 94 * m - 16, 'Nhíp kẹp ghim giấy', F(16), INK, 800);
     api.el('rect', { x: HX - 62, y: SY + 54, width: 124, height: 9, rx: 4, fill: '#C99A6B' }, deco);
     const home = d => env.move(d, HX, PY, 350);
     const orient = v => d => { d._h.style.display = v ? 'none' : ''; d._v.style.display = v ? '' : 'none'; };
@@ -227,7 +232,7 @@
           d._h = api.el('rect', { x: -22, y: -3, width: 44, height: 6, rx: 3, fill: STEEL }, d);
           d._v = api.el('rect', { x: -3, y: -6, width: 6, height: 44, rx: 3, fill: STEEL }, d); d._v.style.display = 'none';
         } },
-        { id: 'soap', x: HX, y: SY, s: 1.3, draw(d) { A.dropper(api, d, 0, 0, '', SOAP); api.text(d, 0, 64, 'Nước rửa bát', 14, INK, 800); } }
+        { id: 'soap', x: HX, y: SY, s: 1.3, draw(d) { A.dropper(api, d, 0, 0, '', SOAP); api.text(d, 0, 66, 'Nước rửa bát', 16, INK, 800); } }
       ],
       steps: [
         place(0, false, 'Cốc 1: kéo nhíp tới, hạ ghim nằm ngang thật nhẹ lên mặt nước'),
@@ -420,7 +425,7 @@
 
   // ---- HS 1.4: ống nghiệm khô kẹp nằm ngang trên giá sắt, miệng hơi chúc xuống; học sinh tự đưa đèn cồn tới đáy từng ống ----
   const CHAR = ['#E8C860', '#9A6A32', '#2B211C'];
-  const lampItem = (api, x, y, s) => ({ id: 'lamp', x, y, s, draw(d) { const l = A.lamp(api, d, 0, 0); d.fire = l.fire; api.text(d, 0, 114, 'Đèn cồn', 14, INK, 800); } });
+  const lampItem = (api, x, y, s) => ({ id: 'lamp', x, y, s, draw(d) { const l = A.lamp(api, d, 0, 0); d.fire = l.fire; api.text(d, 0, 116, 'Đèn cồn', 17, INK, 800); } });
   // kind: 'char' đun khan rồi chuyển ống sang giá · 'water' bông tẩm CuSO₄ khan ở miệng ống · 'ammonia' giấy quỳ đỏ ẩm ở miệng ống
   const burnStage = kind => (api, g, env) => {
     const S = env.samples, isChar = kind === 'char', z = isChar ? 1.05 : 1.3, y = isChar ? 215 : 235, xs = isChar ? [105, 385] : [120, 500];
@@ -430,13 +435,16 @@
     rigs.forEach(r => r.show(false));
     const cap = kind === 'ammonia' ? ['Trứng khô + vôi tôi xút', 'Đường + vôi tôi xút'] : (isChar ? S.map(q => q.s) : ['Trứng khô', 'Đường']);
     xs.forEach((x, i) => api.text(rg, x + z * 60, y - z * 90, cap[i], F(15), INK, 800));
-    if (!isChar) rigs.forEach(r => { const t = kind === 'water' ? 'Bông tẩm CuSO₄ khan' : 'Giấy quỳ đỏ ẩm'; api.text(rg, r.mouth[0] + 30 + t.length * F(12) * 0.29, r.mouth[1] + 44 * z, t, F(12), '#6C88A3', 700); });
-    const table = rigs[0].table, LH = isChar ? [655, table - 94 * z - 2] : [865, table - 94 * z - 2];
+    // nhãn vật đặt ở miệng ống: hai dòng ngắn ngay dưới miệng ống, không chạm đèn cồn đang để bên phải
+    // (nhãn chỉ hiện cùng lúc với ống nghiệm, sau khi học sinh chọn đúng cách chuẩn bị)
+    const mlab = [];
+    if (!isChar) rigs.forEach(r => (kind === 'water' ? ['Bông tẩm', 'CuSO₄ khan'] : ['Giấy quỳ', 'đỏ ẩm']).forEach((ln, k) => { const t = api.text(rg, r.mouth[0] + 62, r.mouth[1] + (42 + k * 15) * z, ln, F(15), '#5C7389', 700); t.style.display = 'none'; mlab.push(t); }));
+    const table = rigs[0].table, LH = isChar ? [655, table - 94 * z - 2] : [890, table - 94 * z - 2];
     let vs, rackCap = null;
     if (isChar) {
       vs = env.vessels(S, 'tube', { cx: 835, yb: table, S: 1.5, gap: 112, lf: F(16) });
       vs.forEach(v => { v.node.style.display = 'none'; });
-      rackCap = api.text(g, 835, table - 148 * 1.5 - 14, 'Giá ống nghiệm', F(13), '#6C88A3', 700);
+      rackCap = api.text(g, 835, table - 148 * 1.5 - 14, 'Giá ống nghiệm', F(16), '#5C7389', 700);
     } else {
       const at = r => (kind === 'water' ? r.plug : r.paper);
       vs = rigs.map(r => ({ rx: at(r)[0], ry: at(r)[1], rr: 44, tx: at(r)[0] + 4, ty: at(r)[1] - 52, ts: 28 }));
@@ -474,7 +482,7 @@
     });
     const right = isChar ? 960 : 940, bottom = table + (isChar ? 72 : 40);
     // ghi hiện tượng: bài đun khan chỉ còn giá ống nghiệm (giá sắt đã dùng xong được cất đi); hai bài kia giữ nguyên hai giá sắt, cất đèn cồn
-    return { title: [(75 + right) / 2, 52], ext: [75, 30, right, bottom], vs, items, steps, ready() { rigs.forEach(r => r.show(true)); }, recHide: ['lamp'], recGone: isChar ? [rg, rackCap] : [], recExt: isChar ? [705, 30, 965, bottom] : [75, 30, 790, bottom], recTitle: isChar ? 835 : 432 };
+    return { title: [(75 + right) / 2, 52], ext: [75, 30, right, bottom], vs, items, steps, ready() { rigs.forEach(r => r.show(true)); mlab.forEach(t => { t.style.display = ''; }); }, recHide: ['lamp'], recGone: isChar ? [rg, rackCap] : [], recExt: isChar ? [705, 30, 965, bottom] : [75, 30, 790, bottom], recTitle: isChar ? 835 : 432 };
   };
   // Khẳng định C: ba ống mẫu trộn CuO có nút và ống dẫn khí, khí sục vào ba ống nước vôi trong
   const limeStage = (api, g, env) => {
@@ -1242,7 +1250,7 @@
       },
       title: 'Thử iodine theo thời gian đun', verb: 'Lấy một giọt từ mỗi ống', scene: spotLevels([0, 2, 4, 6, 8, 10, 12, 14]),
       series: [{ n: 'Ống A (có acid)', c: '#B36AE2', f: t => [5, 5, 4, 4, 3, 2, 1, 1][Math.round(t / 2)] }],
-      y: { n: 'Mức màu của ống A', unit: '', dp: 0, res: 1, max: 8 },
+      y: { n: 'Mức màu của ống A (thang 1 đến 5)', unit: '', dp: 0, res: 1, min: 1, max: 5 },   // trục khớp thang màu 1–5 (trước đây vẽ tới 8)
       read: { tol: 0.4, expect: v => Math.round(v), led: 'so màu giọt của ống A với thang màu', ask: 'giọt của ống A ứng với mức màu nào (từ 1 đến 5)?', say: 'So màu giọt vừa nhỏ của ống A (hàng trên, ô đang khoanh) với thang màu ở dưới rồi nhập mức màu', hint: 'Tìm trên thang màu ô giống màu giọt của ống A nhất, nhập số ghi dưới ô đó', wrong: 'Chưa khớp. Em so lại màu giọt của ống A với thang màu' },
       say: 'Chọn từng mốc thời gian rồi lấy một giọt từ mỗi ống nhỏ vào giếng có iodine. Các mốc thời gian là số minh hoạ',
       chartSay: 'Mức màu của ống A giảm từ 5 (xanh tím) về 1 (vàng nâu). Trên đĩa, hàng ống B (không acid) vẫn xanh tím ở mọi mốc'
@@ -1346,7 +1354,10 @@
       { n: 'Đun với thuốc thử Benedict', reagent: { n: 'Benedict', c: BEN }, heat: true, res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }] },
       { n: 'Sucrose đun với HCl, trung hoà bằng NaHCO₃, rồi thử Benedict', reagent: { n: 'Benedict', c: BEN }, heat: true, samples: [{ n: 'Sucrose đã thuỷ phân', s: 'Đã thuỷ phân', c: CLR }, { n: 'Sucrose chưa xử lí', s: 'Chưa xử lí', c: CLR }], res: [{ t: 'Kết tủa đỏ gạch', c: BRICK, k: 4 }, { t: 'Giữ màu xanh lam', c: BEN, k: 0 }] }
     ],
-    unknown: { n: 'Mẫu lạ X đã đun với Benedict, đặt cạnh hai ống chuẩn', q: 'Mẫu X có đường khử không?', labels: ['Mẫu X'], pool: [{ label: 'Có đường khử', r: [{ c: BRICK, ppt: '#9C3A20' }] }, { label: 'Có ít đường khử', r: [{ c: '#A7B04A' }], why: 'Màu vàng lục nằm giữa xanh lam của ống chuẩn nước cất và đỏ gạch của ống chuẩn glucose: lượng đường khử thấp.' }, { label: 'Không có đường khử', r: [{ c: BEN }] }] },
+    unknown: { n: 'Mẫu lạ X sau khi đun với Benedict, đặt cạnh hai ống chuẩn', short: 'Mẫu lạ · Benedict', q: 'Mẫu lạ có đường khử không?', labels: ['Mẫu lạ'], pool: [
+      { label: 'Có nhiều đường khử', r: [{ c: BRICK, ppt: '#9C3A20' }], why: 'Ống mẫu lạ cho kết tủa đỏ gạch như ống chuẩn glucose: trong mẫu có nhiều đường khử, đã khử Cu²⁺ (xanh lam) của thuốc thử thành Cu₂O (đỏ gạch).' },
+      { label: 'Có ít đường khử', r: [{ c: '#A7B04A', t: 'Vàng lục', stop: 1 }], why: 'Màu vàng lục nằm giữa xanh lam của ống chuẩn nước cất và đỏ gạch của ống chuẩn glucose: chỉ một phần Cu²⁺ bị khử thành Cu₂O, tức là lượng đường khử trong mẫu thấp.' },
+      { label: 'Không có đường khử', r: [{ c: BEN }], why: 'Ống mẫu lạ giữ màu xanh lam như ống chuẩn nước cất: trong mẫu không có chất nào khử được Cu²⁺ của thuốc thử.' }] },
     truth: 'sucrose, hồ tinh bột và nước cất giữ màu xanh lam.',
     sub: 'Sucrose không còn nhóm khử tự do; sau khi thuỷ phân thành glucose và fructose thì cho kết tủa đỏ gạch.',
     quiz: [{ q: 'Fructose là ketose nhưng vẫn cho kết tủa đỏ gạch. Giải thích nào đúng?', options: [{ t: 'Trong môi trường kiềm, fructose chuyển thành dạng có nhóm aldehyde', ok: true }, { t: 'Fructose bị thuỷ phân thành glucose', why: 'Fructose là đường đơn, không thuỷ phân được nữa.' }, { t: 'Benedict phản ứng với mọi loại đường', why: 'Sucrose là đường nhưng không phản ứng.' }], explain: 'Thuốc thử Benedict có tính kiềm, làm ketose đồng phân hoá thành aldose.' }],
@@ -1362,7 +1373,9 @@
       { n: 'Nhỏ dung dịch iodine', vessel: 'well', reagent: { n: 'iodine', s: 'Iodine', c: IOD }, samples: [{ n: 'Hồ tinh bột', s: 'Tinh bột', art: 'paste' }, { n: 'Lát khoai tây', s: 'Khoai tây', art: 'slice' }, { n: 'Cơm', art: 'rice' }, { n: 'Bột mì', art: 'flour' }, { n: 'Dung dịch glucose', s: 'Glucose', art: 'sol' }, { n: 'Dung dịch sucrose', s: 'Sucrose', art: 'sol' }, { n: 'Bông (cellulose)', s: 'Bông', art: 'cotton' }, { n: 'Nước cất', art: 'sol' }], res: [BLK, BLK, BLK, BLK].map(c => ({ t: 'Xanh tím', c, k: 4 })).concat([IOD, IOD, IOD, IOD].map(c => ({ t: 'Vàng nâu', c, k: 0 }))) },
       { n: 'Hồ tinh bột đã nhỏ iodine: đun nóng rồi để nguội', action: '🔥 Đun rồi làm nguội', samples: [{ n: 'Ống đang nóng', s: 'Đang nóng', c: BLK }, { n: 'Ống đã nguội', s: 'Đã nguội', c: BLK }], res: [{ t: 'Mất màu xanh tím', c: '#E8DDB0', k: 0 }, { t: 'Xanh tím trở lại', c: BLK, k: 4 }] }
     ],
-    unknown: { n: 'Mẫu thực phẩm lạ đã nhỏ iodine, đặt cạnh hai giếng chuẩn', vessel: 'well', art: 'flour', q: 'Mẫu này có tinh bột không?', labels: ['Mẫu lạ'], pool: [{ label: 'Có tinh bột', r: [{ c: BLK }] }, { label: 'Không có tinh bột', r: [{ c: IOD }] }] },
+    unknown: { n: 'Mẫu thực phẩm lạ sau khi nhỏ iodine, đặt cạnh hai giếng chuẩn', short: 'Mẫu lạ · Nhỏ iodine', vessel: 'well', art: 'flour', q: 'Mẫu thực phẩm lạ có tinh bột không?', labels: ['Mẫu lạ'], pool: [
+      { label: 'Có tinh bột', r: [{ c: BLK }], why: 'Giọt iodine trên mẫu lạ chuyển xanh tím như ở giếng chuẩn hồ tinh bột: trong mẫu có tinh bột.' },
+      { label: 'Không có tinh bột', r: [{ c: IOD }], why: 'Giọt iodine trên mẫu lạ giữ màu vàng nâu như ở giếng chuẩn nước cất: đó là màu của riêng iodine, mẫu không có tinh bột.' }] },
     truth: 'bông giữ màu vàng nâu của iodine.',
     sub: 'Mạch cellulose thẳng, không có vòng xoắn để giữ iodine như amylose của tinh bột.',
     quiz: [{ q: 'Vì sao đun nóng thì mất màu xanh tím, để nguội màu lại trở lại?', options: [{ t: 'Nóng làm vòng xoắn amylose duỗi ra, nguội thì xoắn lại và giữ iodine như cũ', ok: true }, { t: 'Nóng làm tinh bột biến thành đường', why: 'Nếu vậy thì khi nguội màu không thể trở lại.' }, { t: 'Iodine bay hơi hết khi nóng', why: 'Nếu bay hết thì khi nguội không còn iodine để lên màu.' }], explain: 'Màu xanh tím là do iodine nằm trong lòng vòng xoắn, không phải một chất mới bền.' }],
@@ -1397,7 +1410,9 @@
       { n: 'Seliwanoff: đọc sau 1 phút đun', reagent: { n: 'Seliwanoff', s: 'Seliwan.', c: CLR }, heat: true, res: [{ t: 'Không màu', c: CLR, k: 0 }, { t: 'Đỏ anh đào', c: CHERRY, k: 4 }, { t: 'Đỏ', c: '#D2456E', k: 3 }, { t: 'Không màu', c: CLR, k: 0 }] },
       { n: 'Seliwanoff: đun kéo dài', action: '🔥 Đun tiếp', res: [{ t: 'Hồng nhạt', c: PINK, k: 1 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Đỏ sẫm', c: '#8E1243', k: 4 }, { t: 'Không màu', c: CLR, k: 0 }] }
     ],
-    unknown: { n: 'Mẫu lạ đọc sau 1 phút đun', q: 'Mẫu lạ chứa loại đường nào?', labels: ['Mẫu lạ'], pool: [{ label: 'Có fructose (như mật ong)', r: [{ c: CHERRY }] }, { label: 'Chỉ có glucose', r: [{ c: CLR }] }] },
+    unknown: { n: 'Mẫu lạ đọc sau 1 phút đun', short: 'Mẫu lạ · Seliwanoff', q: 'Mẫu lạ là một dung dịch đường. Mẫu chứa loại đường nào?', labels: ['Mẫu lạ'], pool: [
+      { label: 'Có fructose (như mật ong)', r: [{ c: CHERRY }], why: 'Sau 1 phút đun, ống mẫu lạ đã đỏ anh đào như ống chuẩn fructose: mẫu có đường ketose (fructose).' },
+      { label: 'Chỉ có glucose', r: [{ c: CLR }], why: 'Sau 1 phút đun, ống mẫu lạ vẫn không màu như ống chuẩn nước cất: mẫu không có ketose. Glucose là aldose nên chưa kịp lên màu ở mốc 1 phút.' }] },
     truth: 'fructose (ketose) lên màu đỏ anh đào nhanh nhất.',
     sub: 'Glucose chỉ hồng nhạt khi đun lâu, nên phải đọc kết quả đúng mốc thời gian.',
     quiz: [{ q: 'Vì sao sucrose cũng cho màu đỏ với Seliwanoff?', options: [{ t: 'Acid trong thuốc thử thuỷ phân sucrose, giải phóng fructose', ok: true }, { t: 'Sucrose là một ketose', why: 'Sucrose là đường đôi gồm glucose và fructose.' }, { t: 'Thuốc thử phản ứng với mọi loại đường như nhau', why: 'Glucose ở mốc 1 phút không lên màu.' }], explain: 'Thuốc thử chứa HCl; khi đun, sucrose bị thuỷ phân ra fructose.' }],
@@ -1412,7 +1427,9 @@
     predict: { q: 'Nhóm nào làm nước đục trắng khi rót phần ethanol vào?', o: ['Dầu ăn và lạc', 'Nước đường và nước cất', 'Tất cả các mẫu'], a: 0 },
     samples: [{ n: 'Dầu ăn', c: OIL, lv: 0.07 }, { n: 'Lạc giã nhỏ', s: 'Lạc', c: '#C9A66B', solid: true }, { n: 'Nước đường', c: CLR, lv: 0.07 }, { n: 'Nước cất', c: CLR, lv: 0.07 }],
     tests: [{ n: 'Lắc với ethanol, gạn phần trong rót vào nước', reagent: { n: 'Ethanol', c: CLR }, action: '💧 Rót vào nước', mid: CLR, res: [{ t: 'Trắng đục như sữa', c: '#F5F3EC', k: 4 }, { t: 'Trắng đục như sữa', c: '#F5F3EC', k: 4 }, { t: 'Trong suốt', c: CLR, k: 0 }, { t: 'Trong suốt', c: CLR, k: 0 }] }],
-    unknown: { n: 'Mẫu lạ sau khi rót vào nước', q: 'Mẫu lạ có lipid không?', labels: ['Mẫu lạ'], pool: [{ label: 'Có lipid', r: [{ c: '#F5F3EC' }] }, { label: 'Không có lipid', r: [{ c: CLR }] }] },
+    unknown: { n: 'Mẫu lạ sau khi rót vào nước', short: 'Mẫu lạ · Nhũ tương', x: { c: '#E7DFC6', lv: 0.07, solid: false }, q: 'Mẫu thực phẩm lạ có lipid không?', labels: ['Mẫu lạ'], pool: [
+      { label: 'Có lipid', r: [{ c: '#F5F3EC' }], why: 'Ống nước nhận phần ethanol của mẫu lạ trở nên trắng đục như ở ống chuẩn dầu ăn: lipid tan trong ethanol đã tách thành các giọt rất nhỏ lơ lửng khi gặp nước.' },
+      { label: 'Không có lipid', r: [{ c: CLR }], why: 'Ống nước nhận phần ethanol của mẫu lạ vẫn trong suốt như ở ống chuẩn nước cất: không có lipid tách ra thành nhũ tương.' }] },
     truth: 'dầu ăn và lạc làm nước đục trắng.',
     sub: 'Lipid tan trong ethanol nhưng không tan trong nước, nên khi gặp nước tách thành các giọt rất nhỏ lơ lửng.',
     quiz: [{ q: 'Vì sao nước trở nên trắng đục?', options: [{ t: 'Các giọt lipid rất nhỏ lơ lửng trong nước tán xạ ánh sáng', ok: true }, { t: 'Lipid phản ứng với nước tạo chất kết tủa trắng', why: 'Không có phản ứng hoá học nào ở đây.' }, { t: 'Ethanol có màu trắng', why: 'Ethanol trong suốt; ống nước cất vẫn trong.' }], explain: 'Đây là nhũ tương: lipid phân tán thành giọt nhỏ trong nước.' }],
@@ -1481,7 +1498,9 @@
       { n: 'Đun với thuốc thử diphenylamine', reagent: { n: 'diphenylamine', s: 'Diphenyl.', c: CLR }, heat: true, res: [{ t: 'Xanh lam', c: DBL, k: 4 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }] },
       { n: 'Đun với thuốc thử orcinol', reagent: { n: 'orcinol', s: 'Orcinol', c: '#EFE6B0' }, heat: true, res: [{ t: 'Xanh lục rất nhạt', c: LGRN, k: 1 }, { t: 'Xanh lục', c: GRN, k: 4 }, { t: 'Vàng nhạt', c: '#EFE6B0', k: 0 }] }
     ],
-    unknown: { n: 'Mẫu lạ X với hai thuốc thử', q: 'Mẫu X chứa loại nucleic acid nào?', tests: [0, 1], labels: ['Diphenylamine', 'Orcinol'], pool: [{ label: 'DNA', r: [{ c: DBL }, { c: LGRN }] }, { label: 'RNA', r: [{ c: CLR }, { c: GRN }] }] },
+    unknown: { n: 'Mẫu lạ với hai thuốc thử, đặt cạnh các ống chuẩn', short: 'Mẫu lạ · Hai thuốc thử', q: 'Mẫu lạ chứa loại nucleic acid nào?', tests: [0, 1], labels: ['Mẫu lạ + diphenylamine', 'Mẫu lạ + orcinol'], pool: [
+      { label: 'DNA', r: [{ c: DBL }, { c: LGRN }], why: 'Với diphenylamine, ống mẫu lạ cho màu xanh lam như ống chuẩn DNA; với orcinol chỉ xanh lục rất nhạt. Mẫu chứa đường deoxyribose, tức là DNA.' },
+      { label: 'RNA', r: [{ c: CLR }, { c: GRN }], why: 'Với diphenylamine, ống mẫu lạ không màu như ống chuẩn nước cất; với orcinol cho màu xanh lục như ống chuẩn RNA. Mẫu chứa đường ribose, tức là RNA.' }] },
     truth: 'hai thuốc thử nhận biết đường: deoxyribose của DNA và ribose của RNA.',
     sub: 'Diphenylamine cho màu xanh lam với deoxyribose; orcinol cho màu xanh lục với ribose.',
     quiz: [{ q: 'Vì sao phải làm cả hai phép thử mới kết luận được mẫu lạ?', options: [{ t: 'DNA cũng lên màu với orcinol, nên một phép thử chưa đủ loại trừ', ok: true }, { t: 'Vì mỗi thuốc thử chỉ dùng được một lần', why: 'Số lần dùng không liên quan.' }, { t: 'Vì hai thuốc thử phải trộn với nhau mới lên màu', why: 'Hai phép thử làm ở hai ống riêng.' }], explain: 'Phải đối chiếu cả hai kết quả với ống chuẩn và ống nước cất.' }],
@@ -1533,7 +1552,9 @@
     predict: { q: 'Glycine là amino acid, đơn phân của protein. Ống glycine sẽ có màu gì?', o: ['Tím', 'Giữ xanh lam nhạt', 'Đỏ gạch'], a: 1 },
     samples: [{ n: 'Lòng trắng trứng', s: 'Trứng', c: EGG }, { n: 'Sữa', c: MILK }, { n: 'Nước đậu nành', s: 'Đậu nành', c: '#EFE8D2' }, { n: 'Glycine', c: CLR }, { n: 'Nước đường', c: CLR }, { n: 'Nước cất', c: CLR }],
     tests: [{ n: 'Thêm NaOH rồi nhỏ vài giọt CuSO₄ (Biuret)', reagent: { n: 'Biuret', c: LBL }, res: [{ t: 'Tím', c: VIO, k: 4 }, { t: 'Tím', c: VIO, k: 4 }, { t: 'Tím', c: VIO, k: 4 }, { t: 'Xanh lam nhạt', c: LBL, k: 0 }, { t: 'Xanh lam nhạt', c: LBL, k: 0 }, { t: 'Xanh lam nhạt', c: LBL, k: 0 }] }],
-    unknown: { n: 'Mẫu lạ với thuốc thử Biuret', q: 'Mẫu lạ có protein không?', labels: ['Mẫu lạ'], pool: [{ label: 'Có protein', r: [{ c: VIO }] }, { label: 'Không có protein', r: [{ c: LBL }] }] },
+    unknown: { n: 'Mẫu lạ với thuốc thử Biuret', short: 'Mẫu lạ · Biuret', x: { c: '#EFEBDD' }, q: 'Mẫu thực phẩm lạ có protein không?', labels: ['Mẫu lạ'], pool: [
+      { label: 'Có protein', r: [{ c: VIO }], why: 'Ống mẫu lạ chuyển tím như ống chuẩn lòng trắng trứng: mẫu có các liên kết peptide, tức là có protein.' },
+      { label: 'Không có protein', r: [{ c: LBL }], why: 'Ống mẫu lạ giữ màu xanh lam nhạt của CuSO₄ như ống chuẩn nước cất: phép thử Biuret không phát hiện protein trong mẫu.' }] },
     truth: 'ống glycine giữ màu xanh lam nhạt.',
     sub: 'Biuret nhận biết liên kết peptide; amino acid tự do không có liên kết này.',
     quiz: [{ q: 'Phản ứng Biuret cho màu tím khi mẫu có cấu trúc nào?', options: [{ t: 'Từ hai liên kết peptide trở lên', ok: true }, { t: 'Nhóm amino tự do', why: 'Glycine có nhóm amino nhưng không lên màu tím.' }, { t: 'Nhóm –OH của đường', why: 'Nước đường không lên màu tím.' }], explain: 'Ion Cu²⁺ trong môi trường kiềm tạo phức màu tím với các liên kết peptide.' }],
@@ -1620,7 +1641,7 @@
     parts: [{
       title: 'Thêm 4 chất khác nhau vào ống tinh bột + amylase', verb: 'Đo thời gian mất màu', x: { n: 'Chất thêm vào', values: [0, 1, 2, 3], labels: ['Nước cất', 'NaCl', 'Na₂SO₄', 'CuSO₄'] },
       series: [{ n: 'Thời gian', f: (x, i) => [180, 90, 180, 900][i] }], y: { n: 'Thời gian mất màu iodine', unit: 's', dp: 0, res: 5 }, noise: { cv: 0.12 }, reps: 3, min: 4, chart: 'bar',
-      plot: { n: 'Tốc độ so với ống nước cất (%)', f: v => 18000 / v, dp: 0 }, chartSay: 'Cột cao hơn 100% là được hoạt hoá, thấp hơn 100% là bị ức chế'
+      plot: { n: 'Tốc độ so với ống nước cất (%)', base: 0, f: (v, ref) => 100 * (ref || 180) / v, dp: 0 }, chartSay: 'Ống nước cất là mốc 100%. Cột cao hơn 100% là được hoạt hoá, thấp hơn 100% là bị ức chế'
     }],
     truth: 'ống NaCl mất màu sớm nhất.',
     sub: 'Ống Na₂SO₄ giống ống nước cất, nên tác dụng là của Cl⁻ chứ không phải của Na⁺; Cu²⁺ kìm hãm enzyme.',
@@ -1637,7 +1658,7 @@
     parts: [{
       title: 'Ngâm vải có vết lòng trắng trứng trong 6 cốc', icon: '🧺', verb: 'Ngâm và so vết bẩn', x: { n: 'Nhiệt độ nước', values: [0, 1, 2], labels: ['Nước lạnh · 20 °C', 'Nước ấm · 40 °C', 'Nước nóng · 70 °C'] },
       series: [{ n: 'Có enzyme', c: '#3FB37F', f: (x, i) => [2, 4, 1][i] }, { n: 'Không enzyme', c: '#9FB4C8', f: (x, i) => [1, 1, 1][i] }],
-      y: { n: 'Mức sạch', unit: '0 đến 4', dp: 0, res: 1 }, reps: 1, min: 3, chart: 'bar', say: 'Chọn từng mức nhiệt độ rồi ngâm hai mảnh vải (có enzyme | không enzyme)'
+      y: { n: 'Mức sạch (thang 0 đến 4)', dp: 0, res: 1, max: 4 }, reps: 1, min: 3, chart: 'bar', say: 'Chọn từng mức nhiệt độ rồi ngâm hai mảnh vải (có enzyme | không enzyme)'
     }],
     truth: 'bột giặt có enzyme trong nước ấm giặt sạch nhất.',
     sub: 'Nước quá nóng làm protease biến tính nên enzyme mất tác dụng; nhiệt độ cao cũng làm protein của vết trứng đông lại.',

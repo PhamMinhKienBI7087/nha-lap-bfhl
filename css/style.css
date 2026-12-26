@@ -539,6 +539,8 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .res-card .rep-flex td,.res-card .rep-flex th{border-bottom:1px solid #E3ECF4;padding:3px 8px;text-align:center}
 .res-concl{font-weight:800;color:#1F4E79}
 .res-btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;align-items:center;margin-top:4px}
+/* thẻ kết thúc có bảng dài: hàng nút «Làm lại» và «Rời phòng» luôn dính ở đáy thẻ, không phải cuộn mới thấy */
+.quiz-card .res-btns{position:sticky;bottom:-16px;z-index:2;background:linear-gradient(rgba(255,255,255,0),#fff 14px);padding:14px 0 16px;margin-bottom:-16px}
 .rep-dl{display:flex;gap:8px;flex-wrap:wrap}
 .m3d-quizcard{background:#FFF6D6;border:2px solid #FFD54A;color:#5A4300}
 .m3d-quizcard .m3d-row span{font-size:15px;font-weight:800}
@@ -597,6 +599,10 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* Lab Hóa sinh (tầng 4′): bảng bên phải không phình rộng, hình minh hoạ trong thẻ "Sai nhanh, học nhanh", câu hỏi gọn trên điện thoại nằm ngang */
 .lab-side .hs-tbl{max-width:min(400px,44vw)}
 .lab-side .hs-tbl td{white-space:normal;line-height:1.2}
+/* bảng xem lại ở bước «Kết quả»: rộng và cao hơn, chữ tự xuống dòng để cột cuối không tràn khỏi thẻ trên điện thoại */
+.lab-side .hs-tbl.hs-review{max-width:min(560px,52vw);max-height:calc(100vh - 160px)}
+.lab-side .hs-tbl.hs-review th,.lab-side .hs-tbl.hs-review td{overflow-wrap:anywhere;padding:3px 5px}
+@media (max-height:500px){.lab-side .hs-tbl.hs-review{font-size:13px}.lab-side .hs-tbl.hs-review th{font-size:12px}}
 .quiz-pic{display:flex;justify-content:center}
 .quiz-pic svg{width:min(100%,330px);height:auto;max-height:24vh}
 @media (max-height:500px){

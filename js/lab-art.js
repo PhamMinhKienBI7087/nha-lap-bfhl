@@ -74,7 +74,8 @@ NL.art = (function () {
   function fade(set, cols, ms, cb) {
     const t0 = performance.now(), n = cols.length - 1;
     const f = now => {
-      const u = Math.min(1, (now - t0) / ms), q = Math.min(n - 1e-6, u * n), i = Math.floor(q);
+      // mốc thời gian của khung hình có thể sớm hơn t0 một chút (khung bắt đầu trước lúc gọi fade): chặn u ở 0 để không lấy màu ở vị trí -1
+      const u = Math.max(0, Math.min(1, (now - t0) / ms)), q = Math.min(n - 1e-6, u * n), i = Math.floor(q);
       set(mix(cols[i], cols[i + 1], q - i));
       if (u < 1) requestAnimationFrame(f); else { set(cols[n]); cb && cb(); }
     };

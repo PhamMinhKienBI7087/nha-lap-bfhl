@@ -258,7 +258,7 @@ NL.lab = (function () {
     if (pred && o.result) o.result.predOk = !!okPred;
     api.card({
       kicker: '🔁 So với điều em đoán',
-      text: pred ? `Em đoán "${pred}". ${okPred ? 'Đúng như em đoán! 🎯' : 'Kết quả đo: ' + o.truth}` : 'Kết quả đo: ' + o.truth,
+      text: pred ? `Em đoán "${pred}". ${okPred ? 'Đúng như em đoán! 🎯' : (o.measured === false ? 'Kết quả: ' : 'Kết quả đo: ') + o.truth}` : (o.measured === false ? 'Kết quả: ' : 'Kết quả đo: ') + o.truth,
       sub: o.sub
     }, go);
   }

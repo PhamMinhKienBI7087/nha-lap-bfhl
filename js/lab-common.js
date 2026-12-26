@@ -104,9 +104,14 @@ NL.lab = (function () {
       const move = ev => { const q = toSvg(ev); moved = Math.max(moved, Math.hypot(q.x - p.x, q.y - p.y)); if (moved < 6) return; place(item, q.x + off.x, q.y + off.y); moveHand(handR, q.x + 10, q.y + 46); if (opt.onMove) opt.onMove(item); };
       const up = () => {
         item.removeEventListener('pointermove', move); item.removeEventListener('pointerup', up); item.removeEventListener('pointercancel', up);
-        const tg = opt.target, hit = tg && Math.hypot(item._x - tg.x, item._y - tg.y) < (tg.r || 90);
+        const tg = opt.target, left = tg ? Math.hypot(item._x - tg.x, item._y - tg.y) : 0;
+        // Đồ vật có _need (0..1, do Lab Hóa sinh đặt): phải được kéo lại gần đích ít nhất chừng ấy phần quãng đường thì mới tính là thả trúng,
+        // để một cái chạm hay một cú nhích nhẹ không làm thay cả thao tác khi chỗ nghỉ của đồ vật vốn đã nằm trong vòng đích.
+        const far = tg && item._need && item._home ? Math.hypot(item._home.x - tg.x, item._home.y - tg.y) : 0;
+        const hit = tg && left < (tg.r || 90) && (far <= 12 || left <= (1 - item._need) * far);
         if (moved < 6 && tg && !hit) { pick(item); restHands(); return; } // chạm rồi chạm: chọn đồ trước, chạm chỗ đặt sau
         if (hit) {
+          if (picked === item) unpick();
           if (opt.snap !== false) tween(item, tg.sx !== undefined ? tg.sx : tg.x, tg.sy !== undefined ? tg.sy : tg.y, 180);
           setOn(item, false); NL.audio.play('drop');
           opt.onDrop && opt.onDrop(item);
@@ -355,8 +360,20 @@ NL.lab = (function () {
     setOn(it, false); o.onDrop && o.onDrop(it); return 'drag';
   }
 
+  // Dùng khi kiểm thử bằng chuột thật: cho biết đồ vật đang sáng, chỗ cầm và quãng kéo tới đích; không làm hộ thao tác nào.
+  function autoPeek() {
+    const it = active.find(a => a._on); if (!it) return null;
+    const r = it.getBoundingClientRect(), m = svg.getScreenCTM(), pm = it.parentNode.getScreenCTM(), o = it._dragOpt, tg = it._mode === 'tap' ? null : o && o.target;
+    const hitOk = (x, y) => { const e = document.elementFromPoint(x, y); return !!e && it.contains(e); };
+    let cx = r.left + r.width / 2, cy = r.top + r.height / 2, covered = false;
+    if (!hitOk(cx, cy)) { covered = true; find: for (let j = 1; j < 8; j++) for (let i = 1; i < 8; i++) { const x = r.left + r.width * i / 8, y = r.top + r.height * j / 8; if (hitOk(x, y)) { cx = x; cy = y; covered = 'lệch'; break find; } } }
+    const name = ((it.querySelector('text') || {}).textContent || it.id || it.tagName || '').trim().slice(0, 28);
+    return { name, mode: it._mode, cx, cy, covered, k: +(pm.a / m.a).toFixed(3),
+      dx: tg ? m.a * (tg.x - it._x) : 0, dy: tg ? m.d * (tg.y - it._y) : 0, r: tg ? (tg.r || 90) * m.a : 0 };
+  }
+
   return {
-    autoAct,
+    autoAct, autoPeek,
     register(id, mod) { modules[id] = mod; }, open, close, hint, showHint,
     get isOpen() { return !!cur; }, get current() { return cur && cur.id; },
     get api() { return api; } // dùng khi kiểm thử tự động

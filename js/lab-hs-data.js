@@ -3,7 +3,9 @@
 (function () {
   // UP[mã] = phần dựng lại của một bài (xem khối "KHU 2 ĐẾN 5 · DỰNG LẠI" bên dưới); được ghép vào cấu hình trước khi đăng kí
   const UP = {};
-  const SOURCED = ['HS21', 'HS22', 'HS24', 'HS31', 'HS32', 'HS33', 'HS34', 'HS41', 'HS43', 'HS51', 'HS53'];
+  // Thầy Kiên chốt 27/12/2026 (00:00): nhãn «Bản dựng thử» giữ ở MỌI bài cho tới khi thầy duyệt bài đó.
+  // APPROVED = các bài thầy đã duyệt (Khu 1: thầy xem và góp ý ngày 15/12, chốt ngày 16/12). Thầy duyệt thêm bài nào thì thêm mã bài vào đây.
+  const APPROVED = ['HS11', 'HS12', 'HS13', 'HS14'];
   const D = cfg => {
     const u = UP[cfg.id];
     if (u) {
@@ -14,10 +16,7 @@
       ['order', 'hook', 'predict'].forEach(k => { if (u[k]) cfg[k] = u[k]; });
       (u.partsPatch || []).forEach((q, i) => { if (cfg.parts && cfg.parts[i]) Object.assign(cfg.parts[i], q); });
     }
-    // Rà soát 26/12/2026: các bài dưới đây chỉ có hiện tượng định tính và mọi hiện tượng hiện trên màn hình đều đã có nguồn trong sổ nguồn của khu
-    // (Project: claude/nguon-tham-khao-nha-lap-hoa-sinh-khu-2-3.md và ...-khu-4-5-6.md) nên bỏ nhãn «Bản dựng thử».
-    // Còn giữ nhãn: 2.3 (mức màu theo từng mốc là số minh hoạ), 4.2 (mức nhạt của ống DNA với orcinol), 5.2 và 5.4 (hiện tượng tan lại chưa có nguồn tả trực tiếp), 6.2, 6.3, 6.4 (số minh hoạ).
-    if (SOURCED.includes(cfg.id) && cfg.draft === undefined) cfg.draft = false;
+    cfg.draft = !APPROVED.includes(cfg.id);
     return NL.hs.define(cfg);
   };
   // màu dung dịch

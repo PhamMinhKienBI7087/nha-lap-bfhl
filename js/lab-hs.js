@@ -3,7 +3,7 @@
 //   seq   : chuỗi thao tác phải làm đúng thứ tự
 //   tests : phép thử định tính (nhỏ thuốc thử, đun, tự ghi hiện tượng), có thể kèm mẫu lạ
 //   parts : phép đo định lượng (chọn giá trị, đo lặp lại, bảng trung bình ± sai số chuẩn, đồ thị)
-// draft: true nghĩa là số liệu mô phỏng chưa đối chiếu với tài liệu; web hiện nhãn "bản dựng thử".
+// draft: true nghĩa là bài chưa được thầy duyệt (chốt 27/12/2026); web hiện nhãn "bản dựng thử".
 window.NL = window.NL || {};
 NL.hs = (function () {
   const A = NL.art;
@@ -116,7 +116,7 @@ NL.hs = (function () {
       if (cfg.draft === false) return;
       // nhãn gọn, nằm sát mép phải để không che tiêu đề của cảnh
       const b = api.panel('<div style="font-size:12px;line-height:1.2;white-space:nowrap">🚧 Bản dựng thử</div>');
-      b.style.cssText += ';align-self:flex-end;width:auto;min-width:0;padding:4px 10px;opacity:.9'; b.title = 'Số liệu mô phỏng đang chờ kiểm định với tài liệu';
+      b.style.cssText += ';align-self:flex-end;width:auto;min-width:0;padding:4px 10px;opacity:.9'; b.title = 'Bài đang chờ thầy cô duyệt nội dung';
     }
     // đổi việc đang làm thì đổi gợi ý và ẩn dòng gợi ý cũ (nếu đang hiện) để không chỉ sai chỗ
     function setHint(t) { st.hint = t; const h = document.getElementById('labHint'); if (h && !/^✅/.test(h.textContent)) h.classList.add('hidden'); }
@@ -1009,7 +1009,7 @@ NL.hs = (function () {
         title: cfg.name, paramLabel: cfg.paramLabel || (hasP ? 'Thông số em chọn' : 'Mẫu và phép thử'),
         param: cfg.param || (hasP ? parts.map(parOf).join('; ') : `${sm0.map(x => x.s || x.n).join(', ')} · ${tests.length} phép thử`),
         table, chart, conclusion: cfg.conclusion,
-        note: (cfg.draft === false ? '' : 'Bản dựng thử: số liệu mô phỏng chưa đối chiếu với tài liệu. ') + (cfg.note || '')
+        note: (cfg.draft === false ? '' : 'Bản dựng thử: bài đang chờ thầy cô duyệt nội dung. ') + (cfg.note || '')
       };
     }
 

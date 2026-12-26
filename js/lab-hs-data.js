@@ -128,6 +128,15 @@
     'Kết tủa vàng là ammonium phosphomolybdate, tạo thành khi PO₄³⁻ gặp molybdate trong môi trường HNO₃ và được làm ấm.',
     'Fe³⁺ kết hợp với SCN⁻ tạo phức [Fe(SCN)]²⁺ tan, có màu đỏ; không có kết tủa.'];
   const ionQ = a => ({ q: 'Ống dịch tro có hiện tượng, ống nước cất thì không. Vậy trong tro có ion nào?', o: [ION[a], ION[(a + 1) % 5], ION[(a + 3) % 5]], a: 0, why: 'Em xem lại thuốc thử vừa dùng tạo kết tủa hoặc màu với ion nào.', e: IONE[a] });
+  // năm lọ thuốc thử của HS 1.1, đứng theo một thứ tự cố định trên kệ ở mọi phép thử
+  // Kệ năm lọ của bài 1.1: hai lọ tên dài không đứng cạnh nhau (nhãn khỏi chạm nhau trên màn hình hẹp) và thứ tự kệ khác thứ tự phép thử
+  const ASH_R = [{ n: 'AgNO₃', c: CLR }, { n: 'ammonium oxalate', s: 'Ammonium|oxalate', c: CLR }, { n: 'BaCl₂', c: CLR }, { n: 'ammonium molybdate', s: 'Ammonium|molybdate', c: CLR }, { n: 'KSCN', c: CLR }];
+  // câu chọn cách làm của phép thử PO₄³⁻, hỏi ngay sau khi nhỏ thuốc thử
+  const MOLY_Q = {
+    n: 'Điều kiện phép thử PO₄³⁻', q: 'Sau khi nhỏ ammonium molybdate, em làm gì để thấy rõ hiện tượng?', o: [
+      { t: 'Ngâm ống vào cốc nước ấm khoảng 60 °C', ok: true, good: 'Ủ ấm khoảng 60 °C làm phản ứng tạo kết tủa vàng xảy ra nhanh và rõ. Ống nước cất được ủ cùng để so sánh.' },
+      { t: 'Để ở nhiệt độ phòng và xem ngay', pic: PIC.molyCold, bad: 'Ống dịch tro vẫn gần như không màu. Ở nhiệt độ phòng, kết tủa vàng ammonium phosphomolybdate hình thành rất chậm.', sub: 'Phép thử này cần làm ấm thì kết tủa mới xuất hiện rõ.' }]
+  };
   D({
     id: 'HS11', code: 'HS 1.1', name: 'Nhận biết ion khoáng trong tro', icon: '🍃', grade: G10 + ' · Các nguyên tố hoá học trong tế bào', draft: false,
     hook: 'Đốt rơm rạ xong, nông dân rắc tro bón ruộng. Trong nắm tro ấy còn lại những gì?',
@@ -145,7 +154,7 @@
       wrong: 'Thứ tự chưa đúng. Phải hoà tan tro xong mới lọc, và lọc xong mới có dịch trong để chia ra các ống.',
       done: 'Tro sủi bọt khi gặp acid: đó là khí CO₂ từ muối carbonate trong tro. Dịch lọc đã sẵn sàng'
     },
-    shelf: true, param: 'Dịch lọc tro và nước cất (đối chứng) · 5 thuốc thử',
+    shelf: true, shelfOrder: ASH_R.map(b => b.n), param: 'Dịch lọc tro và nước cất (đối chứng) · 5 thuốc thử',
     samples: [{ n: 'Dịch lọc tro', s: 'Dịch tro', c: CLR }, { n: 'Nước cất (đối chứng)', s: 'Nước cất', c: CLR }],
     tests: [
       { n: 'Tìm Cl⁻ · Nhỏ AgNO₃', short: 'AgNO₃ (Cl⁻)', tag: 'Cl⁻', more: ['Kết tủa vàng', 'Sủi bọt khí'], reagent: { n: 'AgNO₃', c: CLR }, res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(0) },
@@ -161,12 +170,14 @@
         res: [{ t: 'Kết tủa trắng', c: CLR, ppt: '#FFFFFF', k: 3 }, { t: 'Trong suốt, không đổi', c: CLR, k: 0 }], infer: ionQ(2)
       },
       {
-        n: 'Tìm PO₄³⁻ · Nhỏ ammonium molybdate', short: 'Molybdate (PO₄³⁻)', tag: 'PO₄³⁻', more: ['Kết tủa trắng', 'Dung dịch hoá đỏ'], bath: 'Cốc nước ấm khoảng 60 °C', reagent: { n: 'ammonium molybdate', s: 'Ammonium|molybdate', c: CLR }, action: '♨️ Ủ ấm', actionSay: 'Chạm nút để ngâm hai ống vào cốc nước ấm khoảng 60 °C',
-        pre: {
-          n: 'Điều kiện phép thử PO₄³⁻', q: 'Sau khi nhỏ ammonium molybdate, em làm gì để thấy rõ hiện tượng?', o: [
-            { t: 'Ngâm ống vào cốc nước ấm khoảng 60 °C', ok: true, good: 'Ủ ấm khoảng 60 °C làm phản ứng tạo kết tủa vàng xảy ra nhanh và rõ. Ống nước cất được ủ cùng để so sánh.' },
-            { t: 'Để ở nhiệt độ phòng và xem ngay', pic: PIC.molyCold, bad: 'Ống dịch tro vẫn gần như không màu. Ở nhiệt độ phòng, kết tủa vàng ammonium phosphomolybdate hình thành rất chậm.', sub: 'Phép thử này cần làm ấm thì kết tủa mới xuất hiện rõ.' }]
-        },
+        n: 'Tìm PO₄³⁻ · Nhỏ ammonium molybdate', short: 'Molybdate (PO₄³⁻)', tag: 'PO₄³⁻', more: ['Kết tủa trắng', 'Dung dịch hoá đỏ'], reagent: { n: 'ammonium molybdate', s: 'Ammonium|molybdate', c: CLR },
+        // 27/12/2026: học sinh tự nhấc giá ống ngâm vào cốc nước ấm rồi tự lấy ra (trước đây là nút «Ủ ấm»); câu chọn cách làm hỏi ngay sau khi nhỏ thuốc thử
+        bottles: ASH_R, missSay: n => `Lọ ${n} dùng cho phép thử khác. Em chọn lại lọ thuốc thử nhé`,
+        flow: [
+          { pour: ASH_R.find(b => b.n === 'ammonium molybdate'), to: CLR, say: 'Chọn đúng lọ thuốc thử trên kệ rồi kéo thả vào giá ống nghiệm' },
+          { ask: MOLY_Q },
+          { bath: 'Cốc nước ấm|khoảng 60 °C', seq: [['rgba(244,236,180,.45)', CLR], ['rgba(240,225,140,.65)', CLR], [{ c: 'rgba(240,225,140,.75)', ppt: '#E6C81E' }, CLR]], clock: ['bắt đầu ủ ấm', 'đang ủ ấm', 'đủ thời gian'], ms: 1100, say: 'Kéo cả giá ống thả vào cốc nước ấm khoảng 60 °C', outSay: 'Đủ thời gian rồi. Em kéo giá ống lên khỏi cốc nước ấm' }
+        ],
         res: [{ t: 'Kết tủa vàng', c: 'rgba(240,225,140,.75)', ppt: '#E6C81E', k: 3 }, { t: 'Không màu, không kết tủa', c: CLR, k: 0 }], infer: ionQ(3)
       },
       { n: 'Tìm Fe³⁺ · Nhỏ KSCN', short: 'KSCN (Fe³⁺)', tag: 'Fe³⁺', more: ['Kết tủa trắng', 'Dung dịch hoá xanh lam'], reagent: { n: 'KSCN', c: CLR }, res: [{ t: 'Dung dịch hoá đỏ nhạt', c: '#E9A08F', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }], infer: ionQ(4) }
@@ -252,17 +263,22 @@
       if (mm % 10 === 0) api.text(g, 90, y0 - mm * k + 5, String(mm), F(13), RU, 700);
     }
     api.text(g, 112, y0 - 70 * k - 16, 'mm', F(13), RU, 700);
-    api.text(g, 325, y0 - 68 * k - 14 - F(14) * 1.3, 'Bán kính trong của ống (mm)', F(13), '#6C88A3', 700);
+    // thân ống mao dẫn (dùng cho cả ống trong khay lẫn ống học sinh đang cầm)
+    const glass = (par, i) => api.el('rect', { x: -w[i] / 2 - 3, y: y0 - 68 * k, width: w[i] + 6, height: 68 * k + 26, rx: 3, fill: 'rgba(255,255,255,.55)', stroke: '#9FB4C8', 'stroke-width': 2 }, par);
     const tubes = xs.map((x, i) => {
       const t = api.g(g, x, 0);
-      api.el('rect', { x: -w[i] / 2 - 3, y: y0 - 68 * k, width: w[i] + 6, height: 68 * k + 26, rx: 3, fill: 'rgba(255,255,255,.55)', stroke: '#9FB4C8', 'stroke-width': 2 }, t);
+      glass(t, i);
       const c = api.el('rect', { x: -w[i] / 2, y: y0, width: w[i], height: 26, fill: '#2F80C9' }, t);
-      api.text(g, x, y0 - 68 * k - 14, lab[i], F(14), INK, 800);
+      // tên ống ghi dưới khay, để phía trên trống cho thao tác nhấc ống
+      api.text(g, x, y0 + 56, lab[i] + ' mm', F(13), INK, 800);
       return { t, c, h: 0 };
     });
+    api.text(g, 166, y0 + 56, 'r =', F(13), INK, 800);   // «r =» ghi một lần ở đầu hàng, ba nhãn chỉ còn số và đơn vị nên không chạm nhau trên màn hình hẹp
+    const setH = (T, i, h) => { T.c.setAttribute('y', y0 - h * k); T.c.setAttribute('height', h * k + 26); };
+    let lifted = -1;   // ống đang được nhấc khỏi khay (học sinh đang cầm)
     api.el('rect', { x: 170, y: y0, width: 310, height: 34, rx: 6, fill: 'rgba(47,128,201,.55)', stroke: '#2B6CA8', 'stroke-width': 2 }, g);
     api.el('rect', { x: 144, y: y0 - 1, width: 352, height: 2, fill: '#2B6CA8' }, g);
-    api.text(g, 325, y0 + 60, 'Khay nước pha màu · mặt nước ở vạch 0', F(14), INK, 700);
+    api.text(g, 325, y0 + 82, 'Khay nước pha màu · mặt nước ở vạch 0', F(14), INK, 700);
     // kính lúp: phóng to 8 mm quanh mặt nước trong ống vừa cắm, mỗi mm một vạch có số
     const LX = 540, LY = 132, LW = 240, LH = 320, U = LH / 8, id = 'hsLens' + Math.round(Math.random() * 1e6);
     api.text(g, LX + LW / 2, LY - 12, 'Kính lúp · mắt nhìn ngang mặt nước', F(13), INK, 800);
@@ -290,13 +306,28 @@
     };
     return {
       cx: 300,
-      // mỗi lần đo: nhấc ống lên khỏi khay, cắm lại, chờ cột nước dâng rồi mới hiện kính lúp
+      // Mỗi lần đo, học sinh tự cắm ống (27/12/2026): ống của lần đo sắp tới được nhấc khỏi khay, sáng lên; học sinh kéo ống cắm lại vào khay
+      hand(xi) {
+        const T = tubes[xi]; lifted = xi; T.t.style.display = 'none'; setH(T, xi, 0);
+        lens.innerHTML = ''; tip.textContent = 'Cắm ống vào khay'; dot.style.display = 'none'; link.setAttribute('d', '');
+        // gốc toạ độ của ống đang cầm đặt ở chỗ ống gặp mặt nước, để bàn tay gợi ý và vòng đích nằm đúng ở khay
+        return {
+          at: [xs[xi], y0 - 64], to: [xs[xi], y0], r: 80,
+          say: `Ống ${lab[xi]} mm đã được nhấc khỏi khay. Em kéo ống cắm lại vào khay nước rồi đọc thước qua kính lúp`,
+          hint: 'Kéo ống mao dẫn đang sáng thả xuống khay nước',
+          draw(d) { const q = api.g(d, 0, -y0); glass(q, xi); api.el('rect', { x: -w[xi] / 2 - 7, y: y0 - 68 * k + 6, width: w[xi] + 14, height: 16, rx: 5, fill: '#C99A6B', stroke: '#8A6A44', 'stroke-width': 1.5 }, q); }
+        };
+      },
+      // học sinh đổi sang ống khác khi chưa cắm: ống đang cầm trở về khay với cột nước của lần đo trước
+      unhand() { if (lifted < 0) return; const T = tubes[lifted]; T.t.style.display = ''; setH(T, lifted, T.h); lifted = -1; tip.textContent = 'Cắm một ống để đọc thước'; },
+      // sau khi ống đã cắm vào khay: cột nước dâng dần rồi mới hiện kính lúp
       show(xi, vals) {
-        const T = tubes[xi], v = vals[0], t0 = performance.now(), h0 = T.h;
-        lens.innerHTML = ''; tip.textContent = 'Đang nhấc ống lên và cắm lại…'; dot.style.display = 'none'; link.setAttribute('d', '');
+        const T = tubes[xi], v = vals[0], t0 = performance.now(), h0 = T.h, was = lifted === xi;
+        lifted = -1; T.t.style.display = '';
+        lens.innerHTML = ''; tip.textContent = was ? 'Cột nước đang dâng…' : 'Đang nhấc ống lên và cắm lại…'; dot.style.display = 'none'; link.setAttribute('d', '');
         const setH = h => { T.c.setAttribute('y', y0 - h * k); T.c.setAttribute('height', h * k + 26); };
         const f = now => {
-          const u = (now - t0) / 1200;
+          const u = was ? 0.5 + Math.max(0, now - t0) / 1500 : (now - t0) / 1200;
           if (u < 0.3) { api.place(T.t, xs[xi], -50 * (u / 0.3)); setH(h0 * (1 - u / 0.3)); }
           else if (u < 0.5) { api.place(T.t, xs[xi], -50 * (1 - (u - 0.3) / 0.2)); setH(0); }
           else if (u < 1) { api.place(T.t, xs[xi], 0); setH(v * (1 - Math.pow(1 - (u - 0.5) / 0.5, 2))); }
@@ -329,7 +360,12 @@
         infer: { q: 'Vì sao một giọt nước rửa bát làm ghim đang nổi bị chìm?', o: ['Chất tẩy rửa làm giảm sức căng bề mặt của nước', 'Chất tẩy rửa làm ghim nặng thêm', 'Chất tẩy rửa làm nước nhẹ đi'], a: 0, why: 'Khối lượng của ghim và khối lượng riêng của nước gần như không đổi.', e: 'Chất tẩy rửa làm sức căng bề mặt của nước giảm mạnh, nên mặt nước không còn đỡ nổi ghim.', pic: () => PIC.surf(), moreTitle: 'Vì sao chất tẩy rửa làm giảm sức căng bề mặt?', more: 'Ở mặt thoáng, mỗi phân tử nước chỉ bị các phân tử nước bên cạnh và phía dưới hút bằng liên kết hydrogen, nên lớp nước trên cùng co lại như một màng căng. Đó là sức căng bề mặt, ở nước sạch khoảng 72 mN/m. Màng này đỡ được ghim nằm ngang vì ghim tì lên một đoạn mặt nước dài; ghim dựng đứng chỉ chạm một chỗ rất nhỏ nên lực đỡ không đủ. Phân tử chất tẩy rửa có một đầu ưa nước và một đuôi kị nước. Chúng tập trung ở mặt thoáng: đầu ưa nước nằm trong nước, đuôi kị nước chĩa ra không khí, chiếm chỗ của các phân tử nước ở bề mặt.', moreSub: 'Các đuôi kị nước hút nhau yếu hơn nhiều so với liên kết hydrogen giữa các phân tử nước, nên sức căng bề mặt giảm còn khoảng 30 đến 40 mN/m, không còn đủ để đỡ trọng lượng của ghim.' }
       },
       {
-        n: 'Trạm C · Nước là dung môi', label: 'Trạm C', short: 'C · Dung môi', more: ['Tan một phần, dung dịch đục'], reagent: { n: 'Nước', c: LBL }, action: '🥄 Khuấy', actionSay: 'Chạm nút để khuấy đều bốn cốc',
+        n: 'Trạm C · Nước là dung môi', label: 'Trạm C', short: 'C · Dung môi', more: ['Tan một phần, dung dịch đục'],
+        // 27/12/2026: học sinh tự rót nước rồi tự khuấy bằng đũa thuỷ tinh (trước đây là nút «Khuấy»)
+        flow: [
+          { pour: { n: 'Nước', c: LBL }, to: [LBL, LBL, LBL, { c: LBL, layer: OIL }], say: 'Kéo lọ nước tới giá mẫu để rót nước vào cả bốn ống' },
+          { tool: 'rod', n: 'Đũa|thuỷ tinh', seq: [[LBL, LBL, LBL, { c: LBL, layer: OIL }], [{ c: LBL }, { c: LBL }, LBL, { c: LBL, layer: OIL }]], clock: ['đang khuấy', 'khuấy đều rồi'], ms: 1100, say: 'Kéo đũa thuỷ tinh tới giá mẫu để khuấy đều từng ống' }
+        ],
         samples: [{ n: 'Muối ăn', c: '#FFFFFF', solid: true }, { n: 'Đường', c: '#FBF6E6', solid: true }, { n: 'Ethanol', c: CLR }, { n: 'Dầu ăn', c: OIL, layer: OIL }],
         res: [{ t: 'Tan hết, dung dịch trong', c: LBL, k: 3 }, { t: 'Tan hết, dung dịch trong', c: LBL, k: 3 }, { t: 'Tan hết, dung dịch trong', c: LBL, k: 3 }, { t: 'Không tan, nổi thành lớp', c: LBL, layer: OIL, k: 0 }],
         infer: { q: 'Dầu ăn không tan trong nước vì phân tử dầu có đặc điểm gì?', o: ['Không phân cực nên không tạo được liên kết với phân tử nước', 'Quá nhỏ nên lọt qua giữa các phân tử nước', 'Mang điện tích âm nên bị nước đẩy ra'], a: 0, why: 'Em so với muối (chất ion) và đường, ethanol (chất phân cực) là các chất tan được.', e: 'Nước phân cực nên hoà tan tốt chất ion và chất phân cực; chất không phân cực như dầu bị tách thành lớp riêng.' }
@@ -346,7 +382,8 @@
       },
       x: { n: 'Nghịch đảo bán kính 1/r', unit: '1/mm', pick: 'Chọn ống mao dẫn', col: 'Ống', noun: 'ống', values: [1, 2, 4], labels: ['r = 1,0 mm', 'r = 0,5 mm', 'r = 0,25 mm'] },
       series: [{ n: 'Nước', f: x => 14.84 * x }], y: { n: 'Độ cao cột nước', unit: 'mm', dp: 0, res: 1 }, noise: { sd: 0.29 }, reps: 3, min: 3, chart: 'line',
-      say: 'Chọn một ống rồi bấm nút để nhấc ống lên và cắm lại. Em đọc thước qua kính lúp, mỗi ống 3 lần',
+      say: 'Chọn một ống ở bảng bên phải. Ống được nhấc khỏi khay và sáng lên: em kéo ống cắm lại vào khay rồi đọc thước qua kính lúp, mỗi ống 3 lần',
+      handHint: 'Chọn một ống ở bảng bên phải, rồi kéo ống đang sáng cắm vào khay nước',
       chartSay: 'Trục ngang là 1/r. Ba điểm gần như thẳng hàng: ống càng nhỏ, cột nước càng cao',
       unknown: { n: 'Ống thứ tư không ghi bán kính', v: 37, q: 'Dóng lên đồ thị, bán kính trong của ống này gần giá trị nào nhất?', o: ['0,8 mm', '0,4 mm', '0,2 mm'], a: 1, e: 'h ≈ 37 mm ứng với 1/r ≈ 2,5 trên đường thẳng, tức r ≈ 0,4 mm.' }
     }],
@@ -362,21 +399,48 @@
   const heat = (c, t, par) => { let T = 25; for (let i = 0; i < t; i++) T += par.P / (par.m * c(T)); return T; };
   // Cảnh đun: 2 cốc trên 2 bếp, nhiệt kế 20–80 °C (3 px = 1 °C)
   const heatScene = (api, g) => {
+    // cốc và chất lỏng (dùng cho cả cốc trên bếp lẫn hai cốc học sinh đang cầm)
+    const cup = (par, x, liq) => {
+      api.el('rect', { x: x - 55, y: 290, width: 110, height: 122, rx: 8, fill: 'rgba(255,255,255,.5)', stroke: '#9FB4C8', 'stroke-width': 3 }, par);
+      api.el('rect', { x: x - 52, y: 330, width: 104, height: 79, rx: 6, fill: liq }, par);
+    };
     const mk = (x, name, liq) => {
       api.el('rect', { x: x - 80, y: 420, width: 160, height: 26, rx: 8, fill: '#4A5560' }, g);
       api.el('rect', { x: x - 60, y: 412, width: 120, height: 10, rx: 4, fill: '#E2574C' }, g);
-      api.el('rect', { x: x - 55, y: 290, width: 110, height: 122, rx: 8, fill: 'rgba(255,255,255,.5)', stroke: '#9FB4C8', 'stroke-width': 3 }, g);
-      api.el('rect', { x: x - 52, y: 330, width: 104, height: 79, rx: 6, fill: liq }, g);
-      api.el('rect', { x: x + 14, y: 170, width: 14, height: 215, rx: 7, fill: '#FFFFFF', stroke: '#9FB4C8', 'stroke-width': 2 }, g);
-      api.el('circle', { cx: x + 21, cy: 384, r: 11, fill: '#D9342B' }, g);
-      const col = api.el('rect', { x: x + 17, y: 360, width: 8, height: 20, fill: '#D9342B' }, g);
-      [20, 40, 60, 80].forEach(T => { api.el('rect', { x: x + 28, y: 360 - (T - 20) * 3, width: 36, height: 2, fill: '#6C88A3' }, g); api.text(g, x + 76, 365 - (T - 20) * 3, String(T), F(12), '#6C88A3', 700); });
       api.text(g, x, 474, name, F(16), '#1F4E79', 800);
-      const tx = api.text(g, x - 26, 250, '', F(20), '#B3261E', 800);
-      return T => { const h = Math.max(0, Math.min(62, T - 20)) * 3; col.setAttribute('y', 360 - h); col.setAttribute('height', h + 20); tx.textContent = String(T).replace('.', ',') + ' °C'; };
+      // cốc, nhiệt kế và số đọc nằm chung một nhóm: ẩn đi khi học sinh chưa đặt cốc lên bếp
+      const cg = api.g(g, 0, 0);
+      cup(cg, x, liq);
+      api.el('rect', { x: x + 14, y: 170, width: 14, height: 215, rx: 7, fill: '#FFFFFF', stroke: '#9FB4C8', 'stroke-width': 2 }, cg);
+      api.el('circle', { cx: x + 21, cy: 384, r: 11, fill: '#D9342B' }, cg);
+      const col = api.el('rect', { x: x + 17, y: 360, width: 8, height: 20, fill: '#D9342B' }, cg);
+      [20, 40, 60, 80].forEach(T => { api.el('rect', { x: x + 28, y: 360 - (T - 20) * 3, width: 36, height: 2, fill: '#6C88A3' }, cg); api.text(cg, x + 76, 365 - (T - 20) * 3, String(T), F(12), '#6C88A3', 700); });
+      const tx = api.text(cg, x - 26, 250, '', F(20), '#B3261E', 800);
+      const set = T => { const h = Math.max(0, Math.min(62, T - 20)) * 3; col.setAttribute('y', 360 - h); col.setAttribute('height', h + 20); tx.textContent = String(T).replace('.', ',') + ' °C'; };
+      return { set, cg };
     };
-    const a = mk(230, 'Nước', 'rgba(91,180,234,.75)'), b = mk(470, 'Dầu đậu nành', 'rgba(232,196,84,.85)');
-    return { show(xi, vals) { a(vals[0]); b(vals[1]); } };
+    const WAT = 'rgba(91,180,234,.75)', OILC = 'rgba(232,196,84,.85)';
+    const a = mk(230, 'Nước', WAT), b = mk(470, 'Dầu đậu nành', OILC);
+    const cups = on => { a.cg.style.display = b.cg.style.display = on ? '' : 'none'; };
+    return {
+      show(xi, vals) { cups(true); a.set(vals[0]); b.set(vals[1]); },
+      // Mỗi lượt đun, học sinh tự đặt hai cốc mới (cùng ở 25 °C) lên hai bếp cùng một lúc (27/12/2026, thay cho nút «Đun một lượt»)
+      hand() {
+        cups(false);
+        return {
+          // gốc toạ độ của hai cốc đang cầm đặt ở mặt bếp, để bàn tay gợi ý và vòng đích nằm đúng ở bếp
+          at: [350, 412 - 150], to: [350, 412], r: 120,
+          hint: 'Kéo hai cốc đang sáng thả xuống hai bếp',
+          draw(d) {
+            const q = api.g(d, 0, -412);
+            api.el('rect', { x: -176, y: 404, width: 352, height: 10, rx: 5, fill: '#C99A6B', stroke: '#8A6A44', 'stroke-width': 1.5 }, q);
+            cup(q, -120, WAT); cup(q, 120, OILC);
+            api.text(q, -120, 280, 'Nước · 25 °C', F(15), '#1F4E79', 800); api.text(q, 120, 280, 'Dầu · 25 °C', F(15), '#1F4E79', 800);
+          }
+        };
+      },
+      unhand() { cups(true); }
+    };
   };
   D({
     id: 'HS13', code: 'HS 1.3', name: 'Nhiệt dung riêng của nước', icon: '🌡️', grade: G10 + ' · Nước và vai trò của nước', draft: false,
@@ -385,6 +449,7 @@
     predict: { q: 'Sau cùng một thời gian đun, cốc nào nóng hơn?', o: ['Cốc nước', 'Cốc dầu ăn', 'Hai cốc bằng nhau'], a: 1 },
     parts: [{
       title: 'Đun nước và dầu trên hai bếp giống nhau', icon: '🔥', mode: 'run', verb: 'Đun một lượt', scene: heatScene,
+      handHint: 'Kéo hai cốc đang sáng đặt xuống hai bếp', handMore: 'Muốn đun thêm một lượt thì kéo hai cốc mới xuống bếp; hoặc bấm «Xem đồ thị» ở góc dưới',
       pre: [{
         n: 'Cách lấy mẫu', q: 'Để so sánh công bằng, em lấy nước và dầu như thế nào?', o: [
           { t: 'Cân để hai cốc có cùng khối lượng', ok: true, good: 'Nhiệt dung riêng tính cho một đơn vị khối lượng, nên hai chất phải có cùng khối lượng thì mới so sánh được.' },
@@ -400,7 +465,7 @@
       limit: { f: (t, par) => heat(cOil, t, par) > 80, say: 'Dầu sắp vượt 80 °C nên tắt bếp ở đây cho an toàn' },
       y: { n: 'Nhiệt độ', unit: '°C', dp: 0, res: 1 }, noise: { sd: 0.29 }, reps: 3, maxReps: 6, verbMore: 'Đun thêm một lượt', min: 3, chart: 'line',
       infoTitle: 'Vì sao hai lượt đun không cho số đo trùng hẳn nhau?', info: 'Nhiệt kế chia tới 1 °C nên mỗi lần đọc có thể lệch ngẫu nhiên khoảng nửa độ chia. Vì vậy cùng một mốc thời gian, mỗi lượt cho số đọc hơi khác. Ta lấy trung bình các lượt; đun càng nhiều lượt thì sai số chuẩn (SE) càng nhỏ, tức trung bình càng đáng tin. Sau 3 lượt em có thể đun thêm, tối đa 6 lượt.',
-      say: 'Chọn khối lượng và công suất bếp rồi bấm «Đun một lượt». Làm ít nhất 3 lượt',
+      say: 'Chọn khối lượng và công suất bếp, rồi kéo hai cốc đặt lên hai bếp. Làm ít nhất 3 lượt đun',
       chartSay: 'So độ dốc hai đường: đường nào dốc hơn thì chất đó nóng lên nhanh hơn',
       calc(pts) {
         const a = pts[0], b = pts[pts.length - 1], dW = b.m[0] - a.m[0], dO = b.m[1] - a.m[1], f = v => v.toFixed(1).replace('.', ',') + ' J/(g·°C)';

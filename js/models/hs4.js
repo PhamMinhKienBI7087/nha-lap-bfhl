@@ -6,7 +6,7 @@
   // =====================================================================================
   // 4.1 PHÂN TỬ DNA VÀ RNA
   // =====================================================================================
-  NL.m3d.register('HS41', {
+  NL.m3d.register('HSM41', {
     title: 'Phân tử DNA và RNA',
     tabs: [{ t: 'DNA mạch kép', v: 'dna' }, { t: 'RNA vận chuyển (tRNA)', v: 'rna' }],
     build(api, tab) { if (!K.ready(api, ['na'])) return; (tab === 'rna' ? rna : dna)(api); }
@@ -128,7 +128,7 @@
   const aaColor = c => (AAG.find(g => g[0].includes(c)) || AAG[0])[1];
   const AA1 = { G: 'Gly', A: 'Ala', V: 'Val', L: 'Leu', M: 'Met', I: 'Ile', P: 'Pro', F: 'Phe', Y: 'Tyr', W: 'Trp', S: 'Ser', T: 'Thr', C: 'Cys', N: 'Asn', Q: 'Gln', K: 'Lys', R: 'Arg', H: 'His', D: 'Asp', E: 'Glu' };
 
-  NL.m3d.register('HS52', {
+  NL.m3d.register('HSM52', {
     title: 'Bốn bậc cấu trúc protein',
     tabs: [{ t: 'Bậc 1', v: 'b1' }, { t: 'Bậc 2', v: 'b2' }, { t: 'Bậc 3', v: 'b3' }, { t: 'Bậc 4', v: 'b4' }],
     build(api, tab) { if (!K.ready(api, ['hb'])) return; ({ b1: prim, b2: sec, b3: tert, b4: quat })[tab](api); }

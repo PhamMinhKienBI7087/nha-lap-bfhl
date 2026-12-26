@@ -8,7 +8,7 @@
   // =====================================================================================
   // 6.1 CẤU TRÚC VÀ CƠ CHẾ TÁC ĐỘNG CỦA ENZYME
   // =====================================================================================
-  NL.m3d.register('HS61', {
+  NL.m3d.register('HSM61', {
     title: 'Cấu trúc và cơ chế tác động của enzyme',
     tabs: [{ t: 'Khớp cảm ứng', v: 'fit' }, { t: 'Trung tâm hoạt động', v: 'site' }],
     build(api, tab) { if (!K.ready(api, ['enz'])) return; (tab === 'site' ? gkSite : gkFit)(api); }
@@ -85,7 +85,7 @@
   // =====================================================================================
   // 6.2 ENZYME LÀM GIẢM NĂNG LƯỢNG HOẠT HOÁ
   // =====================================================================================
-  NL.m3d.register('HS62', {
+  NL.m3d.register('HSM62', {
     title: 'Enzyme làm giảm năng lượng hoạt hoá',
     tabs: [{ t: 'Đèo năng lượng', v: 'hill' }, { t: 'Enzyme catalase', v: 'cat' }],
     build(api, tab) { if (tab === 'cat') { if (K.ready(api, ['enz'])) catalase(api); } else hill(api); }
@@ -164,7 +164,7 @@
   // =====================================================================================
   // 6.4 PHÂN TỬ ATP VÀ CHU TRÌNH ATP – ADP
   // =====================================================================================
-  NL.m3d.register('HS64', {
+  NL.m3d.register('HSM64', {
     title: 'Phân tử ATP và chu trình ATP – ADP',
     tabs: [{ t: 'Phân tử ATP', v: 'atp' }, { t: 'ATP synthase', v: 'syn' }],
     build(api, tab) { if (tab === 'syn') { if (K.ready(api, ['atps'])) synthase(api); } else if (K.ready(api, ['mol'])) atp(api); }

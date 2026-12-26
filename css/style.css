@@ -650,3 +650,5 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hs-fz{animation:hsfz .95s linear infinite}
 @keyframes hsst{0%{transform:translateY(4px);opacity:0}35%{opacity:.9}100%{transform:translateY(-12px);opacity:0}}
 .hs-st{animation:hsst 1.7s ease-in-out infinite}
+/* nhãn số nhỏ của mô hình phân tử (Phòng mô hình Lab Hóa sinh) */
+.m3d-lab.tiny{font-size:11px;padding:0 5px;min-width:0;line-height:16px;opacity:.92}

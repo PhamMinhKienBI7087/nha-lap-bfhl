@@ -227,12 +227,12 @@ window.NL = window.NL || {};
   // =====================================================================================================
   NL.MODEL_ROOMS = {
     hs: { zones: ['Nước và các nguyên tố hóa học', 'Carbohydrate', 'Lipid', 'Nucleic acid', 'Protein và amino acid', 'Enzyme và năng lượng'], short: ['Nước, nguyên tố', 'Carbohydrate', 'Lipid', 'Nucleic acid', 'Protein', 'Enzyme, năng lượng'], items: [
-      ['1.1', 'Vai trò các nguyên tố đa lượng, vi lượng', '🧮', 'HS11'], ['1.2', 'Nguyên tử carbon và mạch carbon', '⚛️', 'HS12'], ['1.3', 'Phân tử nước và liên kết hydrogen', '💧', 'HS13'], ['1.4', 'Tính chất và vai trò sinh học của nước', '🌊', 'HS14'],
-      ['2.1', 'Đường đơn và đường đôi', '🍬', 'HS21'], ['2.2', 'Đường đa: dự trữ và cấu trúc', '🥔', 'HS22'],
-      ['3.1', 'Các loại lipid', '🧈', 'HS31'], ['3.2', 'Phospholipid tự xếp thành lớp kép', '🫧', 'HS32'],
-      ['4.1', 'Phân tử DNA và RNA', '🧬', 'HS41'], ['4.2', 'DNA trong xác định huyết thống và truy tìm tội phạm', '🔍', 'HS42'],
-      ['5.1', 'Amino acid và liên kết peptide', '🔗', 'HS51'], ['5.2', 'Bốn bậc cấu trúc protein', '🧶', 'HS52'],
-      ['6.1', 'Cấu trúc và cơ chế tác động của enzyme', '🧩', 'HS61'], ['6.2', 'Enzyme làm giảm năng lượng hoạt hoá', '⛰️', 'HS62'], ['6.3', 'Chất ức chế và điều hoà hoạt động enzyme', '🚦', 'HS63'], ['6.4', 'Phân tử ATP và chu trình ATP – ADP', '🔋', 'HS64']] },
+      ['1.1', 'Vai trò các nguyên tố đa lượng, vi lượng', '🧮', 'HSM11'], ['1.2', 'Nguyên tử carbon và mạch carbon', '⚛️', 'HSM12'], ['1.3', 'Phân tử nước và liên kết hydrogen', '💧', 'HSM13'], ['1.4', 'Tính chất và vai trò sinh học của nước', '🌊', 'HSM14'],
+      ['2.1', 'Đường đơn và đường đôi', '🍬', 'HSM21'], ['2.2', 'Đường đa: dự trữ và cấu trúc', '🥔', 'HSM22'],
+      ['3.1', 'Các loại lipid', '🧈', 'HSM31'], ['3.2', 'Phospholipid tự xếp thành lớp kép', '🫧', 'HSM32'],
+      ['4.1', 'Phân tử DNA và RNA', '🧬', 'HSM41'], ['4.2', 'DNA trong xác định huyết thống và truy tìm tội phạm', '🔍', 'HSM42'],
+      ['5.1', 'Amino acid và liên kết peptide', '🔗', 'HSM51'], ['5.2', 'Bốn bậc cấu trúc protein', '🧶', 'HSM52'],
+      ['6.1', 'Cấu trúc và cơ chế tác động của enzyme', '🧩', 'HSM61'], ['6.2', 'Enzyme làm giảm năng lượng hoạt hoá', '⛰️', 'HSM62'], ['6.3', 'Chất ức chế và điều hoà hoạt động enzyme', '🚦', 'HSM63'], ['6.4', 'Phân tử ATP và chu trình ATP – ADP', '🔋', 'HSM64']] },
     tb: { zones: ['Các cấp độ tổ chức sống', 'Cấu trúc tế bào', 'Trao đổi chất và chuyển hoá năng lượng', 'Thông tin tế bào, chu kì tế bào và phân bào', 'Công nghệ tế bào'], short: ['Cấp độ tổ chức', 'Cấu trúc tế bào', 'Trao đổi chất', 'Chu kì, phân bào', 'Công nghệ tế bào'], items: [
       ['1.1', 'Thu phóng các cấp độ tổ chức sống', '🔭'], ['1.2', 'Đặc điểm chung của các cấp độ tổ chức sống: hệ mở, tự điều chỉnh', '♻️'],
       ['2.1', 'Kích thước tế bào và tỉ lệ diện tích bề mặt / thể tích (S/V)', '📐'], ['2.2', 'Tế bào nhân sơ (vi khuẩn)', '🦠'], ['2.3', 'Tế bào nhân thực (động vật và thực vật) và các bào quan', '🧫', 'M1'], ['2.4', 'Màng sinh chất theo mô hình khảm động', '🫧'],
@@ -480,7 +480,7 @@ window.NL = window.NL || {};
       s.objects.push({ kind: 'zsign', mode: 'mat', no: zn.no, name: zn.name, short: zn.short, color: zn.color, left: zn.left, h: 0, x: zn.left ? aisleX - 3.4 : aisleX + AISLE + 0.2, y: fy + 2.55, w: 3.2, d: 1.1, solid: false, flat: true });
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
         const col = k % zn.per, x = zn.left ? aisleX - 1 - 1 - col * MPX : aisleX + AISLE + 1 + col * MPX, y = fy - Math.floor(k / zn.per) * MRI + 0.5;
-        const m = /^(M|HS)\d+$/.test(it.ref) ? (NL.MODELS || []).find(q => q.id === it.ref) : null, exp = /^exp:/.test(it.ref) ? it.ref.slice(4) : '', open = !!(m || exp), key = L.id + '-' + it.code;
+        const m = /^(M|HSM)\d+$/.test(it.ref) ? (NL.MODELS || []).find(q => q.id === it.ref) : null, exp = /^exp:/.test(it.ref) ? it.ref.slice(4) : '', open = !!(m || exp), key = L.id + '-' + it.code;
         s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: it.icon, no: CODE(it.code), short: it.name, mcode: CODE(it.code), key, lines: wrapLines(CODE(it.code) + ' · ' + tagName(it.name), 24), zoneColor: zn.color, open, model: m ? m.id : undefined, solid: true });
         const tr = { x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, stand: key };
         if (m) Object.assign(tr, { type: 'model', model: m.id });

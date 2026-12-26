@@ -149,6 +149,28 @@
     dz.set(pairs); return dz;
   }
 
+  // sân khấu cho một phân tử nhỏ: đổi phân tử thì dọn phân tử cũ cùng các nhãn của nó
+  function stage(api) {
+    let cur = null, labs = [];
+    const drop = o => { o.parent && o.parent.remove(o); o.traverse(x => { x.geometry && x.geometry.dispose(); x.material && x.material.dispose && x.material.dispose(); }); };
+    return {
+      get mol() { return cur; },
+      show(m, o) { this.clear(); cur = molecule(api, m, o); return cur; },
+      label(t, pos, o) { const l = api.label(t, Array.isArray(pos) ? pos : [pos.x, pos.y, pos.z], o); labs.push(l); return l; },
+      clear() { if (cur) { drop(cur.g); cur = null; } labs.forEach(l => l.remove()); labs = []; },
+      drop
+    };
+  }
+  // danh sách kề, vòng và khoảng cách trên đồ thị liên kết của một phân tử
+  function graph(m) {
+    const n = m.e.length, nb = Array.from({ length: n }, () => []);
+    for (let q = 0; q < m.b.length; q += 3) { nb[m.b[q]].push(m.b[q + 1]); nb[m.b[q + 1]].push(m.b[q]); }
+    const dist = src => { const d = new Array(n).fill(-1), qu = [].concat(src); qu.forEach(i => { d[i] = 0; }); for (let h = 0; h < qu.length; h++) nb[qu[h]].forEach(j => { if (d[j] < 0) { d[j] = d[qu[h]] + 1; qu.push(j); } }); return d; };
+    // liên kết nằm trong vòng: bỏ liên kết đó đi mà hai đầu vẫn tới được nhau
+    const ringBonds = () => { const out = []; for (let q = 0; q < m.b.length; q += 3) { const u = m.b[q], v = m.b[q + 1], seen = new Set([u]), st = [u]; let ok = false; while (st.length && !ok) { const x = st.pop(); for (const y of nb[x]) { if (x === u && y === v) continue; if (y === v) { ok = true; break; } if (!seen.has(y)) { seen.add(y); st.push(y); } } } if (ok) out.push([u, v]); } return out; };
+    return { nb, dist, ringBonds };
+  }
+
   // ---------- lời và bảng ----------
   const dot = c => `<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#${c.toString(16).padStart(6, '0')};margin:0 5px 0 0;vertical-align:-1px"></i>`;
   function legend(api, items, title) { return api.note((title ? `<b>${title}</b><br>` : '') + items.map(([c, t]) => `<span style="white-space:nowrap;margin-right:10px">${dot(c)}${t}</span>`).join(' ')); }
@@ -165,14 +187,14 @@
 
   // ---------- đăng kí 16 mô hình của Phòng mô hình Lab Hóa sinh ----------
   const LIST = [
-    ['HS11', '1.1', 'Vai trò các nguyên tố đa lượng, vi lượng', '🧮'], ['HS12', '1.2', 'Nguyên tử carbon và mạch carbon', '⚛️'],
-    ['HS13', '1.3', 'Phân tử nước và liên kết hydrogen', '💧'], ['HS14', '1.4', 'Tính chất và vai trò sinh học của nước', '🌊'],
-    ['HS21', '2.1', 'Đường đơn và đường đôi', '🍬'], ['HS22', '2.2', 'Đường đa: dự trữ và cấu trúc', '🥔'],
-    ['HS31', '3.1', 'Các loại lipid', '🧈'], ['HS32', '3.2', 'Phospholipid tự xếp thành lớp kép', '🫧'],
-    ['HS41', '4.1', 'Phân tử DNA và RNA', '🧬'], ['HS42', '4.2', 'DNA trong xác định huyết thống và truy tìm tội phạm', '🔍'],
-    ['HS51', '5.1', 'Amino acid và liên kết peptide', '🔗'], ['HS52', '5.2', 'Bốn bậc cấu trúc protein', '🧶'],
-    ['HS61', '6.1', 'Cấu trúc và cơ chế tác động của enzyme', '🧩'], ['HS62', '6.2', 'Enzyme làm giảm năng lượng hoạt hoá', '⛰️'],
-    ['HS63', '6.3', 'Chất ức chế và điều hoà hoạt động enzyme', '🚦'], ['HS64', '6.4', 'Phân tử ATP và chu trình ATP – ADP', '🔋']
+    ['HSM11', '1.1', 'Vai trò các nguyên tố đa lượng, vi lượng', '🧮'], ['HSM12', '1.2', 'Nguyên tử carbon và mạch carbon', '⚛️'],
+    ['HSM13', '1.3', 'Phân tử nước và liên kết hydrogen', '💧'], ['HSM14', '1.4', 'Tính chất và vai trò sinh học của nước', '🌊'],
+    ['HSM21', '2.1', 'Đường đơn và đường đôi', '🍬'], ['HSM22', '2.2', 'Đường đa: dự trữ và cấu trúc', '🥔'],
+    ['HSM31', '3.1', 'Các loại lipid', '🧈'], ['HSM32', '3.2', 'Phospholipid tự xếp thành lớp kép', '🫧'],
+    ['HSM41', '4.1', 'Phân tử DNA và RNA', '🧬'], ['HSM42', '4.2', 'DNA trong xác định huyết thống và truy tìm tội phạm', '🔍'],
+    ['HSM51', '5.1', 'Amino acid và liên kết peptide', '🔗'], ['HSM52', '5.2', 'Bốn bậc cấu trúc protein', '🧶'],
+    ['HSM61', '6.1', 'Cấu trúc và cơ chế tác động của enzyme', '🧩'], ['HSM62', '6.2', 'Enzyme làm giảm năng lượng hoạt hoá', '⛰️'],
+    ['HSM63', '6.3', 'Chất ức chế và điều hoà hoạt động enzyme', '🚦'], ['HSM64', '6.4', 'Phân tử ATP và chu trình ATP – ADP', '🔋']
   ];
   // Mô hình nào đăng kí xong thì mới thêm vào danh sách NL.MODELS, nhờ đó bục của nó trong phòng mô hình mới mở; mô hình chưa dựng vẫn hiện «đang được xây dựng».
   const reg0 = NL.m3d.register;
@@ -200,5 +222,5 @@
   }
   window.addEventListener('resize', () => { if (lastApi) setTimeout(() => fit(lastApi), 80); });
 
-  NL.hsKit = { put, load, ready, data: D, vec, molecule, hydrophobic, cloud, tubeTrace, beads, hbonds, legend, source, vn, pdb, chebi, cleanName, tween, dot, VDW, SS, CHAIN, BASE, LIST };
+  NL.hsKit = { put, load, ready, data: D, vec, molecule, stage, graph, fit, hydrophobic, cloud, tubeTrace, beads, hbonds, legend, source, vn, pdb, chebi, cleanName, tween, dot, VDW, SS, CHAIN, BASE, LIST };
 })();

@@ -652,3 +652,9 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .hs-st{animation:hsst 1.7s ease-in-out infinite}
 /* nhãn số nhỏ của mô hình phân tử (Phòng mô hình Lab Hóa sinh) */
 .m3d-lab.tiny{font-size:11px;padding:0 5px;min-width:0;line-height:16px;opacity:.92}
+
+/* Thẻ ôn tập rộng của mô hình Lab Hóa sinh: 4 phương án, lời giải thích dài */
+.quiz.wide .quiz-card{width:min(820px,96vw)}
+.quiz.wide .quiz-q{font-size:19px}
+.quiz.wide .quiz-fb{font-size:15px}
+@media (max-height:520px){.quiz.wide .quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quiz.wide .quiz-q{font-size:16.5px}.quiz.wide .quiz-opt{font-size:14px}.quiz.wide .quiz-fb{font-size:13.5px}}

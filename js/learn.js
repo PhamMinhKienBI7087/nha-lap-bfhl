@@ -153,8 +153,8 @@ NL.learn = (function () {
   // Một câu hỏi trắc nghiệm hiện đè lên bàn thí nghiệm.
   // opt: { q, options: [{ t, ok, why }], predict, explain, kicker } ; cb({ chosen, firstTry })
   function ask(opt, cb) {
-    const low = !opt.dock && /đồ thị|biểu đồ|hình|đường cong|trục|màn hình|vân/i.test(opt.q || '');
-    const box = document.createElement('div'); box.className = 'quiz' + (opt.dock ? ' dock' : '') + (low ? ' low' : '');
+    const low = opt.low !== false && !opt.dock && /đồ thị|biểu đồ|hình|đường cong|trục|màn hình|vân/i.test(opt.q || '');
+    const box = document.createElement('div'); box.className = 'quiz' + (opt.dock ? ' dock' : '') + (low ? ' low' : '') + (opt.cls ? ' ' + opt.cls : '');
     const kick = opt.kicker || (opt.predict ? '🤔 Em đoán xem' : '❓ Câu hỏi');
     box.innerHTML = `<div class="quiz-card"><div class="quiz-head"><div class="quiz-kick">${kick}</div><button class="quiz-hide pop" type="button">👁 Ẩn câu hỏi</button></div><div class="quiz-q">${decorate(opt.q)}</div>
       <div class="quiz-opts">${opt.options.map((o, i) => `<button class="quiz-opt pop" data-i="${i}">${esc(o.t)}</button>`).join('')}</div>

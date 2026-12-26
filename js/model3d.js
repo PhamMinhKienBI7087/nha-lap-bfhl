@@ -694,6 +694,7 @@ NL.m3d = (function () {
         return;
       }
       const q = list[k]; q.parent = root; q.kicker = `📝 Câu ${k + 1}/${list.length}`;
+      if (/^HSM/.test(st.id)) { q.low = false; q.cls = 'wide'; }   // mô hình Lab Hóa sinh: 4 phương án và lời giải thích dài, dùng thẻ rộng đặt giữa màn hình
       NL.learn.ask(q, r => { if (r.firstTry) right++; k++; next(); });
     };
     next();

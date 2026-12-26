@@ -72,6 +72,8 @@ NL.m3d = (function () {
         <button class="btn small pop" data-k="quiz">📝 Kiểm tra</button>
         <button class="btn small ghost pop" data-k="shot">🖼 Lưu ảnh</button>
         <button class="btn small ghost pop" data-k="bg">🌓 Nền</button>
+        <button class="btn small ghost pop hidden" data-k="photo">📷 Ảnh thật</button>
+        <button class="btn small ghost pop hidden" data-k="game">🏅 Thử tài</button>
         <button class="btn small ghost pop" data-k="home">🎯</button>
       </div>
       <div class="m3d-strip hidden"><canvas></canvas></div>
@@ -94,6 +96,8 @@ NL.m3d = (function () {
       else if (k === 'shot') screenshot();
       else if (k === 'bg') { root.classList.toggle('dark'); root.classList.toggle('light'); setBg(); }
       else if (k === 'home') { deselect(); homeView(); }
+      else if (k === 'photo') openPhoto();
+      else if (k === 'game') openGame();
       e.stopPropagation();
     }));
     window.addEventListener('resize', resize);
@@ -225,6 +229,8 @@ NL.m3d = (function () {
     const tabs = def.tabs || [{ t: def.title, v: 'main' }];
     ui.tabs.innerHTML = tabs.length > 1 ? tabs.map((t, k) => `<button class="m3d-tab pop" data-i="${k}">${t.t}</button>`).join('') : '';
     ui.tabs.querySelectorAll('.m3d-tab').forEach(b => b.addEventListener('click', () => { NL.audio.play('pop'); setTab(tabs[+b.dataset.i].v); }));
+    root.querySelector('.m3d-tools [data-k="photo"]').classList.toggle('hidden', !((NL.PHOTOS || {})[id] || []).length);
+    root.querySelector('.m3d-tools [data-k="game"]').classList.toggle('hidden', !(NL.CHALLENGE || {})[id]);
     def.init && def.init(api);
     setTab(tabs[0].v);
     ui.hint.classList.remove('gone'); clearTimeout(st.hintT); st.hintT = setTimeout(() => ui.hint.classList.add('gone'), 6000);
@@ -233,6 +239,7 @@ NL.m3d = (function () {
   }
 
   function clearTab() {
+    endGame();
     deselect();
     st.frames = []; st.drags = []; st.pickHandler = null; st.levels = null; st.dataFn = null; st.caption = '';
     st.labels.forEach(l => l.el.remove()); st.labels = [];
@@ -289,6 +296,7 @@ NL.m3d = (function () {
     if (!st.quizDone && !st.invited && !root.querySelector('.quiz') && ((NL.QUIZ && NL.QUIZ[st.id]) || []).length) { invite('close'); return; }
     clearTimeout(st.quizT); root.querySelectorAll('.m3d-invite').forEach(x => x.remove());
     cancelAnimationFrame(raf);
+    closePhoto();
     st.def.destroy && st.def.destroy(api);
     clearTab();
     st.controls.dispose();
@@ -618,6 +626,118 @@ NL.m3d = (function () {
     const c = b.getCenter(new T.Vector3()), sz = b.getSize(new T.Vector3()), q = pad == null ? 0.3 : pad;
     const m = hitbox(sz.x + 2 * q, sz.y + 2 * q, sz.z + 2 * q, null, null, target || obj);
     m.position.copy(c); return m;
+  }
+
+  // ---------- «Ảnh thật» để đối chiếu (NL.PHOTOS[id] = [{ f: tên tệp trên Wikimedia Commons, t, by, lic, lu, tab, n }]) ----------
+  // Ảnh nhúng bằng link (không lưu trên máy chủ của Nhà Láp); luôn ghi tác giả, giấy phép và link tới trang ảnh gốc.
+  const cmFile = f => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=960';
+  const cmPage = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_'));
+  let photoBox = null, photoIdx = 0, photoHidSide = false;
+  const relayout = () => window.dispatchEvent(new Event('resize'));
+  function closePhoto() { if (!photoBox) return; photoBox.remove(); photoBox = null; root.classList.remove('has-photo'); if (photoHidSide) root.classList.remove('side-off'); photoHidSide = false; relayout(); }
+  function showPhoto(i) {
+    const list = (NL.PHOTOS || {})[st.id] || [], n = list.length; if (!n || !photoBox) return;
+    photoIdx = (i + n) % n;
+    const p = list[photoIdx], img = photoBox.querySelector('img'), err = photoBox.querySelector('.m3d-photo-err'), page = p.page || cmPage(p.f);
+    err.classList.add('hidden'); img.style.visibility = 'hidden';
+    img.onload = () => { img.style.visibility = ''; };
+    img.onerror = () => { err.classList.remove('hidden'); };
+    err.innerHTML = `Không tải được ảnh. <a href="${page}" target="_blank" rel="noopener">Mở trang ảnh gốc</a>`;
+    img.src = p.src || cmFile(p.f);
+    photoBox.querySelector('.m3d-photo-n').textContent = n > 1 ? `${photoIdx + 1}/${n}` : '';
+    photoBox.querySelectorAll('[data-p="prev"],[data-p="next"]').forEach(b => b.classList.toggle('hidden', n < 2));
+    photoBox.querySelector('.m3d-photo-cap').innerHTML = `<b>${p.t}</b><span>Ảnh: ${p.by} · ${p.lu ? `<a href="${p.lu}" target="_blank" rel="noopener">${p.lic}</a>` : p.lic} · <a href="${page}" target="_blank" rel="noopener">Wikimedia Commons</a></span>${p.n ? `<i>${p.n}</i>` : ''}`;
+    if (p.tab && st.tab !== p.tab && (st.def.tabs || []).some(t => t.v === p.tab)) setTab(p.tab);
+    const on = root.querySelector('.m3d-tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) { /* trình duyệt cũ */ }
+  }
+  function openPhoto() {
+    if (!st || !((NL.PHOTOS || {})[st.id] || []).length) return;
+    if (photoBox) { closePhoto(); return; }
+    endGame();
+    photoBox = document.createElement('div'); photoBox.className = 'm3d-photo';
+    photoBox.innerHTML = `<div class="m3d-photo-bar"><b>📷 Ảnh thật</b><span class="m3d-photo-n"></span><span class="sp"></span><button class="icon-btn pop" data-p="prev" title="Ảnh trước">‹</button><button class="icon-btn pop" data-p="next" title="Ảnh sau">›</button><button class="icon-btn pop" data-p="close" title="Đóng ảnh">✕</button></div><div class="m3d-photo-img"><img alt="Ảnh thật để đối chiếu với mô hình"><div class="m3d-photo-err hidden"></div></div><div class="m3d-photo-cap"></div><div class="m3d-photo-grip" title="Kéo sang trái, sang phải để so ảnh với mô hình"><i>⇆</i></div>`;
+    root.appendChild(photoBox); root.classList.add('has-photo');
+    if (!root.style.getPropertyValue('--pw')) root.style.setProperty('--pw', '44%');
+    photoHidSide = root.clientWidth < 1500 && !root.classList.contains('side-off');   // màn hình không đủ rộng cho ba cột: cất bảng điều khiển (nút ☰ ở góc dưới bên phải mở lại)
+    if (photoHidSide) root.classList.add('side-off');
+    photoBox.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.p; if (!k) return; NL.audio.play('click'); if (k === 'close') closePhoto(); else showPhoto(photoIdx + (k === 'next' ? 1 : -1)); });
+    const grip = photoBox.querySelector('.m3d-photo-grip'); let drag = false, rq = 0;
+    grip.addEventListener('pointerdown', e => { drag = true; grip.setPointerCapture(e.pointerId); e.preventDefault(); });
+    grip.addEventListener('pointermove', e => { if (!drag) return; const k = Math.max(0.18, Math.min(0.78, e.clientX / root.clientWidth)); root.style.setProperty('--pw', (k * 100).toFixed(1) + '%'); cancelAnimationFrame(rq); rq = requestAnimationFrame(relayout); });
+    const up = () => { if (drag) { drag = false; relayout(); } }; grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+    showPhoto(0); relayout();
+  }
+
+  // ---------- «Thử tài» (NL.CHALLENGE[id] = { spots: { tab, ask, items: [[nhãn, câu hỏi]] }, steps: { t, items, done } }) ----------
+  let game = null;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  function endGame() {
+    if (!game) return; const g = game; game = null;
+    if (g.box) g.box.remove();
+    if (g.bar) { g.bar.remove(); root.classList.remove('gaming'); if (!g.sideWas) root.classList.remove('side-off'); relayout(); }
+    if (g.labs) g.labs.forEach(l => { l.el.innerHTML = l._html; l.el.classList.remove('spot', 'ok', 'late', 'bad'); l.el.onclick = null; });
+    if (g.labs && st) st.labels.forEach(l => { if (l._on !== undefined) { l.on = l._on; delete l._on; } });
+  }
+  function openGame() {
+    if (!st) return; const c = (NL.CHALLENGE || {})[st.id]; if (!c) return;
+    if (game) { endGame(); return; }
+    closePhoto();
+    if (c.spots && c.steps) {
+      const box = document.createElement('div'); box.className = 'm3d-game';
+      box.innerHTML = `<div class="m3d-game-card small"><h3>🏅 Thử tài</h3><p class="m3d-game-sub">Em chọn một kiểu chơi</p><div class="m3d-game-row"><button class="btn pop" data-g="spots">👆 Chạm đúng nhãn</button><button class="btn pop" data-g="steps">🔢 Xếp đúng thứ tự</button></div><button class="btn small ghost pop" data-g="x">Đóng</button></div>`;
+      root.appendChild(box); game = { box };
+      box.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.g; if (!k) return; NL.audio.play('click'); endGame(); if (k === 'spots') playSpots(c.spots); else if (k === 'steps') playSteps(c.steps); });
+    } else if (c.spots) playSpots(c.spots); else playSteps(c.steps);
+  }
+  // Xếp các bước theo thứ tự: chạm lần lượt vào thẻ, đúng thì thẻ chuyển sang cột bên trái
+  function playSteps(c) {
+    endGame();
+    const n = c.items.length, box = document.createElement('div'); box.className = 'm3d-game';
+    let order; do { order = shuffle(c.items.map((_, i) => i)); } while (n > 2 && order.every((v, i) => v === i));
+    let next = 0, wrong = 0;
+    box.innerHTML = `<div class="m3d-game-card"><div class="m3d-game-head"><h3>🔢 ${c.t}</h3><button class="icon-btn pop" data-g="x" title="Đóng">✕</button></div><p class="m3d-game-sub">${c.sub || 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ thẻ đứng đầu.'}</p><div class="m3d-game-cols"><ol class="m3d-game-done"></ol><div class="m3d-game-pool">${order.map(i => `<button class="m3d-step pop" data-i="${i}">${c.items[i]}</button>`).join('')}</div></div><div class="m3d-game-msg"></div></div>`;
+    root.appendChild(box); game = { box };
+    const done = box.querySelector('.m3d-game-done'), msg = box.querySelector('.m3d-game-msg');
+    box.addEventListener('click', e => {
+      const t = e.target.closest('[data-g],[data-i]'); if (!t) return;
+      if (t.dataset.g === 'x') { NL.audio.play('click'); endGame(); return; }
+      if (t.dataset.g === 'again') { NL.audio.play('click'); playSteps(c); return; }
+      const i = +t.dataset.i;
+      if (i === next) {
+        NL.audio.play('ting'); const li = document.createElement('li'); li.innerHTML = c.items[i]; done.appendChild(li); t.remove(); next++; msg.textContent = '';
+        if (next === n) { NL.audio.play('success'); box.querySelector('.m3d-game-pool').remove(); box.querySelector('.m3d-game-cols').classList.add('one'); msg.innerHTML = `<b>🎉 Đúng cả ${n} thẻ${wrong ? `, chọn sai ${wrong} lần` : ', không sai lần nào'}.</b> ${c.done || ''}<div class="m3d-game-row"><button class="btn small pop" data-g="again">Chơi lại</button><button class="btn small ghost pop" data-g="x">Đóng</button></div>`; }
+      } else { NL.audio.play('pop'); wrong++; t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); msg.textContent = 'Chưa đúng thẻ này, em chọn lại nhé.'; }
+    });
+  }
+  // Chạm đúng nhãn: các nhãn của tab được che thành «?», web gọi tên một bộ phận, học sinh chạm vào nhãn của nó
+  function playSpots(c) {
+    endGame();
+    setTab(c.tab);   // dựng lại tab để mọi nhãn về trạng thái ban đầu
+    const txt = l => (l.el.textContent || '').trim(), hit = (l, m) => (m[0] === '=' ? txt(l) === m.slice(1) : txt(l).includes(m));
+    const items = c.items.map(([m, ask]) => ({ ask, labs: st.labels.filter(l => l.on && hit(l, m)) })).filter(x => x.labs.length);
+    if (items.length < 2) { toast('Tab này chưa có đủ nhãn để chơi'); return; }
+    const used = new Set(); items.forEach(x => x.labs.forEach(l => used.add(l)));
+    st.labels.forEach(l => { l._on = l.on; if (!used.has(l)) l.on = false; });
+    const labs = [...used]; labs.forEach(l => { l._html = l.el.innerHTML; l.el.innerHTML = '?'; l.el.classList.add('spot'); });
+    const qs = shuffle(items).slice(0, c.ask || items.length), bar = document.createElement('div'); bar.className = 'm3d-spotbar'; root.querySelector('.m3d-top').appendChild(bar);
+    game = { bar, labs, sideWas: root.classList.contains('side-off') };
+    root.classList.add('gaming', 'side-off'); relayout();   // trong lúc chơi: thanh câu hỏi thay chỗ tên mô hình và hàng tab, bảng điều khiển tạm cất đi
+    let k = 0, tries = 0, right = 0;
+    const ask = pre => { tries = 0; bar.innerHTML = `<span>${pre || ''}👆 Câu ${k + 1}/${qs.length}: chạm vào nhãn «?» của</span><b>${qs[k].ask}</b><button class="btn small ghost pop" data-g="x">Thoát</button>`; };
+    const finish = () => { NL.audio.play('success'); labs.forEach(l => { l.el.innerHTML = l._html; l.el.classList.remove('spot'); l.el.onclick = null; }); bar.innerHTML = `<b>🎉 Xong! Em chạm đúng ngay ${right}/${qs.length} nhãn.</b><button class="btn small pop" data-g="again">Chơi lại</button><button class="btn small ghost pop" data-g="x">Đóng</button>`; };
+    const reveal = (q, late) => q.labs.forEach(x => { x.el.innerHTML = x._html; x.el.classList.remove('spot', 'bad'); x.el.classList.add('ok'); if (late) x.el.classList.add('late'); x.el.onclick = null; });
+    bar.addEventListener('click', e => { const g = e.target.dataset && e.target.dataset.g; if (!g) return; NL.audio.play('click'); if (g === 'again') playSpots(c); else endGame(); });
+    labs.forEach(l => { l.el.onclick = ev => {
+      ev.stopPropagation(); if (!game || k >= qs.length || !l.el.classList.contains('spot')) return;
+      const q = qs[k];
+      if (q.labs.includes(l)) { NL.audio.play('ting'); if (!tries) right++; reveal(q); k++; if (k >= qs.length) finish(); else ask('✅ Đúng. '); }
+      else {
+        NL.audio.play('pop'); tries++; l.el.classList.remove('bad'); void l.el.offsetWidth; l.el.classList.add('bad');
+        if (tries >= 2) { reveal(q, true); k++; if (k >= qs.length) finish(); else ask('Đáp án câu trước đã hiện màu cam. '); }
+        else bar.querySelector('span').textContent = `❌ Chưa đúng, em thử lại · Câu ${k + 1}/${qs.length}: chạm vào nhãn «?» của`;
+      }
+    }; });
+    ask();
   }
 
   // ---------- bảng số liệu ----------

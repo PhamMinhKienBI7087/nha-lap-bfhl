@@ -196,7 +196,7 @@
 
   function pl(api) {
     const M = K.data.mol, m = M.popc, g = K.graph(m), st = K.stage(api);
-    api.view({ pos: [0, 0.5, 16], target: [0, 0, 0], min: 3, max: 45 });
+    api.view({ pos: [0, 0.5, 22], target: [0, 0.3, 0], min: 3, max: 45 });   // lùi máy quay để thấy trọn phân tử từ đầu choline tới cuối hai đuôi
     let fill = false, pol = true;
     function draw() {
       const mol = st.show(m, { k: 0.4, fill, seg: 12 }), pp = polPaint(m), iP = m.e.indexOf('P'), iN = m.e.indexOf('N');

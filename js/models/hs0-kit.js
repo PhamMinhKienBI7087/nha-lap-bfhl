@@ -219,7 +219,12 @@
     lastApi = api;
     try {
       const cv = api.el.querySelector('.m3d-cv'), sd = api.el.querySelector('.m3d-side'); if (!cv || !sd) return;
-      const w = cv.clientWidth || 1, off = api.el.classList.contains('side-off') ? 0 : Math.min(0.22, (sd.offsetWidth + 14) / 2 / w);
+      // bên phải có bảng điều khiển, bên trái có thể có khung «Ảnh thật»: đưa tâm mô hình vào giữa phần còn trống
+      const w = cv.clientWidth || 1, ph = api.el.querySelector('.m3d-photo'), sw = api.el.classList.contains('side-off') ? 0 : sd.offsetWidth + 14;
+      const off = Math.max(-0.4, Math.min(0.22, (sw - (ph ? ph.offsetWidth : 0)) / 2 / w));
+      // mở «Ảnh thật» thì phần trống hẹp lại: thu cảnh theo đúng tỉ lệ đó để mô hình vẫn nằm trọn trong phần còn trống
+      const free0 = Math.max(1, w - (sd.offsetWidth + 14)), free = w - (ph ? ph.offsetWidth : 0) - sw;
+      api.camera.zoom = ph ? Math.max(0.5, Math.min(1, 0.9 * free / free0)) : 1;   // 0,9: chừa lề, vì có cảnh vốn rộng hơn phần trống một chút
       api.camera.setViewOffset(1, 1, off, 0, 1, 1);
     } catch (e) { /* mô hình đã đóng */ }
   }

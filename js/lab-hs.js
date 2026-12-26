@@ -962,6 +962,15 @@ NL.hs = (function () {
       if (st.unk) rows.push([st.unk[0], 'Mẫu lạ', st.unk[2] || '', st.unk[1]]);
       return rows;
     }
+    // Bảng xem lại ở bước «Kết quả»: ba cột (phép thử, mẫu, hiện tượng); mỗi câu kết luận là một dòng chạy hết bề ngang,
+    // để cột không bị bóp hẹp vì một cột «Kết luận» gần như trống (trên điện thoại bảng từng tràn ngang)
+    function reviewTable(card, rows) {
+      // bài chỉ có một câu kết luận (đặt sau phép thử cuối) thì ghi «Kết luận» trơn, không gắn tên một phép thử
+      const many = rows.filter(r => r[3] && r[1] !== 'Mẫu lạ').length > 1;
+      card.innerHTML = '<table><tr><th>Phép thử</th><th>Mẫu</th><th>Hiện tượng</th></tr>' + rows.map(r => (r[3]
+        ? `<tr class="hs-concl"><td colspan="3"><b>${r[1] === 'Mẫu lạ' ? 'Mẫu lạ' + (r[2] ? ' (' + r[2] + ')' : '') : 'Kết luận' + (many ? ' · ' + r[0] : '')}:</b> ${r[3]}</td></tr>`
+        : `<tr>${r.slice(0, 3).map(v => `<td>${v}</td>`).join('')}</tr>`)).join('') + '</table>';
+    }
     function result() {
       const hasP = parts.length > 0, cp = hasP ? (cfg.chartPart || 0) : -1, short = x => x.short || x.label || x.n || x.title;
       let table, chart;
@@ -1027,7 +1036,7 @@ NL.hs = (function () {
     if (cfg.order && cfg.unknown && !order.includes('u')) add({ label: 'Mẫu lạ', text: 'Xác định mẫu lạ', enter: api => runUnknown(api) }, 'So màu của mẫu lạ với các mẫu chuẩn');
     if (!parts.length) add({
       label: 'Kết quả', text: 'Xem lại bảng kết quả',
-      enter(api) { const g = clear(api); badge(api); st.auto = null; api.text(g, 350, 240, '📋', 80); api.text(g, 350, 300, 'Đã hoàn thành các phép thử', fs(24)); const t = api.table(['Phép thử', 'Mẫu', 'Hiện tượng', 'Kết luận']); t.card.classList.add('hs-tbl', 'hs-review'); t.set(obsRows(x => x.short || x.label || x.n)); fit(api, g, null, 'panel'); api.done('Trả lời câu hỏi ➜', true); }
+      enter(api) { const g = clear(api); badge(api); st.auto = null; api.text(g, 350, 240, '📋', 80); api.text(g, 350, 300, 'Đã hoàn thành các phép thử', fs(24)); const t = api.table(['Phép thử', 'Mẫu', 'Hiện tượng']); t.card.classList.add('hs-tbl', 'hs-review'); reviewTable(t.card, obsRows(x => x.short || x.label || x.n)); fit(api, g, null, 'panel'); api.done('Trả lời câu hỏi ➜', true); }
     }, 'Đọc lại bảng bên phải rồi bấm nút');
     steps[0].enter = first(steps[0].enter);
     steps[steps.length - 1].onNext = api => {

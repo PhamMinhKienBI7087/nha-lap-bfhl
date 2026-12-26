@@ -174,7 +174,10 @@
   // ---------- lời và bảng ----------
   const dot = c => `<i style="display:inline-block;width:11px;height:11px;border-radius:50%;background:#${c.toString(16).padStart(6, '0')};margin:0 5px 0 0;vertical-align:-1px"></i>`;
   function legend(api, items, title) { return api.note((title ? `<b>${title}</b><br>` : '') + items.map(([c, t]) => `<span style="white-space:nowrap;margin-right:10px">${dot(c)}${t}</span>`).join(' ')); }
-  function source(api, html) { return api.note(`<span style="font-size:12px;line-height:1.35;display:block;opacity:.92">📚 <b>Dữ liệu và nguồn:</b> ${html}</span>`); }
+  // Thầy Kiên dặn 26/12/2026 (19:30): không hiện ô «Dữ liệu và nguồn» trong mô hình và thí nghiệm.
+  // Nguồn vẫn ghi đủ trong mã và trong sổ nguồn của Project; thêm ?nguon=1 vào đường dẫn thì ô hiện lại, để người soát nội dung đối chiếu.
+  const SHOW_SRC = /[?&]nguon=1(&|$)/.test(location.search);
+  function source(api, html) { if (!SHOW_SRC) return { el: null, set() {} }; return api.note(`<span style="font-size:12px;line-height:1.35;display:block;opacity:.92">📚 <b>Dữ liệu và nguồn:</b> ${html}</span>`); }
   const vn = (v, d) => C3().fmtVN(v, d);
   const pdb = id => `<a href="https://www.rcsb.org/structure/${id}" target="_blank" rel="noopener">PDB ${id}</a>`;
   const chebi = id => `<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=${id}" target="_blank" rel="noopener">${id}</a>`;

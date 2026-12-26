@@ -12,7 +12,7 @@
   NL.m3d.register('HSM12', {
     title: 'Nguyên tử carbon và mạch carbon',
     tabs: [{ t: 'Methane', v: 'ch4' }, { t: 'Mạch carbon', v: 'chain' }, { t: 'Tự lắp mạch', v: 'build' }],
-    build(api, tab) { if (tab === 'build') lego(api); else if (K.ready(api, ['mol'])) (tab === 'chain' ? chains : ch4)(api); }
+    build(api, tab) { if (K.ready(api, ['mol'])) ({ ch4, chain: chains, build: lego })[tab](api); }
   });
   const C_SRC = (api, ids) => K.source(api, `Cấu trúc phân tử: ChEBI ${ids.map(K.chebi).join(', ')} (giấy phép CC BY 4.0); hình dạng 3D dựng bằng RDKit, đã kiểm lại công thức với ChEBI. Carbon tạo bốn liên kết cộng hoá trị, methane hình tứ diện với góc 109,5°, liên kết đôi làm phân tử phẳng: OpenStax Biology 2e, mục 2.3.`);
 
@@ -64,35 +64,62 @@
     draw();
   }
 
-  // Tự lắp mạch: chạm vào một H để thay nó bằng nhóm –CH3
+  // Tự lắp mạch: chạm vào một H để thay nó bằng nhóm –CH3 hoặc nhóm –OH; bắt đầu từ methane hoặc từ một vòng 6 carbon
+  let GROUP = 'C';
   function lego(api) {
     const T = api.T, CC = 1.54, CH1 = 1.09, MAX = 14;
     api.view({ pos: [0, 2, 14], target: [0, 0, 0], min: 2.5, max: 45 });
+    // độ dài C–O, O–H và góc C–O–H: đo trên các nhóm –OH của β-glucose trong dữ liệu mô hình (ChEBI 15903, hình dạng 3D dựng bằng RDKit)
+    const OHG = (() => {
+      const m = K.data.mol.glc_b, g = K.graph(m), P = i => new T.Vector3(m.p[i * 3] / 100, m.p[i * 3 + 1] / 100, m.p[i * 3 + 2] / 100); let co = 0, oh = 0, an = 0, n = 0;
+      for (let i = 0; i < m.e.length; i++) { if (m.e[i] !== 'O') continue; const c = g.nb[i].filter(j => m.e[j] === 'C'), h = g.nb[i].filter(j => m.e[j] === 'H'); if (c.length !== 1 || h.length !== 1) continue; const a = P(c[0]).sub(P(i)), b = P(h[0]).sub(P(i)); co += a.length(); oh += b.length(); an += a.angleTo(b); n++; }
+      return { co: co / n, oh: oh / n, an: an / n, n };
+    })();
     const fresh = () => { const c = new T.Vector3(0, 0, 0), at = [{ el: 'C', p: c }], bd = []; C3().tetraFill(T, [], 4).forEach(d => { at.push({ el: 'H', p: c.clone().add(d.multiplyScalar(CH1)) }); bd.push([0, at.length - 1]); }); return { at, bd }; };
+    // vòng 6 carbon dạng ghế lí tưởng: mọi liên kết C–C dài 1,54 Å, mọi góc bằng góc tứ diện
+    const ring6 = () => {
+      const r = CC / Math.sqrt(1.125), hgt = r / (4 * Math.SQRT2), at = [], bd = [], cs = [];
+      for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; cs.push(new T.Vector3(r * Math.cos(a), (k % 2 ? -1 : 1) * hgt, r * Math.sin(a))); at.push({ el: 'C', p: cs[k] }); }
+      for (let k = 0; k < 6; k++) bd.push([k, (k + 1) % 6]);
+      for (let k = 0; k < 6; k++) { const d1 = cs[(k + 1) % 6].clone().sub(cs[k]).normalize(), d2 = cs[(k + 5) % 6].clone().sub(cs[k]).normalize(); C3().tetraFill(T, [d1, d2], 2).forEach(d => { at.push({ el: 'H', p: cs[k].clone().add(d.multiplyScalar(CH1)) }); bd.push([k, at.length - 1]); }); }
+      return { at, bd };
+    };
     if (!BUILD) BUILD = fresh();
-    const B = BUILD, nC = B.at.filter(a => a.el === 'C').length;
+    const B = BUILD, cnt = el => B.at.filter(a => a.el === el).length, nC = cnt('C'), nH = cnt('H'), nO = cnt('O'), nRing = B.bd.length - B.at.length + 1;
+    const nbOf = i => B.bd.filter(b => b[0] === i || b[1] === i).map(b => (b[0] === i ? b[1] : b[0]));
     // đưa phân tử về giữa cảnh
     const cen = B.at.reduce((a, x) => a.add(x.p), new T.Vector3()).multiplyScalar(1 / B.at.length);
     const m = { e: B.at.map(a => a.el).join(''), p: [], b: [] }; B.at.forEach(a => m.p.push(Math.round((a.p.x - cen.x) * 100), Math.round((a.p.y - cen.y) * 100), Math.round((a.p.z - cen.z) * 100))); B.bd.forEach(([i, j]) => m.b.push(i, j, 10));
     const mol = K.molecule(api, m, { k: 1.25 });
     function grow(h) {
-      if (nC >= MAX) { api.toast(`Mô hình dừng ở ${MAX} carbon; bấm «Làm lại» để lắp phân tử khác`); return; }
-      const c = B.bd.find(b => b[0] === h || b[1] === h), ci = c[0] === h ? c[1] : c[0], dir = B.at[h].p.clone().sub(B.at[ci].p).normalize(), pc = B.at[ci].p.clone().add(dir.clone().multiplyScalar(CC));
-      const hsNew = C3().tetraFill(T, [dir.clone().negate()], 3).map(d => pc.clone().add(d.multiplyScalar(CH1)));
-      const clash = B.at.some((a, i) => i !== h && (a.p.distanceTo(pc) < 1.25 || hsNew.some(q => a.p.distanceTo(q) < 0.75)));
+      const ci = nbOf(h)[0], par = B.at[ci].el, addC = GROUP === 'C';
+      if (addC && nC >= MAX) { api.toast(`Mô hình dừng ở ${MAX} carbon; bấm «Làm lại» để lắp phân tử khác`); api.deselect(); return; }
+      if (!addC && par === 'O') { api.warn(null, 'Mô hình này không nối hai nguyên tử oxygen liền nhau. Em gắn nhóm –OH vào một nguyên tử H của carbon nhé.', 'Chưa gắn được'); api.deselect(); return; }
+      const dir = B.at[h].p.clone().sub(B.at[ci].p).normalize(), len = addC && par === 'C' ? CC : OHG.co, pc = B.at[ci].p.clone().add(dir.clone().multiplyScalar(len)), back = dir.clone().negate();
+      let add;
+      if (addC) add = C3().tetraFill(T, [back.clone()], 3).map(d => pc.clone().add(d.multiplyScalar(CH1)));
+      else {   // nguyên tử H của nhóm –OH: hợp với liên kết O–C một góc bằng góc đo được; thử 12 hướng quanh trục, lấy hướng thoáng nhất
+        const x = new T.Vector3(1, 0, 0), y = new T.Vector3(0, 1, 0), perp0 = (Math.abs(back.dot(x)) < 0.9 ? x : y).clone().cross(back).normalize(); let best = null, far = -1;
+        for (let q = 0; q < 12; q++) { const perp = perp0.clone().applyAxisAngle(back, q * Math.PI / 6), ph = pc.clone().add(back.clone().multiplyScalar(Math.cos(OHG.an)).add(perp.multiplyScalar(Math.sin(OHG.an))).multiplyScalar(OHG.oh)); const dmin = Math.min(...B.at.map((a, i) => (i === h ? 99 : a.p.distanceTo(ph)))); if (dmin > far) { far = dmin; best = ph; } }
+        add = [best];
+      }
+      const clash = B.at.some((a, i) => i !== h && (a.p.distanceTo(pc) < 1.25 || add.some(q => a.p.distanceTo(q) < 0.75)));
       if (clash) { api.toast('Chỗ này chật quá, hai nguyên tử sẽ đè lên nhau. Em chọn nguyên tử H khác nhé'); api.deselect(); return; }
-      B.at[h] = { el: 'C', p: pc }; hsNew.forEach(q => { B.at.push({ el: 'H', p: q }); B.bd.push([h, B.at.length - 1]); });
+      B.at[h] = { el: addC ? 'C' : 'O', p: pc }; add.forEach(q => { B.at.push({ el: 'H', p: q }); B.bd.push([h, B.at.length - 1]); });
       api.setTab('build');
     }
-    mol.atoms.forEach((a, i) => { if (m.e[i] === 'H') api.part(a, { name: 'Nguyên tử hydrogen', text: 'Đang thay nguyên tử H này bằng một nhóm –CH₃…', focus: false, onSelect: () => setTimeout(() => grow(i), 60) }); });
-    const nH = B.at.length - nC, branched = B.at.some((a, i) => a.el === 'C' && B.bd.filter(b => (b[0] === i || b[1] === i) && B.at[b[0] === i ? b[1] : b[0]].el === 'C').length >= 3);
+    mol.atoms.forEach((a, i) => { if (m.e[i] === 'H') api.part(a, { name: 'Nguyên tử hydrogen', text: `Đang thay nguyên tử H này bằng một nhóm ${GROUP === 'C' ? '–CH₃' : '–OH'}…`, focus: false, onSelect: () => setTimeout(() => grow(i), 60) }); });
+    const cNb = i => nbOf(i).filter(j => B.at[j].el === 'C').length, branched = B.at.some((a, i) => a.el === 'C' && cNb(i) >= 3);
+    const f = (el, n) => (n ? el + (n > 1 ? '<sub>' + n + '</sub>' : '') : ''), shape = nC < 2 ? 'chỉ có một carbon' : nRing > 0 ? (branched ? '<b>vòng, có nhánh</b>' : '<b>vòng</b>') : branched ? '<b>phân nhánh</b>' : '<b>không phân nhánh</b>';
     api.section('🧱 Tự lắp mạch carbon');
-    api.note('<b>Cách chơi:</b> chạm vào một nguyên tử <b>H</b> (quả cầu trắng) để thay nó bằng một nhóm –CH₃. Mỗi lần chạm, mạch dài thêm một carbon. Chạm vào H ở đầu mạch thì mạch dài ra; chạm vào H ở giữa mạch thì tạo nhánh.');
-    api.note(`Phân tử em đang có: <b>C${nC > 1 ? '<sub>' + nC + '</sub>' : ''}H<sub>${nH}</sub></b> · ${nC} carbon, ${nH} hydrogen · mạch ${nC < 2 ? 'chỉ có một carbon' : branched ? '<b>phân nhánh</b>' : '<b>không phân nhánh</b>'}.<br>Dù em lắp thế nào, mỗi carbon vẫn có đúng <b>4 liên kết</b> và số hydrogen luôn bằng 2 × ${nC} + 2 = ${2 * nC + 2}.`);
+    api.note('<b>Cách chơi:</b> chọn nhóm muốn gắn, rồi chạm vào một nguyên tử <b>H</b> (quả cầu trắng) để thay nó bằng nhóm đó. Gắn –CH₃ vào H ở đầu mạch thì mạch dài ra; gắn vào H ở giữa mạch thì tạo nhánh. Gắn –OH thì phân tử có thêm oxygen, như trong đường và rượu.');
+    api.choices({ label: 'Chạm vào H để thay bằng', value: GROUP, items: [{ t: '–CH₃ (thêm carbon)', v: 'C' }, { t: '–OH (thêm oxygen)', v: 'O' }], onPick: v => { GROUP = v; } });
+    api.note(`Phân tử em đang có: <b>${f('C', nC)}${f('H', nH)}${f('O', nO)}</b> · ${nC} carbon, ${nH} hydrogen${nO ? ', ' + nO + ' oxygen' : ''} · mạch carbon ${shape}.<br>Dù em lắp thế nào, mỗi carbon vẫn có đúng <b>4 liên kết</b>${nO ? ', mỗi oxygen có đúng <b>2 liên kết</b>' : ''}, và số hydrogen bằng ${nRing > 0 ? `2 × ${nC} + 2 − 2 × ${nRing} (số vòng) = ${2 * nC + 2 - 2 * nRing}` : `2 × ${nC} + 2 = ${2 * nC + 2}`}.`);
     api.button('↩️ Làm lại từ methane', () => { BUILD = fresh(); api.setTab('build'); });
+    api.button('⬡ Bắt đầu từ vòng 6 carbon', () => { BUILD = ring6(); api.setTab('build'); }, 'ghost');
     api.button('❓ Thử gắn liên kết thứ 5 vào một carbon', () => api.warn(null, 'Không gắn được! Nguyên tử carbon chỉ có <b>4 electron hoá trị</b>, nên chỉ tạo được <b>4 liên kết cộng hoá trị</b>. Muốn gắn thêm một nhóm, phải bỏ bớt một nguyên tử H (đó chính là điều em làm khi chạm vào H).', 'Hoá trị của carbon'), 'ghost');
-    K.legend(api, [[0x3A3A3A, 'C'], [0xF2F2F2, 'H']]);
-    K.source(api, 'Mô hình lắp ghép dùng độ dài liên kết C–C 1,54 Å, C–H 1,09 Å và góc tứ diện 109,5° (giá trị chuẩn của alkane, cũng là các giá trị mô hình Hóa 6 «Cấu trúc hydrocarbon» của Nhà Láp đang dùng); hình dạng là hình lí tưởng, các nhóm có thể quay quanh liên kết đơn. Carbon tạo bốn liên kết: OpenStax Biology 2e, mục 2.3.');
+    K.legend(api, [[0x3A3A3A, 'C'], [0xF2F2F2, 'H'], [0xFF2A2A, 'O']]);
+    K.source(api, `Mô hình lắp ghép dùng độ dài liên kết C–C 1,54 Å, C–H 1,09 Å và góc tứ diện 109,5° (giá trị chuẩn của alkane, cũng là các giá trị mô hình Hóa 6 «Cấu trúc hydrocarbon» của Nhà Láp đang dùng). Với nhóm –OH: C–O ${K.vn(OHG.co, 2)} Å, O–H ${K.vn(OHG.oh, 2)} Å, góc C–O–H ${K.vn(OHG.an * 180 / Math.PI, 1)}°, là trung bình đo trên ${OHG.n} nhóm –OH của β-glucose trong dữ liệu mô hình (ChEBI CHEBI:15903, hình dạng 3D dựng bằng RDKit). Hình dạng là hình lí tưởng, các nhóm có thể quay quanh liên kết đơn; vòng 6 carbon vẽ ở dạng ghế. Carbon tạo bốn liên kết: OpenStax Biology 2e, mục 2.3.`);
   }
 
   // =====================================================================================

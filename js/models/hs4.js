@@ -8,8 +8,8 @@
   // =====================================================================================
   NL.m3d.register('HSM41', {
     title: 'Phân tử DNA và RNA',
-    tabs: [{ t: 'DNA mạch kép', v: 'dna' }, { t: 'RNA vận chuyển (tRNA)', v: 'rna' }],
-    build(api, tab) { if (!K.ready(api, ['na'])) return; (tab === 'rna' ? rna : dna)(api); }
+    tabs: [{ t: 'DNA mạch kép', v: 'dna' }, { t: 'Tách mạch, ghép cặp', v: 'zip' }, { t: 'RNA vận chuyển (tRNA)', v: 'rna' }],
+    build(api, tab) { if (!K.ready(api, ['na'])) return; ({ dna, zip, rna })[tab](api); }
   });
 
   function resOf(d) { const ro = []; d.rc.forEach((c, r) => { for (let q = 0; q < c; q++) ro.push(r); }); return ro; }
@@ -79,6 +79,76 @@
     K.source(api, `Toạ độ: ${K.pdb('1BNA')}, Drew và cs. 1981 (PNAS, doi:10.1073/pnas.78.4.2179), dữ liệu RCSB PDB dùng tự do (CC0). Các số đo ở trên do Nhà Láp tính từ toạ độ.`);
     refresh();
   }
+  // Tab «Tách mạch, ghép cặp»: mở dần hai mạch như mở khoá kéo (đếm liên kết hydrogen bị đứt), rồi tự chọn nucleotide để ghép mạch bổ sung
+  function zip(api) {
+    const d = K.data.na.dna, m = d.meta, s = 0.002, ro = resOf(d), n = d.e.length, nbp = d.bp.length, V3 = THREE.Vector3;
+    api.view({ pos: [0, 1.2, 17], target: [0, 0, 0], min: 2.5, max: 50 });
+    const strand = i => (d.res[ro[i]][0] === 'A' ? 0 : 1);
+    const pairOfRes = {}; d.bp.forEach(([a, b], k) => { pairOfRes[a] = k; pairOfRes[b] = k; });
+    // thứ tự các cặp base dọc theo trục xoắn, từ trên xuống
+    const order = d.bp.map((_, k) => k).sort((p, q) => m.minor[q][0] - m.minor[p][0]), rank = []; order.forEach((k, r) => { rank[k] = r; });
+    const color = i => { const k = d.k[i]; return k === 'p' ? 0xFB923C : k === 's' ? 0xE5E7EB : K.BASE[d.res[ro[i]][3]]; };
+    let shown = null;   // khi đang chơi ghép cặp: tập nucleotide của mạch 2 đã được ghép
+    const G = api.group(); let ry = 0;   // cả phân tử nằm trong một nhóm để xoay mặt chạc ba về phía người xem
+    const all = K.cloud(api, d.e, d.p, d.b, { s, parent: G, r: 0.34, rb: 0.13, color, visible: i => strand(i) === 0 || !shown || shown.has(ro[i]) }), P = all.P, P0 = P.map(p => p.clone());
+    // hướng tách của từng nucleotide: từ trục xoắn ra phía tâm của nó (theo phương ngang)
+    const cen = {}, cnt = {}; for (let i = 0; i < n; i++) { const r = ro[i]; (cen[r] = cen[r] || new V3()).add(P0[i]); cnt[r] = (cnt[r] || 0) + 1; }
+    Object.keys(cen).forEach(r => cen[r].multiplyScalar(1 / cnt[r]));
+    const hbAll = []; for (let q = 0; q < d.hb.length; q += 2) hbAll.push([P[d.hb[q]], P[d.hb[q + 1]], pairOfRes[ro[d.hb[q]]]]);
+    const nHb = k => hbAll.filter(h => h[2] === k).length;
+    const hb = K.hbonds(api, hbAll, { parent: G, r: 0.035, dots: 5 });
+    let open = 0, game = null, info, gInfo, lab = null;
+    api.onFrame(dt => { let df = ry - G.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); G.rotation.y += Math.abs(df) < 0.002 ? df : df * Math.min(1, dt * 5); });
+    function place() {
+      // nucleotide đã tách: xoay quanh trục xoắn cho thẳng hàng với nucleotide cùng mạch ở chỗ chạc ba, rồi kéo ra xa trục (hai nửa khoá kéo đã mở)
+      const kr = order[Math.min(open, nbp - 1)], ref = [0, 0];
+      d.bp[kr].slice(0, 2).forEach(r => { ref[d.res[r][0] === 'A' ? 0 : 1] = Math.atan2(cen[r].z, cen[r].x); });
+      ry = game || !open ? 0 : ref[0] - Math.PI; if (game) G.rotation.y = 0;   // mạch 1 xoè sang trái, mạch 2 sang phải
+      for (let i = 0; i < n; i++) {
+        const r = ro[i], rk = rank[pairOfRes[r]], p = P0[i];
+        if (game || rk >= open) { P[i].copy(p); continue; }
+        const f = ref[d.res[r][0] === 'A' ? 0 : 1], dl = Math.min(3.2, 0.8 + 0.45 * (open - rk)), dt = f - Math.atan2(cen[r].z, cen[r].x), c = Math.cos(dt), sn = Math.sin(dt);
+        P[i].set(p.x * c - p.z * sn + Math.cos(f) * dl, p.y, p.x * sn + p.z * c + Math.sin(f) * dl);
+      }
+      all.paint();
+      hb.set(hbAll.filter(h => (game ? shown.has(d.bp[h[2]][1]) : rank[h[2]] >= open)));
+    }
+    function say() {
+      const broken = order.slice(0, open).reduce((a, k) => a + nHb(k), 0), last = open ? d.bp[order[open - 1]] : null;
+      info.set(`Đã tách <b>${open}/${nbp}</b> cặp base · liên kết hydrogen đã đứt: <b>${broken}</b>, còn lại: <b>${m.nhb - broken}</b>.${last ? ` Cặp vừa tách: ${last[2][0]} – ${last[2][1]}, có ${nHb(order[open - 1])} liên kết hydrogen.` : ''}<br>Trong mỗi mạch, các nucleotide vẫn nối liền nhau: khi tách mạch chỉ có liên kết hydrogen giữa các cặp base bị đứt.`);
+    }
+    // ----- trò ghép cặp -----
+    const PUR = 'AG', PAIR = { A: 'T', T: 'A', G: 'C', C: 'G' };
+    function ask() {
+      if (lab) { lab.remove(); lab = null; }
+      if (game.q >= nbp) { gInfo.set(`🎉 <b>Hoàn thành.</b> Em đã ghép đủ ${nbp} cặp base với <b>${m.nhb} liên kết hydrogen</b>; sai ${game.wrong} lần. Mạch mới bổ sung với mạch khuôn và chạy ngược chiều với nó.`); game.done = true; return; }
+      const [a] = d.bp[order[game.q]], X = d.res[a][3], c = cen[a];
+      lab = api.label(`Vị trí ${game.q + 1}: base <b>${X}</b> của mạch khuôn`, [c.x * 1.9, c.y, c.z * 1.9], { color: '#FDE047' });
+      gInfo.set(`Vị trí <b>${game.q + 1}/${nbp}</b> (đếm từ trên xuống): mạch khuôn có base <b>${X}</b>. Nucleotide nào bắt cặp với nó? Bấm một trong bốn nút A, T, G, C.`);
+    }
+    function start() { game = { q: 0, wrong: 0 }; shown = new Set(); open = 0; zs.set(0, true); place(); say(); ask(); }
+    function choose(Y) {
+      if (!game || game.done) { api.toast('Bấm «Bắt đầu ghép mạch bổ sung» trước nhé'); return; }
+      const [a, b] = d.bp[order[game.q]], X = d.res[a][3];
+      if (PAIR[X] === Y) { shown.add(b); api.beep(784, 0.12, 'sine', 0.1); place(); const k = nHb(order[game.q]); game.q++; ask(); if (!game.done) gInfo.set(`✅ Đúng: ${X} – ${Y}, ${k} liên kết hydrogen. ` + gInfo.el.innerHTML); return; }
+      game.wrong++; api.beep(220, 0.15, 'square', 0.05);
+      const pX = PUR.includes(X), pY = PUR.includes(Y);
+      gInfo.set(`❌ <b>${X} – ${Y} không ghép được.</b> ` + (pX && pY ? `${X} và ${Y} đều là base hai vòng: ghép với nhau thì cặp quá rộng. Chuỗi xoắn kép chỉ đều đặn khi một base hai vòng (A, G) luôn ghép với một base một vòng (T, C).` : !pX && !pY ? `${X} và ${Y} đều là base một vòng: ghép với nhau thì cặp quá hẹp. Chuỗi xoắn kép chỉ đều đặn khi một base hai vòng (A, G) luôn ghép với một base một vòng (T, C).` : 'Cỡ thì vừa (một base hai vòng, một base một vòng), nhưng trong DNA, A chỉ bắt cặp với T (2 liên kết hydrogen) và G chỉ bắt cặp với C (3 liên kết hydrogen).') + ` Em chọn lại cho vị trí ${game.q + 1}.`);
+    }
+    api.section('🤐 Mở khoá kéo');
+    api.note('<b>Vật thật:</b> đoạn DNA 12 cặp base của tab «DNA mạch kép» (PDB 1BNA). Số liên kết hydrogen của từng cặp đếm trên toạ độ; cách hai mạch xoè ra khi tách chỉ là minh hoạ.');
+    const zs = api.slider({ label: 'Số cặp base đã tách (từ trên xuống)', min: 0, max: nbp, value: 0, lazy: true, onInput: v => { if (game) { game = null; shown = null; if (lab) { lab.remove(); lab = null; } gInfo.set('Đã dừng trò ghép cặp.'); } open = v; place(); say(); } });
+    info = api.note('');
+    api.section('🧩 Tự ghép mạch bổ sung');
+    api.note('Mạch 2 được cất đi, chỉ còn mạch 1 làm khuôn. Em chọn đúng nucleotide cho từng vị trí thì nucleotide thật của mạch 2 hiện ra cùng các liên kết hydrogen của nó.');
+    api.button('▶️ Bắt đầu ghép mạch bổ sung', start);
+    ['A', 'T', 'G', 'C'].forEach(Y => api.button('Nucleotide ' + Y, () => choose(Y), 'ghost'));
+    gInfo = api.note('Chưa bắt đầu.');
+    K.legend(api, [[K.BASE.A, 'A'], [K.BASE.T, 'T'], [K.BASE.G, 'G'], [K.BASE.C, 'C'], [0xE5E7EB, 'đường'], [0xFB923C, 'phosphate'], [0x67E8F9, 'liên kết hydrogen']]);
+    K.source(api, `Toạ độ: ${K.pdb('1BNA')}, Drew và cs. 1981 (PNAS, doi:10.1073/pnas.78.4.2179). Hai mạch giữ nhau bằng liên kết hydrogen giữa các cặp base; A – T có 2, G – C có 3 liên kết hydrogen; base hai vòng (purine: A, G) luôn ghép với base một vòng (pyrimidine: T, C) nên chuỗi xoắn có đường kính đều; đun nóng thì hai mạch tách nhau: OpenStax Biology 2e, mục 14.2.`);
+    place(); say();
+  }
+
   const legendHtml = items => items.map(([c, t]) => `<span style="white-space:nowrap;margin-right:10px">${K.dot(c)}${t}</span>`).join(' ');
 
   function rna(api) {
@@ -160,7 +230,7 @@
     api.toggle({ label: 'Thay amino acid số 6 của chuỗi β: Glu → Val (bệnh hồng cầu hình liềm)', value: false, onChange: v => { sick = v; if (ci !== 1) api.toast('Em chọn chuỗi β để thấy vị trí số 6 nhé'); draw(); } });
     info = api.note('');
     K.legend(api, AAG.map(g => [g[1], g[2] + ' (' + g[0].split('').join(', ') + ')']), 'Màu hạt theo nhóm R của amino acid');
-    api.note('Sách OpenStax ghi chuỗi β dài 147 amino acid vì tính cả methionine mở đầu; trong phân tử hemoglobin hoàn chỉnh ở tệp 4HHB, chuỗi β còn 146 amino acid.');
+    api.note('Sách OpenStax ghi chuỗi β dài 147 amino acid; đếm trên tệp toạ độ 4HHB thì chuỗi β có 146 amino acid. Nhà Láp ghi theo tệp toạ độ.');
     HB_SRC(api);
     draw();
   }

@@ -57,12 +57,15 @@
     const lA = api.label('Glycine', [0, -2.2, 0], { parent: gA }), lB = api.label('Alanine', [0, -2.4, 0], { parent: gB }), lW = api.label('H₂O', [0, 0.7, 0], { parent: gW, color: '#7DD3FC' });
     const lP = api.label('<b>Liên kết peptide</b> C–N', A3(mp.pos[pb[0]].clone().lerp(mp.pos[pb[1]], 0.5).add(new THREE.Vector3(0, 1.2, 0))), { parent: gM, color: '#F0ABFC' });
     let joined = false, busy = false, info;
-    const show = () => { gA.visible = gB.visible = !joined; gM.visible = gW.visible = joined; lA.show(!joined); lB.show(!joined); lW.show(joined); lP.show(joined); info.set(joined ? '<b>Dipeptide glycine – alanine + nước.</b> Nhóm –COOH của glycine và nhóm –NH₂ của alanine đã phản ứng: tách ra một phân tử H₂O, nguyên tử C nối thẳng với nguyên tử N (hai nguyên tử màu tím hồng). Đó là <b>liên kết peptide</b>. Phân tử mới vẫn còn một nhóm –NH₂ tự do ở một đầu (đầu N) và một nhóm –COOH tự do ở đầu kia (đầu C), nên có thể nối tiếp amino acid thứ ba.' : '<b>Glycine và alanine</b> đứng riêng. Bấm «Ghép» để tạo liên kết peptide.'); };
+    const A1 = new THREE.Vector3(-2.5, 0, 0), B1 = new THREE.Vector3(2.5, 0, 0);
+    const show = () => { gA.visible = gB.visible = !joined; gM.visible = gW.visible = joined; lA.show(!joined); lB.show(!joined); lW.show(joined); lP.show(joined); info.set(joined ? '<b>Dipeptide glycine – alanine + nước.</b> Nhóm –COOH của glycine và nhóm –NH₂ của alanine đã phản ứng: tách ra một phân tử H₂O, nguyên tử C nối thẳng với nguyên tử N (hai nguyên tử màu tím hồng). Đó là <b>liên kết peptide</b>. Phân tử mới vẫn còn một nhóm –NH₂ tự do ở một đầu (đầu N) và một nhóm –COOH tự do ở đầu kia (đầu C), nên có thể nối tiếp amino acid thứ ba.' : '<b>Glycine và alanine</b> đứng riêng. Em <b>kéo một phân tử lại gần phân tử kia</b> (hoặc bấm «Ghép») để tạo liên kết peptide.'); };
     function run(to) {
       if (busy || joined === to) return; busy = true;
-      if (to) K.tween(api, 1.0, e => { gA.position.x = -4 + 1.5 * e; gB.position.x = 4 - 1.5 * e; }, () => { joined = true; show(); K.tween(api, 1.1, e => { gW.position.y = 1.4 + 2 * e; }, () => { busy = false; }); });
-      else K.tween(api, 1.0, e => { gW.position.y = 3.4 - 2 * e; }, () => { joined = false; show(); K.tween(api, 0.9, e => { gA.position.x = -2.5 - 1.5 * e; gB.position.x = 2.5 + 1.5 * e; }, () => { busy = false; }); });
+      if (to) { const a0 = gA.position.clone(), b0 = gB.position.clone(); K.tween(api, 0.8, e => { gA.position.lerpVectors(a0, A1, e); gB.position.lerpVectors(b0, B1, e); }, () => { joined = true; show(); api.beep(784, 0.15, 'sine', 0.1); K.tween(api, 1.1, e => { gW.position.y = 1.4 + 2 * e; }, () => { busy = false; }); }); }
+      else K.tween(api, 1.0, e => { gW.position.y = 3.4 - 2 * e; }, () => { joined = false; show(); K.tween(api, 0.9, e => { gA.position.set(-2.5 - 1.5 * e, 0, 0); gB.position.set(2.5 + 1.5 * e, 0, 0); }, () => { busy = false; }); });
     }
+    // kéo thả: thả một amino acid ở gần amino acid kia thì hai phân tử ghép lại
+    [gA, gB].forEach(g => api.draggable(g, { tapSelect: false, move(p) { if (busy || joined) return; g.position.set(Math.max(-7.5, Math.min(7.5, p.x)), Math.max(-3, Math.min(3.6, p.y)), 0); }, end() { if (busy || joined) return; if (gA.position.distanceTo(gB.position) < 5.6) run(true); else api.toast('Kéo lại gần hơn nữa: hai phân tử phải chạm vào nhau mới phản ứng được'); } }));
     api.section('🔗 Liên kết peptide');
     api.note('<b>Điều mô hình mô tả:</b> hai amino acid ghép thành một dipeptide. Hình trước và sau phản ứng là cấu trúc của từng chất; đoạn chuyển động ở giữa chỉ minh hoạ. Trong tế bào, phản ứng này diễn ra ở ribosome.');
     api.button('🔗 Ghép (tách ra 1 H₂O)', () => run(true));

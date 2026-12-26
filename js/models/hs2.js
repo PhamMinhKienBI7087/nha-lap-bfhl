@@ -62,43 +62,49 @@
   function di(api) {
     const M = K.data.mol, st = K.stage(api), RC = [0x38BDF8, 0xFBBF24];
     api.view({ pos: [0, 2.5, 14], target: [0, 0, 0], min: 2.5, max: 40 });
-    let key = 'maltose', fill = false, nums = true, info;
+    let key = 'maltose', fill = false, nums = true, red = false, info;
     const nameOf = (k, r) => (k === 'maltose' ? 'glucose' : k === 'sucrose' ? (r.ring.length === 5 ? 'fructose' : 'glucose') : (r.free ? 'glucose' : 'galactose'));
     function draw() {
       const m = M[key], sg = m.sg, res = residues(m), gl = sg.gly[0], mol = st.show(m, { k: 0.95, fill });
-      mol.paint((i, el) => (i === gl.o ? 0xE879F9 : el === 'C' ? RC[res[i]] : null));
+      const freeO = new Set(sg.rings.filter(r => r.free).map(r => r.anO));
+      mol.paint((i, el) => (i === gl.o ? 0xE879F9 : red && freeO.has(i) ? 0x22D3EE : el === 'C' ? RC[res[i]] : null));
+      if (red) { if (freeO.size) freeO.forEach(i => st.label('<b>Nhóm khử</b>: –OH tự do ở carbon số 1', A3(mol.pos[i].clone().add(new THREE.Vector3(0.4, -0.9, 0))), { color: '#67E8F9' })); else st.label('Không còn nhóm –OH tự do ở hai carbon này: <b>không có nhóm khử</b>', A3(mol.pos[gl.o].clone().add(new THREE.Vector3(0, -1.5, 0))), { color: '#67E8F9' }); }
       numberCarbons(st, mol, sg, nums, true);
       sg.rings.forEach((r, k) => { const c = new THREE.Vector3(); r.ring.forEach(i => c.add(mol.pos[i])); c.multiplyScalar(1 / r.ring.length); st.label(`Gốc <b>${nameOf(key, r)}</b>`, A3(c.add(new THREE.Vector3(0, -1.9, 0))), { color: '#' + RC[k].toString(16) }); });
       st.label(`Liên kết glycosidic: C${gl.num[0]} – O – C${gl.num[1]}${gl.res[1] !== gl.res[0] ? '′' : ''}`, A3(mol.pos[gl.o].clone().add(new THREE.Vector3(0, 1.3, 0))), { color: '#F0ABFC' });
       const free = sg.rings.filter(r => r.free).length;
-      info.set(`<b>${SUG[key][0]}</b>, công thức ${m.f.replace(/(\d+)/g, '<sub>$1</sub>')}: một gốc ${nameOf(key, sg.rings[gl.res[0]])} nối với một gốc ${nameOf(key, sg.rings[gl.res[1]])} qua một nguyên tử O (màu tím hồng), giữa carbon số ${gl.num[0]} của gốc này và carbon số ${gl.num[1]} của gốc kia. Tên đầy đủ theo ChEBI: <i>${greek(m.iu)}</i>.<br>${free ? 'Một gốc vẫn còn nhóm –OH tự do ở carbon số 1 (carbon mang nhóm quyết định dạng α hay β).' : 'Cả hai carbon mang nhóm quyết định dạng α, β của hai gốc đều đã dùng để tạo liên kết glycosidic, không còn nhóm –OH tự do ở vị trí đó.'}`);
+      info.set(`<b>${SUG[key][0]}</b>, công thức ${m.f.replace(/(\d+)/g, '<sub>$1</sub>')}: một gốc ${nameOf(key, sg.rings[gl.res[0]])} nối với một gốc ${nameOf(key, sg.rings[gl.res[1]])} qua một nguyên tử O (màu tím hồng), giữa carbon số ${gl.num[0]} của gốc này và carbon số ${gl.num[1]} của gốc kia. Tên đầy đủ theo ChEBI: <i>${greek(m.iu)}</i>.<br>${free ? 'Một gốc vẫn còn nhóm –OH tự do ở carbon số 1 (carbon mang nhóm quyết định dạng α hay β).' : 'Cả hai carbon mang nhóm quyết định dạng α, β của hai gốc đều đã dùng để tạo liên kết glycosidic, không còn nhóm –OH tự do ở vị trí đó.'}${red ? '<br><b>Nhóm khử:</b> ' + (free ? 'nhờ còn nhóm –OH tự do này, ' + SUG[key][0].split(' (')[0].toLowerCase() + ' là <b>đường khử</b>: đun với thuốc thử Benedict cho kết tủa đỏ gạch (bàn 2.1 «Nhận biết đường khử và phản ứng thuỷ phân»).' : 'saccharose <b>không phải đường khử</b>: đun với thuốc thử Benedict không cho kết tủa đỏ gạch, trừ khi đã bị thuỷ phân thành glucose và fructose (bàn 2.1).') : ''}`);
     }
     api.section('🍭 Đường đôi');
     api.note('<b>Vật thật:</b> ba đường đôi quen thuộc, mỗi phân tử gồm hai gốc đường đơn nối với nhau bằng liên kết glycosidic.');
     api.choices({ label: 'Chọn đường', value: key, items: ['maltose', 'sucrose', 'lactose'].map(k => ({ t: SUG[k][0], v: k })), onPick: v => { key = v; draw(); } });
     styleCtl(api, v => { fill = v; draw(); });
     api.toggle({ label: 'Đánh số các nguyên tử carbon', value: true, onChange: v => { nums = v; draw(); } });
+    api.toggle({ label: 'Tô sáng nhóm khử (liên hệ phép thử Benedict)', value: false, onChange: v => { red = v; draw(); } });
     info = api.note('');
-    K.legend(api, [[RC[0], 'C của gốc đường thứ nhất'], [RC[1], 'C của gốc đường thứ hai'], [0xE879F9, 'O của liên kết glycosidic'], [0xFF2A2A, 'O khác'], [0xF2F2F2, 'H']]);
-    CHEBI_SRC(api, ['CHEBI:18167', 'CHEBI:17992', 'CHEBI:36218'], 'Vị trí liên kết (1→4, 1→2) và dạng α, β đọc từ chính cấu trúc và tên của ChEBI. Liên kết glycosidic: OpenStax Biology 2e, mục 3.2.');
+    K.legend(api, [[RC[0], 'C của gốc đường thứ nhất'], [RC[1], 'C của gốc đường thứ hai'], [0xE879F9, 'O của liên kết glycosidic'], [0x22D3EE, 'O của nhóm khử (khi bật)'], [0xFF2A2A, 'O khác'], [0xF2F2F2, 'H']]);
+    CHEBI_SRC(api, ['CHEBI:18167', 'CHEBI:17992', 'CHEBI:36218'], 'Vị trí liên kết (1→4, 1→2) và dạng α, β đọc từ chính cấu trúc và tên của ChEBI. Liên kết glycosidic: OpenStax Biology 2e, mục 3.2. Đường khử và phép thử Benedict: xem nguồn của bàn thí nghiệm 2.1.');
     draw();
   }
 
   function join(api) {
-    const M = K.data.mol, T = api.T;
+    const M = K.data.mol, T = api.T, NEAR = 3.0, HOME = 4.4;
     api.view({ pos: [0, 2, 17], target: [0, 0, 0], min: 3, max: 45 });
-    const gA = api.group(null, [-4.4, 0, 0]), gB = api.group(null, [4.4, 0, 0]), gM = api.group(), gW = api.group(null, [0, 2.4, 0]);
+    const gA = api.group(null, [-HOME, 0, 0]), gB = api.group(null, [HOME, 0, 0]), gM = api.group(), gW = api.group(null, [0, 2.4, 0]);
     K.molecule(api, M.glc_a, { k: 0.85, parent: gA }); K.molecule(api, M.glc_a, { k: 0.85, parent: gB });
     const mm = K.molecule(api, M.maltose, { k: 0.85, parent: gM }), go = M.maltose.sg.gly[0].o; mm.paint(i => (i === go ? 0xE879F9 : null));
     K.molecule(api, M.water, { k: 1.1, parent: gW });
     const lw = api.label('H₂O', [0, 0.6, 0], { parent: gW, color: '#7DD3FC' });
+    const lA = api.label('👆 Kéo phân tử này', [0, -2.6, 0], { parent: gA }), lB = api.label('tới gần phân tử này', [0, -2.6, 0], { parent: gB });
     let joined = false, busy = false, info;
-    const show = () => { gA.visible = gB.visible = !joined; gM.visible = gW.visible = joined; lw.show(joined); info.set(joined ? '<b>Maltose + nước.</b> Nhóm –OH ở carbon số 1 của glucose này và nhóm –OH ở carbon số 4 của glucose kia đã phản ứng: một phân tử H₂O tách ra, hai vòng nối nhau qua một nguyên tử O (màu tím hồng). Đây là phản ứng ngưng tụ (tách nước).' : '<b>Hai phân tử α-glucose</b> đứng riêng. Bấm «Ghép» để tạo liên kết glycosidic.'); };
+    const show = () => { gA.visible = gB.visible = !joined; gM.visible = gW.visible = joined; lw.show(joined); lA.show(!joined); lB.show(!joined); info.set(joined ? '<b>Maltose + nước.</b> Nhóm –OH ở carbon số 1 của glucose này và nhóm –OH ở carbon số 4 của glucose kia đã phản ứng: một phân tử H₂O tách ra, hai vòng nối nhau qua một nguyên tử O (màu tím hồng). Đây là phản ứng ngưng tụ (tách nước).' : '<b>Hai phân tử α-glucose</b> đứng riêng. Em <b>kéo một phân tử lại gần phân tử kia</b> (hoặc bấm «Ghép») để tạo liên kết glycosidic.'); };
     function run(toJoin) {
       if (busy || joined === toJoin) return; busy = true;
-      if (toJoin) K.tween(api, 1.0, e => { gA.position.x = -4.4 + 1.4 * e; gB.position.x = 4.4 - 1.4 * e; }, () => { joined = true; show(); gW.position.y = 1.2; K.tween(api, 1.1, e => { gW.position.y = 1.2 + 2.2 * e; }, () => { busy = false; }); });
-      else K.tween(api, 1.0, e => { gW.position.y = 3.4 - 2.2 * e; }, () => { joined = false; show(); K.tween(api, 0.9, e => { gA.position.x = -3.0 - 1.4 * e; gB.position.x = 3.0 + 1.4 * e; }, () => { busy = false; }); });
+      if (toJoin) { const a0 = gA.position.clone(), b0 = gB.position.clone(), a1 = new T.Vector3(-NEAR, 0, 0), b1 = new T.Vector3(NEAR, 0, 0); K.tween(api, 0.8, e => { gA.position.lerpVectors(a0, a1, e); gB.position.lerpVectors(b0, b1, e); }, () => { joined = true; show(); gW.position.y = 1.2; api.beep(784, 0.15, 'sine', 0.1); K.tween(api, 1.1, e => { gW.position.y = 1.2 + 2.2 * e; }, () => { busy = false; }); }); }
+      else K.tween(api, 1.0, e => { gW.position.y = 3.4 - 2.2 * e; }, () => { joined = false; show(); K.tween(api, 0.9, e => { gA.position.set(-NEAR - (HOME - NEAR) * e, 0, 0); gB.position.set(NEAR + (HOME - NEAR) * e, 0, 0); }, () => { busy = false; }); });
     }
+    // kéo thả: thả một phân tử glucose ở gần phân tử kia thì hai phân tử ghép lại
+    [gA, gB].forEach(g => api.draggable(g, { tapSelect: false, move(p) { if (busy || joined) return; g.position.set(Math.max(-7.5, Math.min(7.5, p.x)), Math.max(-3, Math.min(3.6, p.y)), 0); }, end() { if (busy || joined) return; if (gA.position.distanceTo(gB.position) < 6.6) run(true); else api.toast('Kéo lại gần hơn nữa: hai phân tử phải chạm vào nhau mới phản ứng được'); } }));
     api.section('🔗 Ghép hai đường đơn, cắt một đường đôi');
     api.note('<b>Điều mô hình mô tả:</b> hai phân tử glucose ghép thành maltose và ngược lại. Hình trước và sau phản ứng là cấu trúc thật của từng chất; đoạn chuyển động ở giữa chỉ minh hoạ.');
     api.button('🔗 Ghép (ngưng tụ, tách ra 1 H₂O)', () => run(true));
@@ -175,7 +181,7 @@
       const flip = mol.g.rotation.z ? -1 : 1, top = Math.max(...cc.map(c => mol.pos[c].y * flip));
       st.label('<b>Glycerol</b> và 3 liên kết ester', [0, top + 1.3, 0], { color: '#F0ABFC' }); st.label('Ba mạch acid béo', [0, top - 5.5, 0], { color: '#FDE047' });
       const nd = []; for (let q = 0; q < m.b.length; q += 3) if (m.b[q + 2] === 20 && m.e[m.b[q]] === 'C' && m.e[m.b[q + 1]] === 'C') nd.push(q);
-      info.set(`<b>${key === 'tripalmitin' ? 'Tripalmitin' : 'Triolein'}</b>, công thức ${sub(m.f)} (${m.e.length} nguyên tử): một phân tử glycerol nối với <b>ba acid ${key === 'tripalmitin' ? 'palmitic (bão hoà)' : 'oleic (không bão hoà)'}</b> bằng ba liên kết ester (màu tím hồng). ${nd.length ? `Ba mạch có tổng cộng ${nd.length} liên kết đôi dạng cis nên gãy khúc, khó xếp khít: triolein là thành phần chính của dầu ô liu, lỏng ở nhiệt độ phòng.` : 'Ba mạch đều thẳng, xếp khít được với nhau: chất béo bão hoà thường rắn ở nhiệt độ phòng.'} Khi ghép, mỗi liên kết ester tách ra một phân tử nước.`);
+      info.set(`<b>${key === 'tripalmitin' ? 'Tripalmitin' : 'Triolein'}</b>, công thức ${sub(m.f)} (${m.e.length} nguyên tử): một phân tử glycerol nối với <b>ba acid ${key === 'tripalmitin' ? 'palmitic (bão hoà)' : 'oleic (không bão hoà)'}</b> bằng ba liên kết ester (màu tím hồng). ${nd.length ? `Ba mạch có tổng cộng ${nd.length} liên kết đôi dạng cis nên gãy khúc, khó xếp khít: chất béo không bão hoà như vậy thường lỏng ở nhiệt độ phòng (ví dụ dầu ô liu, loại dầu có một liên kết đôi ở mỗi mạch acid béo).` : 'Ba mạch đều thẳng, xếp khít được với nhau: chất béo bão hoà thường rắn ở nhiệt độ phòng.'} Khi ghép, mỗi liên kết ester tách ra một phân tử nước.`);
     }
     api.section('🥓 Mỡ và dầu (triglyceride)');
     api.note('<b>Vật thật:</b> hai phân tử chất béo trung tính. Hình dạng duỗi thẳng ba mạch là một hình dạng hợp lí do máy tính dựng; trong mỡ và dầu thật các mạch luôn chuyển động.');
@@ -241,8 +247,8 @@
   // =====================================================================================
   NL.m3d.register('HSM22', {
     title: 'Đường đa: dự trữ và cấu trúc',
-    tabs: [{ t: 'Tinh bột', v: 'starch' }, { t: 'Glycogen', v: 'gly' }, { t: 'Cellulose và chitin', v: 'cel' }],
-    build(api, tab) { poly(api, tab); }
+    tabs: [{ t: 'Tinh bột', v: 'starch' }, { t: 'Glycogen', v: 'gly' }, { t: 'Cellulose và chitin', v: 'cel' }, { t: 'Soi củ khoai tây', v: 'zoom' }],
+    build(api, tab) { tab === 'zoom' ? potato(api) : poly(api, tab); }
   });
   function poly(api, tab) {
     const T = api.T, X = new T.Vector3(1, 0, 0), Y = new T.Vector3(0, 1, 0), STEP = 0.78;
@@ -330,6 +336,54 @@
     show();
   }
 
+  // Phóng dần từ củ khoai tây xuống tế bào, hạt tinh bột rồi tới phân tử (sơ đồ 3D, không theo tỉ lệ giữa các mức)
+  function potato(api) {
+    const T = api.T, G = [api.group(), api.group(), api.group(), api.group()], rnd = api.rand(21);
+    api.view({ pos: [0, 2, 13], target: [0, 0, 0], min: 3, max: 40 });
+    const np = o => { o.userData.noPick = true; return o; };
+    // mức 1: củ khoai tây và một lát cắt
+    const skin = api.mat(0xB98B52, { roughness: 0.95 }), flesh = api.mat(0xF5E6B8, { roughness: 0.8 });
+    const tuber = np(api.sphere(1, skin, [-1.6, 0, 0], G[0], 40)); tuber.scale.set(3.1, 2.1, 2.2);
+    for (let i = 0; i < 9; i++) { const a = rnd() * 6.3, b = (rnd() - 0.5) * 2; np(api.sphere(0.09, api.mat(0x7A5630, { roughness: 1 }), [-1.6 + Math.cos(a) * 2.9 * Math.cos(b * 0.6), Math.sin(b * 0.6) * 1.95, Math.sin(a) * 2.05 * Math.cos(b * 0.6)], G[0], 8)); }
+    const slice = np(api.cyl(1.7, 1.7, 0.28, flesh, [3.9, -0.2, 0], G[0])); slice.rotation.z = Math.PI / 2 - 0.25; slice.scale.set(1, 1, 0.82);
+    const rim = np(new T.Mesh(new T.TorusGeometry(1.7, 0.05, 8, 40), skin)); rim.position.copy(slice.position); rim.rotation.y = Math.PI / 2; rim.rotation.x = 0.25; rim.scale.set(0.82, 1, 1); G[0].add(rim);
+    // mức 2: một tế bào của củ chứa nhiều hạt tinh bột
+    const wall = api.mat(0xD9F99D, { opacity: 0.22, depthWrite: false, roughness: 0.6 }), grain = api.mat(0xFAFAF9, { roughness: 0.35 });
+    np(api.box(7.4, 4.8, 3.2, wall, [0, 0, 0], G[1])); const edges = np(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(7.4, 4.8, 3.2)), new T.LineBasicMaterial({ color: 0xBEF264 }))); G[1].add(edges);
+    const grains = []; [[-2.4, 1.1, 0.3, 0.95], [-0.4, 1.3, -0.5, 0.7], [1.7, 1.0, 0.4, 1.05], [-2.6, -1.0, -0.4, 0.6], [-0.9, -0.9, 0.5, 1.0], [1.0, -1.2, -0.3, 0.75], [2.7, -0.9, 0.2, 0.55], [0.4, 0.2, 0.8, 0.45], [2.9, 0.6, -0.8, 0.4]].forEach(([x, y, z, r]) => { const g = np(api.sphere(r, grain.clone(), [x, y, z], G[1], 22)); g.scale.set(1.35, 1, 0.9); g.rotation.z = (rnd() - 0.5) * 1.2; grains.push(g); });
+    // mức 3: một hạt tinh bột bổ đôi, lộ các vòng sinh trưởng
+    const hm = grain.clone(); hm.side = T.DoubleSide; const half = np(new T.Mesh(new T.SphereGeometry(2.3, 40, 24, 0, Math.PI), hm)); half.scale.set(1.45, 1, 1); half.rotation.y = Math.PI; G[2].add(half); G[2].rotation.y = -0.55; G[2].rotation.x = 0.12;
+    const rings = []; for (let i = 0; i < 9; i++) { const r1 = 2.3 * (1 - i / 9), r0 = 2.3 * (1 - (i + 1) / 9), m = np(new T.Mesh(new T.RingGeometry(r0, r1, 56), new T.MeshBasicMaterial({ color: i % 2 ? 0xD6D3D1 : 0xFFFFFF, side: T.DoubleSide }))); m.scale.set(1.45, 1, 1); m.position.set(-0.11 * i * 1.45, 0, 0.012 + i * 0.002); G[2].add(m); rings.push(m); }
+    const labs = [
+      [api.label('<b>Củ khoai tây</b>: thân củ, nơi cây dự trữ tinh bột', [-1.6, 2.7, 0]), api.label('Lát cắt', [3.9, 1.9, 0])],
+      [api.label('<b>Một tế bào của củ</b>', [1.2, -3.0, 0]), api.label('Hạt tinh bột', [1.7, 2.2, 0.4]), api.label('Thành tế bào', [-3.7, -2.8, 0])],
+      [api.label('<b>Một hạt tinh bột</b> bổ đôi: đường kính thật khoảng 5–100 µm', [0, -3.0, 0]), api.label('Các vòng sinh trưởng', [1.9, -1.9, 0.3]), api.label('Rốn hạt', [-2.1, 0.4, 0.3])],
+      []
+    ];
+    let lv = 0, iod = false, info;
+    const TXT = [
+      'Củ khoai tây là phần thân phình to để dự trữ. Chất dự trữ chính là <b>tinh bột</b>. Chọn mức phóng tiếp theo để đi vào bên trong.',
+      'Tinh bột không tan trong nước lạnh nên nằm trong tế bào thành những <b>hạt tinh bột</b> rắn, màu trắng. Ở thực vật, hạt tinh bột được tạo ra trong một loại lạp thể gọi là lạp bột.',
+      'Hạt tinh bột khoai tây có đường kính khoảng <b>5–100 µm</b>, hình tròn hoặc bầu dục. Bổ đôi thấy các lớp đồng tâm quanh một điểm lệch về một đầu: các <b>vòng sinh trưởng</b>, lớp bán tinh thể xen kẽ lớp vô định hình. Bật «Nhỏ dung dịch iodine» để thấy màu của phép thử ở bàn 2.2.',
+      'Mỗi hạt gồm vô số phân tử <b>amylose</b> và <b>amylopectin</b>. Amylose gần như không nhánh (dưới 1% liên kết là α-1,6); amylopectin có khoảng 5–6% liên kết α-1,6 ở các điểm nhánh. Bấm nút bên dưới để xem hai loại mạch này ở tab «Tinh bột».'
+    ];
+    const VIEW = [[0, 2, 13], [0, 1.5, 11.5], [0, 1, 9.5], [0, 1, 9.5]];
+    function show() {
+      G.forEach((g, k) => { g.visible = k === Math.min(lv, 2); }); labs.forEach((ls, k) => ls.forEach(l => l.show(k === lv)));
+      const c = iod ? 0x312E81 : 0xFAFAF9; grains.forEach(g => g.material.color.setHex(c)); half.material.color.setHex(c); rings.forEach((m, i) => m.material.color.setHex(iod ? (i % 2 ? 0x4338CA : 0x1E1B4B) : (i % 2 ? 0xD6D3D1 : 0xFFFFFF)));
+      info.set(`<b>Mức ${lv + 1}/4.</b> ${TXT[lv]}${iod && lv > 0 && lv < 3 ? '<br>Đang nhỏ dung dịch iodine: tinh bột chuyển màu <b>xanh tím</b>.' : ''}`);
+      api.flyTo(api.V(...VIEW[lv]), api.V(0, 0, 0));
+    }
+    api.section('🔍 Từ củ khoai tây tới phân tử');
+    api.note('<b>Điều mô hình mô tả:</b> tinh bột nằm ở đâu trong củ khoai tây, phóng dần qua bốn mức. Đây là sơ đồ 3D, tỉ lệ giữa các mức không theo thật.');
+    api.choices({ label: 'Mức phóng', value: 0, items: [{ t: '1. Củ', v: 0 }, { t: '2. Tế bào', v: 1 }, { t: '3. Hạt tinh bột', v: 2 }, { t: '4. Phân tử', v: 3 }], onPick: v => { lv = v; show(); } });
+    api.toggle({ label: 'Nhỏ dung dịch iodine', value: false, onChange: v => { iod = v; show(); } });
+    info = api.note('');
+    api.button('➡️ Xem mạch amylose, amylopectin', () => api.setTab('starch'), 'ghost');
+    K.source(api, 'Hạt tinh bột khoai tây đường kính khoảng 5–100 µm, hình tròn hoặc bầu dục; amylose có dưới 1% và amylopectin có khoảng 5–6% liên kết α-1,6; tinh bột tích lại thành hạt không tan trong nước lạnh: Helle và cs. 2019 (Plants 8: 324, <a href="https://doi.org/10.3390/plants8090324" target="_blank" rel="noopener">doi:10.3390/plants8090324</a>). Vòng sinh trưởng gồm lớp bán tinh thể xen lớp vô định hình: Pilling và Smith 2003 (Plant Physiology, <a href="https://doi.org/10.1104/pp.102.018044" target="_blank" rel="noopener">doi:10.1104/pp.102.018044</a>; Nhà Láp mới đọc phần tóm tắt). Hạt tinh bột tạo ra trong lạp bột: de Pater và cs. 2006 (Plant Biotechnology Journal; mới đọc đoạn trích). Tinh bột bắt màu xanh tím với iodine: xem bàn thí nghiệm 2.2. Hình là sơ đồ do Nhà Láp dựng.');
+    show();
+  }
+
   // =====================================================================================
   // 3.2 PHOSPHOLIPID TỰ XẾP THÀNH LỚP KÉP (sơ đồ 3D: mỗi hình "đầu tròn, hai đuôi" là một phân tử)
   // =====================================================================================
@@ -339,7 +393,10 @@
     api.view({ pos: [0, 2.5, 15], target: [0, 0, 0], min: 3, max: 45 });
     const head = new T.InstancedMesh(new T.SphereGeometry(0.17, 12, 9), new T.MeshStandardMaterial({ color: 0x38BDF8, roughness: 0.35 }), N);
     const tail = new T.InstancedMesh(new T.CylinderGeometry(0.04, 0.04, L, 6), new T.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.5 }), N * 2);
-    [head, tail].forEach(o => { o.frustumCulled = false; o.userData.noPick = true; api.root.add(o); });
+    const NC = 126, chB = new T.InstancedMesh(new T.CylinderGeometry(0.075, 0.06, 0.5, 6), new T.MeshStandardMaterial({ color: 0xC084FC, roughness: 0.45 }), NC), chH = new T.InstancedMesh(new T.SphereGeometry(0.085, 10, 8), new T.MeshStandardMaterial({ color: 0xF472B6, roughness: 0.35 }), NC);
+    [head, tail, chB, chH].forEach(o => { o.frustumCulled = false; o.userData.noPick = true; api.root.add(o); });
+    // chỗ đặt cholesterol: xen giữa các phospholipid của lớp kép phẳng (thứ tự rải đều hai lớp)
+    const cSlots = []; for (let i = 0; i < 13; i++) for (let j = 0; j < 9; j++) for (let sdn = 0; sdn < 2; sdn++) cSlots.push({ x: (i - 6) * 0.4 + (j % 2) * 0.2, z: (j - 4) * 0.4 + 0.2, s: sdn ? -1 : 1, o: (i * 7 + j * 13 + sdn * 5) % 23 }); cSlots.sort((a, b) => a.o - b.o);
     const fib = (n, R, c) => Array.from({ length: n }, (_, i) => { const y = 1 - 2 * (i + 0.5) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; return new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r).multiplyScalar(R).add(c); });
     // mỗi cách xếp: mảng { p: vị trí đầu, d: hướng từ đuôi tới đầu }
     const ARR = {
@@ -348,7 +405,7 @@
       bi: () => { const out = [], nx = 14, nz = 9, sp = 0.4; for (let s = 0; s < 2; s++) for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) out.push({ p: new T.Vector3((i - (nx - 1) / 2) * sp + (j % 2) * 0.2, (s ? -1 : 1) * (L + 0.22), (j - (nz - 1) / 2) * sp), d: new T.Vector3(0, s ? -1 : 1, 0) }); return out; },
       lipo: () => { const c = new T.Vector3(0, 0, 0), out = []; fib(168, 3.1, c).forEach(p => out.push({ p, d: p.clone().normalize() })); fib(84, 3.1 - 2 * L - 0.44, c).forEach(p => out.push({ p, d: p.clone().normalize().multiplyScalar(-1) })); return out; }
     };
-    let cur = ARR.free(), from = cur, to = cur, k = 1, mode = 'free', temp = 37, half = false, info, lab = null;
+    let cur = ARR.free(), from = cur, to = cur, k = 1, mode = 'free', temp = 37, chol = 0, half = false, info, lab = null, cInfo;
     const M4 = new T.Matrix4(), Q = new T.Quaternion(), Yv = new T.Vector3(0, 1, 0), S1 = new T.Vector3(1, 1, 1), S0 = new T.Vector3(0, 0, 0), p = new T.Vector3(), d = new T.Vector3(), q = new T.Vector3(), sd = new T.Vector3();
     const TXT = {
       free: 'Các phân tử phospholipid vừa được thả vào nước, còn nằm lộn xộn. Chọn một cách xếp để xem chúng tự sắp lại.',
@@ -358,7 +415,8 @@
     };
     function go(m) { if (m === mode) return; mode = m; from = cur.map(o => ({ p: o.p.clone(), d: o.d.clone() })); to = ARR[m](); k = 0; info.set(TXT[m]); if (lab) { lab.remove(); lab = null; } if (m === 'bi') lab = api.label('Hai mặt: đầu ưa nước · ở giữa: đuôi kị nước', [0, 1.7, 0]); }
     api.onFrame((dt, t) => {
-      if (k < 1) k = Math.min(1, k + dt / 2.6); const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, amp = (mode === 'free' ? 0.12 : 0.035) * (0.4 + temp / 40), sp = 1.5 + temp / 12;
+      if (k < 1) k = Math.min(1, k + dt / 2.6); const cOn = mode === 'bi' && k >= 1 ? chol : 0, te = temp + 0.6 * (cOn / 50) * (30 - temp);   // cholesterol kéo mức rung về gần mức ở 30 °C (minh hoạ vai trò «đệm»)
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2, amp = (mode === 'free' ? 0.12 : 0.035) * (0.4 + te / 40), sp = 1.5 + te / 12;
       for (let i = 0; i < N; i++) {
         const a = from[i], b = to[i]; p.lerpVectors(a.p, b.p, e); d.lerpVectors(a.d, b.d, e); if (d.lengthSq() < 1e-4) d.copy(b.d); d.normalize(); cur[i].p.copy(p); cur[i].d.copy(d);
         p.x += Math.sin(t * sp + i * 1.7) * amp; p.z += Math.cos(t * sp * 0.9 + i * 2.3) * amp; if (mode === 'free') p.y += Math.sin(t * sp * 0.8 + i) * amp;
@@ -368,15 +426,21 @@
         for (let h = 0; h < 2; h++) { q.copy(p).addScaledVector(d, -(0.15 + L / 2)).addScaledVector(sd, h ? 0.07 : -0.07); M4.compose(q, Q, hide ? S0 : S1); tail.setMatrixAt(i * 2 + h, M4); }
       }
       head.instanceMatrix.needsUpdate = true; tail.instanceMatrix.needsUpdate = true;
+      const nc = Math.min(NC, Math.round(N * cOn / 100));
+      for (let i = 0; i < NC; i++) { const c = cSlots[i]; if (i < nc) { p.set(c.x + Math.sin(t * sp + i * 2.1) * amp, c.s * 0.5, c.z + Math.cos(t * sp * 0.9 + i * 1.3) * amp); M4.compose(p, Q.identity(), S1); chB.setMatrixAt(i, M4); p.y = c.s * 0.8; M4.compose(p, Q, S1); chH.setMatrixAt(i, M4); } else { M4.compose(p.set(0, 0, 0), Q.identity(), S0); chB.setMatrixAt(i, M4); chH.setMatrixAt(i, M4); } }
+      chB.instanceMatrix.needsUpdate = true; chH.instanceMatrix.needsUpdate = true;
     });
     api.section('🫧 Phospholipid trong nước');
     api.note(`<b>Điều mô hình mô tả:</b> ${N} phân tử phospholipid tự sắp xếp trong nước. Đây là sơ đồ 3D: mỗi hình gồm một <b>đầu tròn ưa nước</b> và <b>hai đuôi kị nước</b> là một phân tử; nước ở xung quanh không vẽ. Hình dạng thật của một phân tử xem ở mô hình 3.1.`);
     api.choices({ label: 'Cách xếp', value: 'free', items: [{ t: 'Rải lộn xộn', v: 'free' }, { t: 'Micelle', v: 'mic' }, { t: 'Lớp kép', v: 'bi' }, { t: 'Túi lớp kép', v: 'lipo' }], onPick: go });
     api.toggle({ label: 'Cắt đôi để nhìn bên trong (micelle, túi lớp kép)', value: false, onChange: x => { half = x; } });
     api.slider({ label: 'Nhiệt độ', min: 0, max: 60, value: 37, unit: '°C', onInput: x => { temp = x; } });
+    api.slider({ label: 'Tỉ lệ cholesterol (số phân tử trên 100 phospholipid)', min: 0, max: 50, value: 0, lazy: true, onInput: x => { chol = x; if (x && mode !== 'bi') api.toast('Cholesterol chỉ được vẽ ở cách xếp «Lớp kép»'); cInfo && cInfo.set(cholTxt()); } });
     info = api.note(TXT.free);
-    K.legend(api, [[0x38BDF8, 'đầu ưa nước'], [0xFACC15, 'đuôi kị nước']]);
+    const cholTxt = () => (chol ? `Đang có <b>${Math.min(NC, Math.round(N * chol / 100))} phân tử cholesterol</b> (que tím, đầu hồng là nhóm –OH) nằm xen giữa các phospholipid. ` : '') + 'Ở màng tế bào động vật, <b>cholesterol</b> làm «đệm» cho độ linh động của màng: khi lạnh, màng không kém linh động đi; khi nóng, màng không linh động quá mức. Thử: chọn «Lớp kép», kéo cholesterol lên 50 rồi đổi nhiệt độ từ 0 °C lên 60 °C, các phân tử rung thay đổi ít hơn hẳn so với khi không có cholesterol. Số phân tử và biên độ rung là minh hoạ.';
+    cInfo = api.note(cholTxt());
+    K.legend(api, [[0x38BDF8, 'đầu ưa nước'], [0xFACC15, 'đuôi kị nước'], [0xC084FC, 'cholesterol']]);
     api.note('Nhiệt độ càng cao, các phân tử dao động và xê dịch càng mạnh (trong mô hình, biên độ rung chỉ là minh hoạ). Không cần enzyme hay năng lượng: phospholipid tự xếp như vậy vì đuôi kị nước «trốn» nước còn đầu ưa nước thì hướng về phía nước.');
-    K.source(api, 'Đầu ưa nước, đuôi kị nước, micelle và lớp kép: OpenStax Biology 2e, mục 3.3; màng dày 5–10 nm, các phân tử xê dịch ngang trong màng: OpenStax Biology 2e, mục 5.1. Hình là sơ đồ do Nhà Láp dựng.');
+    K.source(api, 'Đầu ưa nước, đuôi kị nước, micelle và lớp kép: OpenStax Biology 2e, mục 3.3; màng dày 5–10 nm, các phân tử xê dịch ngang trong màng, cholesterol nằm xen giữa các phospholipid và làm «đệm» cho độ linh động của màng ở động vật: OpenStax Biology 2e, mục 5.1. Hình là sơ đồ do Nhà Láp dựng.');
   }
 })();

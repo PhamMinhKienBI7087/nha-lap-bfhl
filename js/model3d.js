@@ -628,7 +628,7 @@ NL.m3d = (function () {
     m.position.copy(c); return m;
   }
 
-  // ---------- «Ảnh thật» để đối chiếu (NL.PHOTOS[id] = [{ f: tên tệp trên Wikimedia Commons, t, by, lic, lu, tab, n }]) ----------
+  // ---------- «Ảnh thật» để đối chiếu (NL.PHOTOS[id] = [{ f: tên tệp trên Wikimedia Commons, t, by, lic, lu, tab, n, pick, tog, sl }]) ----------
   // Ảnh nhúng bằng link (không lưu trên máy chủ của Nhà Láp); luôn ghi tác giả, giấy phép và link tới trang ảnh gốc.
   const cmFile = f => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(f) + '?width=960';
   const cmPage = f => 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f.replace(/ /g, '_'));
@@ -649,6 +649,16 @@ NL.m3d = (function () {
     photoBox.querySelector('.m3d-photo-cap').innerHTML = `<b>${p.t}</b><span>Ảnh: ${p.by} · ${p.lu ? `<a href="${p.lu}" target="_blank" rel="noopener">${p.lic}</a>` : p.lic} · <a href="${page}" target="_blank" rel="noopener">Wikimedia Commons</a></span>${p.n ? `<i>${p.n}</i>` : ''}`;
     if (p.tab && st.tab !== p.tab && (st.def.tabs || []).some(t => t.v === p.tab)) setTab(p.tab);
     const on = root.querySelector('.m3d-tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) { /* trình duyệt cũ */ }
+    photoState(p, 6);
+  }
+  // Đưa mô hình về đúng trạng thái cần so với ảnh: p.pick = [chữ trên nút chọn], p.tog = [đầu chữ của công tắc cần bật], p.off = [công tắc cần tắt], p.sl = [đầu chữ của thanh trượt, giá trị]
+  function photoState(p, tries) {
+    if (!photoBox || !st || ((NL.PHOTOS || {})[st.id] || [])[photoIdx] !== p || !(p.pick || p.tog || p.off || p.sl)) return;
+    const side = root.querySelector('.m3d-side'), txt = x => (x.textContent || '').trim(); let miss = false;
+    (p.pick || []).forEach(tx => { const b = [...side.querySelectorAll('.m3d-seg button')].find(x => txt(x) === tx); if (!b) miss = true; else if (!b.classList.contains('on')) b.click(); });
+    [[p.tog, true], [p.off, false]].forEach(([list, want]) => (list || []).forEach(tx => { const l = [...side.querySelectorAll('.m3d-tg')].find(x => txt(x).startsWith(tx)), i = l && l.querySelector('input'); if (!i) miss = true; else if (i.checked !== want) i.click(); }));
+    if (p.sl) { const c = [...side.querySelectorAll('.m3d-ctl')].find(x => { const sp = x.querySelector('.m3d-row span'); return sp && txt(sp).startsWith(p.sl[0]); }), r = c && c.querySelector('input[type=range]'); if (!r) miss = true; else if (+r.value !== p.sl[1]) { r.value = p.sl[1]; r.dispatchEvent(new Event('input', { bubbles: true })); } }
+    if (miss && tries > 0) setTimeout(() => photoState(p, tries - 1), 350);   // tab còn đang nạp dữ liệu: thử lại
   }
   function openPhoto() {
     if (!st || !((NL.PHOTOS || {})[st.id] || []).length) return;
@@ -705,6 +715,7 @@ NL.m3d = (function () {
       const i = +t.dataset.i;
       if (i === next) {
         NL.audio.play('ting'); const li = document.createElement('li'); li.innerHTML = c.items[i]; done.appendChild(li); t.remove(); next++; msg.textContent = '';
+        box.querySelectorAll('.m3d-step.shake').forEach(x => x.classList.remove('shake'));   // thẻ vừa chọn sai không còn tô đỏ khi đã sang bước sau
         if (next === n) { NL.audio.play('success'); box.querySelector('.m3d-game-pool').remove(); box.querySelector('.m3d-game-cols').classList.add('one'); msg.innerHTML = `<b>🎉 Đúng cả ${n} thẻ${wrong ? `, chọn sai ${wrong} lần` : ', không sai lần nào'}.</b> ${c.done || ''}<div class="m3d-game-row"><button class="btn small pop" data-g="again">Chơi lại</button><button class="btn small ghost pop" data-g="x">Đóng</button></div>`; }
       } else { NL.audio.play('pop'); wrong++; t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); msg.textContent = 'Chưa đúng thẻ này, em chọn lại nhé.'; }
     });

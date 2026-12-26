@@ -1,7 +1,7 @@
 /* Nhà Láp · Phòng mô hình Lab Hóa sinh: «Ảnh thật» để đối chiếu và trò «Thử tài» của 16 mô hình.
    ẢNH: toàn bộ lấy từ Wikimedia Commons, giấy phép mở, nhúng bằng link (không lưu trên máy chủ của Nhà Láp).
    Tên tệp, tác giả, giấy phép đọc từ trang ảnh ngày 26/12/2026; từng ảnh đã được mở xem trước khi chọn.
-   f: tên tệp trên Commons · t: ảnh cho thấy gì · by: tác giả · lic: giấy phép · tab: tab của mô hình nên mở khi xem ảnh · n: gợi ý đối chiếu.
+   f: tên tệp trên Commons · t: ảnh cho thấy gì · by: tác giả · lic: giấy phép · tab: tab của mô hình nên mở khi xem ảnh · n: gợi ý đối chiếu · pick, tog, sl: trạng thái mô hình web tự mở để so với ảnh.
    NGUỒN của các câu gợi ý nằm ngoài mô tả của người chụp (đọc ngày 26/12/2026; sổ nguồn đầy đủ ở Project):
    - kim cương, than chì, graphene: OpenStax Chemistry 2e, mục 18.4 (kim cương: mỗi C nối 4 C; than chì: lớp vòng sáu cạnh, mỗi C nối 3 C; graphene: một lớp than chì);
    - bông tuyết sáu nhánh do cấu trúc tinh thể của nước đá: NOAA NESDIS «How do snowflakes form?»;
@@ -13,21 +13,21 @@
   'use strict';
   const PD = 'Phạm vi công cộng', CC0 = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.vi'];
   const L = { by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/deed.vi'], by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/deed.vi'], sa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.vi'], sa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.vi'] };
-  const P = (f, t, by, lic, tab, n) => ({ f, t, by, lic: Array.isArray(lic) ? lic[0] : lic, lu: Array.isArray(lic) ? lic[1] : '', tab, n });
+  const P = (f, t, by, lic, tab, n, x) => Object.assign({ f, t, by, lic: Array.isArray(lic) ? lic[0] : lic, lu: Array.isArray(lic) ? lic[1] : '', tab, n }, x || {});   // x: trạng thái mô hình cần mở khi xem ảnh (pick: nút chọn, tog: công tắc bật, off: công tắc tắt, sl: thanh trượt)
 
   NL.PHOTOS = Object.assign(NL.PHOTOS || {}, {
     HSM11: [
-      P('Frangula alnus with magnesium deficiency.jpg', 'Lá cây <i>Frangula alnus</i> ngả vàng do thiếu magnesium', 'Karduelis', PD, 'def', 'So với cây lúa trong mô hình khi em chọn «Magnesium» và kéo thanh «thiếu hụt».'),
-      P('Mg deficiency Vulindlela 1995-3-30 2018 01 23 2235.jpg', 'Lá ngô có triệu chứng thiếu magnesium, trồng trên đất chua ở KwaZulu-Natal, Nam Phi', 'Alandmanson', L.by4, 'def', 'Phần thịt lá giữa các gân nhạt màu thành sọc, còn gân lá vẫn xanh.'),
-      P('Goitre.jpg', 'Bướu cổ: tuyến giáp to ra ở phía trước cổ', 'Almazi', PD, 'def', 'So với tuyến giáp của hình người khi em chọn «Iodine» và kéo thanh «thiếu hụt».')
+      P('Frangula alnus with magnesium deficiency.jpg', 'Lá cây <i>Frangula alnus</i> ngả vàng do thiếu magnesium', 'Karduelis', PD, 'def', 'Mô hình đang ở «Magnesium (Mg)», thanh «thiếu hụt» 80%: so lá cây lúa trong mô hình với lá trong ảnh.', { pick: ['Magnesium (Mg)'], sl: ['Thanh «thiếu hụt»', 80] }),
+      P('Mg deficiency Vulindlela 1995-3-30 2018 01 23 2235.jpg', 'Lá ngô có triệu chứng thiếu magnesium, trồng trên đất chua ở KwaZulu-Natal, Nam Phi', 'Alandmanson', L.by4, 'def', 'Phần thịt lá giữa các gân nhạt màu thành sọc, còn gân lá vẫn xanh. So với cây lúa thiếu magnesium trong mô hình.', { pick: ['Magnesium (Mg)'], sl: ['Thanh «thiếu hụt»', 80] }),
+      P('Goitre.jpg', 'Bướu cổ: tuyến giáp to ra ở phía trước cổ', 'Almazi', PD, 'def', 'Mô hình đang ở «Iodine (I)», thanh «thiếu hụt» 80%: so tuyến giáp của hình người trong mô hình với ảnh.', { pick: ['Iodine (I)'], sl: ['Thanh «thiếu hụt»', 80] })
     ],
     HSM12: [
       P('Carbon atoms in graphene.jpg', 'Graphene dưới kính hiển vi lực nguyên tử: các nguyên tử carbon xếp thành mạng ô sáu cạnh (thước 0,5 nm; theo mô tả của người chụp)', 'AFM real', CC0, 'chain', 'Graphene là một lớp than chì dày đúng một nguyên tử: mỗi nguyên tử carbon nối với ba nguyên tử carbon bên cạnh thành các ô sáu cạnh. Trong mô hình, carbon cũng nối với carbon thành mạch thẳng, mạch nhánh và mạch vòng.'),
       P('Graphite-and-diamond-with-scale.jpg', 'Than chì (trái) và kim cương (phải): hai dạng của cùng một nguyên tố carbon', 'Robert M. Lavinsky', L.sa3, 'ch4', 'Cùng là carbon: trong kim cương mỗi nguyên tử nối với bốn nguyên tử bên cạnh thành mạng ba chiều (giống bốn liên kết của carbon trong methane), trong than chì mỗi nguyên tử nối với ba nguyên tử bên cạnh thành từng lớp phẳng.')
     ],
     HSM13: [
-      P('SnowflakesWilsonBentley.jpg', 'Bông tuyết chụp qua kính hiển vi (Wilson Bentley, 1902): bông nào cũng có sáu nhánh', 'Wilson Bentley', PD, 'many', 'Bông tuyết có sáu nhánh vì trong nước đá các phân tử nước xếp theo mạng lục giác: kéo thanh «Nhiệt độ» xuống dưới 0 °C để xem mạng nước đá trong mô hình.'),
-      P('Bentley Snowflake 814.jpg', 'Một tinh thể tuyết hình sáu cạnh (Wilson Bentley, 1902)', 'Wilson Bentley', PD, 'many', 'Em đếm số cạnh và số nhánh của tinh thể tuyết này, rồi so với mạng nước đá trong mô hình.')
+      P('SnowflakesWilsonBentley.jpg', 'Bông tuyết chụp qua kính hiển vi (Wilson Bentley, 1902): bông nào cũng có sáu nhánh', 'Wilson Bentley', PD, 'many', 'Bông tuyết có sáu nhánh vì trong nước đá các phân tử nước xếp theo mạng lục giác. Mô hình đang ở −10 °C: so với mạng nước đá trong mô hình.', { sl: ['Nhiệt độ', -10] }),
+      P('Bentley Snowflake 814.jpg', 'Một tinh thể tuyết hình sáu cạnh (Wilson Bentley, 1902)', 'Wilson Bentley', PD, 'many', 'Em đếm số cạnh và số nhánh của tinh thể tuyết này, rồi so với mạng nước đá trong mô hình (đang ở −10 °C).', { sl: ['Nhiệt độ', -10] })
     ],
     HSM14: [
       P('Gerris lacustris, commonly known as the common pond skater (Schaatsenrijder) or common water strider with clearly visible that he floats by the so called surface tension of the water - panoramio.jpg', 'Con gọng vó nước <i>Gerris lacustris</i> đứng trên mặt ao: mặt nước lõm xuống dưới từng bàn chân', 'Henk Monster', L.by3, 'ten', 'So với con gọng vó nước đứng trên mặt ao ở tab «Sức căng bề mặt».'),
@@ -35,19 +35,19 @@
       P('Oberauroff, fish pond frozen with reflections.jpg', 'Ao cá đóng băng trên mặt ở Oberauroff', 'Gerda Arendt', CC0, 'ice', 'Nước đá nhẹ hơn nước lỏng nên nổi thành một lớp trên mặt ao: so với tab «Nước đá nổi».')
     ],
     HSM21: [
-      P('Sugar 2xmacro.jpg', 'Tinh thể đường saccharose chụp cận cảnh', 'Lauri Andler (Phantom)', L.sa3, 'di', 'Mỗi hạt đường là một tinh thể gồm vô số phân tử saccharose: chọn «Saccharose (đường mía)» ở tab «Đường đôi» để xem một phân tử.'),
-      P('Benedict precipitate 20211012 093944.jpg', 'Thuốc thử Benedict sau phản ứng: ống ở giữa có kết tủa màu đỏ cam (đỏ gạch) lắng dưới đáy, các ống bên cạnh còn màu xanh lam', 'HunterRSC', CC0, 'di', 'Đường khử đun với thuốc thử Benedict cho kết tủa đỏ gạch: bật «Tô sáng nhóm khử» ở tab «Đường đôi» để xem nhóm nào gây ra phản ứng này.')
+      P('Sugar 2xmacro.jpg', 'Tinh thể đường saccharose chụp cận cảnh', 'Lauri Andler (Phantom)', L.sa3, 'di', 'Mỗi hạt đường là một tinh thể gồm vô số phân tử saccharose. Mô hình đang hiện một phân tử saccharose.', { pick: ['Saccharose (đường mía)'] }),
+      P('Benedict precipitate 20211012 093944.jpg', 'Thuốc thử Benedict sau phản ứng: ống ở giữa có kết tủa màu đỏ cam (đỏ gạch) lắng dưới đáy, các ống bên cạnh còn màu xanh lam', 'HunterRSC', CC0, 'di', 'Đường khử đun với thuốc thử Benedict cho kết tủa đỏ gạch. Mô hình đang tô sáng nhóm khử của maltose, nhóm gây ra phản ứng này.', { pick: ['Maltose (đường mạch nha)'], tog: ['Tô sáng nhóm khử'] })
     ],
     HSM22: [
-      P('Potato amyloplasts stained with Lugol’s solution.jpg', 'Tế bào củ khoai tây nhuộm dung dịch Lugol (iodine), phóng đại 400 lần: các hạt tinh bột bắt màu sẫm', 'Aleromjar1403', CC0, 'zoom', 'So với mức phóng «2. Tế bào» ở tab «Soi củ khoai tây» khi bật «Nhỏ dung dịch iodine».'),
-      P('Potato Starch Polarized light 100x.jpg', 'Hạt tinh bột khoai tây dưới kính hiển vi ánh sáng phân cực, phóng đại 100 lần', 'Photon 400 750', L.sa4, 'zoom', 'Mỗi hạt tròn hoặc bầu dục là một hạt tinh bột: so với mức phóng «3. Hạt tinh bột» ở tab «Soi củ khoai tây».'),
+      P('Potato amyloplasts stained with Lugol’s solution.jpg', 'Tế bào củ khoai tây nhuộm dung dịch Lugol (iodine), phóng đại 400 lần: các hạt tinh bột bắt màu xanh tím', 'Aleromjar1403', CC0, 'zoom', 'Mô hình đang ở mức phóng «2. Tế bào» và đã nhỏ dung dịch iodine: so các hạt tinh bột trong tế bào của mô hình với ảnh.', { pick: ['2. Tế bào'], tog: ['Nhỏ dung dịch iodine'] }),
+      P('Potato Starch Polarized light 100x.jpg', 'Hạt tinh bột khoai tây dưới kính hiển vi ánh sáng phân cực, phóng đại 100 lần', 'Photon 400 750', L.sa4, 'zoom', 'Mỗi hạt tròn hoặc bầu dục là một hạt tinh bột. Mô hình đang ở mức phóng «3. Hạt tinh bột», chưa nhỏ iodine.', { pick: ['3. Hạt tinh bột'], off: ['Nhỏ dung dịch iodine'] }),
       P('CSIRO ScienceImage 8114 Cotton fibre.jpg', 'Một sợi bông dưới kính hiển vi điện tử quét', 'CSIRO', L.by3, 'cel', 'Sợi bông gồm chủ yếu là cellulose: so với các mạch cellulose nằm song song trong mô hình.')
     ],
     HSM31: [
       P('Connective Tissue Adipose (41066513194).jpg', 'Mô mỡ dưới kính hiển vi, phóng đại 400 lần: mỗi ô lớn là một tế bào mỡ', 'Berkshire Community College Bioscience Image Library', CC0, 'tg', 'Động vật có vú dự trữ mỡ trong các tế bào mỡ; mỡ chính là triglyceride, loại phân tử ở tab «Mỡ và dầu».')
     ],
     HSM32: [
-      P('Phosphatidylcholine liposomes stained with acridine orange.jpg', 'Liposome phosphatidylcholine nhuộm huỳnh quang, phóng đại 1250 lần: mỗi vòng sáng là vỏ phospholipid của một túi', 'ArkhipovSergey', L.sa4, null, 'Phospholipid trong nước tự xếp thành lớp vỏ khép kín: chọn kiểu «Túi lớp kép» trong mô hình để so sánh.')
+      P('Phosphatidylcholine liposomes stained with acridine orange.jpg', 'Liposome phosphatidylcholine nhuộm huỳnh quang, phóng đại 1250 lần: mỗi vòng sáng là vỏ phospholipid của một túi', 'ArkhipovSergey', L.sa4, null, 'Phospholipid trong nước tự xếp thành lớp vỏ khép kín. Mô hình đang ở cách xếp «Túi lớp kép».', { pick: ['Túi lớp kép'] })
     ],
     HSM41: [
       P('ABDNAxrgpj.jpg', 'Ảnh nhiễu xạ tia X của sợi DNA dạng A và dạng B', 'I. C. Baianu và cs. (1994)', L.sa3, 'dna', 'Mô hình ở tab «DNA mạch kép» là DNA dạng B, dựng từ toạ độ PDB 1BNA.'),
@@ -59,11 +59,11 @@
       P('Thermal cycler for PCR.jpg', 'Máy luân nhiệt dùng để chạy phản ứng PCR', 'Juan Carlos Fonseca Mata', L.sa4, 'lab', 'So với máy ở bước ③ của tab «Bàn giám định».')
     ],
     HSM51: [
-      P('Glycine crystals.jpg', 'Tinh thể glycine, phóng đại 45 lần', 'A. T. Cameron (1928)', PD, 'aa', 'Glycine là amino acid nhỏ nhất: chọn «Glycine» ở tab «20 amino acid» để xem một phân tử.')
+      P('Glycine crystals.jpg', 'Tinh thể glycine, phóng đại 45 lần', 'A. T. Cameron (1928)', PD, 'aa', 'Nhóm R của glycine chỉ là một nguyên tử hydrogen. Mô hình đang hiện một phân tử glycine (Gly).', { pick: ['Gly'] })
     ],
     HSM52: [
-      P('Sickle cells in blood.jpg', 'Tiêu bản máu nhuộm Giemsa của một người mắc bệnh hồng cầu hình liềm', 'Dr Graham Beards', L.sa4, 'b1', 'Ở tab «Bậc 1», chọn chuỗi β rồi bật công tắc «Thay amino acid số 6 của chuỗi β»: ở người mang bệnh này, vị trí số 6 là valine thay cho glutamic acid.'),
-      P('Aequorea4.jpg', 'Sứa <i>Aequorea victoria</i>, loài có protein huỳnh quang lục GFP', 'Ssblakely', 'Dùng tự do, phải ghi tên tác giả', 'b2', 'Phiến gấp β ở tab «Bậc 2» (chọn «Phiến gấp β (GFP)») lấy từ protein GFP của loài sứa này.')
+      P('Sickle cells in blood.jpg', 'Tiêu bản máu nhuộm Giemsa của một người mắc bệnh hồng cầu hình liềm', 'Dr Graham Beards', L.sa4, 'b1', 'Mô hình đang hiện chuỗi β với amino acid số 6 đã thay: valine thay cho glutamic acid, như ở người mang bệnh hồng cầu hình liềm.', { pick: ['Chuỗi β (146 amino acid)'], tog: ['Thay amino acid số 6 của chuỗi β'] }),
+      P('Aequorea4.jpg', 'Sứa <i>Aequorea victoria</i>, loài có protein huỳnh quang lục GFP', 'Ssblakely', 'Dùng tự do, phải ghi tên tác giả', 'b2', 'Mô hình đang hiện phiến gấp β lấy từ protein GFP của loài sứa này.', { pick: ['Phiến gấp β (GFP)'] })
     ],
     HSM61: [
       P('Lysozyme Crystals in Hanging-Drop Formation.jpg', 'Tinh thể của enzyme lysozyme mọc trong một giọt dung dịch treo', 'Rohit Sharma', L.by4, 'fit', 'Muốn biết hình dạng một enzyme tới từng nguyên tử, người ta nuôi tinh thể của nó rồi chiếu tia X; hai dạng của glucokinase trong mô hình cũng đo từ tinh thể.'),

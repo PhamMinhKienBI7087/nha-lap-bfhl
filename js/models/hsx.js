@@ -55,7 +55,7 @@
     ],
     HSM42: [
       P('Cellular Fingerprint (6842745119).jpg', 'Biểu đồ điện di STR thật ở năm vị trí (D5S818, D13S317, D7S820, D16S539, CSF1PO): mỗi đỉnh là một allele, số ghi dưới đỉnh là số lần lặp', 'Viện Tiêu chuẩn và Công nghệ Hoa Kỳ (NIST)', PD, 'lab', 'So với hình các đỉnh ở bước ④ và ⑤ của tab «Bàn giám định».'),
-      P('STR electropherogram of a three person mixture.jpg', 'Biểu đồ điện di STR của mẫu trộn DNA ba người theo tỉ lệ 5 : 2 : 1', 'Viện Tiêu chuẩn và Công nghệ Hoa Kỳ (NIST)', PD, 'crime', 'Mẫu trộn của nhiều người có nhiều hơn hai đỉnh ở một vị trí nên khó đọc hơn mẫu của một người.'),
+      P('STR electropherogram of a three person mixture.jpg', 'Biểu đồ điện di STR của mẫu trộn DNA ba người theo tỉ lệ 5 : 2 : 1', 'Viện Tiêu chuẩn và Công nghệ Hoa Kỳ (NIST)', PD, 'crime', 'Mẫu trộn của nhiều người có thể có nhiều hơn hai đỉnh ở một vị trí, nên khó đọc hơn mẫu của một người.'),
       P('Thermal cycler for PCR.jpg', 'Máy luân nhiệt dùng để chạy phản ứng PCR', 'Juan Carlos Fonseca Mata', L.sa4, 'lab', 'So với máy ở bước ③ của tab «Bàn giám định».')
     ],
     HSM51: [
@@ -70,7 +70,7 @@
       P('X-ray diffraction pattern 3clpro.jpg', 'Ảnh nhiễu xạ tia X của tinh thể enzyme 3CLpro (một protease của virus SARS), độ phân giải 2,1 Å', 'Jeff Dahl', L.sa3, 'site', 'Từ vị trí và độ đậm nhạt của các chấm như thế này, người ta tính ra vị trí từng nguyên tử của enzyme.')
     ],
     HSM62: [
-      P('Catalase reaction.jpg', 'Phản ứng của catalase trên lam kính: sủi bọt khí khi gặp hydrogen peroxide', 'Nase', L.sa3, 'liver', 'So với bọt khí oxygen ở cốc 2 của tab «Lát gan và oxy già».')
+      P('Catalase reaction.jpg', 'Phản ứng của catalase trên lam kính (theo tên tệp của người tải ảnh): bọt khí sủi lên', 'Nase', L.sa3, 'liver', 'Catalase phân giải hydrogen peroxide thành nước và khí oxygen: so với bọt khí ở cốc 2 của tab «Lát gan và oxy già».')
     ],
     HSM63: [
       P('Atorvastatin varieties.jpg', 'Các hộp thuốc atorvastatin bán ở Anh. Atorvastatin thuộc nhóm statin, các chất ức chế enzyme HMG-CoA reductase', 'Whispyhistory', L.sa4, 'comp', 'HMG-CoA reductase là enzyme cơ thể dùng để tổng hợp cholesterol; ức chế enzyme này thì cơ thể tạo ít cholesterol hơn.'),

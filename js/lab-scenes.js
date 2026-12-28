@@ -1,5 +1,5 @@
 // Cảnh dùng chung cho các bài có kính hiển vi của các lab tầng 4′ (tách ra từ gói Khu 1 Lab Tế bào học ngày 29/12/2026, để các khu và các lab sau dùng lại).
-// NL.scn = { def(lab), prepScene, scopeScene, measureScene, measureSteps, meanStep, zoomScene, plainSlide, formStep, waitSharp, autoFocus, SHELF_AT, INK }
+// NL.scn = { def(lab), prepScene, scopeScene, measureScene, measureSteps, meanStep, zoomScene, plainSlide, formStep, snapPng, stage, waitSharp, autoFocus, SHELF_AT, INK }
 //   def(lab)      : hàm khai báo bài của một lab (đặt sẵn tiêu đề bảng xem lại, bảng kết quả)
 //   prepScene     : cảnh làm tiêu bản (lam kính lớn ở giữa, dụng cụ trên kệ bên phải)
 //   scopeScene    : cảnh soi kính (hình kính, thị trường tròn, bảng điều khiển) và các bước đặt tiêu bản, đổi vật kính, chỉnh nét, đưa vào giữa, gắn nhãn, hỏi
@@ -206,6 +206,27 @@ NL.scn = (function () {
     e('ellipse', { cx: 7 * k, cy: 0, rx: 15 * k, ry: 8 * k, fill: tint || 'rgba(120,170,220,.5)' });
     e('polygon', { points: [[-20, 13], [26, 13], [36, -13], [-10, -13]].map(p => p.map(v => v * k).join(',')).join(' '), fill: 'rgba(190,225,250,.3)', stroke: '#5E93B8', 'stroke-width': 1.3 });
   }
+  // Cảnh hai chặng. Chặng đầu chỉ hiện một khối của cảnh, căn ở phần màn hình bên trái (bảng chọn cách làm ở cột phải không che, hình vẫn to);
+  // chặng sau hiện đủ và trải cả màn hình. Gọi ngay sau env.fit(khung chặng đầu, 'panel'); hàm trả về một bước để đặt vào K.steps ở chỗ cần mở cảnh.
+  // hide: các nhóm hình và đồ kéo được chưa hiện ở chặng đầu; full: [x0, x1] của khung đầy đủ; titleX: chỗ đặt tiêu đề khi cảnh đã đầy đủ.
+  function stage(api, env, ttl, hide, full, titleX) {
+    hide.forEach(n => { n.style.display = 'none'; });
+    return {
+      run(next) {
+        hide.forEach(n => { n.style.display = ''; });
+        const F = env.F; if (F && F.box) { F.box.setAttribute('x', full[0]); F.box.setAttribute('width', full[1] - full[0]); }
+        if (ttl && titleX != null) ttl.setAttribute('x', titleX);
+        env.refit('full', true); api.wait(0.42, next);
+      }
+    };
+  }
+  // ảnh chụp thị trường (ảnh tròn, nền trong suốt, có viền) để đặt cạnh nhau ở phần so sánh; V: khung thị trường, n: cạnh ảnh (px)
+  function snapPng(V, n) {
+    n = n || 300; const t = document.createElement('canvas'); t.width = t.height = n; const c = t.getContext('2d');
+    c.save(); c.beginPath(); c.arc(n / 2, n / 2, n / 2 - 3, 0, 7); c.clip(); c.drawImage(V.canvas, 0, 0, n, n); c.restore();
+    c.strokeStyle = '#1B2026'; c.lineWidth = 6; c.beginPath(); c.arc(n / 2, n / 2, n / 2 - 3, 0, 7); c.stroke();
+    try { return t.toDataURL('image/png'); } catch (e) { return ''; }
+  }
   // bước ghi bảng ở cột bên phải (ẩn bảng điều khiển kính trong lúc điền)
   const formStep = (api, env, C, spec, done) => ({ run(next) { C.show(false); env.say(spec.say || 'Ghi điều em thấy vào bảng ở khung bên phải'); env.hint('Chọn hoặc điền từng ô rồi bấm «Kiểm tra»'); K.form(api, env, spec, (vals, card) => api.wait(0.9, () => { card.remove(); C.show(true); if (done) done(vals); next(); })); } });
   // Cảnh xem vật rất nhỏ: thị trường tròn bên trái (có ô nét đứt đánh dấu vùng được phóng to) và một khung lớn vẽ lại vùng giữa thị trường to lên.
@@ -229,5 +250,5 @@ NL.scn = (function () {
     Z.sync(); NL._zoom = Z;   // để bộ kiểm thử chạm thật vào khung
     return Z;
   }
-  return { def, waitSharp, autoFocus, SHELF_AT, prepScene, scopeScene, measureScene, measureSteps, meanStep, plainSlide, formStep, zoomScene, INK };
+  return { def, waitSharp, autoFocus, SHELF_AT, prepScene, scopeScene, measureScene, measureSteps, meanStep, plainSlide, formStep, zoomScene, snapPng, stage, INK };
 })();

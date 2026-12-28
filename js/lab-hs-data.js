@@ -792,15 +792,27 @@
   // Mỗi ống ở một điều kiện. Học sinh kéo từng lọ tới nhỏ vào đúng ống, đồng hồ tua nhanh thời gian chờ, cuối cùng nhỏ iodine.
   // o = { baths: [{ n: 'Nước đá · khoảng 0 °C', cold }], base: màu dung dịch có sẵn trong ống,
   //       bottles: [{ id, n: 'Amylase|nước bọt pha loãng', c }], steps: [{ b: mã lọ, only: [chỉ số ống], to: [màu từng ống sau khi nhỏ; null = giữ], say, hint, clock: [...], ms }] }
+  // 28/12/2026: baths[i].air = ống để ở nhiệt độ phòng trên giá gỗ nhỏ (không ngâm nước); baths[i].hot = cốc nước nóng; lv0 = mức dung dịch lúc đầu, steps[k].lv = mức sau bước đó (vẽ đúng lượng đã cho vào).
+  // Tên lọ trong câu gợi ý: chỉ hạ chữ cái đầu của tên thường (Amylase, Nước cất); công thức hoá học (NaCl, CuSO₄) giữ nguyên chữ hoa.
+  const lcName = n => ([...n].filter(ch => ch !== ch.toLowerCase()).length <= 1 ? n.charAt(0).toLowerCase() + n.slice(1) : n);
   const tubesStage = o => (api, g, env) => {
     const n = o.baths.length, xs = n === 2 ? [290, 610] : n === 3 ? [200, 460, 720] : [150, 350, 550, 750], bw = n === 4 ? 156 : 196, bh = 178, yb = 462, ty = yb - 22, K = 0.44;
     const two = o.bottles.length > 3, HX = two ? [900, 1032] : [960], right = two ? 1104 : 1056, LH = F(17) + 2;
     const tubes = xs.map((x, i) => {
-      const b = o.baths[i], L = x - bw / 2, R = x + bw / 2;
-      api.el('path', { d: `M${L} ${yb - bh} L${L} ${yb - 10} Q${L} ${yb} ${L + 10} ${yb} L${R - 10} ${yb} Q${R} ${yb} ${R} ${yb - 10} L${R} ${yb - bh}`, fill: 'rgba(255,255,255,.42)', stroke: A.GLASS, 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
-      api.el('rect', { x: L + 4, y: yb - bh + 44, width: bw - 8, height: bh - 48, rx: 7, fill: b.cold ? 'rgba(120,190,245,.5)' : 'rgba(244,170,104,.26)' }, g);
-      if (b.cold) [[-0.33, -104, 12], [0.31, -114, -9], [-0.22, -62, 22], [0.23, -56, 8], [-0.36, -28, -14], [0.36, -24, 10]].forEach(q => { const cx0 = x + q[0] * bw, cy0 = yb + q[1]; api.el('rect', { x: cx0 - 13, y: cy0 - 13, width: 26, height: 26, rx: 5, fill: 'rgba(255,255,255,.88)', stroke: '#9CC7EA', 'stroke-width': 2, transform: `rotate(${q[2]} ${cx0} ${cy0})` }, g); });
-      const t = A.tube(api, g, x, ty, { h: 212, w: 38 }); t.fill(o.base || 'rgba(236,238,228,.92)', K);
+      const b = o.baths[i], L = x - bw / 2, R = x + bw / 2, hw = 62, WD = '#DDBF93', WE = '#9C7848';
+      if (b.air) {
+        // ống để ở nhiệt độ phòng (28/12/2026): không ngâm nước, đứng trên giá gỗ nhỏ có tấm đáy, hai tấm bên và tấm trên đục lỗ
+        api.el('rect', { x: x - hw - 8, y: yb - 14, width: 2 * hw + 16, height: 14, rx: 3, fill: WD, stroke: WE, 'stroke-width': 2.5 }, g);
+        [x - hw, x + hw - 12].forEach(px => api.el('rect', { x: px, y: yb - 152, width: 12, height: 138, fill: WD, stroke: WE, 'stroke-width': 2.5 }, g));
+      } else {
+        api.el('path', { d: `M${L} ${yb - bh} L${L} ${yb - 10} Q${L} ${yb} ${L + 10} ${yb} L${R - 10} ${yb} Q${R} ${yb} ${R} ${yb - 10} L${R} ${yb - bh}`, fill: 'rgba(255,255,255,.42)', stroke: A.GLASS, 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+        api.el('rect', { x: L + 4, y: yb - bh + 44, width: bw - 8, height: bh - 48, rx: 7, fill: b.cold ? 'rgba(120,190,245,.5)' : b.hot ? 'rgba(236,112,72,.34)' : 'rgba(244,170,104,.26)' }, g);
+        if (b.cold) [[-0.33, -104, 12], [0.31, -114, -9], [-0.22, -62, 22], [0.23, -56, 8], [-0.36, -28, -14], [0.36, -24, 10]].forEach(q => { const cx0 = x + q[0] * bw, cy0 = yb + q[1]; api.el('rect', { x: cx0 - 13, y: cy0 - 13, width: 26, height: 26, rx: 5, fill: 'rgba(255,255,255,.88)', stroke: '#9CC7EA', 'stroke-width': 2, transform: `rotate(${q[2]} ${cx0} ${cy0})` }, g); });
+        // cốc nước nóng: vài làn hơi bốc lên trên miệng cốc
+        if (b.hot) [-0.3, 0.3].forEach(k => api.el('path', { d: `M${x + k * bw} ${yb - bh - 8} q-9 -12 0 -24 q9 -12 0 -24`, fill: 'none', stroke: 'rgba(150,160,175,.75)', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, g));
+      }
+      const t = A.tube(api, g, x, ty, { h: 212, w: 38 }); t._c = (o.bases && o.bases[i]) || o.base || 'rgba(236,238,228,.92)'; t._lv = o.lv0 || K; t.fill(t._c, t._lv);
+      if (b.air) api.el('rect', { x: x - hw - 8, y: yb - 162, width: 2 * hw + 16, height: 12, rx: 3, fill: WD, stroke: WE, 'stroke-width': 2.5 }, g);
       api.text(g, x, yb + 32, env.samples[i].lab || env.samples[i].s || env.samples[i].n, F(20), INK, 800);
       api.text(g, x, yb + 60, b.n, F(17), '#4A6078', 700);
       return t;
@@ -816,7 +828,7 @@
     });
     const steps = o.steps.map(s => {
       const list = s.only || xs.map((_, i) => i), b = o.bottles.find(q => q.id === s.b);
-      return { item: s.b, to: [xs[list[0]], 250], snap: [xs[list[0]], 172], r: 200, say: s.say, hint: s.hint || `Kéo lọ ${b.n.split('|')[0].toLowerCase()} đang sáng tới ống nghiệm`,
+      return { item: s.b, to: [xs[list[0]], 250], snap: [xs[list[0]], 172], r: 200, say: s.say, hint: s.hint || `Kéo lọ ${lcName(b.n.split('|')[0])} đang sáng tới ống nghiệm`,
         run(done, d) {
           let j = 0;
           const after = () => {
@@ -826,7 +838,7 @@
           const one = () => {
             if (j >= list.length) { env.move(d, home[s.b][0], home[s.b][1], 350); env.wait(0.42, after); return; }
             const i = list[j];
-            env.move(d, xs[i], 172, 220, () => A.drop(api, g, xs[i], 226, ty - 100, b.c, () => { const col = s.to ? s.to[i] : null; if (col) tubes[i].fill(col, K + 0.03); env.sound('pop'); j++; env.wait(0.16, one); }));
+            env.move(d, xs[i], 172, 220, () => A.drop(api, g, xs[i], 226, ty - 100, b.c, () => { const col = s.to ? s.to[i] : null, T = tubes[i]; if (col) T._c = col; if (s.lv) T._lv = s.lv; else if (col && !o.lv0) T._lv = K + 0.03; if (col || s.lv) T.fill(T._c, T._lv); env.sound('pop'); j++; env.wait(0.16, one); }));
           };
           env.wait(0.2, one);
         } };
@@ -837,6 +849,7 @@
   // ---- HS 6.4: ba cốc dung dịch giặt ở 40 °C, mỗi cốc một mảnh vải có vết lòng trắng trứng ----
   // Học sinh thả vải vào cốc, chờ 30 phút (đồng hồ tua nhanh), gắp vải ra rồi so với hai mảnh đối chiếu (vết chưa giặt, vải sạch).
   // o = { end: [độ đậm của vết sau khi giặt ở từng cốc; 0,92 = còn nguyên], notes: [dòng ghi dưới từng cốc] }
+  // 28/12/2026: thêm o.say (lời của bước thả vải), o.water (màu nước từng cốc), o.hot (cốc nào là nước nóng thì vẽ hơi bốc lên) để dùng cho trạm so sánh ba nhiệt độ nước giặt.
   const washStage = o => (api, g, env) => {
     const xs = [200, 460, 720], bw = 200, bh = 150, yb = 462, HX = 955, OP0 = 0.92, up = yb - bh - 46;
     const swatch = (par, x, y, op, w) => {
@@ -850,7 +863,8 @@
     const cloth = xs.map((x, i) => {
       const L = x - bw / 2, R = x + bw / 2;
       api.el('path', { d: `M${L} ${yb - bh} L${L} ${yb - 10} Q${L} ${yb} ${L + 10} ${yb} L${R - 10} ${yb} Q${R} ${yb} ${R} ${yb - 10} L${R} ${yb - bh}`, fill: 'rgba(255,255,255,.42)', stroke: A.GLASS, 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
-      api.el('rect', { x: L + 4, y: yb - bh + 34, width: bw - 8, height: bh - 38, rx: 7, fill: 'rgba(160,205,240,.5)' }, g);
+      api.el('rect', { x: L + 4, y: yb - bh + 34, width: bw - 8, height: bh - 38, rx: 7, fill: (o.water && o.water[i]) || 'rgba(160,205,240,.5)' }, g);
+      if (o.hot && o.hot[i]) [-0.47, 0.47].forEach(k => api.el('path', { d: `M${x + k * bw} ${yb - bh - 6} q-8 -10 0 -20 q8 -10 0 -20`, fill: 'none', stroke: 'rgba(150,160,175,.75)', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, g));
       [-0.36, -0.2, -0.04, 0.13, 0.3, 0.4].forEach((k, j) => api.el('circle', { cx: x + k * bw, cy: yb - bh + 32 - (j % 2) * 5, r: 7 + (j % 3) * 2, fill: 'rgba(255,255,255,.85)', stroke: '#B9D3E8', 'stroke-width': 1.5 }, g));
       const sw = swatch(g, x, yb - 58, OP0, 96); sw.style.display = 'none';
       api.text(g, x, yb + 32, env.samples[i].lab || env.samples[i].s, F(20), INK, 800);
@@ -874,7 +888,7 @@
         } }
       ],
       steps: [
-        { item: 'vai', to: [460, yb - 100], snap: [460, yb - bh - 60], r: 340, say: 'Ba cốc dung dịch giặt đều ở 40 °C. Kéo khay vải tới: thả vào mỗi cốc một mảnh vải có vết trứng', hint: 'Kéo khay vải đang sáng thả vào các cốc',
+        { item: 'vai', to: [460, yb - 100], snap: [460, yb - bh - 60], r: 340, say: o.say || 'Ba cốc dung dịch giặt đều ở 40 °C. Kéo khay vải tới: thả vào mỗi cốc một mảnh vải có vết trứng', hint: 'Kéo khay vải đang sáng thả vào các cốc',
           run(done, d) {
             env.wait(0.25, () => {
               d.style.display = 'none'; cloth.forEach(sw => { sw.style.display = ''; }); env.sound('pop');
@@ -1318,26 +1332,36 @@
           { info: { k: 'Vì sao đun nóng thì lòng trắng trứng đông lại?', t: 'Cấu trúc không gian của protein được giữ bằng các liên kết yếu như liên kết hydrogen và tương tác kị nước. Nhiệt độ cao làm các phân tử dao động mạnh, các liên kết yếu đó bị phá và chuỗi polypeptide duỗi ra.', sub: 'Các vùng kị nước lộ ra ngoài rồi dính vào nhau, nên dung dịch đục dần và đông thành khối trắng.' } },
           { pour: { n: 'HCl đặc', s: 'HCl đặc', c: CLR }, only: [1], to: [null, PPT2], say: 'Kéo lọ HCl đặc tới ống 2: chỉ nhỏ vài giọt' },
           { info: { k: 'Vì sao thêm acid thì lòng trắng trứng kết tủa?', t: 'Ion H⁺ làm đổi điện tích của các gốc amino acid, nên các liên kết ion đang giữ cấu trúc không gian bị phá. Protein mất cấu trúc không gian, các phân tử kết vón lại thành tủa trắng.', sub: 'HCl đặc là acid mạnh: chỉ nhỏ vài giọt, đeo kính bảo hộ và găng tay.' } },
-          { pour: { n: 'Ethanol', c: CLR }, only: [2], to: [null, null, PPT2], say: 'Kéo lọ ethanol tới ống 3' },
+          { pour: { n: 'Ethanol 96%', s: 'Ethanol|96%', c: CLR }, only: [2], to: [null, null, PPT2], say: 'Ống 3 và ống 4 đã hoà tan sẵn một ít NaCl. Kéo lọ ethanol 96% tới ống 3' },
           { ask: Q52 },
           { pour: { n: 'Nước cất', c: CLR }, only: [3], to: [null, null, null, EGG], say: 'Kéo lọ nước cất tới ống 4, cùng thể tích với ethanol ở ống 3' },
-          { info: { k: 'Vì sao ethanol làm lòng trắng trứng kết tủa?', t: 'Ethanol chen vào giữa các phân tử nước và protein, phá liên kết hydrogen và tương tác kị nước đang giữ cấu trúc không gian của protein. Protein biến tính và kết tủa.', sub: 'Ống 4 chỉ thêm nước cất cùng thể tích mà vẫn trong: vậy ống 3 đục là do ethanol, không phải do bị pha loãng.' } }
+          { info: { k: 'Vì sao ethanol làm lòng trắng trứng kết tủa?', t: 'Phân tử protein tan được trong nước là nhờ có một lớp nước bao quanh. Ethanol phá lớp nước đó nên độ tan của protein giảm: các phân tử protein dính vào nhau và kết tủa.', sub: 'Ống 4 chỉ thêm nước cất cùng thể tích mà vẫn trong: vậy ống 3 đục là do ethanol, không phải do bị pha loãng.' } }
         ],
         res: [{ t: 'Đục dần rồi đông trắng', c: '#FAFAF5', clot: true, k: 4 }, { t: 'Vẩn rồi tủa trắng', c: '#F4F3EA', flake: true, k: 3 }, { t: 'Vẩn rồi tủa trắng', c: '#F4F3EA', flake: true, k: 3 }, { t: 'Vẫn trong', c: EGG, k: 0 }, { t: 'Vẫn trong', c: EGG, k: 0 }]
       },
       {
-        n: 'Kiểm tra tính thuận nghịch', short: 'Thuận nghịch', more: ['Trong trở lại'],
-        samples: [{ n: 'Ống 1 đã đun', s: 'Đã đun', c: '#FAFAF5', clot: true, hot: 2 }, { n: 'Ống 2 đã thêm HCl', s: 'Đã thêm HCl', c: '#F4F3EA', flake: true }, { n: 'Ống 3 đã thêm ethanol', s: 'Đã thêm ethanol', c: '#F4F3EA', flake: true }],
+        // 28/12/2026: ống ethanol theo lần làm thật trong báo cáo thực hành Hóa sinh số 5 của thầy Kiên (thí nghiệm 5): lòng trắng trứng 1% có NaCl + ethanol 96%, lắc 3 phút, gạn bỏ dịch trong,
+        // thêm nước cất thì tủa tan trở lại, dung dịch trong lại nhưng còn hơi trắng. Ống HCl không còn ở phép thử này: chưa có nguồn hay lần làm thật nào cho biết tủa do HCl đặc có tan lại khi thêm nước không.
+        n: 'Kiểm tra tính thuận nghịch', short: 'Thuận nghịch', more: ['Tủa không tan lại', 'Chuyển tím'],
+        samples: [{ n: 'Ống 1 đã đun', s: 'Đã đun', c: '#FAFAF5', clot: true, hot: 2 }, { n: 'Ống 3: tủa do ethanol, đã gạn bỏ phần dịch trong', s: 'Tủa do ethanol', c: '#F4F3EA', flake: true }],
         pre: {
-          n: 'Cách kiểm tra', q: 'Làm gì để biết protein đã biến tính có trở lại như cũ được không?', o: [
-            { t: 'Đưa các ống về điều kiện ban đầu: để ống 1 nguội, pha loãng ống 2 và ống 3 bằng nước cất', ok: true, good: 'Bỏ tác nhân đi mà protein không trở lại như cũ thì biến tính là không thuận nghịch.' },
-            { t: 'Đun tiếp cả ba ống', bad: 'Cả ba ống càng đông đặc hơn; em vẫn chưa biết bỏ tác nhân đi thì protein có trở lại không.', sub: 'Phải đưa mẫu về điều kiện ban đầu.' }]
+          n: 'Cách kiểm tra', q: 'Làm gì để biết lòng trắng trứng đã đông hoặc đã tủa có trở lại như cũ được không?', o: [
+            { t: 'Đưa các ống về điều kiện ban đầu: để ống 1 nguội, pha loãng ống 3 bằng nước cất', ok: true, good: 'Bỏ tác nhân đi mà khối đông hay tủa không tan lại thì sự thay đổi đó là không thuận nghịch. Nếu tủa tan lại thì sự kết tủa đó thuận nghịch.' },
+            { t: 'Đun tiếp cả hai ống', bad: 'Cả hai ống càng đông đặc hơn; em vẫn chưa biết bỏ tác nhân đi thì protein có trở lại không.', sub: 'Phải đưa mẫu về điều kiện ban đầu.' }]
         },
         flow: [
           { wait: 'Ống 1 để yên trên giá cho nguội tự nhiên. Đồng hồ đang tua nhanh…', only: [0], seq: [[HOT2], [HOT1], [HOT1], [CLOT]], clock: ['⏩ tua nhanh · ống còn nóng', '⏩ tua nhanh · ống nguội dần', '⏩ tua nhanh · ống còn ấm', 'ống đã nguội bằng nhiệt độ phòng'], ms: 1150, toast: 'Ống 1 đã nguội hẳn mà khối đông vẫn trắng đục, không trong trở lại' },
-          { pour: { n: 'Nước cất', c: CLR }, only: [1, 2], to: [null, PPT2, PPT2], say: 'Kéo lọ nước cất tới ống 2 và ống 3: mỗi ống cùng một lượng nước' }
+          { pour: { n: 'Nước cất', c: CLR }, only: [1], to: [null, '#F1F2E6'], say: 'Kéo lọ nước cất tới ống 3: thêm vài mL nước rồi lắc nhẹ', toast: 'Tủa ở ống 3 tan dần, dung dịch trong trở lại nhưng còn hơi trắng' }
         ],
-        res: [{ t: 'Khối đông không trong lại', c: '#FAFAF5', clot: true, k: 4 }, { t: 'Tủa không tan lại', c: '#F4F3EA', flake: true, k: 4 }, { t: 'Tủa không tan lại', c: '#F4F3EA', flake: true, k: 4 }]
+        res: [{ t: 'Khối đông không trong lại', c: '#FAFAF5', clot: true, k: 4 }, { t: 'Tủa tan gần hết, dung dịch trong trở lại', c: '#F1F2E6', k: 0 }],
+        infer: {
+          q: 'Khối đông do đun nóng không trong lại; tủa do ethanol tan lại gần hết khi thêm nước. Điều đó cho biết gì?', o: ['Biến tính do nhiệt không thuận nghịch; tủa do ethanol phần lớn tan lại được', 'Khối đông do nhiệt và tủa do ethanol đều không tan lại được', 'Cả hai cách xử lí đều không làm thay đổi protein'], a: 0,
+          whys: ['', 'Tủa do ethanol đã tan lại gần hết khi thêm nước.', 'Một ống đã đông trắng, một ống đã tủa trắng: cả hai cách xử lí đều làm protein thay đổi.'],
+          why: 'Em so hai ống sau khi đã bỏ tác nhân: ống 1 vẫn đông trắng, ống 3 trong trở lại.',
+          e: 'Đun nóng phá cấu trúc không gian của protein trong lòng trắng trứng; các phân tử kết vón lại và không tan trở lại. Ethanol làm giảm độ tan của protein vì phá lớp nước bao quanh phân tử; khi thêm nước, nồng độ ethanol giảm, lớp nước được tạo lại và phần lớn protein tan trở lại.',
+          moreTitle: 'Kết quả của một lần làm thật', more: 'Trong một buổi thực hành, 1 mL lòng trắng trứng 1% có pha NaCl được lắc 3 phút với 2 mL ethanol 96%: xuất hiện tủa trắng. Gạn bỏ dịch trong rồi thêm nước cất thì tủa tan dần, dung dịch trong trở lại nhưng vẫn còn sắc trắng.',
+          moreSub: 'Tan trở lại chưa chứng tỏ protein đã lấy lại cấu trúc ban đầu: dung dịch vẫn còn sắc trắng. Cũng trong buổi đó, tủa do trichloroacetic acid 10% không tan lại khi thêm nước.'
+        }
       },
       {
         n: 'Thử Biuret với ống đã đông', short: 'Biuret', more: ['Xanh lam nhạt', 'Đỏ gạch'],
@@ -1356,7 +1380,7 @@
         infer: {
           q: 'Ống đã đông vẫn cho màu tím với Biuret. Biến tính đã phá phần nào của protein?', o: ['Cấu trúc không gian (bậc 2, 3, 4); trình tự amino acid còn nguyên', 'Toàn bộ liên kết peptide', 'Không phá gì cả'], a: 0, whys: ['', 'Nếu liên kết peptide bị phá hết thì ống đã đông không còn cho màu tím với Biuret; nhưng ống vẫn tím.', 'Ống đã chuyển từ trong sang đông trắng, nghĩa là cấu trúc của protein đã thay đổi.'], why: 'Ống đã đông trắng nên cấu trúc đã thay đổi; nhưng Biuret vẫn tím nên liên kết peptide còn.', e: 'Biến tính làm mất cấu trúc không gian nhưng không cắt liên kết peptide.',
           moreTitle: 'Nhiệt, acid và ethanol làm gì với protein?',
-          more: 'Cấu trúc không gian của protein được giữ bởi các liên kết yếu: liên kết hydrogen, liên kết ion, tương tác kị nước. Nhiệt độ cao làm các phân tử dao động mạnh, phá liên kết yếu. Acid làm đổi điện tích của các gốc amino acid, phá liên kết ion. Ethanol phá tương tác kị nước và liên kết hydrogen.',
+          more: 'Cấu trúc không gian của protein được giữ bởi các liên kết yếu: liên kết hydrogen, liên kết ion, tương tác kị nước. Nhiệt độ cao làm các phân tử dao động mạnh, phá liên kết yếu. Acid làm đổi điện tích của các gốc amino acid, phá liên kết ion. Ethanol phá lớp nước bao quanh phân tử protein nên protein kết tủa.',
           moreSub: 'Chuỗi polypeptide duỗi ra, các vùng kị nước lộ ra ngoài và dính vào nhau, nên dung dịch đục rồi đông tụ. Liên kết peptide không bị cắt, vì vậy biến tính khác với thuỷ phân.'
         }
       }
@@ -1369,14 +1393,15 @@
       flow: [
         { pour: { n: 'ninhydrin', s: 'Ninhydrin', c: CLR }, to: null, say: 'Chọn đúng lọ ninhydrin rồi kéo thả vào giá ống' },
         { ask: Q53B },
-        { bath: BATH, seq: [['#E3D3EC', '#F1EBC0', null, CLR, CLR], ['#9B7BC9', '#EBDD7A', '#D9CCE6', CLR, CLR], [PURP, YEL, '#B9A7D9', CLR, CLR]], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }
+        { bath: BATH, seq: [['#EDE6F3', '#F1EBC0', '#E3D3EC', CLR, CLR], ['#D9CCE6', '#EBDD7A', '#9B7BC9', CLR, CLR], ['#B9A7D9', YEL, PURP, CLR, CLR]], clock: ['bắt đầu đun', 'đang đun', 'đủ thời gian'] }
       ],
-      res: [{ t: 'Tím xanh', c: PURP, k: 4 }, { t: 'Vàng', c: YEL, k: 3 }, { t: 'Tím nhạt', c: '#B9A7D9', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }],
+      // 28/12/2026: mức màu của ống glycine 0,02% (nhạt) và ống lòng trắng trứng 1% (đậm) theo lần làm thật trong báo cáo thực hành Hóa sinh số 5 của thầy Kiên (thí nghiệm 2: 10 giọt ninhydrin 0,1%, đun 1–2 phút).
+      res: [{ t: 'Xanh tím nhạt', c: '#B9A7D9', k: 2 }, { t: 'Vàng', c: YEL, k: 3 }, { t: 'Xanh tím đậm', c: PURP, k: 4 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }],
       infer: {
-        q: 'Glycine cho màu tím xanh đậm, lòng trắng trứng chỉ tím nhạt, glucose không màu. Ninhydrin nhận biết nhóm nào?', o: ['Nhóm amino tự do', 'Liên kết peptide', 'Nhóm –OH'], a: 0, whys: ['', 'Lòng trắng trứng có rất nhiều liên kết peptide mà chỉ lên màu tím nhạt; glycine không có liên kết peptide nào lại tím xanh đậm.', 'Glucose có nhiều nhóm –OH nhưng ống glucose không lên màu.'], why: 'Protein có rất nhiều liên kết peptide nhưng chỉ lên màu nhạt.', e: 'Ninhydrin phản ứng với nhóm amino tự do; trong protein hầu hết nhóm amino đã tham gia liên kết peptide.',
-        moreTitle: 'Vì sao proline cho màu vàng còn protein chỉ tím nhạt?',
-        more: 'Khi đun, ninhydrin phản ứng với nhóm amino tự do của amino acid. Nitrogen của nhóm amino nối hai phân tử ninhydrin thành một hợp chất màu tím xanh. Ở proline, nitrogen đã nằm trong vòng (amine bậc hai) nên phản ứng đi theo hướng khác và cho sản phẩm màu vàng.',
-        moreSub: 'Trong protein, hầu hết nhóm amino đã tham gia liên kết peptide; chỉ còn nhóm amino ở đầu chuỗi và ở gốc lysine nên màu nhạt. Ninhydrin nhận biết amino acid tự do tốt hơn nhiều so với protein, ngược với Biuret.'
+        q: 'Glycine (không có liên kết peptide) và lòng trắng trứng đều lên màu xanh tím; glucose và nước cất không lên màu. Ninhydrin nhận biết nhóm nào?', o: ['Nhóm amino tự do', 'Liên kết peptide', 'Nhóm –OH'], a: 0, whys: ['', 'Glycine là một amino acid đơn lẻ, không có liên kết peptide nào, mà vẫn lên màu xanh tím.', 'Glucose có nhiều nhóm –OH nhưng ống glucose không lên màu.'], why: 'Glycine không có liên kết peptide mà vẫn lên màu; glucose có nhiều nhóm –OH mà không lên màu.', e: 'Ninhydrin phản ứng với nhóm amino tự do. Amino acid nào cũng có nhóm này; protein còn nhóm amino tự do ở đầu chuỗi và ở gốc lysine.',
+        moreTitle: 'Vì sao proline cho màu vàng, còn protein cũng lên màu?',
+        more: 'Khi đun, ninhydrin phản ứng với nhóm amino tự do của amino acid. Nitrogen của nhóm amino nối hai phân tử ninhydrin thành một hợp chất màu xanh tím. Ở proline, nitrogen đã nằm trong vòng (amine bậc hai) nên phản ứng đi theo hướng khác và cho sản phẩm màu vàng.',
+        moreSub: 'Trong protein, hầu hết nhóm amino đã tham gia liên kết peptide; ninhydrin phản ứng với các nhóm amino còn tự do. Màu đậm hay nhạt tuỳ lượng nhóm amino tự do có trong ống: trong một lần làm thật, dung dịch lòng trắng trứng 1% cho màu đậm hơn dung dịch glycine 0,02%.'
       }
     }]
   };
@@ -1695,19 +1720,20 @@
 
   D({
     id: 'HS52', code: 'HS 5.2', name: 'Biến tính protein', icon: '🍳', grade: G10 + ' · Protein',
-    hook: 'Trứng luộc chín không thể trở lại như trứng sống. Nhỏ cồn vào lòng trắng trứng, chỗ đó cũng trắng đục lại. Hai chuyện này giống nhau ở điểm nào?',
+    hook: 'Trứng luộc chín không thể trở lại như trứng sống. Nhỏ cồn vào lòng trắng trứng, chỗ đó cũng trắng đục lại. Hai chuyện này giống và khác nhau ở điểm nào?',
     goal: 'Những tác nhân nào làm protein mất cấu trúc không gian, và có trở lại như cũ được không?',
     predict: { q: 'Ống lòng trắng trứng đã đun nóng, khi để nguội có trong trở lại không?', o: ['Có', 'Không', 'Chỉ một phần'], a: 1 },
     samples: [{ n: 'Ống 1: đun nóng', s: 'Đun nóng', c: EGG }, { n: 'Ống 2: thêm HCl', s: 'Thêm HCl', c: EGG }, { n: 'Ống 3: thêm ethanol', s: 'Thêm ethanol', c: EGG }, { n: 'Ống 4: thêm nước cất', s: 'Thêm nước', c: EGG }, { n: 'Ống 5: không xử lí', s: 'Để nguyên', c: EGG }],
     tests: [
       { n: 'Xử lí 5 ống lòng trắng trứng pha loãng', action: '▶ Xử lí', res: [{ t: 'Đông trắng', c: '#FAFAF5', k: 4 }, { t: 'Tủa trắng', c: '#F4F3EA', k: 3 }, { t: 'Tủa trắng', c: '#F4F3EA', k: 3 }, { t: 'Vẫn trong', c: EGG, k: 0 }, { t: 'Vẫn trong', c: EGG, k: 0 }] },
-      { n: 'Kiểm tra thuận nghịch: làm nguội, thêm nước cất', action: '❄ Làm nguội, thêm nước', samples: [{ n: 'Ống 1 đã đun', s: 'Đã đun', c: '#FAFAF5' }, { n: 'Ống 2 đã thêm HCl', s: 'Đã thêm HCl', c: '#F4F3EA' }, { n: 'Ống 3 đã thêm ethanol', s: 'Đã thêm cồn', c: '#F4F3EA' }], res: [{ t: 'Tủa không tan lại', c: '#FAFAF5', k: 4 }, { t: 'Tủa không tan lại', c: '#F4F3EA', k: 4 }, { t: 'Tủa không tan lại', c: '#F4F3EA', k: 4 }] },
+      { n: 'Kiểm tra thuận nghịch: làm nguội, thêm nước cất', action: '❄ Làm nguội, thêm nước', samples: [{ n: 'Ống 1 đã đun', s: 'Đã đun', c: '#FAFAF5' }, { n: 'Ống 3 đã thêm ethanol', s: 'Đã thêm cồn', c: '#F4F3EA' }], res: [{ t: 'Khối đông không trong lại', c: '#FAFAF5', k: 4 }, { t: 'Tủa tan gần hết, dung dịch trong trở lại', c: '#F1F2E6', k: 0 }] },
       { n: 'Thử Biuret', reagent: { n: 'Biuret', c: LBL }, samples: [{ n: 'Ống 1 đã đun', s: 'Đã đun', c: '#FAFAF5' }, { n: 'Ống 5 không xử lí', s: 'Để nguyên', c: EGG }], res: [{ t: 'Tím', c: VIO, k: 4 }, { t: 'Tím', c: VIO, k: 4 }] }
     ],
     truth: 'lòng trắng trứng đã đông vì nhiệt không trong trở lại.',
-    sub: 'Nhiệt, acid, ethanol phá các liên kết yếu giữ cấu trúc không gian; chuỗi polypeptide duỗi ra và kết vón.',
+    sub: 'Nhiệt và acid mạnh phá các liên kết yếu giữ cấu trúc không gian; chuỗi polypeptide duỗi ra và kết vón. Ethanol phá lớp nước bao quanh protein nên protein kết tủa.',
     quiz: [{ q: 'Ống đã đun vẫn cho màu tím với Biuret. Điều đó chứng tỏ gì?', options: [{ t: 'Liên kết peptide (cấu trúc bậc 1) vẫn còn nguyên', ok: true }, { t: 'Protein đã bị phân giải thành amino acid', why: 'Amino acid tự do không cho màu tím với Biuret.' }, { t: 'Protein không hề thay đổi', why: 'Ống đã đông trắng: cấu trúc không gian đã thay đổi.' }], explain: 'Biến tính phá cấu trúc bậc 2, 3, 4 nhưng không cắt liên kết peptide.' }],
-    conclusion: 'Nhiệt độ cao, acid, ethanol làm protein biến tính: mất cấu trúc không gian nhưng giữ nguyên trình tự amino acid. Với lòng trắng trứng, biến tính do nhiệt không thuận nghịch.'
+    conclusion: 'Nhiệt độ cao và acid mạnh làm protein biến tính: mất cấu trúc không gian nhưng giữ nguyên trình tự amino acid. Với lòng trắng trứng, biến tính do nhiệt không thuận nghịch. Ethanol làm protein kết tủa; trong thời gian ngắn, tủa này tan lại gần hết khi thêm nước.',
+    note: 'Kết quả «tủa do ethanol tan lại gần hết khi thêm nước» là quan sát thật của một buổi thực hành Hóa sinh tại Trường ĐHSP Hà Nội (lòng trắng trứng 1% có NaCl, ethanol 96%, lắc 3 phút, gạn bỏ dịch trong rồi thêm nước).'
   });
 
   D({
@@ -1715,12 +1741,13 @@
     hook: 'Dấu vân tay vô hình trên giấy hiện lên màu tím khi phun một loại thuốc thử. Thứ gì trong mồ hôi đã phản ứng?',
     goal: 'Ninhydrin nhận biết nhóm chức nào của amino acid?',
     predict: { q: 'Proline cũng là amino acid. Màu của ống proline so với ống glycine sẽ thế nào?', o: ['Giống nhau', 'Khác màu', 'Proline không lên màu'], a: 1 },
-    samples: [{ n: 'Glycine', c: CLR }, { n: 'Proline', c: CLR }, { n: 'Lòng trắng trứng', s: 'Trứng', c: EGG }, { n: 'Glucose', c: CLR }, { n: 'Nước cất', c: CLR }],
-    tests: [{ n: 'Đun với ninhydrin', reagent: { n: 'ninhydrin', s: 'Ninhydrin', c: CLR }, heat: true, res: [{ t: 'Tím xanh', c: PURP, k: 4 }, { t: 'Vàng', c: YEL, k: 3 }, { t: 'Tím nhạt', c: '#B9A7D9', k: 1 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }] }],
-    truth: 'proline cho màu vàng, khác màu tím xanh của glycine.',
+    samples: [{ n: 'Glycine 0,02%', c: CLR }, { n: 'Proline', c: CLR }, { n: 'Lòng trắng trứng 1%', s: 'Trứng 1%', c: EGG }, { n: 'Glucose', c: CLR }, { n: 'Nước cất', c: CLR }],
+    tests: [{ n: 'Đun với ninhydrin', reagent: { n: 'ninhydrin', s: 'Ninhydrin', c: CLR }, heat: true, res: [{ t: 'Xanh tím nhạt', c: '#B9A7D9', k: 2 }, { t: 'Vàng', c: YEL, k: 3 }, { t: 'Xanh tím đậm', c: PURP, k: 4 }, { t: 'Không màu', c: CLR, k: 0 }, { t: 'Không màu', c: CLR, k: 0 }] }],
+    truth: 'proline cho màu vàng, khác màu xanh tím của glycine.',
     sub: 'Proline có nhóm amine bậc hai nằm trong vòng nên sản phẩm với ninhydrin có màu khác.',
-    quiz: [{ q: 'Vì sao lòng trắng trứng chỉ lên màu tím nhạt?', options: [{ t: 'Protein chỉ còn ít nhóm amino tự do (đầu chuỗi và gốc lysine)', ok: true }, { t: 'Protein không chứa amino acid', why: 'Protein cấu tạo từ amino acid.' }, { t: 'Ninhydrin không tan trong lòng trắng trứng', why: 'Dung dịch vẫn lên màu, chỉ là nhạt.' }], explain: 'Phần lớn nhóm amino đã tham gia liên kết peptide.' }],
-    conclusion: 'Ninhydrin phản ứng với nhóm amino tự do: amino acid cho màu tím xanh, riêng proline cho màu vàng.'
+    quiz: [{ q: 'Vì sao dung dịch lòng trắng trứng cũng lên màu với ninhydrin?', options: [{ t: 'Protein còn nhóm amino tự do (đầu chuỗi và gốc lysine)', ok: true }, { t: 'Protein không chứa amino acid', why: 'Protein cấu tạo từ amino acid.' }, { t: 'Ninhydrin nhận biết liên kết peptide', why: 'Glycine không có liên kết peptide mà vẫn lên màu.' }], explain: 'Phần lớn nhóm amino đã tham gia liên kết peptide, nhưng vẫn còn nhóm amino tự do để phản ứng với ninhydrin.' }],
+    conclusion: 'Ninhydrin phản ứng với nhóm amino tự do: amino acid cho màu xanh tím, riêng proline cho màu vàng; protein cũng lên màu vì còn nhóm amino tự do.',
+    note: 'Mức màu của ống glycine 0,02% (nhạt) và ống lòng trắng trứng 1% (đậm) là quan sát thật của một buổi thực hành Hóa sinh tại Trường ĐHSP Hà Nội (10 giọt ninhydrin 0,1%, đun 1 đến 2 phút). Màu vàng của proline lấy theo tài liệu.'
   });
 
   D({
@@ -1737,7 +1764,8 @@
     truth: 'chỉ tủa do muối tan lại khi thêm nước.',
     sub: 'Muối nồng độ cao lấy mất lớp nước quanh protein nhưng không phá cấu trúc không gian.',
     quiz: [{ q: 'Muốn giữ hoạt tính của một enzyme khi tách nó khỏi dung dịch, nên dùng cách nào?', options: [{ t: 'Kết tủa bằng muối rồi hoà tan lại', ok: true }, { t: 'Đun sôi cho đông lại', why: 'Nhiệt làm enzyme biến tính, mất hoạt tính.' }, { t: 'Thêm acid mạnh', why: 'Acid mạnh cũng làm biến tính.' }], explain: 'Kết tủa bằng muối là thuận nghịch: protein vẫn giữ cấu trúc và chức năng.' }],
-    conclusion: 'Kết tủa bằng muối là thuận nghịch vì cấu trúc không gian còn nguyên; biến tính bằng nhiệt là không thuận nghịch.'
+    conclusion: 'Kết tủa bằng muối là thuận nghịch vì cấu trúc không gian còn nguyên; biến tính bằng nhiệt là không thuận nghịch.',
+    note: 'Hiện tượng «tủa do (NH₄)₂SO₄ bão hoà tan hết khi thêm nước cất» trùng với quan sát thật của một buổi thực hành Hóa sinh tại Trường ĐHSP Hà Nội (1 mL lòng trắng trứng, 1 mL dung dịch (NH₄)₂SO₄ bão hoà).'
   });
 
   // ================= KHU 6 =================
@@ -1762,55 +1790,62 @@
   };
   const AMY = { id: 'amy', n: 'Amylase', c: 'rgba(236,240,244,.92)' }, IODB = { id: 'iod', n: 'Iodine', c: IOD }, YB = '#E3C27A';
   const WARM = { n: 'Nước ấm · 37 °C' }, TEN = ['phút 2', 'phút 4', 'phút 6', 'phút 8', 'phút 10'];
+  // 28/12/2026: màu quan sát thật trong báo cáo thực hành Hóa sinh số 7 của thầy Kiên. DBRN = «nâu đậm» (ống nước đá sau 10 phút), RBRN = «nâu đỏ đậm» (ống nước cất sau 2 phút); xanh tím đậm dùng LV[5].
+  const DBRN = '#6E4526', RBRN = '#7A3A2A', CUB = 'rgba(96,170,232,.78)', CUT = 'rgba(160,205,240,.85)', CUM = 'rgba(176,208,232,.92)', MIX = 'rgba(236,238,228,.92)';
+  const AIR = { n: 'Nhiệt độ phòng', air: true }, STARCH = { id: 'tb', n: 'Hồ tinh bột|0,5%', c: 'rgba(240,240,232,.96)' };
 
   D({
     id: 'HS61', code: 'HS 6.1', name: 'Yếu tố ảnh hưởng đến amylase', icon: '🍚', grade: G10 + ' · Enzyme',
     hook: 'Nhai cơm thật lâu thấy ngọt dần: amylase trong nước bọt đang cắt tinh bột. Nếu miệng đang ngậm nước đá, hay vừa uống nước chanh, enzyme ấy còn làm việc như thế không?',
     goal: 'Nhiệt độ và độ pH ảnh hưởng thế nào tới tốc độ amylase nước bọt phân giải tinh bột?',
-    predict: { q: 'Ba ống tinh bột có amylase: ống 1 ngâm trong nước đá, ống 2 ở 37 °C, ống 3 ở 37 °C nhưng amylase đã bị đun sôi từ trước. Sau 10 phút, ống nào hết tinh bột?', o: ['Cả ba ống', 'Chỉ ống 2', 'Ống 2 và ống 3', 'Không ống nào'], a: 1 },
-    order: ['t0', 'p0', 't1'], chartPart: 0, paramLabel: 'Nội dung', param: 'Ba trạm: lạnh, ấm và đun sôi · đo theo nhiệt độ (4 mức, mỗi mức 3 lần) · độ pH',
+    predict: { q: 'Ba ống tinh bột có amylase: ống 1 ngâm trong nước đá, ống 2 để ở nhiệt độ phòng, ống 3 ngâm trong nước nóng 70 °C. Sau 10 phút, ống nào hết tinh bột?', o: ['Cả ba ống', 'Chỉ ống 2', 'Ống 2 và ống 3', 'Ống 1 và ống 2'], a: 1 },
+    order: ['t0', 'p0', 't1'], chartPart: 0, paramLabel: 'Nội dung', param: 'Ba trạm: lạnh, ấm và nóng · đo theo nhiệt độ (4 mức, mỗi mức 3 lần) · độ pH',
     tests: [
       {
-        n: 'Trạm A · Lạnh, ấm và đun sôi', label: 'Trạm A', short: 'A · Lạnh, ấm, đun sôi', more: ['Tím đỏ', 'Kết tủa đỏ gạch'],
+        // 28/12/2026: màu của ba ống là kết quả quan sát thật trong báo cáo thực hành Hóa sinh số 7 của thầy Kiên (thí nghiệm 1): nhiệt độ phòng, nước đá, 70 °C; ủ 10 phút; 3 giọt Lugol.
+        n: 'Trạm A · Nước đá, nhiệt độ phòng và 70 °C', label: 'Trạm A', short: 'A · Lạnh, ấm, nóng', more: ['Kết tủa đỏ gạch'],
         stage: tubesStage({
-          baths: [{ n: 'Nước đá · khoảng 0 °C', cold: true }, WARM, WARM], bottles: [AMY, { id: 'boil', n: 'Amylase|đã đun sôi', c: 'rgba(236,240,244,.92)' }, IODB],
+          baths: [{ n: 'Nước đá · khoảng 0 °C', cold: true }, AIR, { n: 'Nước nóng · 70 °C', hot: true }],
+          bottles: [{ id: 'a0', n: 'Amylase|nước đá', c: AMY.c }, { id: 'a1', n: 'Amylase|để phòng', c: AMY.c }, { id: 'a2', n: 'Amylase|ở 70 °C', c: AMY.c }, IODB],
           steps: [
-            { b: 'amy', only: [0, 1], say: 'Ba ống đã ngâm 5 phút trong cốc. Kéo lọ amylase (nước bọt pha loãng) tới, nhỏ vào ống 1 và ống 2' },
-            { b: 'boil', only: [2], say: 'Kéo lọ amylase đã đun sôi tới: nhỏ vào ống 3. Sau đó đồng hồ chạy 10 phút (tua nhanh)', clock: TEN },
-            { b: 'iod', to: [LV[5], YB, LV[5]], say: 'Đã đủ 10 phút. Kéo lọ iodine tới: nhỏ vào cả ba ống' }
+            { b: 'a0', only: [0], say: 'Tinh bột và amylase đã để 5 phút ở từng nhiệt độ. Kéo lọ amylase ngâm nước đá tới, nhỏ vào ống 1' },
+            { b: 'a1', only: [1], say: 'Kéo lọ amylase để ở nhiệt độ phòng tới: nhỏ vào ống 2' },
+            { b: 'a2', only: [2], say: 'Kéo lọ amylase ngâm ở 70 °C tới: nhỏ vào ống 3. Sau đó đồng hồ chạy 10 phút (tua nhanh)', clock: TEN },
+            { b: 'iod', to: [DBRN, YB, LV[5]], say: 'Đã đủ 10 phút. Kéo lọ iodine tới: nhỏ 3 giọt vào mỗi ống' }
           ]
         }),
-        samples: [{ n: 'Ống 1 · trong nước đá', s: 'Ống 1 · nước đá', lab: 'Ống 1' }, { n: 'Ống 2 · ở 37 °C', s: 'Ống 2 · 37 °C', lab: 'Ống 2' }, { n: 'Ống 3 · ở 37 °C, amylase đã đun sôi', s: 'Ống 3 · amylase đun sôi', lab: 'Ống 3' }],
-        res: [{ t: 'Xanh tím', c: LV[5], k: 0 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }, { t: 'Xanh tím', c: LV[5], k: 0 }],
+        samples: [{ n: 'Ống 1 · trong nước đá', s: 'Ống 1 · nước đá', lab: 'Ống 1' }, { n: 'Ống 2 · ở nhiệt độ phòng', s: 'Ống 2 · nhiệt độ phòng', lab: 'Ống 2' }, { n: 'Ống 3 · trong nước nóng 70 °C', s: 'Ống 3 · 70 °C', lab: 'Ống 3' }],
+        res: [{ t: 'Nâu đậm', c: DBRN, k: 1 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }, { t: 'Xanh tím đậm', c: LV[5], k: 0 }],
         pre: {
-          n: 'Ngâm ống trước khi trộn', q: 'Trước khi nhỏ amylase, mỗi ống hồ tinh bột được ngâm 5 phút trong cốc nước của mình. Để làm gì?', o: [
-            { t: 'Để hỗn hợp đạt đúng nhiệt độ cần thử trước khi phản ứng bắt đầu', ok: true, good: 'Nếu chưa kịp lạnh hoặc chưa kịp ấm mà đã trộn enzyme, phần đầu của phản ứng diễn ra ở một nhiệt độ khác với nhiệt độ ghi trên cốc, và kết quả không còn so sánh được.' },
-            { t: 'Để tinh bột tan hết', bad: 'Hồ tinh bột đã được nấu chín từ trước, ngâm thêm không làm nó tan hơn. Trong khi đó ống vừa cắm vào nước đá vẫn còn ấm: enzyme nhỏ vào lúc này làm việc nhanh hơn hẳn so với ở 0 °C.', sub: 'Ngâm trước là để cân bằng nhiệt độ.' }]
+          n: 'Để ở từng nhiệt độ trước khi trộn', q: 'Trước khi trộn, ống hồ tinh bột và lọ amylase đều được để 5 phút ở nhiệt độ cần thử. Để làm gì?', o: [
+            { t: 'Để enzyme và tinh bột đạt đúng nhiệt độ cần thử trước khi phản ứng bắt đầu', ok: true, good: 'Nếu chưa kịp lạnh hoặc chưa kịp nóng mà đã trộn, phần đầu của phản ứng diễn ra ở một nhiệt độ khác với nhiệt độ cần thử, và kết quả của ba ống không còn so sánh được.' },
+            { t: 'Để tinh bột tan hết', bad: 'Hồ tinh bột đã được nấu chín từ trước, để thêm không làm nó tan hơn. Trong khi đó amylase còn ấm nhỏ vào ống nước đá vẫn làm việc nhanh trong ít phút đầu, làm sai kết quả của ống lạnh.', sub: 'Để trước là để cân bằng nhiệt độ.' }]
         },
-        infer: { q: 'Ống 1 (nước đá) và ống 3 (amylase đã đun sôi) đều còn xanh tím. Hai ống khác nhau ở điểm nào?', o: ['Ống 1: enzyme chỉ làm việc rất chậm; ống 3: enzyme đã biến tính, mất hẳn hoạt tính', 'Ở cả hai ống enzyme đều đã biến tính', 'Ống 1: enzyme đã biến tính; ống 3: enzyme chỉ làm việc chậm'], a: 0,
-          why: 'Nhiệt độ thấp chỉ làm phân tử chuyển động chậm; đun sôi mới phá vỡ cấu trúc không gian của protein.',
-          e: 'Lạnh chỉ làm phản ứng chậm lại: đưa ống 1 về 37 °C thì amylase lại cắt tinh bột như thường (dịch enzyme vẫn được giữ trên nước đá trước khi dùng). Đun sôi làm enzyme biến tính không thuận nghịch, nên để nguội enzyme cũng không hoạt động lại.' }
+        infer: { q: 'Sau 10 phút, ống 1 (nước đá) cho màu nâu đậm còn ống 3 (70 °C) cho màu xanh tím đậm. Hai ống khác nhau ở điểm nào?', o: ['Ống 1: enzyme vẫn cắt tinh bột nhưng chậm; ống 3: enzyme đã biến tính, tinh bột còn nguyên', 'Ở cả hai ống enzyme đều đã biến tính', 'Ống 1: enzyme đã biến tính; ống 3: enzyme chỉ làm việc chậm'], a: 0,
+          why: 'Màu nâu là màu của tinh bột đã bị cắt thành các đoạn ngắn hơn; màu xanh tím đậm là tinh bột còn nguyên.',
+          e: 'Trong nước đá amylase vẫn cắt tinh bột nhưng chậm: sau 10 phút tinh bột mới bị cắt thành các đoạn ngắn hơn (dextrin), cho màu nâu khi nhỏ iodine. Lạnh chỉ làm phản ứng chậm lại chứ không làm hỏng enzyme. Ở 70 °C cấu trúc không gian của amylase bị phá vỡ (biến tính), enzyme mất hoạt tính nên tinh bột gần như còn nguyên.' }
       },
       {
+        // 28/12/2026: ba mức pH và màu của ba ống theo báo cáo thực hành Hóa sinh số 7 của thầy Kiên (thí nghiệm 2): đệm pH 4,0; 7,0; 8,0; enzyme để trong đệm 5 phút; phản ứng 10 phút ở nhiệt độ phòng.
         n: 'Trạm C · Độ pH', label: 'Trạm C', short: 'C · Độ pH', more: ['Tím đỏ', 'Kết tủa đỏ gạch'],
         stage: tubesStage({
-          baths: [WARM, WARM, WARM], bottles: [AMY, { id: 'h2o', n: 'Nước cất', c: CLR }, IODB],
+          baths: [{ n: 'Đệm pH 4,0', air: true }, { n: 'Đệm pH 7,0', air: true }, { n: 'Đệm pH 8,0', air: true }], base: 'rgba(214,232,247,.78)', bottles: [AMY, STARCH, IODB],
           steps: [
-            { b: 'amy', only: [0, 1], say: 'Ống 1 có đệm pH 3; ống 2 và ống 3 có đệm pH 6,6. Kéo lọ amylase tới, nhỏ vào ống 1 và ống 2' },
-            { b: 'h2o', only: [2], say: 'Ống 3 là đối chứng: kéo lọ nước cất tới, nhỏ thay cho amylase. Rồi đồng hồ chạy 10 phút (tua nhanh)', clock: TEN },
-            { b: 'iod', to: [LV[5], YB, LV[5]], say: 'Đã đủ 10 phút. Kéo lọ iodine tới: nhỏ vào cả ba ống' }
+            { b: 'amy', say: 'Ba ống có sẵn dung dịch đệm pH 4,0; 7,0; 8,0. Kéo lọ amylase tới, nhỏ vào cả ba ống rồi để yên 5 phút', clock: ['phút 1', 'phút 3', 'phút 5'] },
+            { b: 'tb', to: [MIX, MIX, MIX], say: 'Kéo lọ hồ tinh bột 0,5% tới, nhỏ vào cả ba ống. Sau đó đồng hồ chạy 10 phút (tua nhanh)', clock: TEN },
+            { b: 'iod', to: [LV[5], YB, YB], say: 'Đã đủ 10 phút ở nhiệt độ phòng. Kéo lọ iodine tới: nhỏ 3 giọt vào mỗi ống' }
           ]
         }),
-        samples: [{ n: 'Ống 1 · đệm pH 3, có amylase', s: 'Ống 1 · pH 3', lab: 'Ống 1 · pH 3' }, { n: 'Ống 2 · đệm pH 6,6, có amylase', s: 'Ống 2 · pH 6,6', lab: 'Ống 2 · pH 6,6' }, { n: 'Ống 3 · đệm pH 6,6, nước cất thay amylase', s: 'Ống 3 · không enzyme', lab: 'Ống 3 · pH 6,6' }],
-        res: [{ t: 'Xanh tím', c: LV[5], k: 0 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }, { t: 'Xanh tím', c: LV[5], k: 0 }],
+        samples: [{ n: 'Ống 1 · đệm pH 4,0', s: 'Ống 1 · pH 4,0', lab: 'Ống 1' }, { n: 'Ống 2 · đệm pH 7,0', s: 'Ống 2 · pH 7,0', lab: 'Ống 2' }, { n: 'Ống 3 · đệm pH 8,0', s: 'Ống 3 · pH 8,0', lab: 'Ống 3' }],
+        res: [{ t: 'Xanh tím đậm', c: LV[5], k: 0 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }],
         pre: {
-          n: 'Ống đối chứng', q: 'Ống 3 nhận nước cất thay cho amylase. Ống này dùng để làm gì?', o: [
-            { t: 'Cho thấy tinh bột không tự mất đi nếu không có enzyme', ok: true, good: 'Nếu ống 3 vẫn xanh tím sau 10 phút thì màu vàng nâu ở ống có amylase chắc chắn là do enzyme đã cắt hết tinh bột, không phải do nhiệt độ hay dung dịch đệm.' },
-            { t: 'Không cần ống này', bad: 'Ống pH 6,6 có amylase chuyển sang vàng nâu, nhưng em không chứng minh được đó là nhờ enzyme: biết đâu tinh bột tự phân huỷ ở 37 °C?', sub: 'Luôn cần một ống đối chứng không có enzyme.' }]
+          n: 'Để enzyme trong dung dịch đệm', q: 'Amylase được nhỏ vào dung dịch đệm và để yên 5 phút rồi mới cho hồ tinh bột vào. Để làm gì?', o: [
+            { t: 'Để enzyme ở đúng độ pH cần thử trước khi gặp tinh bột', ok: true, good: 'Enzyme cần một lúc để chịu tác động của độ pH mới. Nếu cho tinh bột vào ngay, phần đầu của phản ứng diễn ra khi enzyme chưa kịp thay đổi theo độ pH của ống, và ba ống khó so sánh với nhau.' },
+            { t: 'Để dung dịch đệm kịp đổi màu', bad: 'Dung dịch đệm không màu và không đổi màu. Việc của nó là giữ cho độ pH trong ống không thay đổi suốt thời gian phản ứng.', sub: 'Để yên là để enzyme chịu tác động của độ pH cần thử.' }]
         },
-        infer: { q: 'Ống 1 có amylase nhưng ở pH 3 vẫn xanh tím. Vì sao?', o: ['Ở pH 3 amylase nước bọt không hoạt động nên tinh bột còn nguyên', 'Acid đã biến hết tinh bột thành đường', 'Iodine không đổi màu được trong môi trường acid'], a: 0,
-          why: 'Em so với ống 2 (pH 6,6, có amylase) và ống 3 (không có enzyme).',
-          e: 'Amylase nước bọt hoạt động mạnh nhất ở pH gần trung tính, khoảng 6,8 đến 7,0, và ngừng hoạt động khi môi trường acid mạnh. Vì thế xuống tới dạ dày, nơi dịch vị rất acid, amylase nước bọt không còn cắt tinh bột nữa.',
+        infer: { q: 'Ống pH 4,0 vẫn xanh tím đậm, còn ống pH 7,0 và ống pH 8,0 đều giữ màu vàng nâu của iodine. Kết quả cho biết điều gì?', o: ['Amylase nước bọt cắt hết tinh bột ở pH 7,0 và pH 8,0, nhưng gần như không hoạt động ở pH 4,0', 'Acid ở ống pH 4,0 đã biến hết tinh bột thành đường', 'Amylase nước bọt hoạt động mạnh nhất trong môi trường acid'], a: 0,
+          why: 'Màu xanh tím đậm cho biết tinh bột còn nguyên; màu vàng nâu cho biết tinh bột đã hết.',
+          e: 'Amylase nước bọt hoạt động tốt ở pH trung tính và kiềm nhẹ, mạnh nhất quanh pH 6,8 đến 7,0. Ở pH 4,0 enzyme gần như không hoạt động nên tinh bột còn nguyên. Vì thế xuống tới dạ dày, nơi dịch vị rất acid, amylase nước bọt gần như ngừng cắt tinh bột.',
           moreTitle: 'Số đo thật: amylase nước bọt và acid', more: 'Trong một phép thử mô phỏng tiêu hoá bánh mì, khi pH luôn dưới 3,5 (ăn cùng nước chanh) thì amylase nước bọt ngừng cắt tinh bột (Freitas và Le Feunteun, 2018). Giữ ở pH 3 và 37 °C trong 60 phút, amylase nước bọt tinh sạch chỉ còn khoảng 6% hoạt tính; nếu trong dung dịch có sẵn tinh bột 1% thì còn khoảng 56% (Rosenblum và cs., 1988).', moreSub: 'pH tối ưu của amylase nước bọt: khoảng 6,8 khi có ion Cl⁻ (Ericsson, 1951); 7,0 (Rudeekulthamrong và Kaulpiboon, 2012).' }
       }
     ],
@@ -1824,11 +1859,11 @@
       chartSay: 'Tốc độ ở 37 °C là 100%. Càng lạnh, amylase cắt tinh bột càng chậm: ở 20 °C chỉ còn khoảng một phần ba',
       pre: Q_HCL, infoTitle: 'Vì sao ba lần đo không trùng nhau?', info: WHY6
     }],
-    truth: 'chỉ ống 2 (37 °C, amylase chưa đun) hết tinh bột.',
-    sub: 'Ống trong nước đá phản ứng quá chậm; ống có amylase đã đun sôi thì enzyme đã biến tính.',
-    quiz: [{ q: 'Vì sao ống tinh bột + amylase ngâm trong nước đá vẫn còn xanh tím sau 10 phút?', options: [{ t: 'Ở nhiệt độ thấp enzyme hoạt động rất chậm', ok: true }, { t: 'Enzyme đã biến tính vì lạnh', why: 'Lạnh không làm hỏng enzyme; đưa về 37 °C enzyme lại hoạt động.' }, { t: 'Nước đá phản ứng với iodine', why: 'Nước đá không tham gia phản ứng màu.' }], explain: 'Nhiệt độ thấp làm phản ứng chậm lại nhưng không làm enzyme biến tính.' }],
-    conclusion: 'Amylase nước bọt cắt tinh bột nhanh ở nhiệt độ ấm và pH gần trung tính. Lạnh làm phản ứng chậm lại nhưng không làm hỏng enzyme; đun sôi và acid mạnh làm enzyme mất hoạt tính.',
-    note: 'Tỉ số tốc độ giữa 37 °C và 20 °C (3,2 lần) và mức lệch giữa các lần đo (12,5%) là số đo của Freitas và cs. (2025); hai mức 25 và 30 °C là nội suy giữa hai mốc đó. Mốc 4 phút ở 37 °C là lựa chọn độ pha loãng theo quy trình của ĐH Khoa học Sự sống Lublin.'
+    truth: 'chỉ ống 2 (để ở nhiệt độ phòng) hết tinh bột.',
+    sub: 'Ống trong nước đá phản ứng chậm nên tinh bột mới bị cắt một phần (màu nâu đậm); ở 70 °C amylase đã biến tính nên tinh bột còn nguyên (xanh tím đậm).',
+    quiz: [{ q: 'Vì sao ống tinh bột có amylase ngâm trong nước đá cho màu nâu đậm với iodine sau 10 phút?', options: [{ t: 'Ở nhiệt độ thấp enzyme hoạt động chậm nên tinh bột mới bị cắt một phần', ok: true }, { t: 'Enzyme đã biến tính vì lạnh', why: 'Lạnh không làm hỏng enzyme; tinh bột vẫn bị cắt dần, chỉ là chậm.' }, { t: 'Nước đá phản ứng với iodine', why: 'Nước đá không tham gia phản ứng màu.' }], explain: 'Nhiệt độ thấp làm phản ứng chậm lại nhưng không làm enzyme biến tính.' }],
+    conclusion: 'Amylase nước bọt cắt tinh bột nhanh ở nhiệt độ ấm và pH trung tính đến kiềm nhẹ. Lạnh làm phản ứng chậm lại nhưng không làm hỏng enzyme; ở 70 °C enzyme bị biến tính; trong môi trường acid (pH 4,0) enzyme gần như không hoạt động.',
+    note: 'Màu của các ống ở Trạm A và Trạm C là kết quả quan sát thật của một buổi thực hành Hóa sinh tại Trường ĐHSP Hà Nội. Trạm B: tỉ số tốc độ giữa 37 °C và 20 °C (3,2 lần) và mức lệch giữa các lần đo (12,5%) là số đo của Freitas và cs. (2025); hai mức 25 và 30 °C là nội suy; mốc 4 phút ở 37 °C là lựa chọn độ pha loãng theo quy trình của ĐH Khoa học Sự sống Lublin.'
   });
 
   D({
@@ -1874,55 +1909,59 @@
 
   D({
     id: 'HS63', code: 'HS 6.3', name: 'Chất ức chế, chất hoạt hoá', icon: '🚦', grade: G10 + ' · Enzyme',
-    hook: 'Viên thuốc acarbose giúp người bệnh đái tháo đường hạn chế đường huyết tăng vọt sau bữa ăn. Thuốc đã làm gì với amylase?',
-    goal: 'Chất nào làm amylase hoạt động mạnh lên, chất nào kìm hãm amylase?',
-    predict: { q: 'Ba ống tinh bột có amylase ở 37 °C: ống 1 không thêm NaCl, ống 2 có NaCl, ống 3 có NaCl và acarbose. Sau 10 phút, ống nào hết tinh bột?', o: ['Cả ba ống', 'Chỉ ống 2', 'Ống 1 và ống 2', 'Ống 2 và ống 3'], a: 1 },
-    param: 'Ba ống ở 37 °C, đệm natri phosphate pH 6,6 · thử iodine sau 10 phút',
+    hook: 'Amylase nước bọt hoạt động mạnh hơn khi có một loại ion của muối ăn, và gần như ngừng lại khi gặp ion của một kim loại nặng. Đó là những ion nào?',
+    goal: 'Ion nào làm amylase hoạt động mạnh lên, ion nào kìm hãm amylase?',
+    predict: { q: 'Bốn ống amylase được thêm lần lượt nước cất, NaCl, Na₂SO₄, CuSO₄ rồi mới cho hồ tinh bột vào. Sau 2 phút, ống nào hết tinh bột?', o: ['Ống thêm nước cất', 'Ống thêm NaCl', 'Ống thêm Na₂SO₄', 'Ống thêm CuSO₄'], a: 1 },
+    param: 'Bốn ống ở nhiệt độ phòng · amylase để với chất thêm vào 5 phút · thử iodine sau 2 phút phản ứng',
     tests: [{
-      n: 'Thêm NaCl và acarbose vào ống tinh bột có amylase', short: 'Hoạt hoá và ức chế', more: ['Tím đỏ', 'Kết tủa đỏ gạch'],
+      // 28/12/2026 (thầy chốt 21:09: giữ ống CuSO₄ và ống Na₂SO₄). Quy trình và màu của ba ống nước cất, NaCl 1%, CuSO₄ 1% theo báo cáo thực hành Hóa sinh số 7 của thầy Kiên (thí nghiệm 3):
+      // 0,5 mL amylase + 1 mL chất thêm vào, để 5–10 phút; + 1 mL hồ tinh bột 0,5%, 2 phút ở nhiệt độ phòng; 3 giọt Lugol. Ống Na₂SO₄ chưa có lần làm thật: suy từ tài liệu (sulfate không ảnh hưởng; Na⁺ không hoạt hoá).
+      n: 'Thêm nước cất, NaCl, Na₂SO₄, CuSO₄ vào bốn ống amylase', short: 'Chất thêm vào', more: ['Kết tủa đỏ gạch'],
       stage: tubesStage({
-        baths: [WARM, WARM, WARM],
-        bottles: [{ id: 'h2o', n: 'Nước cất', c: CLR }, { id: 'nacl', n: 'NaCl 1%', c: CLR }, { id: 'aca', n: 'Acarbose', c: 'rgba(240,236,220,.9)' }, { id: 'amy', n: 'Amylase', c: 'rgba(236,240,244,.92)' }, IODB],
+        baths: [{ n: 'Nước cất', air: true }, { n: 'NaCl 1%', air: true }, { n: 'Na₂SO₄ 1%', air: true }, { n: 'CuSO₄ 1%', air: true }], base: 'rgba(236,240,244,.92)', lv0: 0.17,
+        bottles: [{ id: 'h2o', n: 'Nước cất', c: CLR }, { id: 'nacl', n: 'NaCl|1%', c: CLR }, { id: 'so4', n: 'Na₂SO₄|1%', c: CLR }, { id: 'cu', n: 'CuSO₄|1%', c: CUB }, STARCH, IODB],
         steps: [
-          { b: 'h2o', only: [0], say: 'Ba ống đều có hồ tinh bột và đệm natri phosphate pH 6,6. Kéo lọ nước cất tới, nhỏ vào ống 1' },
-          { b: 'nacl', only: [1, 2], say: 'Kéo lọ NaCl 1% tới: nhỏ vào ống 2 và ống 3' },
-          { b: 'aca', only: [2], say: 'Kéo lọ acarbose tới: nhỏ vào ống 3' },
-          { b: 'amy', say: 'Kéo lọ amylase (nước bọt pha loãng) tới, nhỏ vào cả ba ống. Rồi đồng hồ chạy 10 phút (tua nhanh)', clock: TEN },
-          { b: 'iod', to: [LV[5], YB, LV[5]], say: 'Đã đủ 10 phút. Kéo lọ iodine tới: nhỏ vào cả ba ống' }
+          { b: 'h2o', only: [0], lv: 0.33, say: 'Bốn ống đều có sẵn 0,5 mL amylase pha loãng. Kéo lọ nước cất tới, nhỏ vào ống 1' },
+          { b: 'nacl', only: [1], lv: 0.33, say: 'Kéo lọ NaCl 1% tới: nhỏ vào ống 2' },
+          { b: 'so4', only: [2], lv: 0.33, say: 'Kéo lọ Na₂SO₄ 1% tới: nhỏ vào ống 3' },
+          { b: 'cu', only: [3], lv: 0.33, to: [null, null, null, CUT], say: 'Kéo lọ CuSO₄ 1% tới: nhỏ vào ống 4. Rồi lắc đều, để yên 5 phút (tua nhanh)', clock: ['phút 1', 'phút 3', 'phút 5'] },
+          { b: 'tb', lv: 0.47, to: [MIX, MIX, MIX, CUM], say: 'Kéo lọ hồ tinh bột 0,5% tới, nhỏ vào cả bốn ống. Rồi đồng hồ chạy 2 phút', clock: ['phút 1', 'phút 2'], ms: 950 },
+          { b: 'iod', lv: 0.49, to: [RBRN, YB, RBRN, LV[5]], say: 'Đã đủ 2 phút. Kéo lọ iodine tới: nhỏ 3 giọt vào mỗi ống' }
         ]
       }),
-      samples: [{ n: 'Ống 1 · không thêm NaCl', s: 'Ống 1 · không NaCl', lab: 'Ống 1' }, { n: 'Ống 2 · có NaCl', s: 'Ống 2 · NaCl', lab: 'Ống 2' }, { n: 'Ống 3 · có NaCl và acarbose', s: 'Ống 3 · NaCl + acarbose', lab: 'Ống 3' }],
-      res: [{ t: 'Xanh tím', c: LV[5], k: 0 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }, { t: 'Xanh tím', c: LV[5], k: 0 }],
+      samples: [{ n: 'Ống 1 · thêm nước cất', s: 'Ống 1 · nước cất', lab: 'Ống 1' }, { n: 'Ống 2 · thêm NaCl 1%', s: 'Ống 2 · NaCl', lab: 'Ống 2' }, { n: 'Ống 3 · thêm Na₂SO₄ 1%', s: 'Ống 3 · Na₂SO₄', lab: 'Ống 3' }, { n: 'Ống 4 · thêm CuSO₄ 1%', s: 'Ống 4 · CuSO₄', lab: 'Ống 4' }],
+      res: [{ t: 'Nâu đỏ đậm', c: RBRN, k: 1 }, { t: 'Vàng nâu (màu của iodine)', c: IODY, k: 3 }, { t: 'Nâu đỏ đậm', c: RBRN, k: 1 }, { t: 'Xanh tím đậm', c: LV[5], k: 0 }],
       pre: [{
-        n: 'Ion nào gây tác dụng', q: 'Cả ba ống đều có đệm natri phosphate nên đều có sẵn ion Na⁺. Ống 2 được thêm NaCl. Nếu ống 2 phản ứng nhanh hơn ống 1, tác dụng là của ion nào?', o: [
-          { t: 'Ion Cl⁻, vì Na⁺ đã có sẵn ở cả hai ống', ok: true, good: 'Hai ống chỉ khác nhau ở ion Cl⁻. Dung dịch đệm đã đưa Na⁺ vào cả hai ống, nên Na⁺ không thể là nguyên nhân của khác biệt.' },
-          { t: 'Ion Na⁺', bad: 'Kết luận này không đứng được: ống 1 cũng có rất nhiều Na⁺ từ dung dịch đệm mà vẫn phản ứng chậm.', sub: 'Hai ống đem so chỉ được khác nhau ở một yếu tố.' }]
+        n: 'Vai trò của ống Na₂SO₄', q: 'NaCl có hai ion là Na⁺ và Cl⁻; CuSO₄ có hai ion là Cu²⁺ và SO₄²⁻. Thêm một ống Na₂SO₄ để làm gì?', o: [
+          { t: 'Để biết Na⁺ và SO₄²⁻ có gây tác dụng hay không, từ đó quy tác dụng cho Cl⁻ và Cu²⁺', ok: true, good: 'Mỗi muối đưa vào ống hai loại ion. Nếu ống Na₂SO₄ cho kết quả giống ống nước cất thì Na⁺ và SO₄²⁻ không gây tác dụng; khi đó khác biệt ở ống NaCl là do Cl⁻, ở ống CuSO₄ là do Cu²⁺.' },
+          { t: 'Để phản ứng ở các ống xảy ra nhanh hơn', bad: 'Ống Na₂SO₄ không làm các ống khác nhanh lên. Thiếu ống này, khi ống NaCl phản ứng nhanh hơn em không biết đó là nhờ Na⁺ hay nhờ Cl⁻.', sub: 'Na₂SO₄ là ống đối chứng cho hai ion Na⁺ và SO₄²⁻.' }]
       }, {
-        n: 'Nước cho ống 1', q: 'Ống 1 phải thiếu ion Cl⁻. Em nhỏ thêm vào ống này bằng nước gì?', o: [
-          { t: 'Nước cất', ok: true, good: 'Nước cất không chứa ion nào ảnh hưởng tới enzyme.' },
-          { t: 'Nước máy', bad: 'Nước máy thường có ion Cl⁻ hoà tan, mà Cl⁻ chính là chất đang được khảo sát. Ống 1 không còn là ống thiếu Cl⁻ nữa, nên em không so sánh được với ống 2.', sub: 'Ống thiếu Cl⁻ phải dùng nước cất.' }]
+        n: 'Để yên trước khi cho tinh bột', q: 'Amylase được để với chất thêm vào 5 phút rồi mới cho hồ tinh bột. Để làm gì?', o: [
+          { t: 'Để các ion kịp tác động lên enzyme trước khi phản ứng bắt đầu', ok: true, good: 'Nếu cho tinh bột vào ngay, phần đầu của phản ứng diễn ra khi ion chưa kịp gắn vào enzyme, và khác biệt giữa các ống sẽ kém rõ.' },
+          { t: 'Để amylase tự cắt hết tinh bột có sẵn trong ống', bad: 'Lúc này trong ống chưa có tinh bột: hồ tinh bột chỉ được cho vào sau 5 phút. Khoảng thời gian chờ là dành cho các ion tác động lên enzyme.', sub: 'Chờ để chất thêm vào kịp tác động lên enzyme.' }]
       }],
-      infer: { q: 'Ống 2 và ống 3 chỉ khác nhau ở acarbose; ống 1 và ống 2 chỉ khác nhau ở ion Cl⁻. Kết quả cho biết điều gì?', o: ['Cl⁻ là chất hoạt hoá, acarbose là chất ức chế amylase', 'Cl⁻ là chất ức chế, acarbose là chất hoạt hoá amylase', 'Cả Cl⁻ và acarbose đều là chất ức chế amylase'], a: 0,
-        why: 'Ống hết tinh bột là ống có Cl⁻ và không có acarbose.',
-        e: 'Không thêm NaCl, amylase thiếu Cl⁻ nên sau 10 phút vẫn chưa cắt hết tinh bột; có NaCl thì hết. Vậy Cl⁻ là chất hoạt hoá. Có đủ Cl⁻ nhưng thêm acarbose thì tinh bột vẫn còn, nên acarbose là chất ức chế.',
-        moreTitle: 'Số đo thật: ion Cl⁻ và acarbose', more: 'Trong dung dịch không có muối, amylase nước bọt không hoạt động; NaCl 0,05 M đủ để hoạt hoá enzyme (Ericsson, 1951). Ion Cl⁻ gắn vào một vị trí riêng trên enzyme, không phải chỗ gắn tinh bột, và làm enzyme xúc tác nhanh hơn nhiều lần (Levitzki và Steer, 1974; Feller và cs., 1996).',
-        moreSub: 'Acarbose bám rất chặt vào amylase nước bọt người: hằng số ức chế 1,27 µM (Yoon và Robyt, 2003). Kiểu ức chế được ghi khác nhau: «cạnh tranh» với amylase tuyến tuỵ (ChEMBL, dẫn nhãn thuốc) hay «hỗn hợp» (Yoon và Robyt).' }
+      infer: { q: 'Sau 2 phút: ống NaCl hết tinh bột; ống nước cất và ống Na₂SO₄ cùng nâu đỏ đậm; ống CuSO₄ xanh tím đậm. Kết quả cho biết điều gì?', o: ['Cl⁻ là chất hoạt hoá, Cu²⁺ là chất ức chế amylase; Na⁺ và SO₄²⁻ không gây tác dụng rõ', 'Na⁺ là chất hoạt hoá, SO₄²⁻ là chất ức chế amylase', 'Cả bốn chất thêm vào đều là chất ức chế amylase'], a: 0,
+        whys: ['', 'Ống Na₂SO₄ có cả Na⁺ và SO₄²⁻ mà kết quả giống hệt ống nước cất: hai ion này không gây tác dụng rõ.', 'Ống NaCl hết tinh bột sớm hơn cả ống nước cất: NaCl làm enzyme hoạt động mạnh lên chứ không kìm hãm.'],
+        why: 'Em so từng ống với ống nước cất, và nhớ rằng ống Na₂SO₄ có cả Na⁺ lẫn SO₄²⁻.',
+        e: 'Chỉ thêm nước cất, amylase vẫn cắt tinh bột nhưng sau 2 phút mới cắt được một phần (nâu đỏ đậm). Có NaCl thì tinh bột hết: Cl⁻ là chất hoạt hoá. Có CuSO₄ thì tinh bột còn nguyên: Cu²⁺ là chất ức chế. Ống Na₂SO₄ giống ống nước cất nên Na⁺ và SO₄²⁻ không phải là nguyên nhân.',
+        moreTitle: 'Số đo thật: ion Cl⁻ và ion Cu²⁺', more: 'NaCl 0,05 M đủ để hoạt hoá amylase nước bọt (Ericsson, 1951). Ion Cl⁻ là chất điều hoà của amylase nước bọt và amylase tuyến tuỵ (Feller và cs., 1996); ở amylase tuyến tuỵ lợn, mỗi phân tử enzyme có một vị trí gắn Cl⁻ và Cl⁻ làm tốc độ xúc tác tăng khoảng 30 lần (Levitzki và Steer, 1974). Ion Cu²⁺ gắn vào phân tử amylase nước bọt (Agarwal và Henkin, 1987) và làm enzyme mất hoạt tính (Ericsson, 1951).',
+        moreSub: 'Thuốc acarbose cho người bệnh đái tháo đường cũng là một chất ức chế amylase: hằng số ức chế đo trên amylase nước bọt người là 1,27 µM (Yoon và Robyt, 2003).' }
     }],
-    truth: 'chỉ ống 2 (có NaCl, không có acarbose) hết tinh bột.',
-    sub: 'Thiếu ion Cl⁻ thì amylase hoạt động rất yếu; acarbose bám chặt vào enzyme và kìm hãm việc cắt tinh bột.',
-    quiz: [{ q: 'Ống không thêm NaCl dùng để làm gì trong thí nghiệm với amylase?', options: [{ t: 'Làm đối chứng, để thấy tác dụng hoạt hoá của Cl⁻', ok: true }, { t: 'Làm tăng tốc độ phản ứng', why: 'Ống này phản ứng chậm nhất.' }, { t: 'Trung hoà acid trong ống', why: 'Nước cất không trung hoà được acid.' }], explain: 'So ống có NaCl với ống không thêm NaCl mới thấy được vai trò của ion Cl⁻.' }],
-    conclusion: 'Ion Cl⁻ là chất hoạt hoá của amylase nước bọt; acarbose là chất ức chế amylase.',
-    note: 'Amylase nước bọt không hoạt động khi không có muối (Ericsson, 1951); độ lớn tác dụng của Cl⁻ có số đo trên amylase tuyến tuỵ (Levitzki và Steer, 1974; Maurus và cs., 2005); tác dụng ức chế của acarbose có số đo trên amylase nước bọt người (Yoon và Robyt, 2003; Lehoczki và cs., 2016). Mức màu sau 10 phút của ống không thêm NaCl và ống có acarbose được suy ra từ các số đó, chưa có số đo trực tiếp bằng phép thử iodine.'
+    truth: 'chỉ ống thêm NaCl hết tinh bột sau 2 phút.',
+    sub: 'Ion Cl⁻ làm amylase hoạt động mạnh lên; ion Cu²⁺ kìm hãm amylase. Ống Na₂SO₄ giống ống nước cất nên tác dụng không phải của Na⁺ hay SO₄²⁻.',
+    quiz: [{ q: 'Ống Na₂SO₄ có vai trò gì trong thí nghiệm với amylase?', options: [{ t: 'Cho thấy Na⁺ và SO₄²⁻ không gây tác dụng, để quy tác dụng cho Cl⁻ và Cu²⁺', ok: true }, { t: 'Làm tăng tốc độ phản ứng', why: 'Ống này cho kết quả như ống nước cất.' }, { t: 'Trung hoà acid trong ống', why: 'Na₂SO₄ là muối trung tính.' }], explain: 'Mỗi muối gồm hai ion; cần ống đối chứng để biết ion nào gây tác dụng.' }],
+    conclusion: 'Ion Cl⁻ là chất hoạt hoá của amylase nước bọt; ion Cu²⁺ là chất ức chế. Na⁺ và SO₄²⁻ không gây tác dụng rõ.',
+    note: 'Màu của ống nước cất, ống NaCl 1% và ống CuSO₄ 1% là kết quả quan sát thật của một buổi thực hành Hóa sinh tại Trường ĐHSP Hà Nội. Ống Na₂SO₄ chưa có lần làm thật: kết quả được suy từ tài liệu (ion sulfate không ảnh hưởng tới amylase nước bọt; ion Na⁺ không hoạt hoá enzyme này).'
   });
 
   D({
     id: 'HS64', code: 'HS 6.4', name: 'Enzyme trong bột giặt', icon: '🧺', grade: 'Chuyên đề Sinh học 10 · Công nghệ enzyme',
     hook: 'Nhiều loại bột giặt được thêm enzyme protease. Chúng giúp gì khi giặt một vết lòng trắng trứng đã khô?',
-    goal: 'Enzyme trong bột giặt làm gì với vết bẩn protein, và có chịu được nước nóng không?',
+    goal: 'Enzyme trong bột giặt làm gì với vết bẩn protein, và làm việc tốt nhất ở nước lạnh, nước ấm hay nước nóng?',
     predict: { q: 'Ba cốc giặt ở 40 °C: cốc 1 bột giặt có enzyme; cốc 2 bột giặt có enzyme nhưng dung dịch đã bị giữ ở 70 °C trong 1 giờ; cốc 3 bột giặt không có enzyme. Cốc nào làm sạch vết lòng trắng trứng?', o: ['Cả ba cốc', 'Chỉ cốc 1', 'Cốc 1 và cốc 2', 'Không cốc nào'], a: 1 },
-    param: 'Ba cốc dung dịch giặt ở 40 °C · ngâm 30 phút · so với hai mảnh vải đối chiếu',
+    paramLabel: 'Nội dung', param: 'Hai trạm: ba cốc ở 40 °C · ba cốc có enzyme ở 20, 40, 70 °C · ngâm 30 phút',
     tests: [{
-      n: 'Ngâm vải có vết lòng trắng trứng trong ba cốc ở 40 °C', short: 'Giặt vết trứng', more: ['Vết trứng chuyển màu xanh tím', 'Vải bị thủng'],
+      n: 'Trạm A · Có enzyme, enzyme đã qua 70 °C, không enzyme', label: 'Trạm A', short: 'A · Có và không có enzyme', more: ['Vết trứng chuyển màu xanh tím', 'Vải bị thủng'],
       stage: washStage({ end: [0.05, 0.88, 0.84], notes: ['Bột giặt|có enzyme', 'Có enzyme, đã giữ|70 °C trong 1 giờ', 'Bột giặt|không enzyme'] }),
       samples: [{ n: 'Cốc 1 · bột giặt có enzyme', s: 'Cốc 1 · có enzyme', lab: 'Cốc 1' }, { n: 'Cốc 2 · bột giặt có enzyme, dung dịch đã giữ ở 70 °C trong 1 giờ', s: 'Cốc 2 · enzyme đã qua 70 °C', lab: 'Cốc 2' }, { n: 'Cốc 3 · bột giặt không có enzyme', s: 'Cốc 3 · không enzyme', lab: 'Cốc 3' }],
       res: [{ t: 'Vết trứng gần như biến mất', c: '#FDFDFB', k: 3 }, { t: 'Vết trứng còn rõ', c: '#C9A04A', k: 0 }, { t: 'Vết trứng còn rõ', c: '#C9A04A', k: 0 }],
@@ -1936,11 +1975,28 @@
         e: 'Protease là protein. Giữ lâu ở 70 °C làm cấu trúc không gian của nó bị phá vỡ không thuận nghịch, nên đưa về 40 °C enzyme cũng không cắt được protein của vết trứng nữa. Cốc 3 không có protease: chất tẩy rửa không cắt được mạch protein, nên vết trứng đã khô khó trôi hơn hẳn.',
         moreTitle: 'Số đo thật: protease của bột giặt và nhiệt độ', more: 'Protease dùng phổ biến trong bột giặt là các subtilisin của vi khuẩn Bacillus. Trong một phép đo, subtilisin Carlsberg mất hết hoạt tính sau 1 giờ ở 70 °C, trong khi một protease chịu nhiệt khác vẫn giữ được 93% (Ding và cs., 2020).',
         moreSub: 'Protease cắt protein của vết bẩn thành các đoạn ngắn tan trong nước, nên vết trứng, vết máu, vết sữa trôi đi ngay ở nước ấm.' }
+    }, {
+      // 28/12/2026 (thầy chốt 21:09: «để những mức sạch này cũng được, theo các nhiệt độ thế cũng được»): đưa lại phần so sánh theo nhiệt độ nước giặt của bản trước 27/12.
+      // Ba mức nhiệt độ theo hoạt động «Which laundry enzymes work best?» (Science in School, 2019); mức sạch ở từng nhiệt độ là MỨC MINH HOẠ theo nguyên lí, chưa có số đo.
+      n: 'Trạm B · Nước lạnh, nước ấm và nước nóng', label: 'Trạm B', short: 'B · Nhiệt độ nước giặt', more: ['Vết trứng chuyển màu xanh tím'],
+      stage: washStage({ end: [0.5, 0.05, 0.8], notes: ['Có enzyme|nước lạnh 20 °C', 'Có enzyme|nước ấm 40 °C', 'Có enzyme|nước nóng 70 °C'], water: ['rgba(132,196,246,.58)', 'rgba(160,205,240,.5)', 'rgba(238,150,112,.42)'], hot: [0, 0, 1],
+        say: 'Ba cốc đều pha bột giặt có enzyme, ở 20 °C, 40 °C và 70 °C. Kéo khay vải tới: thả vào mỗi cốc một mảnh vải' }),
+      samples: [{ n: 'Cốc 1 · bột giặt có enzyme, nước lạnh 20 °C', s: 'Cốc 1 · 20 °C', lab: 'Cốc 1' }, { n: 'Cốc 2 · bột giặt có enzyme, nước ấm 40 °C', s: 'Cốc 2 · 40 °C', lab: 'Cốc 2' }, { n: 'Cốc 3 · bột giặt có enzyme, nước nóng 70 °C', s: 'Cốc 3 · 70 °C', lab: 'Cốc 3' }],
+      res: [{ t: 'Vết trứng mờ đi một phần', c: '#E4CF9C', k: 2 }, { t: 'Vết trứng gần như biến mất', c: '#FDFDFB', k: 3 }, { t: 'Vết trứng còn rõ', c: '#C9A04A', k: 0 }],
+      pre: {
+        n: 'Yếu tố thay đổi', q: 'Ở trạm này cả ba cốc đều dùng bột giặt có enzyme. Ba cốc chỉ được khác nhau ở điểm nào?', o: [
+          { t: 'Nhiệt độ của nước giặt', ok: true, good: 'Lượng bột giặt, thể tích nước, cỡ vết bẩn và thời gian ngâm đều như nhau; chỉ nhiệt độ nước khác nhau. Khi đó khác biệt về độ sạch mới quy được cho nhiệt độ.' },
+          { t: 'Nhiệt độ của nước giặt và lượng bột giặt', bad: 'Cốc nước ấm lại được cho nhiều bột giặt hơn thì sạch hơn hẳn. Em không biết đó là nhờ nước ấm hay nhờ nhiều bột giặt.', sub: 'Mỗi lần chỉ đổi một yếu tố.' }]
+      },
+      infer: { q: 'Cùng bột giặt có enzyme: ở 40 °C vết trứng gần như biến mất, ở 20 °C chỉ mờ đi một phần, ở 70 °C còn rõ. Vì sao?', o: ['Enzyme làm việc chậm ở nước lạnh, mạnh ở nước ấm và bị biến tính ở nước quá nóng', 'Nước càng nóng thì enzyme làm việc càng mạnh', 'Nhiệt độ không ảnh hưởng tới enzyme trong bột giặt'], a: 0,
+        whys: ['', 'Nếu vậy cốc 70 °C phải sạch nhất; nhưng ở cốc này vết trứng còn rõ.', 'Ba cốc cho ba kết quả khác nhau dù chỉ khác nhau ở nhiệt độ nước.'],
+        why: 'Ba cốc chỉ khác nhau ở nhiệt độ nước mà kết quả khác hẳn nhau.',
+        e: 'Protease là protein và là chất xúc tác. Ở nước lạnh các phân tử chuyển động chậm nên enzyme cắt protein của vết bẩn chậm; ở nước ấm enzyme làm việc mạnh. Trong nước quá nóng, enzyme bị biến tính dần và mất tác dụng.' }
     }],
     truth: 'chỉ cốc 1 (enzyme chưa bị giữ nóng) làm sạch vết trứng.',
     sub: 'Giữ ở 70 °C trong 1 giờ làm protease biến tính; bột giặt không có enzyme không phân giải được protein của vết bẩn.',
     quiz: [{ q: 'Vì sao không nên giặt đồ len, lụa bằng bột giặt có protease?', options: [{ t: 'Len và lụa là sợi protein nên bị enzyme phân giải', ok: true }, { t: 'Len và lụa không thấm nước', why: 'Chúng vẫn thấm nước bình thường.' }, { t: 'Protease làm phai màu thuốc nhuộm', why: 'Enzyme này tác động lên protein, không phải thuốc nhuộm.' }], explain: 'Protease cắt liên kết peptide của mọi protein, kể cả sợi vải.' }],
-    conclusion: 'Protease trong bột giặt cắt protein của vết bẩn thành các đoạn ngắn tan trong nước; enzyme hoạt động ở nước ấm và mất tác dụng nếu bị giữ lâu trong nước quá nóng.',
-    note: 'Điều kiện giặt 40 °C trong 30 phút lấy theo phép thử giặt chuẩn với vải bẩn trứng; kết quả «mất hết hoạt tính sau 1 giờ ở 70 °C» là số đo trên subtilisin Carlsberg (Ding và cs., 2020). Mức mờ của vết ở từng cốc là hình minh hoạ cho kết quả có hay không, chưa có số đo độ sạch.'
+    conclusion: 'Protease trong bột giặt cắt protein của vết bẩn thành các đoạn ngắn tan trong nước; enzyme làm việc tốt ở nước ấm, chậm ở nước lạnh và mất tác dụng trong nước quá nóng.',
+    note: 'Trạm A: kết quả «mất hết hoạt tính sau 1 giờ ở 70 °C» là số đo trên subtilisin Carlsberg (Ding và cs., 2020). Trạm B: ba mức 20, 40 và 70 °C lấy theo hoạt động «Which laundry enzymes work best?» (Science in School, 2019). Mức mờ của vết trứng ở từng cốc là hình minh hoạ theo nguyên lí, chưa có số đo độ sạch.'
   });
 })();

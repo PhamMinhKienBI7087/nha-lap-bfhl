@@ -215,12 +215,22 @@ NL.report = (function () {
         return `<li class="rep-go" data-go="${e.id}"><span class="st ${r ? 'ok' : ''}">${r ? '✓' : ''}</span><div class="rep-txt"><b>${NL.roomCode(e)}</b> · ${e.name}${r && r.stars ? ' ' + '⭐'.repeat(r.stars) : ''}${r ? `<div class="rep-sub">${r.tries > 1 ? `làm ${r.tries} lần · ` : ''}${when(r)}</div>` : ''}</div><span class="rep-arrow">${r ? 'Làm lại' : 'Đến phòng'} ➜</span></li>`;
       }).join('');
     }).join('');
-    // Tầng 4′ · Lab Hóa sinh: các bài đã hoàn thiện (draft: false) hoặc em đã làm; bấm vào là mở thẳng bài
-    const hsList = NL.hs ? NL.EXPERIMENTS.filter(e => e.lab7 === 'hs' && NL.hs.list[e.id] && (NL.hs.list[e.id].draft === false || g.results[e.id])) : [];
-    const hsHtml = hsList.length ? `<li class="rep-floor">🧪 Tầng 4′ · Lab Hóa sinh <span class="rep-sub">(${hsList.filter(e => g.results[e.id]).length}/${hsList.length})</span></li>` + hsList.map(e => {
+    // Tầng 4′: mỗi lab một nhóm; bấm vào là mở thẳng bài. Lab Hóa sinh: các bài đã hoàn thiện (draft: false) hoặc em đã làm.
+    // Các lab khác (bài nạp chậm theo js/labs/manifest.js): các bài em đã làm; tên bài lấy từ kết quả đã lưu hoặc từ biển bàn.
+    const lab7List = (NL.LABS7 || []).map(L => {
+      let list = [];
+      if (L.id === 'hs') list = NL.hs ? NL.EXPERIMENTS.filter(e => e.lab7 === 'hs' && NL.hs.list[e.id] && (NL.hs.list[e.id].draft === false || g.results[e.id])).map(e => ({ id: e.id, code: NL.roomCode(e), name: e.name })) : [];
+      else Object.keys((NL.BUILT || {})[L.id] || {}).sort().forEach(code => {
+        const id = NL.expId(L.id, code), r = g.results[id]; if (!r) return;
+        const it = (NL.LAB_ITEMS || []).find(x => x.lab === L.id && x.code === code);
+        list.push({ id, code: code7(id), name: r.title || (it && it.name) || id });
+      });
+      return { L, list };
+    }).filter(x => x.list.length);
+    const hsHtml = lab7List.map(({ L, list }) => `<li class="rep-floor">${L.icon} Tầng 4′ · ${L.name} <span class="rep-sub">(${list.filter(e => g.results[e.id]).length}/${list.length})</span></li>` + list.map(e => {
       const r = g.results[e.id];
-      return `<li class="rep-go" data-hs="${e.id}"><span class="st ${r ? 'ok' : ''}">${r ? '✓' : ''}</span><div class="rep-txt"><b>${NL.roomCode(e)}</b> · ${e.name}${r && r.stars ? ' ' + '⭐'.repeat(r.stars) : ''}${r ? `<div class="rep-sub">${r.tries > 1 ? `làm ${r.tries} lần · ` : ''}${when(r)}</div>` : ''}</div><span class="rep-arrow">${r ? 'Làm lại' : 'Làm bài'} ➜</span></li>`;
-    }).join('') : '';
+      return `<li class="rep-go" data-hs="${e.id}"><span class="st ${r ? 'ok' : ''}">${r ? '✓' : ''}</span><div class="rep-txt"><b>${e.code}</b> · ${e.name}${r && r.stars ? ' ' + '⭐'.repeat(r.stars) : ''}${r ? `<div class="rep-sub">${r.tries > 1 ? `làm ${r.tries} lần · ` : ''}${when(r)}</div>` : ''}</div><span class="rep-arrow">${r ? 'Làm lại' : 'Làm bài'} ➜</span></li>`;
+    }).join('')).join('');
     // Mô hình 3D: điểm 10 câu ôn tập (đúng ngay lần đầu) của từng mô hình, lưu ở g.models
     const ms = g.models || {}, mList = (NL.MODELS || []).filter(m => ms[m.id]);
     const modelHtml = `<li class="rep-floor">🧊 Mô hình 3D <span class="rep-sub">(đã ôn ${mList.length}/${(NL.MODELS || []).length})</span></li>` + (mList.length ? [2, 3, 4].map(f => mList.filter(m => m.floor === f).map(m => {
@@ -238,7 +248,7 @@ NL.report = (function () {
     });
     p0.querySelectorAll('[data-hs]').forEach(li => li.onclick = () => {
       if (g.teacher) return;
-      NL.audio.play('click'); $('report').classList.add('hidden'); NL.lab.close(); NL.lab.open(li.dataset.hs);
+      NL.audio.play('click'); $('report').classList.add('hidden'); NL.lab.close(); (NL.openExp || NL.lab.open)(li.dataset.hs);
     });
     p0.querySelectorAll('[data-model]').forEach(li => li.onclick = () => {
       if (g.teacher || !NL.m3d) return;
@@ -248,7 +258,7 @@ NL.report = (function () {
       const r = g.results[id]; if (!r) return;
       const p = document.createElement('div'); p.className = 'rep-page';
       const tb = `<table><tr>${r.table.head.map(h => `<th>${h}</th>`).join('')}</tr>${r.table.rows.map(row => `<tr>${row.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
-      p.innerHTML = `<h3>✓ ${NL.roomCode(NL.EXPERIMENTS.find(e => e.id === id) || { id, floor: 0 })} · ${r.title}</h3><div class="rep-sub">${r.paramLabel || 'Thông số em chọn'}: ${r.param} · ${esc(g.name)}${r.t ? ' · ' + when(r) : ''}${r.tries > 1 ? ' · làm ' + r.tries + ' lần' : ''}</div>
+      p.innerHTML = `<h3>✓ ${code7(id) || NL.roomCode(NL.EXPERIMENTS.find(e => e.id === id) || { id, floor: 0 })} · ${r.title}</h3><div class="rep-sub">${r.paramLabel || 'Thông số em chọn'}: ${r.param} · ${esc(g.name)}${r.t ? ' · ' + when(r) : ''}${r.tries > 1 ? ' · làm ' + r.tries + ' lần' : ''}</div>
         <div class="rep-flex"><div>${tb}</div>${r.chart ? `<div class="rep-chart" style="flex:1;min-width:260px">${NL.chartSVG(r.chart, 420, 200)}</div>` : ''}</div>
         <div style="font-weight:800;color:#1F4E79;margin-top:6px">Kết luận: ${r.conclusion}</div>${r.note ? `<div class="rep-sub">${r.note}</div>` : ''}${(r.lessons || []).length ? `<div class="rep-sub">💥 Bài học từ lần làm sai: ${r.lessons.map(esc).join(' · ')}</div>` : ''}${quizBlock(r)}
         <div class="rep-dl"><button class="btn small pop" data-csv="${id}">📥 Tải file Excel</button><button class="btn small pop" data-jpg="${id}">🖼 Lưu ảnh biểu đồ</button></div>`;
@@ -259,6 +269,8 @@ NL.report = (function () {
     pages = box.children.length; page = 0; go(0);
     $('report').classList.remove('hidden');
   }
+  // Mã hiện trên sổ của một bài tầng 4′ ngoài Lab Hóa sinh, ví dụ TB11 → «TB 1․1» (dấu chấm một nét để bộ đổi số thập phân không đụng tới); bài khác trả về null
+  function code7(id) { const i = NL.expInfo && NL.expInfo(id); return i && i.lab !== 'hs' ? NL.LABCODE[i.lab] + ' ' + i.code.replace('.', '\u2024') : null; }
   // Câu hỏi cuối thí nghiệm: số câu đúng ngay lần đầu và những câu em chọn sai.
   function quizBlock(r) {
     if (!r.quiz || !r.quiz.length) return '';

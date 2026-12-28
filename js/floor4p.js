@@ -292,7 +292,9 @@ window.NL = window.NL || {};
   }
   // Lab Hóa sinh: mỗi bàn có một thí nghiệm dựng bằng khung chung (js/lab-hs.js), mã HS + số bàn (bàn 6.1 dùng bài HS61 dựng theo khung chung từ 27/12/2026; bài 2C cũ vẫn mở được ở tầng 4 và qua ?tn=2C).
   NL.LAB_ITEMS.forEach(it => { if (it.lab === 'hs' && !it.exp) it.exp = 'HS' + it.code.replace('.', ''); });
-  const isOpen = it => !!(it.exp && (/^HS\d\d$/.test(it.exp) || NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready)));
+  // Các lab khác: bàn nào đã có bài dựng theo khung mới (khai trong js/labs/manifest.js) thì mở bài đó (mã TB11, VS21…), thay cho bài cũ gắn tạm; bài cũ vẫn mở được ở tầng 4.
+  NL.LAB_ITEMS.forEach(it => { const b = it.lab !== 'hs' && NL.BUILT && NL.BUILT[it.lab]; if (b && b[it.code]) { it.oldExp = it.exp; it.exp = NL.expId(it.lab, it.code); } });
+  const isOpen = it => !!(it.exp && (/^HS\d\d$/.test(it.exp) || (NL.expInfo && /^[A-Z][A-Z]\d\d$/.test(it.exp) && NL.BUILT[it.lab] && NL.BUILT[it.lab][it.code]) || NL.EXPERIMENTS.some(e => e.id === it.exp && e.ready)));
 
   // ---------- hành lang tầng 4′: thang máy ở giữa, 4 cửa lab bên trái, 3 cửa bên phải ----------
   function corridor() {

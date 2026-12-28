@@ -374,7 +374,7 @@ NL.lab = (function () {
 
   return {
     autoAct, autoPeek,
-    register(id, mod) { modules[id] = mod; }, open, close, hint, showHint,
+    register(id, mod) { modules[id] = mod; }, has(id) { return !!modules[id]; }, open, close, hint, showHint,
     get isOpen() { return !!cur; }, get current() { return cur && cur.id; },
     get api() { return api; } // dùng khi kiểm thử tự động
   };

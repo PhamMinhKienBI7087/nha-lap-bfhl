@@ -58,6 +58,7 @@ NL.hs = (function () {
   // Vùng trống của màn hình tính theo đơn vị của bàn thí nghiệm.
   // mode 'full': chưa có bảng nào ở cột bên phải, cảnh nằm giữa cả màn hình.
   // mode 'panel': cột bên phải đang có bảng chọn, bảng ghi hoặc khung câu hỏi, cảnh thu về phần còn lại để không bị che.
+  // mode 'form': cột bên phải chỉ có một bảng ghi hẹp; chừa đúng bề rộng của bảng đó.
   function region(api, mode) {
     try {
       const m = api.svg.getScreenCTM(), W = window.innerWidth, phone = window.innerHeight < 500;
@@ -67,6 +68,11 @@ NL.hs = (function () {
         side = phone ? Math.max(200, W * 0.38 + 44) : 356;
         const ls = document.getElementById('labSide'), r = ls && ls.getBoundingClientRect();
         if (r && r.width > 60) side = Math.min(W * 0.55, Math.max(side, W - r.left + 10));
+      } else if (mode === 'form') {
+        // cột bên phải chỉ có một bảng ghi hẹp (cảnh đo bằng thước): chừa vừa đúng bề rộng của bảng để hình được rộng nhất
+        side = phone ? 262 : 300;
+        const ls = document.getElementById('labSide'), r = ls && ls.getBoundingClientRect();
+        if (r && r.width > 150) side = Math.min(W * 0.55, Math.max(200, W - r.left + 10));
       }
       const yT = phone ? Math.max(6, (82 - m.f) / m.d) : 6;
       // phía dưới chừa dải của dòng gợi ý (giữa đáy màn hình) để nhãn mẫu không bị che
@@ -171,7 +177,7 @@ NL.hs = (function () {
       return st.g;
     }
     function build(api) {
-      st = { g: null, rows: [], obs: [], concl: {}, calc: [], runs: {}, info: {}, means: parts.map(() => ({})), hint: null, data: parts.map(() => ({})), auto: null, miss: 0, blocked: parts.map(() => ({})), par: parts.map(p => { const o = {}; (p.params || []).forEach(q => { o[q.key] = q.value; }); return o; }) };
+      st = { g: null, rows: [], obs: [], concl: {}, calc: [], runs: {}, info: {}, store: {}, means: parts.map(() => ({})), hint: null, data: parts.map(() => ({})), auto: null, miss: 0, blocked: parts.map(() => ({})), par: parts.map(p => { const o = {}; (p.params || []).forEach(q => { o[q.key] = q.value; }); return o; }) };
       const g = clear(api);
       api.text(g, 350, 250, cfg.icon || '🧪', 90);
       api.text(g, 350, 300, cfg.name, 26);
@@ -583,7 +589,43 @@ NL.hs = (function () {
     }
 
     // ---------- phép thử định tính ----------
+    // ---------- phép thử tự dựng hoàn toàn (kính hiển vi ảo, theo dõi nhiều ngày, lấy mẫu và đếm…), thêm 29/12/2026 cho 6 lab còn lại ----------
+    // t.custom(api, g, env): bài tự vẽ cảnh vào g và tự điều khiển; khi xong gọi env.finish().
+    // env cho dùng lại các phần chung của khung: căn bố cục, câu chọn cách làm, câu kết luận, ghi bảng, đồ kéo thả theo bố cục, móc cho bộ kiểm tự động.
+    function runCustom(api, ti) {
+      const t = tests[ti], g = clear(api); badge(api);
+      const env = {
+        t, ti, cfg, fs, PH, vn, shuffle, TOOL, store: st.store,
+        say: m => api.say(m), hint: m => setHint(m), wait: (sec, f) => api.wait(sec, f), toast: m => NL.game.toast(m), sound: n => NL.audio.play(n),
+        title: (x, y, str) => api.text(g, x, y, str || t.n, fs(22)),
+        fit: (ext, mode) => fit(api, g, ext, mode || 'full'), refit: (mode, force) => refit(api, mode, force !== false), region: mode => region(api, mode),
+        get F() { return st.fit; },
+        // đồ vật kéo được: nằm ở lớp trên cùng, đặt theo toạ độ của cảnh (x, y); draw(d) vẽ hình quanh gốc (0, 0)
+        item(x, y, draw, sc) { const F = st.fit, d = api.g(api.svg, F.X(x), F.Y(y)); d._hx = x; d._hy = y; d._bs = sc || 1; d._extra = ` scale(${F.k * d._bs})`; api.place(d); draw(d); st.items.push(d); return d; },
+        move(d, x, y, ms, cb) { const F = st.fit; d._hx = x; d._hy = y; api.tween(d, F.X(x), F.Y(y), ms || 300, cb); },
+        // kéo d tới điểm to = [x, y] của cảnh (bán kính bắt r); thả trúng thì d nằm ở snap rồi gọi onDrop(d)
+        drag(d, to, r, snap, onDrop) {
+          const F = st.fit, sn = snap || to, target = {};
+          const aim = () => Object.assign(target, { x: F.X(to[0]), y: F.Y(to[1]), r: (r || 90) * F.k, sx: F.X(sn[0]), sy: F.Y(sn[1]) });
+          aim(); F.on.push(aim); d.style.display = ''; api.setOn(d, true);
+          hsDrag(api, d, { target, onDrop: () => { d._hx = sn[0]; d._hy = sn[1]; if (onDrop) onDrop(d); } });
+          const rest = () => { if (d._on) d._home = { x: F.X(d._hx), y: F.Y(d._hy) }; }; rest(); F.on.push(rest);
+        },
+        tap(d, cb) { d.style.display = ''; api.setOn(d, true); api.tapable(d, cb); },
+        decide: (pre, cb) => decide(api, pre, cb),
+        ask: (f, kicker, cb, keep) => askIn(f, kicker || '🧠 Kết luận', cb, keep),
+        card: (o, cb) => NL.learn.card(o, cb), lesson: (o, cb) => { st.miss++; api.lesson(o, cb); },
+        button: (label, at, cb) => actionBtn(api, g, label, at, cb),
+        obs: (name, value) => { st.obs.push([ti, name, value]); }, concl: str => { st.concl[ti] = str; },
+        calc: (n, v) => st.calc.push([n, v]), miss: () => { st.miss++; },
+        auto: f => { st.auto = f || null; },
+        finish(msg) { st.auto = null; api.say(msg || 'Đã xong phần này'); api.done(); }
+      };
+      decide(api, t.pre, () => t.custom(api, g, env));
+    }
+
     function runTest(api, ti) {
+      if (tests[ti].custom) return runCustom(api, ti);
       if (tests[ti].stage) return runStage(api, ti);
       if (tests[ti].flow) return runFlow(api, ti);
       const t = tests[ti], samples = t.samples || cfg.samples, g = clear(api), shelf = !!(cfg.shelf && t.reagent);
@@ -1005,7 +1047,8 @@ NL.hs = (function () {
     function reviewTable(card, rows) {
       // bài chỉ có một câu kết luận (đặt sau phép thử cuối) thì ghi «Kết luận» trơn, không gắn tên một phép thử
       const many = rows.filter(r => r[3] && r[1] !== 'Mẫu lạ').length > 1;
-      card.innerHTML = '<table><tr><th>Phép thử</th><th>Mẫu</th><th>Hiện tượng</th></tr>' + rows.map(r => (r[3]
+      const hd = cfg.reviewHead || ['Phép thử', 'Mẫu', 'Hiện tượng'];
+      card.innerHTML = `<table><tr><th>${hd[0]}</th><th>${hd[1]}</th><th>${hd[2]}</th></tr>` + rows.map(r => (r[3]
         ? `<tr class="hs-concl"><td colspan="3"><b>${r[1] === 'Mẫu lạ' ? 'Mẫu lạ' + (r[2] ? ' (' + r[2] + ')' : '') : 'Kết luận' + (many ? ' · ' + r[0] : '')}:</b> ${r[3]}</td></tr>`
         : `<tr>${r.slice(0, 3).map(v => `<td>${v}</td>`).join('')}</tr>`)).join('') + '</table>';
     }
@@ -1037,8 +1080,8 @@ NL.hs = (function () {
         }
         chart = partChart(parts[cp], cp);
       } else {
-        table = { head: ['Phép thử', 'Mẫu', 'Hiện tượng', 'Kết luận'], rows: obsRows(short) };
-        chart = null;
+        table = { head: cfg.resultHead || ['Phép thử', 'Mẫu', 'Hiện tượng', 'Kết luận'], rows: obsRows(short) };
+        chart = cfg.resultChart ? cfg.resultChart(st.store) : null;
       }
       st.calc.forEach(c => table.rows.push([c[0], '', c[1]].concat(Array(Math.max(0, table.head.length - 3)).fill('')).slice(0, Math.max(3, table.head.length))));
       const parOf = (p, pi) => p.params ? p.params.map(q => `${q.n} = ${vn(st.par[pi][q.key])} ${q.unit || ''}`.trim()).join('; ') + ((p.reps || 1) > 1 ? `; lặp lại ${p.reps} lần` : '') : p.x.n;
@@ -1060,7 +1103,7 @@ NL.hs = (function () {
     // gợi ý đổi theo việc đang làm (st.hint); chưa có thì dùng gợi ý chung của bước
     const add = (o, dflt) => { const enter = o.enter; o.enter = api => { st.hint = null; enter(api); }; Object.defineProperty(o, 'hint', { get: () => (st && st.hint) || dflt }); steps.push(o); return o; };
     if (cfg.seq) add({ label: 'Quy trình', text: 'Chạm các thẻ theo đúng thứ tự thao tác', enter: api => runSeq(api) }, 'Chạm thẻ của việc phải làm đầu tiên, rồi lần lượt các việc sau');
-    const addTest = ti => { const t = tests[ti]; add({ label: t.label || `Phép thử ${ti + 1}/${tests.length}`, text: t.say || (t.reagent ? `Kéo lọ ${t.reagent.n} tới các mẫu` : 'Làm theo nút trên bàn rồi ghi hiện tượng'), enter: api => runTest(api, ti) }, t.reagent ? `Kéo lọ ${t.reagent.n} đang sáng thả vào giá mẫu` : 'Chạm nút màu cam trên bàn'); };
+    const addTest = ti => { const t = tests[ti]; add({ label: t.label || `Phép thử ${ti + 1}/${tests.length}`, text: t.say || (t.reagent ? `Kéo lọ ${t.reagent.n} tới các mẫu` : 'Làm theo nút trên bàn rồi ghi hiện tượng'), enter: api => runTest(api, ti) }, t.hint || (t.reagent ? `Kéo lọ ${t.reagent.n} đang sáng thả vào giá mẫu` : 'Chạm nút màu cam trên bàn')); };
     const addPart = pi => {
       const p = parts[pi], pre = p.label ? p.label + ' · ' : (parts.length > 1 ? `Phần ${pi + 1}/${parts.length} · ` : '');
       add({ label: pre + 'Đo', text: p.say || 'Chọn giá trị rồi đo', enter: api => runPart(api, pi) }, 'Chọn một giá trị ở bảng bên phải rồi bấm nút đo');
@@ -1074,7 +1117,7 @@ NL.hs = (function () {
     if (cfg.order && cfg.unknown && !order.includes('u')) add({ label: 'Mẫu lạ', text: 'Xác định mẫu lạ', enter: api => runUnknown(api) }, 'So màu của mẫu lạ với các mẫu chuẩn');
     if (!parts.length) add({
       label: 'Kết quả', text: 'Xem lại bảng kết quả',
-      enter(api) { const g = clear(api); badge(api); st.auto = null; api.text(g, 350, 240, '📋', 80); api.text(g, 350, 300, 'Đã hoàn thành các phép thử', fs(24)); const t = api.table(['Phép thử', 'Mẫu', 'Hiện tượng']); t.card.classList.add('hs-tbl', 'hs-review'); reviewTable(t.card, obsRows(x => x.short || x.label || x.n)); fit(api, g, null, 'panel'); api.done('Trả lời câu hỏi ➜', true); }
+      enter(api) { const g = clear(api); badge(api); st.auto = null; api.text(g, 350, 240, '📋', 80); api.text(g, 350, 300, cfg.reviewTitle || 'Đã hoàn thành các phép thử', fs(24)); const t = api.table(cfg.reviewHead || ['Phép thử', 'Mẫu', 'Hiện tượng']); t.card.classList.add('hs-tbl', 'hs-review'); reviewTable(t.card, obsRows(x => x.short || x.label || x.n)); fit(api, g, null, 'panel'); api.done('Trả lời câu hỏi ➜', true); }
     }, 'Đọc lại bảng bên phải rồi bấm nút');
     steps[0].enter = first(steps[0].enter);
     steps[steps.length - 1].onNext = api => {
@@ -1084,7 +1127,7 @@ NL.hs = (function () {
       api.wrapUp({ right: pr ? pr.o[pr.a] : null, truth: cfg.truth || '', sub: cfg.sub, measured: parts.length > 0, quiz: hasBank ? [] : (cfg.quiz || []), bank: hasBank ? 4 : 0, result: result() });
     };
     NL.lab.register(cfg.id, { goal: cfg.goal, clearSide: true, build, steps, auto: () => (st && st.auto ? st.auto() : false) });
-    if (!NL.EXPERIMENTS.some(e => e.id === cfg.id)) NL.EXPERIMENTS.push({ id: cfg.id, floor: NL.FLOOR_4P || 5, lab7: 'hs', ready: false, code: cfg.code, hook: cfg.hook, grade: cfg.grade, short: cfg.short || cfg.name, name: cfg.name, icon: cfg.icon });
+    if (!NL.EXPERIMENTS.some(e => e.id === cfg.id)) NL.EXPERIMENTS.push({ id: cfg.id, floor: NL.FLOOR_4P || 5, lab7: cfg.lab || 'hs', ready: false, code: cfg.code, hook: cfg.hook, grade: cfg.grade, short: cfg.short || cfg.name, name: cfg.name, icon: cfg.icon });
   }
-  return { define, list, fs, PH, stats: { mean, sd, se } };
+  return { define, list, fs, PH, vn, shuffle, gauss, stats: { mean, sd, se } };
 })();

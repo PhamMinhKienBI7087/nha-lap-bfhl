@@ -737,3 +737,36 @@ canvas#world3d{position:fixed;inset:0;width:100%;height:100%;display:block}
 .m3d-lab.ok.late{background:#FFEDD5;border-color:#F97316}
 .m3d-lab.bad{animation:m3dflash .45s;background:#FEE2E2;border-color:#EF4444}
 @media (max-height:520px){.m3d-game-card{padding:9px 12px}.m3d-game-card h3{font-size:16px}.m3d-step,.m3d-game-done{font-size:12.5px}.m3d-step{padding:5px 9px}.m3d-game-sub{margin:2px 0 6px;font-size:12.5px}.m3d-spotbar{font-size:13px;padding:5px 10px}.m3d-photo-cap{font-size:12px;padding:4px 10px 6px}.m3d-photo-bar{padding:6px 8px 4px}}
+
+/* Kính hiển vi ảo (js/lab-scope.js) và bảng ghi tự điền (js/lab-bk.js), dùng cho các lab tầng 4′ dựng từ 29/12/2026 */
+.scope-wrap{position:absolute;border-radius:50%;overflow:hidden;z-index:1;touch-action:none;background:#07090B;isolation:isolate;transform:translateZ(0);-webkit-mask-image:-webkit-radial-gradient(white,black);cursor:grab}
+.scope-wrap canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.scope-wrap .scope-ov{pointer-events:none}
+.scope-band{position:absolute;border-radius:14px;overflow:hidden;z-index:1;touch-action:none;background:#07090B;box-shadow:0 0 0 4px #1B2026;cursor:grab;isolation:isolate}
+.scope-band canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.scope-band .scope-ov{pointer-events:none}
+.scope-ctl{display:flex;flex-direction:column;gap:5px;min-width:252px;text-align:left}
+.scope-ctl .sc-row{display:flex;align-items:center;gap:8px;border-radius:12px;padding:2px 4px}
+.scope-ctl .sc-lab{font-weight:800;font-size:13px;color:#2F6E9E;width:98px;flex:none;line-height:1.1;white-space:nowrap}
+.scope-ctl .sc-obj{display:flex;gap:5px;flex-wrap:wrap}
+.scope-ctl .sc-o{background:#EEF6FD;color:#1F4E79;font-weight:800;font-size:15px;padding:5px 10px;border-radius:999px;box-shadow:0 2px 0 #BFDDF2;display:flex;align-items:center;gap:5px}
+.scope-ctl .sc-o i{width:10px;height:10px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.25)}
+.scope-ctl .sc-o.on{background:var(--blue);color:#fff;box-shadow:0 2px 0 var(--blue-d)}
+.scope-ctl .sc-o:disabled,.scope-ctl .sc-pad button:disabled{opacity:.38}
+.scope-ctl input[type=range]{flex:1;min-width:110px}
+.scope-ctl .sc-row.off{opacity:.45}
+.scope-ctl .sc-pad{display:flex;gap:5px}
+.scope-ctl .sc-pad button{width:38px;height:34px;border-radius:10px;background:#EEF6FD;color:#1F4E79;font-size:15px;box-shadow:0 2px 0 #BFDDF2}
+.scope-ctl .sc-note{font-size:13px;font-weight:700;color:#4A6A8A;line-height:1.25}
+.scope-ctl .sc-row.hs-glow{box-shadow:0 0 0 3px #FFD54A;background:#FFF9E0}
+.scope-ctl .sc-o.hs-glow{box-shadow:0 0 0 3px #FFD54A,0 2px 0 #BFDDF2}
+.bk-form{text-align:left}
+.bk-form .bk-ttl{font-weight:800;color:var(--navy);margin-bottom:4px}
+.bk-form .bk-in{font:inherit;font-size:15px;border:2px solid #BFDDF2;border-radius:8px;padding:3px 6px;max-width:100%;background:#fff}
+.bk-form select.bk-in{max-width:170px}
+.bk-form .bk-in.bad{border-color:#E5534B;background:#FFF1F0}
+.bk-form .bk-note{font-size:12.5px;color:#4A6A8A;margin-top:5px;line-height:1.3;white-space:normal}
+.bk-form .bk-msg{font-size:13px;font-weight:700;color:#B3541E;margin:4px 0;white-space:normal;line-height:1.3}
+.bk-form .bk-ok{margin-top:2px}
+.lab-side .data-card.bk-form{max-height:calc(100vh - 150px)}
+@media (max-height:500px){.scope-ctl{gap:2px;min-width:226px}.scope-ctl .sc-lab{font-size:12px;width:86px}.scope-ctl .sc-o{font-size:13px;padding:4px 8px}.scope-ctl .sc-pad button{width:34px;height:29px}.scope-ctl .sc-note{font-size:12px}.bk-form .bk-in{font-size:14px;padding:2px 5px}.bk-form select.bk-in{max-width:182px}.bk-form table th,.bk-form table td{padding:1px 4px;font-size:13px}.bk-form .bk-ttl{font-size:13.5px;margin-bottom:1px}.bk-form .bk-ok{padding:4px 12px;font-size:14px}.bk-form .bk-note{font-size:12px;margin-top:2px}.lab-side .data-card.bk-form{max-height:calc(100vh - 126px)}}

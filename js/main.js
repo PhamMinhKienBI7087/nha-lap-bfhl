@@ -27,6 +27,7 @@
   };
   function persist() { if (!g.teacher) store.save({ name: g.name, look: g.look, results: g.results, order: g.order, unlocked: g.unlocked, tutDone: g.tutDone, models: g.models }); }
   NL.persist = persist;
+  NL.openExp = id => openLab(id);   // mở một bài theo mã (nạp gói nếu cần); dùng ở báo cáo
 
   // ---------- canvas ----------
   let W = 0, H = 0, DPR = 1, zoom = 1, baseZoom = 1, cam = { x: 0, y: 0 }, userZ = 1;   // userZ: độ phóng thêm do học sinh tự vuốt hai ngón
@@ -191,7 +192,7 @@
     const e = findRoom(alias[q] || q);
     // bài của Lab Hóa sinh (tầng 4′) không có phòng riêng: ?tn=HS21 hoặc ?tn=hs2.1 mở thẳng bàn 2.1 trong phòng lab
     const hs = q.replace(/[.\s\u2024\u2060]/g, '').toUpperCase();
-    if (!e && /^HS\d\d$/.test(hs) && NL.hs && NL.hs.list && NL.hs.list[hs]) return hs;
+    if (!e && NL.expInfo && NL.expInfo(hs)) return hs;   // HS21, TB11, VS21… (bài của 7 lab tầng 4′ đã dựng)
     return e ? e.id : null;
   })();
   // ?mh=1 … ?mh=10 (hoặc ?mh=M3, mô hình Hóa ?mh=HM3): vào thẳng phòng Mô hình 3D và mở mô hình đó
@@ -206,7 +207,8 @@
     NL.bots.avoidName(g.name);
     if (g.unlocked) $('emoSpecial').classList.remove('locked');
     if (isTouch) $('joy').classList.add('on');
-    if (TN && /^HS\d\d$/.test(TN)) { g.tut.elevator = 1; goScene('lab7-hs', 'default'); openLab(TN); return; }
+    const tnI = TN && NL.expInfo && NL.expInfo(TN);
+    if (tnI) { g.tut.elevator = 1; jumpBench7('lab7-' + tnI.lab, TN); return; }
     if (TN) { g.tut.elevator = 1; goScene('lab-' + TN, 'default'); $('btnLab').click(); return; }
     if (MH) { g.tut.elevator = 1; const mm = NL.MODELS.find(m => m.id === MH); goScene(mm.floor === '4p' ? 'lab7-' + mm.lab + '-mh' : { 4: 'models', 3: 'models3', 2: 'models2' }[mm.floor], 'default'); openModel(MH); return; }
     goScene('outside', 'default');
@@ -642,6 +644,21 @@
   }
   function openLab(exp) {
     if (g.teacher) return;
+    // bài của các lab tầng 4′ dựng theo khung mới: gói mã chỉ nạp khi mở bài lần đầu
+    const xi = NL.expInfo && NL.expInfo(exp);
+    if (xi && xi.bundle && !NL.lab.has(exp)) {
+      if (openLab.loading) return; openLab.loading = true;
+      const sceneAt = g.scene;
+      setGuide('⏳ Đang tải bài…');
+      NL.loadBundle(xi.bundle, ok => {
+        openLab.loading = false; setGuide(null);
+        // gói về tới nơi thì chỉ mở bài khi học sinh vẫn đứng ở phòng đó và chưa mở thứ khác (mô hình, bảng «Đi nhanh», thang máy)
+        const busy = NL.lab.isOpen || NL.m3d.isOpen || NL.elevator.isOpen() || g.scene !== sceneAt || !$('jump').classList.contains('hidden');
+        if (ok && NL.lab.has(exp)) { if (!busy) openLab(exp); else if (!NL.lab.isOpen && !NL.m3d.isOpen) showGuide(); }
+        else { insideTrig.forEach(tr => { if (tr.type === 'bench') insideTrig.delete(tr); }); toast('Chưa tải được bài này. Em kiểm tra mạng rồi thử lại nhé', 4000); }
+      });
+      return;
+    }
     NL.audio.play('pop'); setGuide(null); benchPrompt(false);
     g.path = null; g.facing = -1;
     NL.lab.open(exp);

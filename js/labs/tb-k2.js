@@ -452,11 +452,11 @@
           api.el('rect', { x: 40, y: 104, width: 336, height: 246, rx: 14, fill: '#FBF7EA', stroke: '#D9CFAE', 'stroke-width': 3 }, Lg);
           cap(Lg, 208, 94, 'Khay để mầm');
           // thước chia xentimét: 1 cm = 43 đơn vị
-          const RX = 133, RY = 312, CM = 43;
-          api.el('rect', { x: RX - 10, y: RY - 4, width: CM * 5 + 20, height: 30, rx: 4, fill: '#FFE9A8', stroke: '#C9A545', 'stroke-width': 2 }, Lg);
+          const RX = 133, RY = 304, CM = 43;
+          api.el('rect', { x: RX - 12, y: RY - 4, width: CM * 5 + 62, height: 40, rx: 4, fill: '#FFE9A8', stroke: '#C9A545', 'stroke-width': 2 }, Lg);
           for (let i = 0; i <= 50; i++) { const x = RX + i * CM / 10, h = i % 10 === 0 ? 13 : i % 5 === 0 ? 9 : 5; api.el('line', { x1: x, y1: RY - 4, x2: x, y2: RY - 4 + h, stroke: '#6B5310', 'stroke-width': i % 10 === 0 ? 1.8 : 1 }, Lg); }
-          for (let i = 0; i <= 5; i++) api.text(Lg, RX + i * CM, RY + 23, String(i), 12 * env.PH(), '#6B5310', 800);
-          api.text(Lg, RX + CM * 5 + 26, RY + 23, 'cm', 12 * env.PH(), '#6B5310', 800);
+          for (let i = 0; i <= 5; i++) api.text(Lg, RX + i * CM, RY + 30, String(i), 17, '#6B5310', 800);
+          api.text(Lg, RX + CM * 5 + 30, RY + 30, 'cm', 17, '#6B5310', 800);
           // đĩa đựng mầm (nhiều mầm dài ngắn khác nhau, vài hạt đỗ khô)
           const pile = api.g(Lg, 208, 446);
           api.el('ellipse', { cx: 0, cy: 6, rx: 124, ry: 46, fill: 'rgba(60,50,30,.12)' }, pile); api.el('ellipse', { cx: 0, cy: 0, rx: 120, ry: 44, fill: '#F7FAFC', stroke: '#9DB4C6', 'stroke-width': 3 }, pile);
@@ -695,6 +695,457 @@
   });
 
   // =====================================================================================================
+  // TB23 · ẢNH HƯỞNG CỦA NHIỆT ĐỘ ĐẾN MÀNG TẾ BÀO (củ dền)
+  // Nguồn. Practical Biology, «Investigating the effect of temperature on plant cell membranes» (mở lại 29/12/2026): khoan trụ củ dền bằng ống khoan cỡ 4, cắt đoạn 2 cm;
+  //   ngâm nước cất qua đêm để bỏ sắc tố rỉ ra lúc cắt; mỗi ống 5 cm³ nước cất, để ống trong bể 5 phút cho cân bằng nhiệt rồi thả lát, ngâm 30 phút; máy so màu ở 530 nm.
+  //   Bảng số mẫu (độ truyền qua, %; ba ống mỗi mức; cột cuối là màu dịch): 0 °C 100 / 98,5 / 99,0 (TB 99,2; trong); 22 °C 93,9 / 95,0 / 96,0 (95,0; hồng rất nhạt);
+  //   42 °C 80,1 / 77,0 / 76,9 (78,0; hồng rất nhạt); mức thứ tư 26,3 / 29,9 / 31,0 (29,1; hồng); 87 °C 0,7 / 0,7 / 1,0 (0,8; hồng đậm); 93 °C 0,0 / 0,1 / 0,0 (0,0; đỏ).
+  //   Mức thứ tư: Practical Biology in «635.», phiếu Eduqas in «63»; web dùng 63 °C.
+  //   Phiếu thực hành của Eduqas (tg06in, mở lại 29/12/2026): lát 1 cm từ trụ 5–8 mm, rửa dưới vòi nước để bỏ sắc tố chảy ra khi cắt; cùng bảng số mẫu; giải thích: nhiệt làm
+  //   các phân tử chuyển động mạnh hơn, xuất hiện khe hở giữa các phân tử phospholipid và có thể làm biến tính protein màng; betalain nằm trong không bào.
+  //   Số đo với ethanol: báo cáo thực hành của thầy Kiên (khối củ dền cạnh 0,5 cm, ngâm 15 phút, đo A460, ba giếng mỗi nồng độ): 0%: 0,066; 0,063; 0,070 · 10%: 0,103; 0,109; 0,104 ·
+  //   20%: 0,138; 0,140; 0,144 · 30%: 0,395; 0,433; 0,453 · 40%: 0,520; 0,521; 0,526.
+  // HÌNH VẼ: màu dịch trong ống theo cột màu của bảng mẫu; củ dền, ống khoan, bể nước, máy so màu là hình minh hoạ. Trung bình là số tính.
+  // =====================================================================================================
+  const CD = {
+    T: [0, 22, 42, 63, 87, 93], A: [100, 93.9, 80.1, 26.3, 0.7, 0], B: [98.5, 95, 77, 29.9, 0.7, 0.1], C: [99, 96, 76.9, 31, 1, 0],
+    W: [196, 226, 247, 0.5], FIN: [[205, 228, 245, 0.5], [246, 208, 222, 0.6], [243, 190, 211, 0.66], [233, 122, 162, 0.8], [206, 52, 108, 0.9], [188, 26, 62, 0.96]],
+    BEET: '#7B1E4E', BEET2: '#4E0F30',
+    ET: [0, 10, 20, 30, 40], EA: [[0.066, 0.063, 0.07], [0.103, 0.109, 0.104], [0.138, 0.14, 0.144], [0.395, 0.433, 0.453], [0.52, 0.521, 0.526]]
+  };
+  const cdRgba = (a, b, k) => { const m = a.map((v, i) => v + ((b ? b[i] : v) - v) * (k || 0)); return `rgba(${Math.round(m[0])},${Math.round(m[1])},${Math.round(m[2])},${m[3].toFixed(2)})`; };
+  const cdR1 = v => Math.round(v * 10) / 10;
+  // hình một ống nghiệm có dịch màu (để đặt vào thẻ giải thích)
+  const cdTubePic = col => `<svg viewBox="-30 -140 60 150" width="64" height="150" style="display:block;margin:0 auto"><path d="M-15 -62 L-15 -17 A15 15 0 0 0 15 -17 L15 -62 Z" fill="${col}"/><path d="M-17 -130 L-17 -17 A17 17 0 0 0 17 -17 L17 -130" fill="rgba(220,240,255,.25)" stroke="#8FBBD8" stroke-width="3.5"/></svg>`;
+  const cdNum = s => parseFloat(String(s).replace(/\s/g, '').replace(',', '.'));
+  // một đoạn trụ củ dền nằm ngang (dài w, dày h)
+  const cdPiece = (api, parent, x, y, w, h) => { const q = api.el('rect', { x, y: y - (h || 26) / 2, width: w, height: h || 26, rx: 5, fill: CD.BEET, stroke: CD.BEET2, 'stroke-width': 1.6 }, parent); api.el('rect', { x: x + 3, y: y - (h || 26) / 2 + 3, width: Math.max(2, w - 6), height: 3.5, rx: 1.75, fill: 'rgba(255,255,255,.28)' }, parent); return q; };
+  function cdBorer(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('rect', { x: -6, y: -34, width: 12, height: 62, rx: 3, fill: '#C9D3DC', stroke: '#6F7C8A', 'stroke-width': 2 });
+    e('rect', { x: -22, y: -42, width: 44, height: 11, rx: 5.5, fill: '#8E9BAA', stroke: '#566270', 'stroke-width': 2 });
+    e('line', { x1: -6, y1: 28, x2: 6, y2: 28, stroke: '#3B4652', 'stroke-width': 2.6 });
+  }
+  function cdKnife(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('path', { d: 'M-34 8 L16 -18 Q30 -22 34 -12 L-22 18 Z', fill: '#D9E0E7', stroke: '#6F7C8A', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M-34 8 L-22 18 L-40 30 Q-48 32 -50 24 Z', fill: '#8B5A2B', stroke: '#5E3B18', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+  }
+  function cdSieve(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('path', { d: 'M-40 -10 Q-36 26 0 28 Q36 26 40 -10 Z', fill: 'rgba(210,220,228,.9)', stroke: '#6F7C8A', 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    for (let i = -3; i <= 3; i++) e('line', { x1: i * 10, y1: -8, x2: i * 8, y2: 24 - Math.abs(i) * 3, stroke: 'rgba(111,124,138,.55)', 'stroke-width': 1.2 });
+    e('ellipse', { cx: 0, cy: -10, rx: 40, ry: 7, fill: 'rgba(235,240,244,.95)', stroke: '#6F7C8A', 'stroke-width': 2.4 });
+    e('rect', { x: 38, y: -14, width: 34, height: 8, rx: 4, fill: '#8E9BAA', stroke: '#566270', 'stroke-width': 1.8 });
+  }
+  // đĩa đựng các lát củ dền đã rửa (đồ kéo được)
+  function cdDish(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('ellipse', { cx: 0, cy: 6, rx: 56, ry: 16, fill: 'rgba(60,50,30,.12)' }); e('ellipse', { cx: 0, cy: 0, rx: 54, ry: 16, fill: '#F7FAFC', stroke: '#9DB4C6', 'stroke-width': 2.6 });
+    [[-30, -3], [-8, -6], [14, -3], [-20, 4], [4, 5], [28, 3]].forEach(q => cdPiece(api, d, q[0] - 10, q[1], 20, 9));
+  }
+  // Bể nước giữ nhiệt: cốc thuỷ tinh có nước, ba ống nghiệm (mỗi ống 5 cm³ nước cất) và một nhiệt kế. Gốc ở giữa đáy cốc.
+  function cdBath(api, parent, x, y, i) {
+    const s = api.g(parent, x, y), e = (t, a, p) => api.el(t, a, p || s), T = CD.T[i];
+    const hot = T > 30, wcol = T < 10 ? 'rgba(170,215,245,.5)' : hot ? `rgba(${200 + Math.round(T / 4)},${214 - Math.round(T / 5)},${226 - Math.round(T / 2.4)},.42)` : 'rgba(165,208,240,.45)';
+    if (T > 80) ['M-18 -168 q-9 -11 0 -21 q9 -10 0 -20', 'M12 -170 q-9 -11 0 -21 q9 -10 0 -20'].forEach(d => e('path', { d, fill: 'none', stroke: '#B4C2CF', 'stroke-width': 4, 'stroke-linecap': 'round', opacity: .75 }));
+    e('path', { d: 'M-54 -156 L-54 -12 Q-54 0 -42 0 L42 0 Q54 0 54 -12 L54 -156', fill: 'rgba(222,240,252,.45)', stroke: '#7FA6C4', 'stroke-width': 3, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M-51 -112 L-51 -12 Q-51 -3 -42 -3 L42 -3 Q51 -3 51 -12 L51 -112 Z', fill: wcol });
+    if (T < 10) [[-40, -118], [-14, -122], [22, -117], [-28, -104], [8, -106]].forEach(q => e('rect', { x: q[0], y: q[1], width: 17, height: 14, rx: 3, fill: 'rgba(240,250,255,.9)', stroke: 'rgba(130,180,215,.8)', 'stroke-width': 1.4, transform: `rotate(${(q[0] * 7) % 30} ${q[0] + 8} ${q[1] + 7})` }));
+    const tubes = [-30, -6, 18].map(dx => { const tb = A.tube(api, s, dx, -14, { h: 126, w: 17 }); tb.fill(cdRgba(CD.W), 0.42); return tb; });
+    const bits = tubes.map((tb, k) => { const b = api.el('rect', { x: [-30, -6, 18][k] - 5, y: -40, width: 10, height: 17, rx: 3, fill: CD.BEET, stroke: CD.BEET2, 'stroke-width': 1.2 }, s); b.style.display = 'none'; return b; });
+    // nhiệt kế: thang −10 đến 110 °C trên 132 đơn vị; cột màu đỏ cao theo nhiệt độ
+    const ty = v => -22 - (v + 10) * 1.1;
+    e('rect', { x: 38, y: ty(110) - 8, width: 9, height: 140 + 8, rx: 4.5, fill: 'rgba(255,255,255,.92)', stroke: '#8A97A6', 'stroke-width': 1.6 });
+    e('circle', { cx: 42.5, cy: -18, r: 7, fill: '#D63A3A', stroke: '#8A97A6', 'stroke-width': 1.6 });
+    e('rect', { x: 40.5, y: ty(T), width: 4, height: -18 - ty(T), fill: '#D63A3A' });
+    for (let v = 0; v <= 100; v += 10) e('line', { x1: 47, y1: ty(v), x2: v % 50 === 0 ? 53 : 50.5, y2: ty(v), stroke: '#5E6B7A', 'stroke-width': 1 });
+    const cap = api.text(s, 0, NL.hs.PH() > 1 ? 38 : 30, `Cốc ${i + 1}`, 15 * NL.hs.PH(), INK, 800);
+    const ring = e('rect', { x: -62, y: -178, width: 124, height: 186, rx: 14, fill: 'rgba(255,226,122,0)', stroke: 'rgba(232,163,0,0)', 'stroke-width': 3, 'stroke-dasharray': '8 6' });
+    return {
+      g: s, x, y, T, tubes, cap,
+      pick(on) { ring.setAttribute('stroke', on ? 'rgba(232,163,0,.95)' : 'rgba(232,163,0,0)'); ring.setAttribute('fill', on ? 'rgba(255,226,122,.18)' : 'rgba(255,226,122,0)'); },
+      drop(on) { bits.forEach(b => { b.style.display = on ? '' : 'none'; }); },
+      tint(k) { tubes.forEach(tb => tb.fill(cdRgba(CD.W, CD.FIN[i], k), 0.42)); }
+    };
+  }
+  // Nhiệt kế phóng to: hiện đoạn thang quanh mực chất lỏng, mỗi vạch 1 °C, ghi số ở các vạch 5 °C
+  function cdZoom(api, parent, x, y, h, w) {
+    const s = api.g(parent, x, y); h = h || 330; w = w || 150;
+    const ttl = api.text(s, 0, -h / 2 - 12 - fs(13), '', fs(15), INK, 800); api.text(s, 0, -h / 2 - 8, '(phóng to)', fs(13), '#4A6A8A', 800);
+    api.el('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 18, fill: '#FFFFFF', stroke: '#8A97A6', 'stroke-width': 3 }, s);
+    const lay = api.g(s, 0, 0);
+    return {
+      g: s, set(T, n) {
+        lay.innerHTML = ''; ttl.textContent = `Nhiệt kế của cốc ${n}`;
+        const span = 16, u = (h - 28) / span, lo = T - 8, yy = v => h / 2 - 14 - (v - lo) * u, xl = -w / 2 + 22;
+        api.el('rect', { x: xl, y: -h / 2 + 7, width: 18, height: h - 14, rx: 9, fill: '#F3F6F9', stroke: '#B4BFCA', 'stroke-width': 1.5 }, lay);
+        api.el('rect', { x: xl + 4, y: yy(T), width: 10, height: h / 2 - 10 - yy(T), rx: 2, fill: '#D63A3A' }, lay);
+        for (let v = Math.ceil(lo); v <= lo + span; v++) {
+          const big = v % 5 === 0;
+          api.el('line', { x1: xl + 24, y1: yy(v), x2: xl + (big ? 52 : 38), y2: yy(v), stroke: '#2F3A45', 'stroke-width': big ? 2.6 : 1.5 }, lay);
+          if (big) { const tx = api.text(lay, xl + 60, yy(v) + fs(22) * 0.35, String(v), fs(22), '#2F3A45', 800); tx.setAttribute('text-anchor', 'start'); }
+        }
+        const un = api.text(lay, w / 2 - 10, -h / 2 + 10 + fs(13), '°C', fs(13), '#5E6B7A', 800); un.setAttribute('text-anchor', 'end');
+      }
+    };
+  }
+  // Mặt đồng hồ của máy so màu: nửa vòng tròn chia 0–100 (% ánh sáng đi qua), mỗi vạch 1%, ghi số mỗi 10%. set(v, ms, cb): kim quay tới v
+  function cdMeter(api, parent, x, y, R) {
+    const s = api.g(parent, x, y), e = (t, a) => api.el(t, a, s), ang = v => Math.PI * (1 - v / 100), P = (v, r) => [Math.cos(ang(v)) * r, -Math.sin(ang(v)) * r];
+    e('path', { d: `M${-R - 14} 8 A${R + 14} ${R + 14} 0 0 1 ${R + 14} 8 Z`, fill: '#FFFFFF', stroke: '#5E6B7A', 'stroke-width': 3 });
+    for (let v = 0; v <= 100; v++) { const big = v % 10 === 0, mid = v % 5 === 0, a = P(v, R), b = P(v, R - (big ? 20 : mid ? 14 : 8)); e('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#2F3A45', 'stroke-width': big ? 2.4 : mid ? 1.7 : 1 }); }
+    for (let v = 0; v <= 100; v += 10) { const q = P(v, R - 36); api.text(s, q[0], q[1] + 5.5 * NL.hs.PH(), String(v), 15.5 * NL.hs.PH(), '#2F3A45', 800); }
+    api.text(s, 0, -R * 0.36, 'Độ truyền qua (%)', fs(14), '#4A6A8A', 800);
+    const nd = e('line', { x1: 0, y1: 0, x2: -(R - 10), y2: 0, stroke: '#C62828', 'stroke-width': 3.2, 'stroke-linecap': 'round' });
+    e('circle', { cx: 0, cy: 0, r: 9, fill: '#2F3A45' });
+    let cur = 0;
+    const put = v => { const q = P(v, R - 10); nd.setAttribute('x2', q[0]); nd.setAttribute('y2', q[1]); };
+    return {
+      g: s, get value() { return cur; },
+      set(v, ms, cb) {
+        const v0 = cur, t0 = performance.now(); cur = v;
+        if (!ms) { put(v); if (cb) cb(); return; }
+        api.loop((dt, now) => { const k = Math.max(0, Math.min(1, (now - t0) / ms)), q = 1 - Math.pow(1 - k, 3), ov = k < 1 ? Math.sin(k * 9) * (1 - k) * 2.2 : 0; put(Math.max(0, Math.min(100, v0 + (v - v0) * q + ov))); if (k >= 1) { put(v); if (cb) cb(); return false; } });
+      }
+    };
+  }
+  D({
+    id: 'TB23', code: 'TB 2.3', name: 'Ảnh hưởng của nhiệt độ đến màng tế bào', icon: '🌡️', grade: 'Sinh học 10 · Trao đổi chất qua màng tế bào (màng sinh chất và nhiệt độ)',
+    hook: 'Củ dền rửa nước lạnh thì nước vẫn trong, luộc lên thì cả nồi đỏ. Màng tế bào bắt đầu để sắc tố rỉ ra từ nhiệt độ nào?',
+    goal: 'Em ngâm các lát củ dền giống nhau trong nước ở sáu nhiệt độ, rồi dùng máy so màu đo xem dịch ngâm cho bao nhiêu phần trăm ánh sáng đi qua, để tìm khoảng nhiệt độ mà màng tế bào hỏng.',
+    predict: { q: 'Ngâm sáu nhóm lát củ dền ở 0, 22, 42, 63, 87 và 93 °C trong 30 phút. Em dự đoán dịch ngâm đỏ lên thế nào khi nhiệt độ tăng?', o: ['Ít đỏ ở nhiệt độ thấp, rồi đỏ vọt lên từ một khoảng nhiệt độ', 'Đỏ lên đều đặn theo nhiệt độ', 'Đỏ như nhau ở mọi nhiệt độ', 'Càng nóng càng nhạt màu'], a: 0 },
+    truth: 'dịch ngâm gần như không đỏ ở 0 °C và 22 °C, chỉ hơi hồng ở 42 °C, rồi đỏ lên rất nhanh: bước thay đổi lớn nhất nằm giữa 42 °C và 63 °C.',
+    param: 'Củ dền, ống khoan cỡ 4, dao, thước · 18 ống nghiệm, mỗi ống 5 cm³ nước cất · sáu cốc nước ở 0, 22, 42, 63, 87, 93 °C · máy so màu, kính lọc 530 nm',
+    conclusion: 'Ở 0 °C và 22 °C dịch ngâm gần như trong suốt; tới 42 °C dịch chỉ hơi hồng; từ 63 °C dịch đỏ lên rất nhanh. Độ truyền qua giảm nhiều nhất giữa 42 °C và 63 °C: trong khoảng nhiệt độ này màng tế bào củ dền hỏng và sắc tố rỉ ra ngoài.',
+    note: 'Số liệu độ truyền qua ở 530 nm (ba ống mỗi nhiệt độ) là bộ số mẫu của Practical Biology, cũng được phiếu thực hành của Eduqas dùng. Quy trình theo hai tài liệu này: trụ củ dền khoan bằng ống khoan cỡ 4, cắt đoạn 2 cm, rửa bỏ sắc tố rỉ ra lúc cắt, mỗi ống 5 cm³ nước cất, để ống cân bằng nhiệt 5 phút rồi ngâm lát 30 phút. Ở bảng gốc, mức nhiệt thứ tư in là «63» (Eduqas) và «635.» (Practical Biology); web dùng 63 °C. Số em đọc trên máy là số của ống A trong bảng gốc; trung bình là số tính. Màu dịch trong ống vẽ theo cột mô tả màu của bảng gốc. Phần mở rộng với ethanol dùng số đo thật của một buổi thực hành tại Trường ĐHSP Hà Nội (khối củ dền cạnh 0,5 cm, ngâm 15 phút, đo độ hấp thụ ở 460 nm).',
+    tests: [
+      {
+        n: 'Chuẩn bị các lát củ dền', short: 'Lát củ dền', label: 'Phần 1/5 · Lát củ dền', say: 'Kéo ống khoan tới củ dền để khoan lấy các trụ củ dền', hint: 'Kéo ống khoan đang sáng thả vào củ dền',
+        custom(api, g, env) {
+          env.title(470, 44);
+          const el = (t, a, p) => api.el(t, a, p || g), cap = (x, y, t) => api.text(g, x, y, t, fs(14.5), '#4A6A8A', 800);
+          // củ dền
+          const bt = api.g(g, 140, 226);
+          el('ellipse', { cx: 4, cy: 86, rx: 84, ry: 10, fill: 'rgba(60,50,30,.13)' }, bt);
+          [[-16, -70, -34, -128, '#C2375F'], [0, -74, 2, -140, '#B02A52'], [16, -70, 36, -126, '#C2375F']].forEach(q => { el('path', { d: `M${q[0]} ${q[1]} Q${(q[0] + q[2]) / 2 - 6} ${(q[1] + q[3]) / 2} ${q[2]} ${q[3]}`, fill: 'none', stroke: q[4], 'stroke-width': 7, 'stroke-linecap': 'round' }, bt); el('ellipse', { cx: q[2], cy: q[3] - 14, rx: 15, ry: 24, fill: '#4E8A3A', stroke: '#2F5E22', 'stroke-width': 2, transform: `rotate(${q[2] * 0.7} ${q[2]} ${q[3] - 14})` }, bt); });
+          el('path', { d: 'M0 -76 Q70 -76 78 -8 Q82 60 0 84 Q-82 60 -78 -8 Q-70 -76 0 -76 Z', fill: CD.BEET, stroke: CD.BEET2, 'stroke-width': 3 }, bt);
+          el('path', { d: 'M0 84 Q6 104 -4 118', fill: 'none', stroke: CD.BEET2, 'stroke-width': 4, 'stroke-linecap': 'round' }, bt);
+          el('path', { d: 'M-52 -30 Q-40 -58 -8 -62', fill: 'none', stroke: 'rgba(255,255,255,.3)', 'stroke-width': 6, 'stroke-linecap': 'round' }, bt);
+          const holes = api.g(bt, 0, 0);
+          cap(140, 366, 'Củ dền');
+          // thớt và thước (1 cm = 36 đơn vị)
+          const CM = 36, X0 = 290, ROW = [140, 174, 208, 242, 276, 310];
+          el('rect', { x: 262, y: 106, width: 300, height: 286, rx: 12, fill: '#FDFDFB', stroke: '#C9CEC6', 'stroke-width': 3 });
+          el('rect', { x: X0 - 10, y: 340, width: CM * 6 + 54, height: 38, rx: 4, fill: '#FFE9A8', stroke: '#C9A545', 'stroke-width': 2 });
+          for (let i = 0; i <= 60; i++) { const x = X0 + i * CM / 10, h = i % 10 === 0 ? 13 : i % 5 === 0 ? 9 : 5; el('line', { x1: x, y1: 340, x2: x, y2: 340 + h, stroke: '#6B5310', 'stroke-width': i % 10 === 0 ? 1.8 : 1 }); }
+          for (let i = 0; i <= 6; i++) api.text(g, X0 + i * CM, 372, String(i), 17, '#6B5310', 800);
+          api.text(g, X0 + CM * 6 + 26, 372, 'cm', 17, '#6B5310', 800);
+          cap(412, 96, 'Thớt và thước');
+          const cyl = api.g(g, 0, 0), pcs = api.g(g, 0, 0);
+          // vòi nước và chậu rửa
+          const sink = api.g(g, 690, 0);
+          el('path', { d: 'M-46 300 L-46 262 Q-46 236 -20 236 L0 236 Q14 236 14 250 L14 262', fill: 'none', stroke: '#8E9BAA', 'stroke-width': 12, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, sink);
+          el('rect', { x: -58, y: 296, width: 24, height: 12, rx: 3, fill: '#6F7C8A' }, sink);
+          const stream = el('rect', { x: 10, y: 266, width: 8, height: 0, rx: 4, fill: 'rgba(120,190,240,.85)' }, sink);
+          el('path', { d: 'M-70 402 L-58 486 Q-56 498 -44 498 L72 498 Q84 498 86 486 L98 402 Z', fill: 'rgba(222,240,252,.55)', stroke: '#7FA6C4', 'stroke-width': 3, 'stroke-linejoin': 'round' }, sink);
+          const basin = el('path', { d: 'M-62 452 L-58 486 Q-56 494 -46 494 L74 494 Q84 494 86 486 L90 452 Z', fill: 'rgba(160,205,240,.0)' }, sink);
+          cap(704, 524, 'Vòi nước và chậu rửa');
+          [140, 300, 460].forEach(y => el('rect', { x: 836, y, width: 110, height: 9, rx: 4, fill: '#C99A6B' }));
+          env.fit([20, 14, 966, 540], 'full');
+          const it = {};
+          it.borer = env.item(891, 140 - 46, q => { cdBorer(api, q); K.art.cap(api, q, 'Ống khoan', 62 / 1.25); }, 1.25);
+          it.knife = env.item(891, 300 - 40, q => { cdKnife(api, q); K.art.cap(api, q, 'Dao', 60 / 1.2); }, 1.2);
+          it.sieve = env.item(883, 460 - 34, q => { cdSieve(api, q); K.art.cap(api, q, 'Rây', 56 / 1.15); }, 1.15);
+          Object.keys(it).forEach(k => { it[k]._rest = [it[k]._hx, it[k]._hy]; });
+          const back = (d, next) => env.move(d, d._rest[0], d._rest[1], 420, next);
+          K.steps(api, env, [
+            {
+              drag: it.borer, to: [140, 226], r: 96, snap: [150, 176], say: 'Kéo ống khoan tới củ dền để khoan lấy các trụ củ dền', run(next, d) {
+                ROW.forEach((y, i) => api.wait(0.22 * (i + 1), () => { api.el('circle', { cx: -42 + (i % 3) * 42, cy: -22 + Math.floor(i / 3) * 44, r: 12, fill: '#3C0A24', stroke: CD.BEET2, 'stroke-width': 1.5 }, holes); cdPiece(api, cyl, X0, y, CM * 6, 27); NL.audio.play('click'); }));
+                api.wait(0.22 * 7 + 0.2, () => back(d, next));
+              }
+            },
+            {
+              ask: {
+                n: 'Cách cắt các trụ củ dền', q: 'Em cắt sáu trụ củ dền thành các lát thế nào?', o: [
+                  { t: 'Các lát dài bằng nhau, mỗi lát 2 cm', ok: true, good: 'Các lát cùng cỡ thì có cùng lượng mô và cùng diện tích mặt ngoài. Khi đó lượng sắc tố rỉ ra khác nhau chỉ còn do nhiệt độ.' },
+                  { t: 'Lát dài lát ngắn tuỳ ý', bad: 'Lát lớn chứa nhiều sắc tố hơn và có mặt ngoài rộng hơn lát nhỏ. Dịch ngâm đỏ hơn có thể chỉ vì lát to hơn, không phải vì nhiệt độ.', sub: 'Cắt các lát dài bằng nhau.' },
+                  { t: 'Băm thật nhỏ cho nhanh ra màu', bad: 'Băm nhỏ là cắt vỡ rất nhiều tế bào: sắc tố chảy thẳng ra ngoài ở mọi nhiệt độ. Thí nghiệm không còn cho biết màng tế bào hỏng từ lúc nào.', sub: 'Giữ các lát nguyên vẹn, dài bằng nhau.' }]
+              }
+            },
+            {
+              drag: it.knife, to: [412, 226], r: 130, snap: [470, 150], say: 'Kéo dao tới các trụ trên thớt: cắt mỗi trụ thành ba lát dài 2 cm theo thước', run(next, d) {
+                cyl.innerHTML = ''; ROW.forEach(y => [0, 1, 2].forEach(k => cdPiece(api, pcs, X0 + k * CM * 2 + 2, y, CM * 2 - 4, 27)));
+                NL.audio.play('click'); api.wait(0.5, () => back(d, next));
+              }
+            },
+            {
+              ask: {
+                n: 'Việc làm ngay sau khi cắt', q: 'Vừa cắt xong 18 lát củ dền, em làm gì trước khi đem ngâm?', o: [
+                  { t: 'Rửa dưới vòi nước tới khi nước không còn đỏ', ok: true, good: 'Ống khoan và dao đã cắt vỡ các tế bào ở mặt cắt, sắc tố của chúng chảy ra. Rửa hết phần này thì màu về sau mới là sắc tố rỉ qua màng của tế bào còn nguyên.' },
+                  { t: 'Cho ngay vào ống nghiệm', bad: 'Ống ở 0 °C cũng nhuốm đỏ: sắc tố từ các tế bào bị cắt vỡ tan vào nước. Em không còn biết màu nào là do nhiệt độ.', sub: 'Rửa các lát tới khi nước trong.', pic: () => cdTubePic('rgba(214,70,120,.85)') },
+                  { t: 'Lau khô bằng giấy rồi dùng', bad: 'Giấy chỉ thấm phần nước ngoài mặt. Sắc tố từ các tế bào bị cắt vỡ vẫn còn ở mặt cắt và sẽ tan vào nước ngâm.', sub: 'Rửa các lát tới khi nước trong.' }]
+              }
+            },
+            {
+              drag: it.sieve, to: [412, 226], r: 130, snap: [430, 232], say: 'Kéo rây tới thớt: gom các lát vào rây rồi rửa dưới vòi nước', run(next, d) {
+                pcs.innerHTML = ''; [[-22, -14], [0, -16], [20, -13], [-10, -8], [12, -9]].forEach(q => cdPiece(api, d, q[0] - 9, q[1], 18, 8));
+                NL.audio.play('pop');
+                env.move(d, 704, 400, 620, () => {
+                  stream.setAttribute('height', 186); basin.setAttribute('fill', 'rgba(214,70,120,.6)'); NL.audio.play('pop');
+                  const t0 = performance.now(), ck = K.clock(api, g, 470, 470);
+                  api.loop((dt, now) => {
+                    const k = Math.max(0, Math.min(1, (now - t0) / 3600));
+                    basin.setAttribute('fill', cdRgba([214, 70, 120, 0.6], [160, 205, 240, 0.4], k)); ck.set(k < 1 ? 'Đang rửa: nước còn đỏ' : 'Nước chảy ra đã trong', 'rửa tới khi nước không còn màu');
+                    if (k >= 1) { stream.setAttribute('height', 0); api.wait(0.9, () => { ck.remove(); next(); }); return false; }
+                  });
+                });
+              }
+            }
+          ], () => { env.obs('Các lát củ dền', '18 lát dài 2 cm, đã rửa tới khi nước trong'); env.finish('18 lát củ dền dài bằng nhau đã rửa sạch'); });
+        }
+      },
+      {
+        n: 'Ngâm lát củ dền ở sáu nhiệt độ', short: 'Sáu cốc nước', label: 'Phần 2/5 · Sáu cốc nước', say: 'Em chọn dãy nhiệt độ để thử', hint: 'Chọn một cách làm ở bảng bên phải',
+        custom(api, g, env) {
+          const ttl = env.title(390, 44);
+          const el = (t, a, p) => api.el(t, a, p || g);
+          el('rect', { x: 262, y: 321, width: 496, height: 10, rx: 5, fill: '#3B4652', stroke: '#1F262E', 'stroke-width': 1.5 }); el('circle', { cx: 746, cy: 326, r: 3, fill: '#FF6B4A' });
+          const BX = [84, 206, 328, 450, 572, 694], bath = BX.map((x, i) => cdBath(api, g, x, 320, i));
+          const tl = bath.map((b, i) => api.text(g, b.x, 320 + (env.PH() > 1 ? 64 : 51), '', fs(15), '#B3541E', 800));
+          const Z = cdZoom(api, g, 880, 296, 400, 150); Z.g.style.display = 'none';
+          const choose = i => { bath.forEach((b, k) => b.pick(k === i)); Z.set(CD.T[i], i + 1); };
+          // khung của cảnh: lúc đọc nhiệt kế thì có thêm nhiệt kế phóng to ở bên phải
+          const frame = wide => { const F = env.F; if (F && F.box) { F.box.setAttribute('x', 20); F.box.setAttribute('width', (wide ? 966 : 762) - 20); } ttl.setAttribute('x', wide ? 470 : 390); Z.g.style.display = wide ? '' : 'none'; };
+          bath.forEach((b, i) => { b.g.style.cursor = 'pointer'; b.g.addEventListener('click', () => { if (reading) { NL.audio.play('click'); choose(i); } }); });
+          let reading = false; choose(0); bath[0].pick(false);
+          el('rect', { x: 120, y: 500, width: 330, height: 9, rx: 4, fill: '#C99A6B' });
+          env.fit([20, 14, 762, 540], 'full');
+          const dish = env.item(200, 500 - 22, q => { cdDish(api, q); K.art.cap(api, q, '18 lát đã rửa', 42); }, 1.15), fc = env.item(380, 500 - 40, q => { K.art.forceps(api, q); K.art.cap(api, q, 'Panh', 66 / 1.22); }, 1.22);
+          dish._rest = [dish._hx, dish._hy]; fc._rest = [fc._hx, fc._hy];
+          const back = (d, next) => env.move(d, d._rest[0], d._rest[1], 420, next);
+          K.steps(api, env, [
+            {
+              ask: {
+                n: 'Dãy nhiệt độ', q: 'Muốn tìm nhiệt độ làm màng tế bào hỏng, em chọn dãy nhiệt độ nào?', o: [
+                  { t: 'Sáu mức trải từ 0 °C tới trên 90 °C', ok: true, good: 'Dãy trải rộng cho thấy cả vùng màng còn nguyên lẫn vùng màng đã hỏng, nên nhìn ra được khoảng nhiệt độ mà sự thay đổi xảy ra.' },
+                  { t: 'Chỉ hai mức: nước đá và nước sôi', bad: 'Hai mức chỉ cho biết ở nước đá dịch trong, ở nước sôi dịch đỏ. Giữa hai mức ấy màng hỏng từ đâu thì không biết.', sub: 'Chọn nhiều mức trải đều trên một khoảng rộng.' },
+                  { t: 'Sáu mức sát nhau, từ 20 °C tới 30 °C', bad: 'Trong khoảng hẹp này sáu ống gần như giống hệt nhau: không ống nào đỏ. Dãy nhiệt độ không với tới vùng màng bị hỏng.', sub: 'Chọn nhiều mức trải đều trên một khoảng rộng.' }]
+              }
+            },
+            {
+              run(next) {
+                reading = true; frame(true); choose(0);
+                env.say('Chạm vào từng cốc để phóng to nhiệt kế, đọc nhiệt độ rồi ghi vào bảng'); env.hint('Chạm một cốc, đọc mực đỏ trên nhiệt kế phóng to (mỗi vạch nhỏ là 1 °C), điền vào ô của cốc đó');
+                K.form(api, env, {
+                  title: 'Nhiệt độ của sáu cốc', head: ['Cốc', 'Em đọc'], rows: CD.T.map((T, i) => [`Cốc ${i + 1}`, { num: T, tol: 0.6, unit: '°C', w: 62 }]), fit: 'form',
+                  why: r => `Em chạm lại vào cốc ${r + 1} rồi đọc mực đỏ: mỗi vạch nhỏ là 1 °C, vạch dài có ghi số.`
+                }, (vals, card) => api.wait(0.9, () => {
+                  card.remove(); reading = false; bath.forEach((b, i) => { b.pick(false); tl[i].textContent = CD.T[i] + ' °C'; });
+                  env.obs('Nhiệt độ của sáu cốc', CD.T.join(' · ') + ' °C'); frame(false); env.refit('full', true); api.wait(0.4, next);
+                }));
+              }
+            },
+            {
+              ask: {
+                n: 'Điều phải giữ giống nhau', q: 'Ngoài nhiệt độ, các ống nghiệm phải giống nhau ở những điểm nào?', o: [
+                  { t: 'Cùng 5 cm³ nước cất, cùng cỡ lát, cùng ngâm 30 phút', ok: true, good: 'Khi mọi thứ khác giống nhau, màu dịch khác nhau giữa các cốc chỉ còn do nhiệt độ.', goodSub: 'Các ống đã được để sẵn trong cốc 5 phút, để nước trong ống bằng nhiệt độ của cốc trước khi thả lát.' },
+                  { t: 'Ống ở cốc nóng thì ngâm ngắn hơn', bad: 'Ngâm ngắn hơn thì sắc tố có ít thời gian rỉ ra hơn. Khi đó em không tách được tác động của nhiệt độ khỏi tác động của thời gian.', sub: 'Giữ thời gian ngâm như nhau ở mọi cốc.' },
+                  { t: 'Ống ở cốc lạnh cho nhiều nước hơn', bad: 'Cùng một lượng sắc tố mà nhiều nước hơn thì dịch nhạt hơn. Máy so màu sẽ đo sai giữa các cốc.', sub: 'Mỗi ống cùng 5 cm³ nước cất.' }]
+              }
+            },
+            { drag: dish, to: [390, 246], r: 230, snap: [390, 122], say: 'Kéo đĩa lát củ dền tới dãy cốc: thả vào mỗi ống một lát', run(next, d) { bath.forEach((b, i) => api.wait(0.16 * (i + 1), () => { b.drop(true); NL.audio.play('drop'); })); api.wait(1.3, () => back(d, next)); } },
+            { wait: { label: 'Ngâm', total: 1800, unit: 'phút', ms: 9000, at: [610, 470], say: 'Chờ 30 phút cho các lát ngâm trong sáu cốc (đồng hồ đang tua nhanh)', tick(k) { bath.forEach(b => b.tint(k)); } } },
+            { drag: fc, to: [390, 246], r: 230, snap: [410, 126], say: 'Kéo panh tới dãy cốc: gắp hết các lát ra rồi lắc đều dịch trong ống', run(next, d) { bath.forEach((b, i) => api.wait(0.14 * (i + 1), () => { b.drop(false); NL.audio.play('click'); })); api.wait(1.2, () => back(d, next)); } },
+            {
+              run(next) {
+                env.say('Em nhìn màu dịch trong các ống rồi ghi vào bảng'); env.hint('Chọn từng ô rồi bấm «Kiểm tra»');
+                K.form(api, env, {
+                  fit: 'form', title: 'Màu dịch sau 30 phút', head: ['Cốc', 'Màu dịch'], rows: [['Cốc 1 · 0 °C', { pick: ['Trong suốt', 'Hồng', 'Đỏ'], a: 0 }], ['Cốc 4 · 63 °C', { pick: ['Trong suốt', 'Hồng', 'Đỏ'], a: 1 }], ['Cốc 6 · 93 °C', { pick: ['Trong suốt', 'Hồng', 'Đỏ'], a: 2 }]],
+                  why: r => ['Em nhìn ba ống trong cốc 1: dịch có màu không?', 'Em so ba ống của cốc 4 với cốc 1 và cốc 6: màu của nó đậm tới đâu?', 'Em nhìn ba ống trong cốc 6: đây là cốc có dịch đậm màu nhất.'][r]
+                }, (vals, card) => api.wait(0.9, () => { card.remove(); env.obs('Màu dịch sau 30 phút', '0 °C: trong suốt · 63 °C: hồng · 93 °C: đỏ'); env.refit('full', true); api.wait(0.35, next); }));
+              }
+            }
+          ], () => env.finish('Sáu cốc đã ngâm xong: mỗi cốc có ba ống dịch để đo'));
+        }
+      },
+      {
+        n: 'Đo bằng máy so màu', short: 'Máy so màu', label: 'Phần 3/5 · Máy so màu', say: 'Kéo ống nước cất vào khe đo của máy so màu', hint: 'Kéo ống đang sáng thả vào khe đo, giữa đèn và mắt đo',
+        custom(api, g, env) {
+          env.title(350, 34);
+          const el = (t, a, p) => api.el(t, a, p || g), lab = (x, t) => api.text(g, x, 134, t, 12.5 * env.PH(), '#C9D3DC', 800);
+          el('rect', { x: 20, y: 46, width: 660, height: 310, rx: 18, fill: '#E9EEF3', stroke: '#7C8A99', 'stroke-width': 3 });
+          // đường đi của ánh sáng: đèn → kính lọc 530 nm → ống dịch → mắt đo
+          el('rect', { x: 34, y: 56, width: 296, height: 84, rx: 10, fill: '#1F262E' });
+          el('circle', { cx: 64, cy: 94, r: 15, fill: '#FFE27A', stroke: '#C9A545', 'stroke-width': 2.5 }); lab(64, 'Đèn');
+          el('rect', { x: 122, y: 74, width: 9, height: 40, rx: 2, fill: '#3FBF6A', stroke: '#1F7A3F', 'stroke-width': 1.5 }); lab(128, 'Kính lọc');
+          el('rect', { x: 79, y: 88, width: 117, height: 12, fill: 'rgba(90,230,130,.9)' });
+          const beam2 = el('rect', { x: 228, y: 88, width: 64, height: 12, fill: 'rgba(90,230,130,.9)' });
+          el('rect', { x: 292, y: 74, width: 20, height: 40, rx: 4, fill: '#8E9BAA', stroke: '#C9D3DC', 'stroke-width': 2 }); lab(298, 'Mắt đo');
+          const slot = el('rect', { x: 196, y: 58, width: 32, height: 72, rx: 6, fill: 'rgba(255,255,255,.06)', stroke: '#FFE27A', 'stroke-width': 2, 'stroke-dasharray': '6 5' });
+          api.text(g, 536, 72, 'MÁY SO MÀU', fs(15), '#4A6A8A', 800); api.text(g, 536, 72 + fs(13) + 5, 'kính lọc 530 nm', fs(13), '#4A6A8A', 800);
+          const M = cdMeter(api, g, 440, 326, 200); M.set(0);
+          const light = v => { beam2.setAttribute('fill', `rgba(90,230,130,${(0.06 + 0.84 * v / 100).toFixed(2)})`); };
+          // giá ống: ống nước cất và sáu ống A
+          el('rect', { x: 20, y: 478, width: 660, height: 9, rx: 4, fill: '#C99A6B' });
+          env.fit([10, 12, 690, 514], 'panel');
+          const NAME = ['Nước cất'].concat(CD.T.map(T => T + ' °C')), COL = [cdRgba(CD.W)].concat(CD.FIN.map(c => cdRgba(c)));
+          const tb = NAME.map((n, i) => { const d = env.item(60 + i * 96, 440, q => { const t = A.tube(api, q, 0, 32, { h: 64, w: 22 }); t.fill(COL[i], 0.62); api.text(q, 0, 48 + 13.5 * env.PH() * 0.9, n, 13.5 * env.PH(), INK, 800); }, 1); d._rest = [d._hx, d._hy]; return d; });
+          const rec = [];
+          const measure = (i, val, say, after) => ({
+            drag: tb[i], to: [212, 94], r: 84, snap: [212, 94], say, run(next, d) {
+              NL.audio.play('drop'); slot.setAttribute('stroke', 'rgba(255,226,122,0)'); light(val);
+              M.set(val, 1300, () => after(() => { slot.setAttribute('stroke', '#FFE27A'); beam2.setAttribute('fill', 'rgba(90,230,130,.9)'); env.move(d, d._rest[0], d._rest[1], 420, next); }));
+            }
+          });
+          const read = i => measure(i + 1, CD.A[i], `Kéo ống ${CD.T[i]} °C vào khe đo, rồi đọc kim trên mặt đồng hồ`, done => {
+            env.say(`Đọc số kim đang chỉ rồi ghi độ truyền qua của ống ${CD.T[i]} °C`); env.hint('Mỗi vạch nhỏ là 1%; vạch dài có ghi số. Điền số em đọc rồi bấm «Kiểm tra»');
+            K.form(api, env, {
+              title: `Ống A · cốc ${CD.T[i]} °C`, head: ['Đại lượng', 'Em đọc'], rows: [['Độ truyền qua', { num: CD.A[i], tol: 1.2, unit: '%', w: 66 }]],
+              why: () => 'Số em ghi chưa khớp với chỗ kim đang chỉ. Em dóng mũi kim vào vạch chia: mỗi vạch nhỏ là 1%.'
+            }, (vals, card) => api.wait(0.7, () => { card.remove(); rec[i] = cdNum(vals[0][1]); done(); }));
+          });
+          K.steps(api, env, [
+            measure(0, 100, 'Kéo ống nước cất vào khe đo của máy so màu', done => {
+              env.say('Em trả lời câu hỏi về bước vừa làm'); env.hint('Trả lời câu hỏi ở khung bên phải');
+              env.ask({
+                q: 'Kim chỉ 100% khi đo ống nước cất. Vì sao phải đo ống nước cất trước?', a: 0,
+                o: ['Để lấy mốc 100%: nước cất không có sắc tố nên cho ánh sáng qua nhiều nhất', 'Để rửa sạch khe đo', 'Để làm nguội máy', 'Vì nước cất có màu đỏ nhạt'],
+                whys: ['', 'Ống nghiệm không chạm vào nước ở khe đo nên không rửa được gì. Ống nước cất dùng để lấy một cái mốc.', 'Máy so màu không nóng lên khi đo. Ống nước cất dùng để lấy một cái mốc.', 'Nước cất không có màu. Chính vì vậy nó được dùng làm mốc.'],
+                e: 'Máy được chỉnh để ống nước cất cho 100%. Dịch càng nhiều sắc tố thì càng giữ lại nhiều ánh sáng, kim càng lùi về phía 0.'
+              }, '🔎 Vì sao làm vậy?', () => { env.obs('Ống nước cất', 'Độ truyền qua 100% (mốc của máy)'); done(); });
+            })
+          ].concat(CD.T.map((T, i) => read(i))), () => {
+            env.store.cdA = rec.slice(); env.obs('Độ truyền qua của sáu ống A', CD.T.map((T, i) => `${T} °C: ${vn(rec[i])}%`).join(' · ')); env.finish('Em đã đo xong sáu ống A');
+          });
+        }
+      },
+      {
+        n: 'Bảng số liệu và đồ thị', short: 'Đồ thị', label: 'Phần 4/5 · Đồ thị', say: 'Tính trung bình ba ống của hai mức nhiệt còn trống trong bảng', hint: 'Trung bình = (A + B + C) : 3, làm tròn tới một chữ số sau dấu phẩy. Ống B và ống C đã được đo sẵn',
+        custom(api, g, env) {
+          const sA = (env.store.cdA && env.store.cdA.length === 6) ? env.store.cdA : CD.A, mean = CD.T.map((T, i) => cdR1((sA[i] + CD.B[i] + CD.C[i]) / 3));
+          env.title(330, 38);
+          const el = (t, a, p) => api.el(t, a, p || g), X0 = 92, X1 = 512, Y0 = 404, Y1 = 84, px = T => X0 + (X1 - X0) * T / 100, py = v => Y0 - (Y0 - Y1) * v / 100;
+          el('rect', { x: X0, y: Y1, width: X1 - X0, height: Y0 - Y1, fill: '#FFFFFF', stroke: '#8A97A6', 'stroke-width': 2 });
+          for (let v = 0; v <= 100; v += 10) {
+            el('line', { x1: X0, y1: py(v), x2: X1, y2: py(v), stroke: v % 50 === 0 ? '#C3CCD6' : '#E3E8EE', 'stroke-width': 1 }); el('line', { x1: px(v), y1: Y0, x2: px(v), y2: Y1, stroke: v % 50 === 0 ? '#C3CCD6' : '#E3E8EE', 'stroke-width': 1 });
+            if (v % 20 === 0) { const a = api.text(g, X0 - 9, py(v) + 5 * env.PH(), String(v), 14 * env.PH(), '#2F3A45', 800); a.setAttribute('text-anchor', 'end'); api.text(g, px(v), Y0 + 19 * env.PH(), String(v), 14 * env.PH(), '#2F3A45', 800); }
+          }
+          api.text(g, (X0 + X1) / 2, Y0 + 19 * env.PH() + fs(14) + 4, 'Nhiệt độ (°C)', fs(14), INK, 800);
+          const yl = api.text(g, 0, 0, 'Độ truyền qua (%)', fs(14), INK, 800); yl.setAttribute('transform', `translate(${X0 - 44 * env.PH()},${(Y0 + Y1) / 2}) rotate(-90)`);
+          const line = el('polyline', { points: '', fill: 'none', stroke: '#C2185B', 'stroke-width': 3, 'stroke-linejoin': 'round' }), dots = api.g(g, 0, 0);
+          const yB = Y0 + 19 * env.PH() + fs(14) + 14;
+          env.fit([20, 14, 700, yB], 'panel');
+          const chipW = env.PH() > 1 ? 178 : 150, chipH = env.PH() > 1 ? 40 : 34, chips = [];
+          const mkChips = m => CD.T.forEach((T, i) => {
+            const d = env.item(610, 100 + i * (chipH + 12), q => { api.el('rect', { x: -chipW / 2, y: -chipH / 2, width: chipW, height: chipH, rx: chipH / 2, fill: '#FCE4EC', stroke: '#C2185B', 'stroke-width': 2.4 }, q); api.el('circle', { cx: -chipW / 2 + 17, cy: 0, r: 6.5, fill: '#C2185B' }, q); api.text(q, 9, fs(13.5) * 0.36, `${T} °C · ${vn(m[i], 1)}%`, fs(13.5), '#880E4F', 800); }, 1);
+            chips[i] = d;
+          });
+          let m = mean.slice();
+          const plot = i => ({
+            drag: () => chips[i], to: [px(CD.T[i]), py(mean[i])], r: 24, say: `Kéo chấm «${CD.T[i]} °C · ${vn(mean[i], 1)}%» vào đúng vị trí trên đồ thị`, hint: `Dóng từ ${CD.T[i]} trên trục nhiệt độ thẳng lên, và từ số phần trăm trên trục đứng sang ngang; thả chấm ở chỗ hai đường gặp nhau`,
+            run(next, d) {
+              d.style.display = 'none'; api.el('circle', { cx: px(CD.T[i]), cy: py(m[i]), r: 7, fill: '#C2185B', stroke: '#fff', 'stroke-width': 2 }, dots); NL.audio.play('pop');
+              if (i === 5) line.setAttribute('points', CD.T.map((T, k) => `${px(T)},${py(m[k])}`).join(' '));
+              api.wait(0.3, next);
+            }
+          });
+          K.steps(api, env, [
+            {
+              run(next) {
+                const row = i => [CD.T[i] + ' °C', vn(sA[i]), vn(CD.B[i], 1), vn(CD.C[i], 1), (i === 2 || i === 3) ? { num: mean[i], tol: 0.16, w: 58 } : vn(mean[i], 1)];
+                K.form(api, env, {
+                  title: 'Độ truyền qua (%) của ba ống mỗi cốc', head: ['Cốc', 'Ống A', 'Ống B', 'Ống C', 'Trung bình'], rows: CD.T.map((T, i) => row(i)),
+                  note: 'Ống A: số em vừa đọc. Ống B, C: đã đo sẵn. Trung bình = (A + B + C) : 3.',
+                  why: r => `Em cộng ba số của cốc ${CD.T[r]} °C rồi chia cho 3, làm tròn tới một chữ số sau dấu phẩy.`
+                }, (vals, card) => api.wait(0.9, () => {
+                  card.remove(); m = mean.slice(); mkChips(m); env.store.cdMean = m.slice();
+                  env.obs('Trung bình độ truyền qua', CD.T.map((T, i) => `${T} °C: ${vn(m[i], 1)}%`).join(' · ')); env.calc('Trung bình ba ống', '(A + B + C) : 3'); next();
+                }));
+              }
+            }
+          ].concat(CD.T.map((T, i) => plot(i)), [
+            {
+              run(next) {
+                env.say('Em nhìn đồ thị rồi trả lời câu hỏi'); env.hint('Trả lời câu hỏi ở khung bên phải');
+                const dlt = k => vn(cdR1(m[k] - m[k + 1]), 1);
+                env.ask({
+                  q: 'Giữa hai mức nhiệt liền nhau nào, độ truyền qua giảm nhiều nhất?', a: 0, o: ['42 °C và 63 °C', '0 °C và 22 °C', '22 °C và 42 °C', '63 °C và 87 °C'],
+                  whys: ['', `Từ 0 °C tới 22 °C độ truyền qua chỉ giảm ${dlt(0)} điểm phần trăm: đoạn đồ thị này gần như nằm ngang.`, `Từ 22 °C tới 42 °C độ truyền qua giảm ${dlt(1)} điểm phần trăm. Có một đoạn khác dốc hơn nhiều.`, `Từ 63 °C tới 87 °C độ truyền qua giảm ${dlt(3)} điểm phần trăm. Đoạn ngay trước đó còn dốc hơn.`],
+                  e: `Từ 42 °C tới 63 °C độ truyền qua giảm ${dlt(2)} điểm phần trăm, nhiều hơn mọi đoạn khác.`
+                }, '📈 Đọc đồ thị', () => { env.obs('Đoạn giảm nhiều nhất', `Giữa 42 °C và 63 °C (giảm ${dlt(2)} điểm phần trăm)`); next(); });
+              }
+            },
+            {
+              run(next) {
+                env.say('Từ cả bài, em rút ra kết luận'); env.hint('Trả lời câu hỏi kết luận ở khung bên phải');
+                const f = {
+                  q: 'Từ đồ thị, nhiệt độ ảnh hưởng thế nào tới màng tế bào củ dền?', a: 0,
+                  o: ['Màng giữ được sắc tố ở nhiệt độ thấp; từ khoảng 42–63 °C màng hỏng và sắc tố rỉ ra nhiều', 'Nhiệt độ tăng bao nhiêu thì sắc tố rỉ ra tăng đều bấy nhiêu', 'Nhiệt độ không ảnh hưởng tới màng tế bào', 'Nhiệt độ càng cao thì màng càng giữ sắc tố tốt hơn'],
+                  whys: ['', 'Nếu tăng đều thì đồ thị là một đường thẳng. Đồ thị của em gần như nằm ngang lúc đầu rồi dốc hẳn xuống giữa 42 °C và 63 °C.', 'Độ truyền qua giảm từ gần 100% xuống gần 0%: dịch ngâm đỏ lên rất nhiều khi nhiệt độ tăng.', 'Độ truyền qua thấp nghĩa là dịch đỏ, tức sắc tố đã rỉ ra nhiều. Ở nhiệt độ cao, độ truyền qua thấp nhất.'],
+                  e: 'Dịch càng đỏ thì ánh sáng đi qua càng ít. Đồ thị cho thấy sắc tố gần như không rỉ ra ở nhiệt độ thấp và rỉ ra rất nhiều khi nhiệt độ vượt một ngưỡng.'
+                };
+                env.ask(f, '🧠 Kết luận', () => { env.concl(f.o[0]); next(); });
+              }
+            },
+            { run(next) { env.card({ kicker: '🌡️ Vì sao màng hỏng khi nóng lên?', text: 'Sắc tố đỏ của củ dền nằm trong không bào. Muốn ra ngoài, nó phải vượt qua màng không bào và màng sinh chất. Nhiệt độ cao làm các phân tử chuyển động mạnh hơn: giữa các phân tử phospholipid xuất hiện khe hở, còn protein của màng có thể bị biến tính. Màng không còn giữ được sắc tố.', sub: 'Ở nhiệt độ thấp, màng còn nguyên vẹn nên dịch ngâm gần như trong suốt. Vì vậy rửa củ dền bằng nước lạnh thì nước vẫn trong, còn luộc lên thì cả nồi đỏ.', btn: 'Đã hiểu ➜' }, next); } }
+          ]), () => env.finish('Em đã vẽ xong đồ thị và tìm ra khoảng nhiệt độ làm màng hỏng'));
+        }
+      },
+      {
+        n: 'Mở rộng: ethanol và màng tế bào', short: 'Ethanol', label: 'Phần 5/5 · Ethanol', say: 'Tính trung bình ba lần đo của mức ethanol 30%', hint: 'Trung bình = tổng ba số chia cho 3, làm tròn tới ba chữ số sau dấu phẩy',
+        custom(api, g, env) {
+          const mean = CD.EA.map(r => Math.round((r[0] + r[1] + r[2]) / 3 * 1000) / 1000);
+          env.title(330, 38);
+          const el = (t, a, p) => api.el(t, a, p || g), X0 = 110, X1 = 610, Y0 = 400, Y1 = 96, YM = 0.6, py = v => Y0 - (Y0 - Y1) * v / YM, bw = 56;
+          api.text(g, 330, 38 + fs(13.5) + 8, 'Lát củ dền ngâm 15 phút trong ethanol, đo độ hấp thụ ở 460 nm', fs(13.5), '#4A6A8A', 800);
+          el('rect', { x: X0, y: Y1, width: X1 - X0, height: Y0 - Y1, fill: '#FFFFFF', stroke: '#8A97A6', 'stroke-width': 2 });
+          for (let v = 0; v <= 6; v++) { const y = py(v / 10); el('line', { x1: X0, y1: y, x2: X1, y2: y, stroke: '#E3E8EE', 'stroke-width': 1 }); const a = api.text(g, X0 - 9, y + 5 * env.PH(), vn(v / 10, 1), 14 * env.PH(), '#2F3A45', 800); a.setAttribute('text-anchor', 'end'); }
+          const bx = i => X0 + 60 + i * 95, bars = CD.ET.map((c, i) => { api.text(g, bx(i), Y0 + 19 * env.PH(), c + '%', 14 * env.PH(), '#2F3A45', 800); return [el('rect', { x: bx(i) - bw / 2, y: Y0, width: bw, height: 0, fill: '#C2185B', stroke: '#880E4F', 'stroke-width': 1.5 }), api.text(g, bx(i), Y0 - 8, '', 13.5 * env.PH(), '#880E4F', 800)]; });
+          api.text(g, (X0 + X1) / 2, Y0 + 19 * env.PH() + fs(14) + 4, 'Nồng độ ethanol', fs(14), INK, 800);
+          const yl = api.text(g, 0, 0, 'Độ hấp thụ ở 460 nm', fs(14), INK, 800); yl.setAttribute('transform', `translate(${X0 - 52 * env.PH()},${(Y0 + Y1) / 2}) rotate(-90)`);
+          env.fit([20, 14, 660, Y0 + 19 * env.PH() + fs(14) + 14], 'panel');
+          const grow = (i, done) => { const t0 = performance.now(); api.loop((dt, now) => { const k = Math.max(0, Math.min(1, (now - t0) / 500)), h = (Y0 - py(mean[i])) * k; bars[i][0].setAttribute('y', Y0 - h); bars[i][0].setAttribute('height', h); if (k >= 1) { bars[i][1].setAttribute('y', Y0 - h - 8); bars[i][1].textContent = vn(mean[i], 3); if (done) done(); return false; } }); };
+          K.steps(api, env, [
+            {
+              run(next) {
+                const f3 = v => vn(v, 3);
+                K.form(api, env, {
+                  title: 'Độ hấp thụ ở 460 nm (ba lần đo)', head: ['Ethanol', 'Lần 1', 'Lần 2', 'Lần 3', 'Trung bình'], rows: CD.ET.map((c, i) => [c + '%', f3(CD.EA[i][0]), f3(CD.EA[i][1]), f3(CD.EA[i][2]), i === 3 ? { num: mean[i], tol: 0.0011, w: 64 } : f3(mean[i])]),
+                  note: 'Số đo của một buổi thực hành thật. Độ hấp thụ càng lớn thì dịch càng nhiều sắc tố.',
+                  why: () => 'Em cộng ba số của mức 30% rồi chia cho 3, làm tròn tới ba chữ số sau dấu phẩy.'
+                }, (vals, card) => api.wait(0.9, () => { card.remove(); env.calc('Trung bình ở ethanol 30%', vn(mean[3], 3)); let n = 0; CD.ET.forEach((c, i) => api.wait(0.18 * i, () => grow(i, () => { if (++n === 5) api.wait(0.4, next); }))); }));
+              }
+            },
+            {
+              run(next) {
+                env.say('Em nhìn biểu đồ cột rồi trả lời câu hỏi'); env.hint('Trả lời câu hỏi ở khung bên phải');
+                const up = k => vn(Math.round((mean[k + 1] - mean[k]) * 1000) / 1000, 3);
+                env.ask({
+                  q: 'Giữa hai nồng độ ethanol liền nhau nào, độ hấp thụ tăng nhiều nhất?', a: 0, o: ['20% và 30%', '0% và 10%', '10% và 20%', '30% và 40%'],
+                  whys: ['', `Từ 0% tới 10% độ hấp thụ chỉ tăng ${up(0)}. Có một đoạn tăng nhiều hơn hẳn.`, `Từ 10% tới 20% độ hấp thụ chỉ tăng ${up(1)}. Có một đoạn tăng nhiều hơn hẳn.`, `Từ 30% tới 40% độ hấp thụ tăng ${up(3)}. Đoạn ngay trước đó tăng nhiều hơn.`],
+                  e: `Từ 20% tới 30% độ hấp thụ tăng ${up(2)}, gấp nhiều lần các đoạn khác.`
+                }, '📊 Đọc biểu đồ', () => { env.obs('Ethanol: đoạn tăng nhiều nhất', `Giữa 20% và 30% (tăng ${up(2)})`); next(); });
+              }
+            },
+            {
+              run(next) {
+                env.ask({
+                  q: 'Tác động của ethanol và của nhiệt độ lên lát củ dền giống nhau ở điểm nào?', a: 0,
+                  o: ['Tới một ngưỡng thì sắc tố rỉ ra tăng vọt', 'Cả hai làm dịch ngâm nhạt màu dần', 'Cả hai không làm sắc tố rỉ ra', 'Cả hai làm sắc tố rỉ ra tăng đều từng bước'],
+                  whys: ['', 'Ở cả hai thí nghiệm dịch ngâm đều đậm màu lên: độ truyền qua giảm, độ hấp thụ tăng.', 'Sắc tố có rỉ ra: dịch đỏ lên ở nhiệt độ cao và độ hấp thụ tăng ở ethanol đặc.', 'Nếu tăng đều thì các cột cao lên từng bậc bằng nhau. Ở đây có một bước nhảy lớn giữa 20% và 30%, giống bước giảm lớn giữa 42 °C và 63 °C.'],
+                  e: 'Màng tế bào chịu được nhiệt độ thấp và ethanol loãng. Vượt một ngưỡng thì màng hỏng và sắc tố rỉ ra rất nhiều.'
+                }, '🧠 So sánh', () => { env.obs('Điểm giống nhau', 'Vượt một ngưỡng (42–63 °C; ethanol 20–30%) thì sắc tố rỉ ra tăng vọt'); next(); });
+              }
+            }
+          ], () => env.finish('Em đã xem xong số đo với ethanol'));
+        }
+      }
+    ]
+  });
+
+  // =====================================================================================================
   // CÂU HỎI ÔN (mỗi bài 10 câu, web rút 4 câu mỗi lần)
   // =====================================================================================================
   NL.QUIZ = NL.QUIZ || {};
@@ -721,5 +1172,17 @@
     { q: 'Mầm giá đỗ còn sống ngâm xanh methylene 10 phút rồi rửa sạch. Dưới kính hiển vi, tế bào của nó trông thế nào?', o: ['Hầu như không bắt màu', 'Xanh đậm cả tế bào', 'Xanh giống hệt mầm đã ngâm nước sôi', 'Chuyển sang màu đỏ'], a: 0, e: 'Màng sinh chất của tế bào sống có tính thấm chọn lọc, nên thuốc nhuộm hầu như không vào được bên trong tế bào.', h: 'Em nhớ lại ảnh 1, chụp tế bào của mầm còn sống.' },
     { q: 'Khi so sánh mầm giá đỗ sống với mầm đã ngâm nước sôi, hai mầm phải được ngâm thuốc nhuộm thế nào?', o: ['Cùng loại thuốc nhuộm, cùng lượng, cùng thời gian', 'Mầm đã ngâm nước sôi ngâm lâu hơn', 'Mầm sống dùng thuốc nhuộm loãng hơn', 'Mỗi mầm một loại thuốc nhuộm'], a: 0, e: 'Hai mầm phải được xử lí như nhau. Khi đó màu khác nhau chỉ còn do tế bào sống hay chết.', h: 'Nếu thời gian ngâm khác nhau thì màu khác nhau có thể do đâu?' },
     { q: 'Kết quả nhuộm hai mầm giá đỗ cho thấy điều gì về màng sinh chất của tế bào sống?', o: ['Màng kiểm soát chất đi qua: có tính thấm chọn lọc', 'Màng là lớp vỏ cứng, không chất nào thấm qua', 'Màng chỉ có ở tế bào đã chết', 'Màng để thuốc nhuộm đi qua tự do'], a: 0, e: 'Tế bào sống hầu như không bắt màu, tế bào chết bị nhuộm xanh. Vậy màng của tế bào sống đã giữ thuốc nhuộm ở ngoài: màng có tính thấm chọn lọc.', h: 'Em so màu của tế bào ở hai ảnh rồi nghĩ xem màng nào đã chặn thuốc nhuộm.' }
+  ];
+  NL.QUIZ.TB23 = [
+    { q: 'Sắc tố đỏ của củ dền nằm ở đâu trong tế bào?', o: ['Trong không bào', 'Trong thành tế bào', 'Trong nhân', 'Trong lục lạp'], a: 0, e: 'Sắc tố đỏ của củ dền tan trong dịch không bào. Muốn ra ngoài tế bào, nó phải vượt qua màng không bào và màng sinh chất.', h: 'Bào quan này chiếm phần lớn thể tích của tế bào thực vật và chứa dịch.' },
+    { q: 'Vì sao phải rửa các lát củ dền sau khi cắt, trước khi đem ngâm ở các nhiệt độ?', o: ['Để bỏ sắc tố chảy ra từ các tế bào bị cắt vỡ', 'Để lát củ dền mềm hơn', 'Để làm chết các tế bào', 'Để lát củ dền nở to'], a: 0, e: 'Dao và ống khoan cắt vỡ các tế bào ở mặt cắt, sắc tố của chúng chảy ra. Rửa hết phần này thì màu về sau mới là sắc tố rỉ qua màng.', h: 'Mặt cắt của củ dền luôn rớm đỏ. Màu đỏ ấy từ đâu ra?' },
+    { q: 'Trong thí nghiệm ngâm lát củ dền để tìm hiểu tác động của nhiệt độ lên màng tế bào, yếu tố nào được thay đổi có chủ ý?', o: ['Nhiệt độ của nước ngâm', 'Thể tích nước trong ống', 'Cỡ của lát củ dền', 'Thời gian ngâm'], a: 0, e: 'Chỉ nhiệt độ được thay đổi. Thể tích nước, cỡ lát và thời gian ngâm phải giữ như nhau ở mọi ống.', h: 'Thí nghiệm hỏi về tác động của yếu tố nào?' },
+    { q: 'Dịch ngâm lát củ dền càng đỏ thì độ truyền qua đo bằng máy so màu thế nào?', o: ['Càng thấp', 'Càng cao', 'Không đổi', 'Luôn bằng 100%'], a: 0, e: 'Dịch có nhiều sắc tố giữ lại nhiều ánh sáng hơn, nên phần ánh sáng đi qua được càng ít.', h: 'Độ truyền qua là phần ánh sáng đi xuyên qua được ống dịch.' },
+    { q: 'Trước khi đo các ống dịch ngâm, vì sao phải đặt ống nước cất vào máy so màu?', o: ['Để lấy mốc 100% ánh sáng đi qua', 'Để rửa khe đo của máy', 'Để làm nguội máy', 'Để nước cất đổi màu'], a: 0, e: 'Nước cất không có sắc tố nên cho ánh sáng qua nhiều nhất. Máy lấy ống này làm mốc 100% để so các ống khác.', h: 'Muốn nói «ống này cho 80% ánh sáng đi qua» thì phải có một ống được coi là 100%.' },
+    { q: 'Ngâm lát củ dền 30 phút ở 0, 22, 42, 63, 87 và 93 °C. Độ truyền qua của dịch ngâm giảm mạnh nhất giữa hai mức nào?', o: ['42 °C và 63 °C', '0 °C và 22 °C', '22 °C và 42 °C', '87 °C và 93 °C'], a: 0, e: 'Ở bộ số đã đo, độ truyền qua trung bình là 78,0% ở 42 °C và 29,1% ở 63 °C: giảm 48,9 điểm phần trăm, nhiều hơn mọi đoạn khác.', h: 'Em nhớ lại đoạn dốc nhất của đồ thị.' },
+    { q: 'Vì sao nhiệt độ cao làm sắc tố của củ dền rỉ ra ngoài tế bào?', o: ['Vì màng hỏng: lớp phospholipid hở ra, protein màng biến tính', 'Vì sắc tố sôi và bay hơi', 'Vì thành tế bào tan trong nước nóng', 'Vì tế bào tạo thêm sắc tố khi nóng'], a: 0, e: 'Nhiệt độ cao làm các phân tử chuyển động mạnh: giữa các phân tử phospholipid xuất hiện khe hở, protein của màng có thể biến tính. Màng không còn giữ được sắc tố.', h: 'Thứ gì ngăn sắc tố đi từ không bào ra ngoài tế bào?' },
+    { q: 'Vì sao mỗi mức nhiệt độ cần đo ba ống dịch rồi lấy trung bình?', o: ['Để kết quả đáng tin hơn, bớt ảnh hưởng của sai lệch ở từng ống', 'Để dùng hết số lát củ dền', 'Để dịch ngâm đỏ hơn', 'Vì máy so màu chỉ đo được ba ống'], a: 0, e: 'Mỗi ống có thể lệch đôi chút do lát cắt hoặc do cách đo. Trung bình của ba ống gần với giá trị thật hơn số đo của một ống.', h: 'Ba ống cùng một nhiệt độ có cho ba số giống hệt nhau không?' },
+    { q: 'Vì sao các lát củ dền dùng trong thí nghiệm phải dài bằng nhau?', o: ['Để lượng sắc tố rỉ ra chỉ khác nhau do nhiệt độ', 'Để dễ xếp vào ống nghiệm', 'Để ngâm nhanh hơn', 'Để lát nào cũng chìm trong nước'], a: 0, e: 'Lát lớn chứa nhiều sắc tố hơn lát nhỏ. Các lát cùng cỡ thì màu dịch khác nhau chỉ còn do nhiệt độ.', h: 'Nếu một lát to gấp đôi lát khác thì dịch của nó sẽ ra sao?' },
+    { q: 'Ở 0 °C và 22 °C, dịch ngâm lát củ dền gần như trong suốt. Điều đó cho thấy gì?', o: ['Màng tế bào còn nguyên vẹn, giữ sắc tố ở trong', 'Củ dền không có sắc tố', 'Sắc tố bị nước lạnh phá huỷ', 'Các tế bào đã chết hết'], a: 0, e: 'Sắc tố vẫn nằm trong không bào vì màng còn nguyên vẹn. Chỉ khi màng hỏng, sắc tố mới rỉ ra làm đỏ dịch ngâm.', h: 'Lát củ dền vẫn đỏ thẫm. Vậy sắc tố đang ở đâu?' }
   ];
 })();

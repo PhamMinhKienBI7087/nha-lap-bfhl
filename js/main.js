@@ -190,13 +190,13 @@
     const alias = { bubbles: '2A', bot: '2A', plasmo: '2B', co: '2B', enzyme: '2C', mendel: '2D', dna: '2E', gel: '2E', hohap: '2F', tim: '2G', naymam: '2H', nguyenphan: '2I', quanthe: '2J', kimloai: 'H1', chuando: 'H2', dienli: 'H3', khi: 'H4', traodoi: 'H5', ester: 'H6', anmon: 'H7', dotchay: 'H8', thamtu: 'H9', dinhsat: 'H10', ohm: 'L1', song: 'L2', khucxa: 'L3', conlac: 'L4', rlc: 'L5', faraday: 'L6', young: 'L7', coanang: 'L8', conang: 'L8', dientro: 'L9', quangdien: 'L10' };
     const e = findRoom(alias[q] || q);
     // bài của Lab Hóa sinh (tầng 4′) không có phòng riêng: ?tn=HS21 hoặc ?tn=hs2.1 mở thẳng bàn 2.1 trong phòng lab
-    const hs = q.replace(/[.\s]/g, '').toUpperCase();
+    const hs = q.replace(/[.\s\u2024\u2060]/g, '').toUpperCase();
     if (!e && /^HS\d\d$/.test(hs) && NL.hs && NL.hs.list && NL.hs.list[hs]) return hs;
     return e ? e.id : null;
   })();
   // ?mh=1 … ?mh=10 (hoặc ?mh=M3, mô hình Hóa ?mh=HM3): vào thẳng phòng Mô hình 3D và mở mô hình đó
   const MH = (() => {
-    const q = (params.get('mh') || '').toUpperCase(); if (!q) return null;
+    const q = (params.get('mh') || '').toUpperCase().replace(/[.\s\u2024\u2060]/g, ''); if (!q) return null;
     const m = NL.MODELS.find(x => x.id === q || 'M' + q === x.id || (x.floor === 4 && String(x.no) === q));
     return m ? m.id : null;
   })();
@@ -233,8 +233,10 @@
     benchPrompt(false);
     $('btnLab').classList.toggle('hidden', !s.lab || g.teacher);
     const roomsHere = NL.EXPERIMENTS.some(e => e.ready && 'f' + e.floor === id);
-    $('btnJump').classList.toggle('pulse', roomsHere);
+    const labsHere = !!NL.FLOOR_4P && id === 'f' + NL.FLOOR_4P;   // hành lang tầng 4′: 7 cửa phòng lab
+    $('btnJump').classList.toggle('pulse', roomsHere || labsHere);
     if (roomsHere && !g.teacher && !(g.floorTold || (g.floorTold = {}))[id]) { g.floorTold[id] = 1; setTimeout(() => toast('Đi theo chấm vàng, hoặc bấm 🧭 để chọn 1 trong 10 phòng', 4000), 900); }
+    if (labsHere && !g.teacher && !(g.floorTold || (g.floorTold = {}))[id]) { g.floorTold[id] = 1; setTimeout(() => toast('Bấm 🧭 để đi nhanh tới phòng lab, bàn thí nghiệm hoặc mô hình', 4000), 900); }
     $('btnElev').classList.toggle('hidden', !s.triggers.some(tr => tr.type === 'elevator'));
   }
   const inRect = (r, x, y) => x >= r.x1 && x <= r.x2 && y >= r.y1 && y <= r.y2;
@@ -432,57 +434,142 @@
     if (!NL.audio.muted) { NL.audio.init(); NL.audio.music('calm'); }
   });
   $('btnReport').addEventListener('click', () => { NL.audio.play('click'); NL.report.open(); });
-  // Đi nhanh: chọn phòng hoặc nhập mã phòng thầy cô gửi (số phòng 1–10 hoặc 2A…), vào thẳng bàn thí nghiệm
+  // Đi nhanh (🧭): chọn tầng rồi bấm thẳng vào phòng lab, bàn thí nghiệm hoặc mô hình; hoặc nhập mã thầy cô gửi.
+  // Cập nhật 28/12/2026: thêm tầng 4′ (7 phòng lab, bàn thí nghiệm theo khu, phòng mô hình của từng lab); mỗi tầng một thẻ để danh sách không quá dài trên điện thoại.
+  const F4P = NL.FLOOR_4P, labOf = id => (NL.LABS7 || []).find(L => L.id === id);
+  const jump = { floor: null, lab: null };
+  const squash = q => String(q || '').trim().toUpperCase().replace(/[.\s\u2024\u2060]/g, '');
   function findRoom(q) {
     q = String(q || '').trim().toLowerCase().replace(/^phòng\s*/, '').replace(/\s+/g, '');
     return NL.EXPERIMENTS.find(x => x.ready && (x.id.toLowerCase() === q || NL.roomCode(x).toLowerCase() === q || (x.floor === 4 && String(x.no) === q)));
   }
   function findModel(q) {
-    q = String(q || '').trim().toLowerCase().replace(/^mô hình\s*/, '').replace(/\s+/g, '');
-    return (NL.MODELS || []).find(m => m.id.toLowerCase() === q);
+    const k = squash(String(q || '').replace(/^\s*mô hình\s*/i, ''));
+    return (NL.MODELS || []).find(m => m.id.toUpperCase() === k);
   }
-  function jumpModel(m) {
-    $('jump').classList.add('hidden'); NL.audio.play('pop');
-    g.tut.elevator = 1; goScene(m.floor === 4 ? 'models' : 'models' + m.floor, 'default');
+  // bàn của tầng 4′ theo mã bài (HS21, HS2.1, hs 2.1): trả về { lab, exp }
+  function findBench7(q) {
+    const k = squash(q);
+    for (const L of NL.LABS7 || []) {
+      const tr = (NL.scenes['lab7-' + L.id] || { triggers: [] }).triggers.find(t => t.type === 'bench' && String(t.exp).toUpperCase() === k);
+      if (tr) return { lab: L.id, exp: tr.exp };
+    }
+    return null;
+  }
+  const closeJump = () => $('jump').classList.add('hidden');
+  // đặt nhân vật đứng ngay trước bàn hoặc bục vừa chọn, để khi rời bài em đang ở đúng chỗ đó
+  function standAt(sceneId, pred) {
+    const tr = NL.scenes[sceneId].triggers.find(pred);
+    if (tr) { g.x = (tr.x1 + tr.x2) / 2; g.y = (tr.y1 + tr.y2) / 2; g.path = null; insideTrig.add(tr); }
+    return tr;
+  }
+  function modelScene(m) { return m.floor === '4p' ? 'lab7-' + m.lab + '-mh' : m.floor === 4 ? 'models' : 'models' + m.floor; }
+  function jumpModel(m, sceneId) {
+    closeJump(); NL.audio.play('pop');
+    const sc = sceneId || modelScene(m);
+    g.tut.elevator = 1; goScene(sc, 'default'); standAt(sc, t => t.type === 'model' && t.model === m.id);
     NL.lab.close(); NL.m3d && NL.m3d.open(m.id);
   }
   function jumpTo(e) {
-    $('jump').classList.add('hidden'); NL.audio.play('pop');
+    closeJump(); NL.audio.play('pop');
     g.tut.elevator = 1; goScene('lab-' + e.id, 'default');
     if (!g.teacher) $('btnLab').click();
+  }
+  function jumpScene(sceneId) { closeJump(); NL.audio.play('door'); g.tut.elevator = 1; goScene(sceneId, 'default'); }
+  // vào thẳng một bàn của phòng lab tầng 4′ (hoặc một bục mở thí nghiệm trong phòng mô hình)
+  function jumpBench7(sceneId, exp) {
+    closeJump(); g.tut.elevator = 1; goScene(sceneId, 'default');
+    standAt(sceneId, t => t.type === 'bench' && t.exp === exp);
+    if (!g.teacher) openLab(exp);
+  }
+  const jEl = (tag, cls, html) => { const x = document.createElement(tag); x.className = cls; if (html != null) x.innerHTML = html; return x; };
+  const jBtn = (cls, title, sub, go) => { const b = jEl('button', 'jump-room pop ' + cls, `<b>${title}</b><span>${sub || ''}</span>`); b.type = 'button'; b.onclick = go; return b; };
+  function jumpFloors() {
+    const fs = [];
+    if (F4P && NL.LABS7 && NL.scenes['f' + F4P]) fs.push(F4P);
+    [4, 3, 2].forEach(f => { if (NL.SUBJECTS[f] && NL.EXPERIMENTS.some(e => e.floor === f && e.ready)) fs.push(f); });
+    return fs;
+  }
+  const floorTab = f => (f === F4P ? `${NL.SUBJECTS[f].icon} Tầng 4′ · ${NL.LABS7.length} phòng lab` : `${NL.SUBJECTS[f].icon} Tầng ${f} · ${NL.SUBJECTS[f].name}`);
+  // tầng 2, 3, 4: 10 phòng thí nghiệm và phòng mô hình của tầng
+  function renderJumpFloor(grid, f) {
+    NL.EXPERIMENTS.filter(e => e.floor === f && e.ready).forEach(e => {
+      grid.appendChild(jBtn(g.results[e.id] ? 'done' : '', `${e.icon} ${NL.roomCode(e)} · ${e.short}${g.results[e.id] ? ' ✓' : ''}`, e.grade || '', () => jumpTo(e)));
+    });
+    const ms = (NL.MODELS || []).filter(m => m.floor === f); if (!ms.length || !NL.m3d) return;
+    grid.appendChild(jEl('div', 'jump-floor sub', `🧊 Mô hình 3D · ${NL.SUBJECTS[f].name}`));
+    ms.forEach(m => {
+      const sc = (g.models || {})[m.id];
+      grid.appendChild(jBtn('model' + (sc ? ' done' : ''), `${m.icon} ${m.id} · ${m.short}${sc ? ' ✓' : ''}`, sc ? `ôn tập ${sc.score}/${sc.total}` : m.name, () => jumpModel(m)));
+    });
+  }
+  // tầng 4′: chọn lab, rồi vào phòng lab, phòng mô hình, từng bàn thí nghiệm theo khu hoặc từng mô hình đã dựng
+  function renderJump4p(grid) {
+    const L = labOf(jump.lab) || NL.LABS7[0]; jump.lab = L.id;
+    const labs = jEl('div', 'jump-labs');
+    NL.LABS7.forEach(x => {
+      const b = jEl('button', 'jump-lab pop' + (x.id === L.id ? ' on' : ''), `${x.icon} ${x.name.replace('Lab ', '')}`); b.type = 'button';
+      if (x.id === L.id) b.style.setProperty('--lab', x.color);
+      b.onclick = () => { NL.audio.play('click'); jump.lab = x.id; renderJump(); }; labs.appendChild(b);
+    });
+    grid.appendChild(labs);
+    const sid = 'lab7-' + L.id, mid = sid + '-mh', code = c => String(c).replace('.', '.\u2060');
+    const items = NL.LAB_ITEMS.filter(it => it.lab === L.id), openExp = new Set(NL.scenes[sid].triggers.filter(t => t.type === 'bench').map(t => t.exp));
+    const open = items.filter(it => it.exp && openExp.has(it.exp));
+    const R = (NL.MODEL_ROOMS || {})[L.id] || { items: [] };
+    const built = R.items.map(it => {
+      const ref = it[3] || '', m = (NL.MODELS || []).find(x => x.id === ref), exp = ref.indexOf('exp:') === 0 ? ref.slice(4) : null;
+      return m ? { it, m } : exp && NL.EXPERIMENTS.some(e => e.id === exp && e.ready) ? { it, exp } : null;
+    }).filter(Boolean);
+    grid.appendChild(jBtn('go', `🚪 Vào phòng ${L.name}`, `${L.zones.length} khu · ${open.length}/${items.length} thí nghiệm làm được`, () => jumpScene(sid)));
+    grid.appendChild(jBtn('go', '🧊 Vào phòng mô hình', `${built.length}/${R.items.length} mô hình xem được`, () => jumpScene(mid)));
+    L.zones.forEach((zn, z) => {
+      const its = open.filter(it => it.zone === z + 1); if (!its.length) return;
+      grid.appendChild(jEl('div', 'jump-zone', `Khu ${zn}`));
+      its.forEach(it => {
+        const done = g.results[it.exp];
+        grid.appendChild(jBtn(done ? 'done' : '', `${it.icon} ${code(it.code)} · ${it.short}${done ? ' ✓' : ''}`, '', () => jumpBench7(sid, it.exp)));
+      });
+    });
+    if (open.length < items.length) grid.appendChild(jEl('div', 'jump-more', open.length ? `🚧 ${items.length - open.length} thí nghiệm khác của lab này đang được xây dựng` : `🚧 ${items.length} thí nghiệm của lab này đang được xây dựng; em vào phòng để xem trước các bàn`));
+    if (built.length) grid.appendChild(jEl('div', 'jump-floor sub', `🧊 Mô hình · ${L.name}`));
+    built.forEach(o => {
+      const id = o.m ? o.m.id : o.exp, sc = o.m ? (g.models || {})[id] : g.results[id];
+      grid.appendChild(jBtn('model' + (sc ? ' done' : ''), `${o.it[2]} ${code(o.it[0])} · ${o.it[1]}${sc ? ' ✓' : ''}`, sc && o.m ? `ôn tập ${sc.score}/${sc.total}` : '', () => (o.m ? jumpModel(o.m, mid) : jumpBench7(mid, o.exp))));
+    });
+    if (built.length < R.items.length) grid.appendChild(jEl('div', 'jump-more', `🚧 ${R.items.length - built.length} mô hình khác đang được xây dựng`));
+  }
+  function renderJump() {
+    const grid = $('jumpGrid'), tabs = $('jumpTabs'), fs = jumpFloors(); grid.innerHTML = ''; tabs.innerHTML = '';
+    if (fs.indexOf(jump.floor) < 0) jump.floor = fs[0];
+    fs.forEach(f => {
+      const b = jEl('button', 'jump-tab pop' + (f === jump.floor ? ' on' : ''), floorTab(f)); b.type = 'button';
+      b.onclick = () => { NL.audio.play('click'); jump.floor = f; renderJump(); }; tabs.appendChild(b);
+    });
+    if (jump.floor === F4P) renderJump4p(grid); else renderJumpFloor(grid, jump.floor);
+    const base = location.origin + location.pathname;
+    $('jumpNote').textContent = jump.floor === F4P
+      ? `Thầy cô gửi link vào thẳng bài: ${base}?tn=HS2.1 (thí nghiệm) hoặc ${base}?mh=HSM4.1 (mô hình)`
+      : `Thầy cô gửi link vào thẳng phòng: ${base}?tn=<mã phòng, ví dụ S3, H3, L3>; mô hình: ${base}?mh=<M3, HM3, LM3>`;
+    $('jump').querySelector('.jump-box').scrollTop = 0;
   }
   $('btnJump').addEventListener('click', () => {
     if (NL.lab.isOpen || g.inElev) return;
     NL.audio.play('click');
-    const grid = $('jumpGrid'); grid.innerHTML = '';
-    const curF = (NL.scenes[g.scene] || {}).floor;
-    [curF].concat([4, 3, 2].filter(f => f !== curF)).forEach(f => {
-      if (!NL.SUBJECTS[f]) return;
-      const list = NL.EXPERIMENTS.filter(e => e.floor === f && e.ready); if (!list.length) return;
-      const h = document.createElement('div'); h.className = 'jump-floor'; h.textContent = `${NL.SUBJECTS[f].icon} Tầng ${f} · ${NL.SUBJECTS[f].name}`; grid.appendChild(h);
-      list.forEach(e => {
-        const b = document.createElement('button'); b.className = 'jump-room pop' + (g.results[e.id] ? ' done' : '');
-        b.innerHTML = `<b>${e.icon} ${NL.roomCode(e)} · ${e.short}${g.results[e.id] ? ' ✓' : ''}</b><span>${e.grade || ''}</span>`;
-        b.onclick = () => jumpTo(e); grid.appendChild(b);
-      });
-      // Phòng mô hình 3D của tầng: M1–M10, HM1–HM10, LM1–LM10, bấm là mở thẳng mô hình
-      const ms = (NL.MODELS || []).filter(m => m.floor === f); if (!ms.length || !NL.m3d) return;
-      const hm = document.createElement('div'); hm.className = 'jump-floor sub'; hm.textContent = `🧊 Mô hình 3D · ${NL.SUBJECTS[f].name}`; grid.appendChild(hm);
-      ms.forEach(m => {
-        const sc = (g.models || {})[m.id];
-        const b = document.createElement('button'); b.className = 'jump-room model pop' + (sc ? ' done' : '');
-        b.innerHTML = `<b>${m.icon} ${m.id} · ${m.short}${sc ? ' ✓' : ''}</b><span>${sc ? `ôn tập ${sc.score}/${sc.total}` : m.name}</span>`;
-        b.onclick = () => jumpModel(m); grid.appendChild(b);
-      });
-    });
-    $('jumpNote').textContent = 'Thầy cô gửi link vào thẳng phòng: ' + location.origin + location.pathname + '?tn=<mã phòng, ví dụ S3, H3, L3 hoặc M3>';
+    // mở ở tầng em đang đứng; đang ở trong một phòng lab của tầng 4′ thì mở sẵn lab đó
+    const sc = NL.scenes[g.scene] || {};
+    if (jumpFloors().indexOf(sc.floor) >= 0) jump.floor = sc.floor;
+    if (sc.lab7) jump.lab = sc.lab7;
+    renderJump();
     $('jumpIn').value = ''; $('jump').classList.remove('hidden');
   });
   $('jumpForm').addEventListener('submit', ev => {
-    ev.preventDefault(); const e = findRoom($('jumpIn').value), m = e ? null : findModel($('jumpIn').value);
-    if (e) jumpTo(e); else if (m) jumpModel(m); else $('jumpNote').textContent = 'Không có phòng này. Phòng Sinh nhập S1–S10, Hóa H1–H10, Lí L1–L10; mô hình nhập M1–M10, HM1–HM10, LM1–LM10 nhé';
+    ev.preventDefault(); const q = $('jumpIn').value, e = findRoom(q), b7 = e ? null : findBench7(q), m = e || b7 ? null : findModel(q);
+    if (e) jumpTo(e); else if (b7) jumpBench7('lab7-' + b7.lab, b7.exp); else if (m) jumpModel(m);
+    else $('jumpNote').textContent = 'Không có mã này. Tầng 4′: thí nghiệm nhập HS1.1 đến HS6.4, mô hình nhập HSM1.1 đến HSM6.4. Phòng cũ: Sinh S1–S10, Hóa H1–H10, Lí L1–L10; mô hình M1–M10, HM1–HM10, LM1–LM10';
   });
-  $('jumpClose').addEventListener('click', () => { NL.audio.play('click'); $('jump').classList.add('hidden'); });
+  $('jumpClose').addEventListener('click', () => { NL.audio.play('click'); closeJump(); });
+  $('jumpX').addEventListener('click', () => { NL.audio.play('click'); closeJump(); });
 
   // ---------- thang máy ----------
   // Bước vào cửa thang (nhìn từ trên), nhân vật biến vào trong, rồi chuyển sang góc nhìn POV trong cabin.

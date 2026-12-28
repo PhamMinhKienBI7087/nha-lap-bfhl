@@ -70,7 +70,7 @@
     <button class="btn small pop elev-btn hidden" id="btnLab">🔬 Làm thí nghiệm</button>
   </div>
   <div class="hud-tr">
-    <button class="icon-btn pop" id="btnJump" title="Đi nhanh tới phòng">🧭</button>
+    <button class="icon-btn pop" id="btnJump" title="Đi nhanh tới phòng lab, bàn thí nghiệm, mô hình" aria-label="Đi nhanh">🧭</button>
     <button class="icon-btn pop" id="btnSound" title="Âm thanh">🔊</button>
     <button class="icon-btn pop" id="btnReport" title="Báo cáo">📋</button>
     <button class="icon-btn pop" id="btnFull" title="Toàn màn hình" aria-label="Toàn màn hình"></button>
@@ -100,10 +100,11 @@
 
 <!-- Đi nhanh tới phòng -->
 <div id="jump" class="modal hidden"><div class="big-box jump-box">
-  <div class="jump-head">🧭 Đi nhanh tới phòng</div>
+  <div class="jump-top"><div class="jump-head">🧭 Đi nhanh</div><button class="icon-btn pop jump-x" id="jumpX" title="Đóng" aria-label="Đóng">✕</button></div>
+  <div class="jump-tabs" id="jumpTabs"></div>
   <div class="jump-grid" id="jumpGrid"></div>
-  <form class="jump-code" id="jumpForm"><input id="jumpIn" placeholder="Mã phòng thầy cô gửi, ví dụ S3, H3, L3 hoặc M3" autocomplete="off"><button class="btn small pop">Vào</button></form>
-  <div class="jump-note" id="jumpNote"></div>
+  <form class="jump-code" id="jumpForm"><input id="jumpIn" placeholder="Mã thầy cô gửi, ví dụ HS2.1, HSM4.1, S3, H3, L3, M3" autocomplete="off"><button class="btn small pop">Vào</button></form>
+  <div class="jump-note" id="jumpNote" data-nofmt></div>
   <button class="btn ghost pop" id="jumpClose">Đóng</button>
 </div></div>
 

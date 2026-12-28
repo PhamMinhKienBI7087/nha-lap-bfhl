@@ -222,7 +222,7 @@ NL.m3d = (function () {
     const sun = new T.DirectionalLight(0xFFFFFF, 1.6); sun.position.set(6, 10, 8); scene.add(sun);
     const fill = new T.DirectionalLight(0xBFDFFF, 0.6); fill.position.set(-8, -2, -6); scene.add(fill);
     st = { id, def, meta, scene, camera, controls, frames: [], parts: [], drags: [], labels: [], warned: {}, sel: null, tab: null, home: null, clip: null };
-    ui.title.textContent = def.title || meta.name; ui.no.textContent = 'Mô hình ' + (meta.no || '');
+    ui.title.textContent = def.title || meta.name; ui.no.textContent = 'Mô hình ' + String(meta.no || '').replace('.', '.\u2060');   // mã 4.1 giữ dấu chấm (vn.js đổi «số.số» thành dấu phẩy)
     root.classList.toggle('dark', true); root.classList.toggle('light', false);
     root.classList.remove('side-off'); root.classList.toggle('info-bottom', !!def.infoBottom);
     setBg(); resize();
@@ -800,7 +800,7 @@ NL.m3d = (function () {
     });
     x.textAlign = 'left';
     x.fillStyle = '#1F4E79'; x.font = `800 ${24 * s}px 'Baloo 2', sans-serif`;
-    x.fillText(`Mô hình ${st.meta.no}: ${st.def.title || st.meta.name}`, 20 * s, h + 32 * s);
+    x.fillText(`Mô hình ${String(st.meta.no).replace('.', '.\u2060')}: ${st.def.title || st.meta.name}`, 20 * s, h + 32 * s);
     x.fillStyle = '#2F80C0'; x.font = `700 ${17 * s}px 'Baloo 2', sans-serif`;
     const cap = [st.sel ? 'Đang chọn: ' + st.sel.obj.userData.part.name : '', st.caption && !st.sel ? st.caption : '', st.extraCaption || ''].filter(Boolean).join(' · ');
     x.fillText(cap || 'Nhà Láp · Phòng mô hình 3D', 20 * s, h + 64 * s);

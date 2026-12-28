@@ -48,10 +48,12 @@ NL.bk = (function () {
   // total: thời gian thật của quy trình tính bằng giây; unit: 'giây' | 'phút' | 'giờ' | 'ngày' (đơn vị hiện trên đồng hồ)
   const UNIT = { 'giây': 1, 'phút': 60, 'giờ': 3600, 'ngày': 86400 };
   function clock(api, g, x, y) {
-    const c = api.g(g, x, y), w = 236;
-    E(api, 'rect', { x: -w / 2, y: -24, width: w, height: 48, rx: 14, fill: '#FFF7E0', stroke: '#E0B23A', 'stroke-width': 2.5 }, c);
-    const t1 = api.text(c, 0, -3, '', fs(15), '#8A5A00', 800), t2 = api.text(c, 0, 16, '', fs(12.5), '#B3541E', 800);
-    return { g: c, set(a, b) { t1.textContent = a; t2.textContent = b || ''; }, remove() { c.remove(); } };
+    // khung đồng hồ cao theo cỡ chữ (điện thoại chữ lớn hơn) và tự rộng ra cho vừa dòng chữ; chỉ rộng thêm chứ không co lại, để khung không giật khi số đổi
+    const c = api.g(g, x, y), f1 = fs(15), f2 = fs(12.5), h = f1 + f2 + 20; let w = 236;
+    const box = E(api, 'rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 14, fill: '#FFF7E0', stroke: '#E0B23A', 'stroke-width': 2.5 }, c);
+    const t1 = api.text(c, 0, -h / 2 + 7 + f1 * 0.8, '', f1, '#8A5A00', 800), t2 = api.text(c, 0, -h / 2 + 11 + f1 + f2 * 0.8, '', f2, '#B3541E', 800);
+    const grow = () => { try { const need = Math.max(t1.getComputedTextLength(), t2.getComputedTextLength()) + 30; if (need > w + 1) { w = Math.ceil(need / 8) * 8; box.setAttribute('x', -w / 2); box.setAttribute('width', w); } } catch (e) { /* chưa đo được thì giữ bề rộng cũ */ } };
+    return { g: c, set(a, b) { t1.textContent = a; t2.textContent = b || ''; grow(); }, remove() { c.remove(); } };
   }
   function wait(api, env, w, next) {
     const g = env.F && env.F.g, at = w.at || [340, 96], ck = clock(api, g, at[0], at[1]), u = w.unit || 'phút', per = UNIT[u] || 60, ms = w.ms || 4200;
@@ -60,7 +62,7 @@ NL.bk = (function () {
     env.say(w.say || `Chờ ${fmt(w.total)} (đang tua nhanh)`); env.hint('Đồng hồ đang tua nhanh; em theo dõi sự thay đổi trên bàn');
     const t0 = performance.now(); let fin = false;
     api.loop((dt, now) => {
-      const k = Math.min(1, (now - t0) / ms);
+      const k = Math.max(0, Math.min(1, (now - t0) / ms));   // khung hình đầu có thể mang mốc thời gian sớm hơn t0 một chút
       ck.set(`⏱ ${w.label || 'Chờ'}: ${fmt(w.total * k)} / ${fmt(w.total)}`, `⏩ tua nhanh khoảng ${speed >= 1000 ? vn(Math.round(speed / 100) * 100) : speed} lần`);
       if (w.tick) w.tick(k);
       if (k >= 1 && !fin) { fin = true; api.wait(0.5, () => { ck.remove(); next(); }); return false; }

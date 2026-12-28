@@ -7,7 +7,7 @@ window.NL = window.NL || {};
   NL.LABCODE = { hs: 'HS', tb: 'TB', vsv: 'VS', sltv: 'TV', sldv: 'DV', dtth: 'DT', sth: 'ST' };
   // lab → { 'mã bàn': 'tên gói' }
   NL.BUILT = {
-    tb: { '1.1': 'tb-k1', '1.2': 'tb-k1', '1.3': 'tb-k1', '1.4': 'tb-k1', '1.5': 'tb-k1', '1.6': 'tb-k1' },
+    tb: { '1.1': 'tb-k1', '1.2': 'tb-k1', '1.3': 'tb-k1', '1.4': 'tb-k1', '1.5': 'tb-k1', '1.6': 'tb-k1', '2.1': 'tb-k2' },
     vsv: {},
     sltv: {},
     sldv: {},
@@ -15,8 +15,9 @@ window.NL = window.NL || {};
     sth: {}
   };
   // tên gói → các tệp dùng chung phải có trước (nạp theo thứ tự, mỗi tệp một lần)
+  const SCOPE = ['js/lab-scope.js', 'js/lab-bk.js', 'js/lab-spec.js', 'js/lab-scenes.js'];   // kính hiển vi ảo, đồ nghề làm tiêu bản, mẫu vật vẽ, cảnh dùng chung
   NL.BUNDLES = {
-    'tb-k1': ['js/lab-scope.js', 'js/lab-bk.js', 'js/lab-spec.js']
+    'tb-k1': SCOPE, 'tb-k2': SCOPE
   };
   const RX = /^(HS|TB|VS|TV|DV|DT|ST)(\d)(\d)$/;
   NL.expId = (lab, code) => NL.LABCODE[lab] + String(code).replace('.', '');

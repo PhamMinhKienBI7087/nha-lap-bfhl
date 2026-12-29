@@ -188,6 +188,8 @@ NL.bk = (function () {
       E(api, 'ellipse', { cx: 17, cy: -19, rx: 9.5, ry: 13, fill: '#E5534B', stroke: '#A8322C', 'stroke-width': 2, transform: 'rotate(40 17 -19)' }, d);
     },
     loop(api, d) { E(api, 'line', { x1: -28, y1: 26, x2: -4, y2: 2, stroke: '#3B4652', 'stroke-width': 7, 'stroke-linecap': 'round' }, d); E(api, 'line', { x1: -4, y1: 2, x2: 20, y2: -22, stroke: '#9AA6B2', 'stroke-width': 2.5 }, d); E(api, 'circle', { cx: 24, cy: -26, r: 5, fill: 'none', stroke: '#9AA6B2', 'stroke-width': 2.5 }, d); },
+    // bút (đầu tù ở phía dưới bên trái dùng để ấn ép tiêu bản)
+    pen(api, d) { E(api, 'line', { x1: -24, y1: 22, x2: 22, y2: -22, stroke: '#2F6DB5', 'stroke-width': 9, 'stroke-linecap': 'round' }, d); E(api, 'line', { x1: 11, y1: -11, x2: 24, y2: -24, stroke: '#1B3F6B', 'stroke-width': 9.6, 'stroke-linecap': 'round' }, d); E(api, 'line', { x1: -20, y1: 15, x2: 6, y2: -10, stroke: 'rgba(255,255,255,.55)', 'stroke-width': 2, 'stroke-linecap': 'round' }, d); E(api, 'circle', { cx: -26, cy: 24, r: 4.4, fill: '#D9DEE3', stroke: '#8A97A6', 'stroke-width': 1.4 }, d); },
     // nhãn tên dưới một đồ vật kéo được
     cap(api, d, name, dy) { const lf = fs(13.5); String(name).split('|').forEach((ln, k) => api.text(d, 0, (dy || 50) + k * (lf + 2), ln, lf, INK, 800)); }
   };

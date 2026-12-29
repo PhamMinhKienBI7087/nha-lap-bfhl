@@ -167,5 +167,207 @@
     return S;
   }
 
-  Object.assign(NL.spec, { roottip });
+  // =====================================================================================================
+  // TIÊU BẢN ÉP ỐNG SINH TINH CỦA CHÂU CHẤU ĐỰC (Oxya chinensis; con đực 2n = 23: 22 nhiễm sắc thể thường + 1 X, không có Y), nhuộm acetocarmine
+  // Cách làm tiêu bản: SGK Sinh học 10 Kết nối tri thức, bài 18 (ống sinh tinh ngâm KCl nhược trương, cố định Carnoy 24 giờ, acetocarmine 2% + 1 giọt acid acetic đặc, ép nhẹ).
+  //   Sách ghi: giảm phân II giống nguyên phân nhưng tế bào nhỏ hơn.
+  // Bộ nhiễm sắc thể: Phimphan và cs. 2017, Nucleus 60(1): 9–15, doi 10.1007/s13237-016-0188-x (tóm tắt): con đực 2n = 23 (XO), gồm 4 cặp dài, 4 cặp vừa, 3 cặp ngắn và X.
+  //   Yoshimura và cs. 2005, Cytologia 70(1): 109–117 (tóm tắt): các loài Oxya đều 2n = 22 + XX (cái) / XO (đực); nhiễm sắc thể của O. chinensis hầu hết thuộc kiểu tâm mút.
+  // X ở con đực: là thể đơn (không có chiếc bắt cặp) suốt giảm phân; kì đầu I có 11 cặp nhiễm sắc thể thường tiếp hợp (Viera và cs. 2007, PLoS Genetics 3: e28, đọc toàn văn, hai loài châu chấu Acrididae khác).
+  //   X co đặc, bắt màu đậm ở kì đầu I và kì giữa I (Nur 1981, Chromosoma 82: 353–365, tóm tắt). X đi nguyên về một cực ở lần phân bào I (J Cell Sci 116: 1235, đoạn trích, dẫn Nicklas 1961).
+  //   Kì giữa I: 11 cặp tương đồng bắt đôi và một nhiễm sắc thể giới tính đứng lẻ; kì giữa II: số nhiễm sắc thể còn một nửa (Phimphan và cs. 2018, KKU Sci. J. 46(3): 469–477, loài Cyrtacanthacris tatarica, 2n = 23, X0).
+  // SỐ SUY RA từ cơ chế XO (không đọc được ở một bài về châu chấu): tế bào của lần phân bào II và tinh tử có 12 nhiễm sắc thể (nhận X) hoặc 11 (không nhận X).
+  //   Cùng cơ chế, ở một loài nhện XO có 2n = 23: n(I) = 11 + X, n(II) = 11 và 12 (Chen 1999, Zoological Studies 38(4), tóm tắt).
+  // SỐ MINH HOẠ: cỡ tế bào (tinh bào bậc I đường kính 22–23 µm, tinh bào bậc II 16 µm, tinh tử khoảng 10 µm), cỡ và hình từng nhiễm sắc thể, số tế bào mỗi đám, cách các đám tế bào
+  //   xếp dọc theo ống (đầu ống là tế bào mới vào giảm phân, cuối ống là tinh tử và bó tinh trùng), cỡ của X (vẽ ngang cặp vừa).
+  // Mỗi đám tế bào (nang) vẽ các tế bào cùng một giai đoạn. Giai đoạn của tế bào: 'P1' kì đầu I · 'M1' kì giữa I · 'A1' kì sau I · 'M2' kì giữa II · 'A2' kì sau II · 'ST' tinh tử · 'SZ' bó tinh trùng
+  // S.at(x, y) → tế bào chứa điểm · S.find(giai đoạn, V, bỏ qua, khung) → tâm tế bào gần tâm thị trường nhất (cho bộ kiểm tự động) · S.st.tag: Map(id → { c, t }) = tế bào đã chụp
+  // S.plate(loại, px) → ảnh một tế bào có nhiễm sắc thể tản rộng để đếm: 'M1' (11 cặp bắt đôi + X) · 'M2x' (12 nhiễm sắc thể kép) · 'M2o' (11 nhiễm sắc thể kép)
+  // =====================================================================================================
+  function testis(opt) {
+    opt = opt || {};
+    const seed = opt.seed || 5, X0 = -830, X1 = 830, HW = 160, st = { tag: new Map(), field: null };
+    const hs = (i, j, n) => SC.hash(i, j, seed * 13 + n);
+    const hw = x => { const e = Math.min(x - (X0 - 30), (X1 + 30) - x); return e <= 0 ? 0 : HW * Math.min(1, Math.sqrt(e / 70)) * (1 + 0.06 * Math.sin(x / 80 + seed) + 0.04 * Math.sin(x / 31 + seed * 1.7)); };
+    const wy = x => 9 * Math.sin(x / 230 + seed) + 4 * Math.sin(x / 87 + 1.3 * seed);
+    // các đám tế bào: 13 cột × 2 hàng, giai đoạn tiến dần từ đầu ống (−x) tới cuối ống (+x)
+    const PLAN = [['P1', 'P1'], ['P1', 'P1'], ['P1', 'P1'], ['P1', 'P1'], ['P1', 'M1'], ['M1', 'A1'], ['A1', 'M2'], ['M2', 'A2'], ['A2', 'ST'], ['ST', 'ST'], ['ST', 'ST'], ['ST', 'SZ'], ['SZ', 'SZ']];
+    const RAD = { P1: 11.2, M1: 11.6, A1: 11.8, M2: 8, A2: 8.2, ST: 5.2 }, CYR = { P1: 52, M1: 52, A1: 52, M2: 46, A2: 46, ST: 38 };
+    const SIZE = [1, 1, 1, 1, 0.76, 0.76, 0.76, 0.76, 0.54, 0.54, 0.54];   // 4 cặp dài, 4 cặp vừa, 3 cặp ngắn
+    const CYSTS = [], ALL = [];
+    PLAN.forEach((col, i) => col.forEach((sg, j) => {
+      const cx = X0 + 80 + i * 125 + (hs(i, j, 1) - 0.5) * 44, cy = (j ? 76 : -76) + (hs(i, j, 2) - 0.5) * 40 + wy(cx), cy0 = { sg, cx, cy, i, j, cells: [] };
+      CYSTS.push(cy0);
+      if (sg === 'SZ') { cy0.ang = (hs(i, j, 3) - 0.5) * 1.2; cy0.r = 34; return; }
+      const r = RAD[sg], R = CYR[sg] - r, d = 2 * r * 1.07, g0 = hs(i, j, 3) * Math.PI / 3, ca = Math.cos(g0), sa = Math.sin(g0), ex = 0.86 + 0.3 * hs(i, j, 9), ea = hs(i, j, 10) * Math.PI;
+      let n = 0;
+      for (let u = -5; u <= 5; u++) for (let v = -5; v <= 5; v++) {
+        const px = (u + v / 2) * d, py = v * d * 0.866;
+        // đám tế bào hơi dẹt về một phía và mép lởm chởm (bỏ bớt vài tế bào ở rìa) cho giống một đám tế bào bị ép
+        const qx = px * Math.cos(ea) + py * Math.sin(ea), qy = -px * Math.sin(ea) + py * Math.cos(ea), rho = Math.hypot(qx / ex, qy * ex);
+        if (rho > R || (rho > R * 0.72 && hs(i * 17 + u, j * 19 + v, 11) < 0.22)) continue;
+        const x = cx + px * ca - py * sa + (hs(i * 7 + u, j * 5 + v, 4) - 0.5) * 0.11 * d, y = cy + px * sa + py * ca + (hs(i * 7 + u, j * 5 + v, 5) - 0.5) * 0.11 * d;
+        if (ALL.some(o => Math.hypot(o.cx - x, o.cy - y) < (o.r + r) * 0.96)) continue;
+        const cl = { id: i + '.' + j + '.' + n, sg, ph: sg, cx: x, cy: y, r, a: r, b: r, ang: hs(i * 11 + u, j * 3 + v, 6) * Math.PI, r1: hs(i * 13 + u, j * 7 + v, 7), xs: hs(i * 5 + u, j * 9 + v, 8) < 0.5 ? -1 : 1, hasX: n % 2 === 0, cyst: cy0 };
+        cy0.cells.push(cl); ALL.push(cl); n++;
+      }
+    }));
+    const at = (x, y) => {
+      let best = null, bd = 1e9;
+      for (let q = 0; q < CYSTS.length; q++) {
+        const cy = CYSTS[q]; if (Math.abs(x - cy.cx) > 70 || Math.abs(y - cy.cy) > 70) continue;
+        if (cy.sg === 'SZ') { if (Math.hypot(x - cy.cx, y - cy.cy) < cy.r) return { id: 'z' + cy.i + cy.j, sg: 'SZ', ph: 'SZ', cx: cy.cx, cy: cy.cy, r: 22, a: 22, b: 22, cyst: cy }; continue; }
+        cy.cells.forEach(cl => { const d = Math.hypot(x - cl.cx, y - cl.cy); if (d < cl.r && d < bd) { bd = d; best = cl; } });
+      }
+      return best;
+    };
+    const CHR = '#8A1242', XC = '#5E0A2C', CYT = '#F6E3E8', MEM = 'rgba(170,118,138,.8)';
+    const lobe = (c, x, y, rx, ry) => { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); };
+    // thứ tự cỡ của 11 cặp trong một tế bào (xáo theo tế bào)
+    const order = R => { const a = SIZE.slice(); for (let q = a.length - 1; q > 0; q--) { const z = Math.floor(R() * (q + 1)), t = a[q]; a[q] = a[z]; a[z] = t; } return a; };
+    // bộ nhiễm sắc thể của một tế bào, vẽ quanh gốc (0, 0); trục phân bào nằm dọc theo x (hai cực ở −x và +x)
+    function figure(c, cl, fine) {
+      const r = cl.r, R = rng(Math.floor(cl.r1 * 99991) + 11), sg = cl.sg;
+      c.fillStyle = CHR; c.strokeStyle = CHR; c.lineCap = 'round'; c.lineJoin = 'round';
+      if (sg === 'P1') {
+        // kì đầu I: nhân to; các sợi nhiễm sắc thể dày (các cặp tương đồng đã tiếp hợp) còn rối; X co đặc thành một khối đậm màu nằm sát mép nhân
+        const rn = r * 0.68;
+        c.fillStyle = 'rgba(196,90,128,.2)'; c.beginPath(); c.arc(0, 0, rn, 0, TAU); c.fill(); c.strokeStyle = 'rgba(150,70,105,.55)'; c.lineWidth = 0.35; c.stroke();
+        if (!fine) { c.fillStyle = 'rgba(138,18,66,.62)'; c.beginPath(); c.arc(0, 0, rn * 0.84, 0, TAU); c.fill(); }
+        else { c.strokeStyle = CHR; c.lineWidth = 1.05; for (let q = 0; q < 11; q++) { const an = R() * TAU, d = Math.sqrt(R()) * rn * 0.5, ox = Math.cos(an) * d, oy = Math.sin(an) * d, t0 = R() * TAU, rad = rn * (0.24 + 0.22 * R()); c.beginPath(); c.arc(ox, oy, rad, t0, t0 + 1.7 + R() * 1.5); c.stroke(); } }
+        const ax = R() * TAU; c.fillStyle = XC; c.save(); c.translate(Math.cos(ax) * rn * 0.78, Math.sin(ax) * rn * 0.78); c.rotate(ax + Math.PI / 2); lobe(c, 0, 0, 1.9, 1.05); c.restore();
+        return;
+      }
+      if (sg === 'ST') {
+        // tinh tử: tế bào nhỏ nhất, nhân tròn, đặc
+        c.fillStyle = CHR; c.beginPath(); c.arc(0, 0, r * 0.52, 0, TAU); c.fill();
+        if (fine) { c.fillStyle = 'rgba(226,150,180,.5)'; c.beginPath(); c.arc(-r * 0.16, -r * 0.16, r * 0.16, 0, TAU); c.fill(); }
+        return;
+      }
+      const sz = order(R);
+      if (sg === 'M1') {
+        // kì giữa I: 11 cặp tương đồng bắt đôi (mỗi cặp là một khối dày, hai chiếc quay về hai cực) xếp ở giữa tế bào; X đứng lẻ, lệch về một cực
+        const span = r * 0.64;
+        if (!fine) { c.lineWidth = 4.4; c.beginPath(); c.moveTo(0, -span); c.lineTo(0, span); c.stroke(); c.fillStyle = XC; lobe(c, cl.xs * r * 0.5, 0, 1.6, 0.8); return; }
+        sz.forEach((s, q) => { const y = (q - 5) / 5 * span, hl = 2.55 * s; lobe(c, -hl / 2, y, hl / 2 + 0.2, 0.62); lobe(c, hl / 2, y, hl / 2 + 0.2, 0.62); });
+        c.fillStyle = XC; lobe(c, cl.xs * (r * 0.36 + 1.9), (R() - 0.5) * r * 0.6, 1.75, 0.5);
+        return;
+      }
+      if (sg === 'A1') {
+        // kì sau I: hai chiếc của mỗi cặp tách nhau, đi về hai cực (mỗi chiếc vẫn gồm hai bản dính nhau); X đi nguyên về một cực
+        const sep = r * 0.5, span = r * 0.56;
+        if (!fine) { c.lineWidth = 2.9; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * sep, -span); c.lineTo(s * sep, span); c.stroke(); }); return; }
+        [-1, 1].forEach(s => sz.forEach((z, q) => { const y = (q - 5) / 5 * span, hl = 1.3 * z; lobe(c, s * (sep - hl * 0.35), y, hl + 0.15, 0.5); }));
+        c.fillStyle = XC; lobe(c, cl.xs * (sep + 2.5), (R() - 0.5) * r * 0.5, 1.6, 0.48);
+        return;
+      }
+      const n = cl.hasX ? 12 : 11, list = cl.hasX ? sz.concat([0.76]) : sz;
+      if (sg === 'M2') {
+        // kì giữa II: tế bào nhỏ hơn; 11 hoặc 12 nhiễm sắc thể kép xếp một hàng mảnh ở giữa tế bào
+        const span = r * 0.64;
+        if (!fine) { c.lineWidth = 2.1; c.beginPath(); c.moveTo(0, -span); c.lineTo(0, span); c.stroke(); return; }
+        list.forEach((z, q) => { const y = (q - (n - 1) / 2) / ((n - 1) / 2) * span; lobe(c, 0, y, 1.15 * z + 0.15, 0.36); });
+        return;
+      }
+      // kì sau II: hai bản của mỗi nhiễm sắc thể tách nhau, đi về hai cực (nhiễm sắc thể đơn, mảnh)
+      const sep = r * 0.5, span = r * 0.54;
+      if (!fine) { c.lineWidth = 1.7; [-1, 1].forEach(s => { c.beginPath(); c.moveTo(s * sep, -span); c.lineTo(s * sep, span); c.stroke(); }); return; }
+      [-1, 1].forEach(s => list.forEach((z, q) => { const y = (q - (n - 1) / 2) / ((n - 1) / 2) * span; lobe(c, s * (sep - 0.3 * z), y, 0.9 * z + 0.12, 0.27); }));
+    }
+    // bó tinh trùng đang hoàn thiện: các đầu tinh trùng hình kim xếp song song, đuôi kéo dài về một phía
+    function bundle(c, cy, fine) {
+      const R = rng(cy.i * 71 + cy.j * 13 + seed);
+      c.save(); c.translate(cy.cx, cy.cy); c.rotate(cy.ang); c.lineCap = 'round';
+      for (let q = 0; q < 26; q++) {
+        const y = (R() - 0.5) * 22, x = (R() - 0.5) * 9;
+        if (fine) { c.strokeStyle = 'rgba(150,110,128,.4)'; c.lineWidth = 0.3; c.beginPath(); c.moveTo(x + 6, y); c.quadraticCurveTo(x + 36, y + (R() - 0.5) * 8, x + 64, y + (R() - 0.5) * 14); c.stroke(); }
+        c.strokeStyle = CHR; c.lineWidth = fine ? 0.75 : 1.2; c.beginPath(); c.moveTo(x - 6, y); c.lineTo(x + 6, y); c.stroke();
+      }
+      c.restore();
+    }
+    function drawCell(c, v, cl, fine, mid) {
+      c.save(); c.translate(cl.cx, cl.cy);
+      c.fillStyle = CYT; c.beginPath(); c.arc(0, 0, cl.r - 0.35, 0, TAU); c.fill();
+      if (mid) { c.strokeStyle = MEM; c.lineWidth = Math.max(0.4, 0.6 / v.k); c.stroke(); }
+      if (mid) { c.rotate(cl.ang); figure(c, cl, fine); } else { c.fillStyle = cl.sg === 'P1' ? 'rgba(138,18,66,.6)' : CHR; c.beginPath(); c.arc(0, 0, Math.max(cl.r * 0.42, 1 / v.k), 0, TAU); c.fill(); }
+      c.restore();
+      const tg = st.tag.get(cl.id);
+      if (tg && mid) { c.save(); c.strokeStyle = tg.c; c.lineWidth = Math.max(1.4, 2.4 / v.k); c.beginPath(); c.arc(cl.cx, cl.cy, cl.r + 0.6, 0, TAU); c.stroke(); c.restore(); }
+    }
+    const SPREAD = { M1: 18, M2x: 12.5, M2o: 12.5 };
+    const S = {
+      w: X1 - X0 + 220, h: HW * 2.9, bg: '#F6F2EF', st,
+      core: { x0: X0 + 30, x1: X1 - 40, y0: -HW * 0.72, y1: HW * 0.72 },
+      // tâm đám tế bào thứ n (0, 1, 2…) của một giai đoạn (để đặt thị trường lúc mở cảnh)
+      cystOf(sg, n) { const cy = CYSTS.filter(q => q.sg === sg)[n || 0]; return cy ? [cy.cx, cy.cy] : [0, 0]; },
+      draw(c, v) {
+        const k = v.k, fine = k > 1.1, mid = k > 0.3;
+        // nền: mảnh ống sinh tinh đã ép dẹp, loang thuốc nhuộm
+        c.fillStyle = '#F2DCE2'; c.beginPath();
+        for (let q = 0; q <= 70; q++) { const x = X0 - 30 + (X1 - X0 + 60) * q / 70, y = wy(x) - hw(x) - 4; q ? c.lineTo(x, y) : c.moveTo(x, y); }
+        for (let q = 70; q >= 0; q--) { const x = X0 - 30 + (X1 - X0 + 60) * q / 70; c.lineTo(x, wy(x) + hw(x) + 4); }
+        c.closePath(); c.fill();
+        if (k < 0.09) {
+          // vật kính 4×: chỉ thấy một dải hồng lấm tấm các đám sẫm màu
+          CYSTS.forEach(cy => { c.fillStyle = cy.sg === 'SZ' ? 'rgba(138,18,66,.34)' : cy.sg === 'ST' ? 'rgba(150,40,90,.5)' : 'rgba(170,60,110,.4)'; c.beginPath(); c.arc(cy.cx, cy.cy, cy.sg === 'SZ' ? 30 : CYR[cy.sg] * 0.86, 0, TAU); c.fill(); });
+          return;
+        }
+        CYSTS.forEach(cy => {
+          if (cy.cx < v.x0 - 80 || cy.cx > v.x1 + 80 || cy.cy < v.y0 - 80 || cy.cy > v.y1 + 80) return;
+          if (cy.sg === 'SZ') { bundle(c, cy, fine); return; }
+          cy.cells.forEach(cl => drawCell(c, v, cl, fine, mid));
+        });
+      },
+      at,
+      inField() { return true; },
+      cells(x0, x1, y0, y1) { return ALL.filter(cl => cl.cx >= x0 && cl.cx <= x1 && cl.cy >= y0 && cl.cy <= y1); },
+      hit(x, y) { const cl = at(x, y); return cl ? { k: 'cell', ph: cl.sg, id: cl.id, x: cl.cx, y: cl.cy, cell: cl } : null; },
+      test(kk, x, y) { const cl = at(x, y); return !!cl && cl.sg === kk; },
+      find(kk, V, skip, rect) {
+        const x = V ? V.S.x : 0, y = V ? V.S.y : 0; let best = null, bd = 1e12;
+        ALL.forEach(cl => { if (cl.sg !== kk || (skip && skip.has(cl.id)) || (rect && (cl.cx < rect.x0 || cl.cx > rect.x1 || cl.cy < rect.y0 || cl.cy > rect.y1))) return; const d = (cl.cx - x) * (cl.cx - x) + (cl.cy - y) * (cl.cy - y); if (d < bd) { bd = d; best = cl; } });
+        return best ? [best.cx, best.cy] : null;
+      },
+      // Ảnh một tế bào có nhiễm sắc thể tản rộng (tế bào đã trương trong KCl nhược trương rồi bị ép dẹp), để học sinh đếm.
+      // 'M1': 11 cặp bắt đôi (khối dày hai thuỳ: 4 dài, 4 vừa, 3 ngắn) và X đứng lẻ (thanh mảnh, đậm) · 'M2x': 12 nhiễm sắc thể kép hình chữ V · 'M2o': 11 nhiễm sắc thể kép hình chữ V
+      plate(kind, px) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = px; const c = cv.getContext('2d'), Rc = SPREAD[kind], k = px / (2 * (Rc + 2.2)), m1 = kind === 'M1';
+        const n = m1 ? 12 : kind === 'M2x' ? 12 : 11;
+        // thử nhiều cách rải (xoay cả đĩa, xoay từng chiếc, đổi chỗ các cỡ) rồi lấy cách có khe hở nhỏ nhất giữa hai chiếc bất kì là lớn nhất, để học sinh đếm không lẫn
+        let best = null;
+        for (let t = 0; t < 60; t++) {
+          const R = rng(seed * 31 + kind.length * 7 + kind.charCodeAt(2 % kind.length) + t * 101), sz = m1 ? order(R).concat([0.7]) : kind === 'M2x' ? order(R).concat([0.76]) : order(R), g0 = R() * TAU, items = [];
+          for (let q = 0; q < n; q++) {
+            // rải theo hình xoắn «hoa hướng dương»
+            const rr = Rc * (m1 ? 0.83 : 0.72) * Math.sqrt((q + 0.6) / n), th = g0 + q * 2.39996, z = sz[q], isX = m1 && q === n - 1;
+            // chữ V của nhiễm sắc thể kép: đỉnh quay vào tâm, hai nhánh xoè ra ngoài, nên các chữ V không cắt nhau
+            const an = m1 ? R() * Math.PI : th + (R() - 0.5) * 0.7, hl = m1 ? (isX ? 2.3 : 2.7 * z + 0.25) : (1.9 * z + 0.6) / 2;
+            const ox = m1 ? 0 : Math.cos(an) * hl, oy = m1 ? 0 : Math.sin(an) * hl;   // tâm của hình (chữ V lệch khỏi đỉnh nửa chiều dài)
+            items.push({ x: Math.cos(th) * rr, y: Math.sin(th) * rr, mx: Math.cos(th) * rr + ox, my: Math.sin(th) * rr + oy, an, z, hl, isX });
+          }
+          let gap = 1e9; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) gap = Math.min(gap, Math.hypot(items[a].mx - items[b].mx, items[a].my - items[b].my) - items[a].hl - items[b].hl);
+          if (!best || gap > best.gap) best = { gap, items }; if (gap > 1.1) break;
+        }
+        c.fillStyle = S.bg; c.fillRect(0, 0, px, px); c.translate(px / 2, px / 2); c.scale(k, k);
+        c.fillStyle = CYT; c.beginPath(); c.arc(0, 0, Rc, 0, TAU); c.fill(); c.strokeStyle = MEM; c.lineWidth = 0.4; c.stroke(); c.lineCap = 'round';
+        best.items.forEach(o => {
+          c.save(); c.translate(o.x, o.y); c.rotate(o.an);
+          if (m1) {
+            if (o.isX) { c.fillStyle = XC; lobe(c, 0, 0, 2.3, 0.5); }
+            else { c.fillStyle = CHR; const hl = 2.7 * o.z; lobe(c, -hl / 2, 0, hl / 2 + 0.25, 0.92); lobe(c, hl / 2, 0, hl / 2 + 0.25, 0.92); }
+          } else {
+            c.strokeStyle = CHR; c.lineWidth = 0.62; const L = 1.9 * o.z + 0.6;
+            [-0.3, 0.3].forEach(d => { c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(d) * L, Math.sin(d) * L); c.stroke(); });
+            c.fillStyle = CHR; c.beginPath(); c.arc(0, 0, 0.42, 0, TAU); c.fill();
+          }
+          c.restore();
+        });
+        S.plateGap = S.plateGap || {}; S.plateGap[kind] = best.gap;
+        return cv;
+      }
+    };
+    return S;
+  }
+
+  Object.assign(NL.spec, { roottip, testis });
 })();

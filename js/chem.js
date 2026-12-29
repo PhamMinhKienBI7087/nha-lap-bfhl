@@ -35,6 +35,7 @@ NL.chem = (function () {
     return html.replace(FORM, (m, f, ch) => {
       const n = (f.match(new RegExp(PART, 'gu')) || []).length;
       if (!ch && n < 2 && !/[₀-₉]/.test(f)) return m;
+      if (!ch && /^I{2,}$/.test(f)) return m;   // «II», «III» là chữ số La Mã (kì giữa II, đồng(II), hoá trị II), không phải công thức của iodine
       const out = paint(f, ch);
       return keep ? keep(out) : out;
     });

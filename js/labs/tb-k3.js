@@ -709,6 +709,540 @@
     ]
   });
   // =====================================================================================================
+  // TB32 · QUAN SÁT TIÊU BẢN GIẢM PHÂN (ống sinh tinh của châu chấu đực Oxya chinensis, 2n = 23)
+  // Nguồn. Cách làm: SGK Sinh học 10 Kết nối tri thức, bài 18 (qua bản chép của VietJack, mở lại 29/12/2026): cắt bỏ cánh, mổ bụng từ phía lưng, lấy các ống sinh tinh màu trắng đục
+  //   cho vào đĩa Petri có dung dịch KCl nhược trương, gỡ bỏ mỡ vàng bám quanh ống; cố định trong dung dịch Carnoy khoảng 24 giờ; đặt một đoạn ống lên lam, nhỏ 1 giọt acetocarmine 2%
+  //   và 1 giọt acid acetic đặc (làm mềm mô), đậy lamen, phủ giấy thấm, gõ nhẹ; quan sát như tiêu bản nguyên phân. Lời giải của trang: dung dịch nhược trương làm tế bào trương lên,
+  //   nhiễm sắc thể tản ra, ít chồng lên nhau; gỡ mỡ để mỡ không che tế bào. Kì giữa I: nhiễm sắc thể xếp hai hàng; giảm phân II giống nguyên phân nhưng tế bào nhỏ hơn.
+  //   Sách KHÔNG ghi nồng độ KCl. Phimphan và cs. 2018 (KKU Sci. J. 46(3): 469–477, châu chấu Cyrtacanthacris tatarica) dùng KCl 0,075 M trong 30 phút cho tinh hoàn châu chấu.
+  // Bộ nhiễm sắc thể của Oxya chinensis: con đực 2n = 23 (XO), 4 cặp dài + 4 cặp vừa + 3 cặp ngắn + X (Phimphan và cs. 2017, Nucleus 60(1): 9–15, tóm tắt); các loài Oxya: cái XX (2n = 24),
+  //   đực XO (Yoshimura và cs. 2005, Cytologia 70(1): 109–117, tóm tắt). X là thể đơn suốt giảm phân ở châu chấu đực; kì đầu I có 11 cặp tiếp hợp (Viera và cs. 2007, PLoS Genet 3: e28, toàn văn).
+  //   X bắt màu đậm ở kì đầu I và kì giữa I (Nur 1981, Chromosoma 82: 353–365, tóm tắt). Số 12 và 11 nhiễm sắc thể ở lần phân bào II và ở tinh tử là số SUY RA từ cơ chế XO
+  //   (cùng cơ chế ở một loài nhện XO, 2n = 23: n(II) = 11 và 12; Chen 1999, Zool. Stud. 38(4), tóm tắt).
+  // Hình dạng châu chấu: USDA APHIS PPQ, Oxya chinensis Datasheet v1.0 (24/7/2026): thân xanh lục, mắt xám, dải nâu dọc từ mắt qua tấm lưng ngực trước tới cánh, đầu đùi sau nâu, ống chân sau
+  //   xanh lam; con cái dài hơn con đực. Phân biệt đực, cái ở cuối bụng: ĐH Wyoming «Grasshoppers of Wyoming and the West» (con cái: các van máng đẻ trứng; con đực: tấm dưới sinh dục, gai đuôi).
+  // Bỏ phần thao tác kính (sách ghi «quan sát như tiêu bản nguyên phân», đã làm ở TB 3.1): phần 3 vào thẳng khung soi ở vật kính 40×.
+  // =====================================================================================================
+  const gpSpec = env => (env.store.gp = env.store.gp || NL.spec.testis({ seed: 5 }));
+  const GP = {
+    K: ['P1', 'M1', 'A1', 'M2', 'A2', 'ST'],
+    N: { P1: 'Kì đầu I', M1: 'Kì giữa I', A1: 'Kì sau I', M2: 'Kì giữa II', A2: 'Kì sau II', ST: 'Tinh tử' },
+    C: { P1: '#8E44AD', M1: '#1E7FCB', A1: '#D9731A', M2: '#0E8F8F', A2: '#C2548B', ST: '#2E9E5B' },
+    // dấu hiệu của từng giai đoạn trên tiêu bản (khớp với hình vẽ của mẫu): dùng khi học sinh thả ảnh vào nhầm ô và trong thẻ «Dấu hiệu»
+    SIGN: {
+      P1: 'Ở kì đầu I, tế bào to, nhân còn to; trong nhân là những sợi nhiễm sắc thể dày, còn rối, và một khối đậm màu nằm sát mép nhân.',
+      M1: 'Ở kì giữa I, tế bào to; các cặp nhiễm sắc thể bắt đôi xếp ở giữa tế bào thành hai hàng sát nhau (một dải dày), có một chiếc đứng lẻ lệch về một phía.',
+      A1: 'Ở kì sau I, tế bào to; nhiễm sắc thể tách thành hai nhóm đang đi về hai cực.',
+      M2: 'Ở kì giữa II, tế bào nhỏ hơn hẳn; các nhiễm sắc thể xếp thành một hàng mảnh ở giữa tế bào.',
+      A2: 'Ở kì sau II, tế bào nhỏ; hai nhóm nhiễm sắc thể mảnh đang đi về hai cực.',
+      ST: 'Tinh tử là tế bào nhỏ nhất, có một nhân tròn, đặc, đậm màu.'
+    },
+    // lời nhắc khi xếp một ảnh vào sai vị trí trong dãy thứ tự
+    ORDER: {
+      P1: 'Kì đầu I mở đầu giảm phân: nhiễm sắc thể mới hiện thành sợi, chưa xếp hàng.',
+      M1: 'Kì giữa I đứng ngay sau kì đầu I: các cặp nhiễm sắc thể đã bắt đôi xếp ở giữa tế bào.',
+      A1: 'Kì sau I đứng ngay sau kì giữa I: các cặp vừa xếp ở giữa tế bào tách nhau về hai cực.',
+      M2: 'Kì giữa II thuộc lần phân bào II: nó xảy ra ở các tế bào nhỏ sinh ra sau lần phân bào I.',
+      A2: 'Kì sau II đứng ngay sau kì giữa II.',
+      ST: 'Tinh tử là sản phẩm cuối cùng của giảm phân.'
+    }
+  };
+  const gpSign = k => { const t = GP.SIGN[k].replace(/^Ở kì [^,]+, /, '').replace(/^Tinh tử là /, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+  // thẻ dấu hiệu của sáu giai đoạn (chỉ có chữ, không có ảnh mẫu: học sinh tự đối chiếu với tế bào trong khung soi)
+  function gpGuide() {
+    const ph = innerHeight < 500;
+    const rows = GP.K.map(k => `<div style="display:flex;align-items:flex-start;gap:8px;margin:${ph ? 2 : 5}px 0;text-align:left"><span style="flex:none;width:${ph ? 10 : 12}px;height:${ph ? 10 : 12}px;border-radius:3px;background:${GP.C[k]};margin-top:${ph ? 4 : 5}px"></span><div style="font-size:${ph ? 12.5 : 15}px;line-height:1.25;font-weight:700;color:#35506B"><b style="color:${GP.C[k]};font-weight:800">${GP.N[k]}.</b> ${gpSign(k)}</div></div>`).join('');
+    NL.learn.card({ kicker: '🔎 Dấu hiệu của sáu giai đoạn', pic: `<div style="width:100%">${rows}</div>`, text: 'Em so tế bào trong khung soi với từng dòng mô tả.', btn: 'Đã hiểu ➜' });
+  }
+  // sáu ảnh của học sinh (k → url); nếu mở thẳng một phần sau thì web tự chụp sáu tế bào mẫu
+  const gpPhotos = env => {
+    const spec = gpSpec(env), o = env.store.gpAlbum || {};
+    GP.K.forEach(k => { if (!o[k]) { const q = spec.find(k, null, null, null), cl = q && spec.at(q[0], q[1]); o[k] = cl ? npPhoto(spec, cl, 180) : ''; } });
+    return (env.store.gpAlbum = o);
+  };
+  // Dãy ô ảnh. keys: giai đoạn của từng ô (ô có tên) hoặc null (ô chỉ đánh số). o: { R, num: true = ô đánh số 1, 2, …; arrows }
+  // Trả về { slots: [{ k, x, y (tâm ảnh), set(url, tên, màu), filled }], h }
+  function gpAlbum(api, g, x0, y, w, keys, o) {
+    o = o || {}; const n = keys.length, R = o.R || 36, cw = w / n, f1 = Math.min(fs(13.5), (cw - 12) / 6.2), h = 2 * R + 20 + f1;
+    const slots = keys.map((k, i) => {
+      const s = api.g(g, x0 + i * cw, y), cx = cw / 2, cy = 7 + R, col = o.num ? '#8A97A6' : GP.C[k];
+      const box = api.el('rect', { x: 4, y: 0, width: cw - 8, height: h, rx: 12, fill: '#FFFFFF', stroke: col, 'stroke-width': 2.4 }, s);
+      const hole = api.el('rect', { x: cx - R, y: cy - R, width: 2 * R, height: 2 * R, rx: 6, fill: '#EEF1F4', stroke: '#B4BFCA', 'stroke-width': 2, 'stroke-dasharray': '5 5' }, s);
+      const big = o.num ? api.text(s, cx, cy + fs(26) * 0.36, String(i + 1), fs(26), '#B4BFCA', 800) : null;
+      const img = api.el('image', { x: cx - R, y: cy - R, width: 2 * R, height: 2 * R }, s); img.style.display = 'none';
+      const tx = api.text(s, cx, cy + R + 6 + f1 * 0.8, o.num ? 'Thứ ' + (i + 1) : GP.N[k], f1, col, 800);
+      if (o.arrows && i < n - 1) api.text(g, x0 + (i + 1) * cw, y + cy + fs(17) * 0.36, '➜', fs(17), '#8A97A6', 800);
+      const sl = { k, x: x0 + i * cw + cx, y: y + cy, filled: false, set(url, name, c2) { if (url) { img.setAttribute('href', url); img.style.display = ''; hole.style.display = 'none'; if (big) big.style.display = 'none'; } if (name) { tx.textContent = name; tx.setAttribute('fill', c2); box.setAttribute('stroke', c2); } sl.filled = true; } };
+      return sl;
+    });
+    return { slots, h };
+  }
+  // ---------- hình vẽ của phần lấy ống sinh tinh ----------
+  // Phần cuối bụng châu chấu nhìn nghiêng, vẽ to (đầu con vật ở phía trái). sex: 'm' đực (tấm dưới sinh dục cong lên, tròn đầu; có gai đuôi) · 'f' cái (hai đôi van máng đẻ trứng nhọn, ngắn)
+  function gpTail(api, parent, x, y, sex) {
+    const g = api.g(parent, x, y), e = (t, a) => api.el(t, a, g), k = sex === 'f' ? 1.12 : 1, GR = '#8FBF56', GD = '#4F7F2A', BR = '#8A6A3C';
+    const b = api.g(g, 0, 0); b._extra = ` scale(${k})`; api.place(b); const d = (t, a) => api.el(t, a, b);
+    // các đốt bụng cuối
+    d('path', { d: 'M-78 -24 L8 -17 L8 19 L-78 26 Z', fill: GR, stroke: GD, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    d('path', { d: 'M-78 12 L8 8 L8 19 L-78 26 Z', fill: '#C9D98A' });
+    d('path', { d: 'M-78 -24 L8 -17', fill: 'none', stroke: BR, 'stroke-width': 4, opacity: .55 });
+    [-54, -30, -8].forEach(xx => d('path', { d: `M${xx} ${-22 + (xx + 78) * 0.08} L${xx} ${24 - (xx + 78) * 0.08}`, fill: 'none', stroke: GD, 'stroke-width': 2 }));
+    d('path', { d: 'M-78 -24 L8 -17 L8 19 L-78 26', fill: 'none', stroke: GD, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    if (sex === 'm') {
+      // tấm dưới sinh dục: cong lên như mũi thuyền, tròn đầu; phía trên có gai đuôi ngắn
+      d('path', { d: 'M8 19 C34 22 58 8 60 -14 C60 -22 52 -24 46 -18 C38 -10 24 -8 8 -9 Z', fill: GR, stroke: GD, 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+      d('path', { d: 'M8 -17 L30 -15 L8 -9 Z', fill: '#A9CE74', stroke: GD, 'stroke-width': 2.2, 'stroke-linejoin': 'round' });
+      d('path', { d: 'M14 -16 L34 -24 L20 -12 Z', fill: BR, stroke: '#5E4422', 'stroke-width': 1.6, 'stroke-linejoin': 'round' });
+    } else {
+      // hai đôi van máng đẻ trứng: đôi trên cong lên, đôi dưới cong xuống, đầu nhọn và sẫm màu
+      d('path', { d: 'M8 -17 L30 -14 L8 12 Z', fill: '#A9CE74', stroke: GD, 'stroke-width': 2.2, 'stroke-linejoin': 'round' });
+      [[0, 0, 1], [5, 3, 0.75]].forEach(q => {
+        d('path', { d: `M${12 + q[0]} ${-12 + q[1]} C${30 + q[0]} ${-14 + q[1]} ${44 + q[0]} ${-18 + q[1]} ${56 + q[0]} ${-30 + q[1]} C${50 + q[0]} ${-12 + q[1]} ${34 + q[0]} ${-4 + q[1]} ${12 + q[0]} ${-2 + q[1]} Z`, fill: '#B89455', stroke: '#5E4422', 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: q[2] });
+        d('path', { d: `M${12 + q[0]} ${4 + q[1]} C${32 + q[0]} ${4 + q[1]} ${46 + q[0]} ${12 + q[1]} ${54 + q[0]} ${28 + q[1]} C${40 + q[0]} ${20 + q[1]} ${28 + q[0]} ${16 + q[1]} ${12 + q[0]} ${14 + q[1]} Z`, fill: '#B89455', stroke: '#5E4422', 'stroke-width': 2, 'stroke-linejoin': 'round', opacity: q[2] });
+      });
+    }
+    return g;
+  }
+  // Châu chấu đực nhìn từ trên lưng xuống (đầu ở bên trái), đặt trên khay mổ. Trả về { g, cutWings(), cutBack(), take() }
+  function gpHopper(api, parent, x, y, sc) {
+    const g = api.g(parent, x, y); g._extra = ` scale(${sc})`; api.place(g);
+    const e = (t, a, p) => api.el(t, a, p || g), GR = '#8FBF56', GD = '#4F7F2A', BR = '#8A6A3C';
+    e('ellipse', { cx: 6, cy: 6, rx: 120, ry: 30, fill: 'rgba(60,50,30,.12)' });
+    // chân: đùi sau to, đầu đùi nâu, ống chân xanh lam
+    [-1, 1].forEach(s => {
+      e('path', { d: `M-88 ${s * 12} L-106 ${s * 34} M-52 ${s * 14} L-60 ${s * 42}`, fill: 'none', stroke: GD, 'stroke-width': 3.4, 'stroke-linecap': 'round' });
+      e('path', { d: `M76 ${s * 44} L128 ${s * 52}`, fill: 'none', stroke: '#6E8FB5', 'stroke-width': 3.6, 'stroke-linecap': 'round' });
+      e('path', { d: `M-12 ${s * 15} L76 ${s * 44}`, fill: 'none', stroke: GD, 'stroke-width': 12, 'stroke-linecap': 'round' });
+      e('path', { d: `M-12 ${s * 15} L76 ${s * 44}`, fill: 'none', stroke: GR, 'stroke-width': 8.5, 'stroke-linecap': 'round' });
+      e('circle', { cx: 76, cy: s * 44, r: 5.4, fill: BR });
+      e('path', { d: `M-116 ${s * 6} Q-136 ${s * 10} -150 ${s * 24}`, fill: 'none', stroke: GD, 'stroke-width': 2, 'stroke-linecap': 'round' });
+    });
+    // bụng (nằm dưới cánh): các đốt, hai bên nâu
+    const ab = api.g(g, 0, 0);
+    e('path', { d: 'M-14 -15 L96 -8 Q112 0 96 8 L-14 15 Z', fill: '#C9D98A', stroke: GD, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, ab);
+    e('path', { d: 'M-14 -15 L96 -8 M-14 15 L96 8', fill: 'none', stroke: BR, 'stroke-width': 3.4, opacity: .6 }, ab);
+    [2, 18, 34, 50, 66, 82].forEach(xx => e('path', { d: `M${xx} ${-14 + (xx + 14) * 0.06} L${xx} ${14 - (xx + 14) * 0.06}`, fill: 'none', stroke: GD, 'stroke-width': 1.5, opacity: .8 }, ab));
+    // đường mổ dọc lưng: mở ra thấy chùm ống sinh tinh trắng đục có mỡ vàng bám quanh
+    const op = api.g(g, 0, 0); op.style.display = 'none';
+    e('path', { d: 'M0 0 Q40 -15 82 0 Q40 15 0 0 Z', fill: '#6B4A3A', stroke: '#3E2A20', 'stroke-width': 1.6 }, op);
+    e('path', { d: 'M0 0 Q40 -15 82 0', fill: 'none', stroke: '#E8F0C8', 'stroke-width': 2.4 }, op); e('path', { d: 'M0 0 Q40 15 82 0', fill: 'none', stroke: '#E8F0C8', 'stroke-width': 2.4 }, op);
+    const mass = api.g(op, 34, 0); gpMass(api, mass, 0.5);
+    // cánh: dài quá cuối bụng, có dải nâu dọc hai mép
+    const wing = api.g(g, 0, 0);
+    e('path', { d: 'M-26 -14 L104 -9 Q124 0 104 9 L-26 14 Z', fill: '#9DC466', stroke: GD, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, wing);
+    e('path', { d: 'M-26 -12 L104 -8 M-26 12 L104 8', fill: 'none', stroke: BR, 'stroke-width': 3.6, opacity: .75 }, wing);
+    e('path', { d: 'M-24 0 L112 0 M-10 -6 L96 -4 M-10 6 L96 4', fill: 'none', stroke: GD, 'stroke-width': 1, opacity: .5 }, wing);
+    // ngực trước (tấm lưng hình yên ngựa) và đầu; dải nâu chạy từ sau mắt dọc hai mép tấm lưng
+    e('path', { d: 'M-80 -15 Q-50 -20 -22 -17 L-22 17 Q-50 20 -80 15 Z', fill: GR, stroke: GD, 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M-80 -13 Q-50 -18 -22 -15 M-80 13 Q-50 18 -22 15', fill: 'none', stroke: BR, 'stroke-width': 3.6, opacity: .8 });
+    e('path', { d: 'M-80 0 L-22 0', fill: 'none', stroke: GD, 'stroke-width': 1.2, opacity: .6 });
+    e('ellipse', { cx: -98, cy: 0, rx: 21, ry: 16, fill: GR, stroke: GD, 'stroke-width': 2.4 });
+    [-1, 1].forEach(s => e('ellipse', { cx: -100, cy: s * 12.5, rx: 7.5, ry: 5, fill: '#8C97A0', stroke: '#5B6670', 'stroke-width': 1.4 }));
+    return {
+      g,
+      cutWings() { wing.style.display = 'none'; },
+      cutBack() { op.style.display = ''; },
+      take() { mass.style.display = 'none'; }
+    };
+  }
+  // Chùm ống sinh tinh trắng đục; fat: mức mỡ vàng bám quanh (0…1)
+  function gpMass(api, d, s, fat) {
+    const m = api.g(d, 0, 0); m._extra = ` scale(${s || 1})`; api.place(m); const e = (t, a) => api.el(t, a, m), fg = api.g(m, 0, 0);
+    [[-16, -6, 20], [-8, 5, -25], [0, -8, 60], [9, 4, 15], [17, -4, -40], [3, 10, 85], [-12, 9, 50]].forEach(q => {
+      e('rect', { x: q[0] - 11, y: q[1] - 3.6, width: 22, height: 7.2, rx: 3.6, fill: '#FBFAF2', stroke: '#B0AA90', 'stroke-width': 1.3, transform: `rotate(${q[2]} ${q[0]} ${q[1]})` });
+    });
+    const blobs = [[-20, 8, 7], [14, -12, 6.5], [22, 8, 6], [-4, -14, 5.5]].map(q => api.el('circle', { cx: q[0], cy: q[1], r: q[2], fill: '#F2C744', stroke: '#B98A12', 'stroke-width': 1.2 }, fg));
+    if (fat === 0) blobs.forEach(b => { b.style.display = 'none'; });
+    return { clean() { blobs.forEach(b => { b.style.display = 'none'; }); } };
+  }
+  // Đĩa Petri nhìn chếch, có dung dịch (vẽ vào một nhóm). Trả về { g: nhóm để đặt vật vào trong đĩa }
+  function gpPetri(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('ellipse', { cx: 2, cy: 17, rx: 66, ry: 9, fill: 'rgba(60,50,30,.13)' });
+    e('path', { d: 'M-62 -4 L-59 9 Q0 27 59 9 L62 -4 Q0 14 -62 -4 Z', fill: 'rgba(226,242,252,.85)', stroke: '#7FA6C4', 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    e('ellipse', { cx: 0, cy: -4, rx: 62, ry: 15, fill: 'rgba(226,242,252,.55)', stroke: '#7FA6C4', 'stroke-width': 2.6 });
+    e('ellipse', { cx: 0, cy: -1.5, rx: 54, ry: 11.5, fill: 'rgba(150,205,240,.5)' });
+    const inner = api.g(d, 0, -2);
+    e('path', { d: 'M-50 -9 Q0 -20 50 -9', fill: 'none', stroke: 'rgba(255,255,255,.9)', 'stroke-width': 1.6 });
+    return { g: inner };
+  }
+  // Lọ thuỷ tinh nhỏ, miệng rộng, đựng dung dịch Carnoy. Trả về { g: nhóm để đặt vật vào trong lọ }
+  function gpVial(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('ellipse', { cx: 2, cy: 30, rx: 30, ry: 6, fill: 'rgba(60,50,30,.13)' });
+    e('path', { d: 'M-24 -40 L-24 22 Q-24 30 -16 30 L16 30 Q24 30 24 22 L24 -40', fill: 'rgba(226,242,252,.5)', stroke: '#7FA6C4', 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M-22.6 -14 L-22.6 22 Q-22.6 28.6 -16 28.6 L16 28.6 Q22.6 28.6 22.6 22 L22.6 -14 Z', fill: 'rgba(238,232,170,.55)' });
+    e('line', { x1: -22.6, y1: -14, x2: 22.6, y2: -14, stroke: 'rgba(190,180,110,.9)', 'stroke-width': 1.6 });
+    e('ellipse', { cx: 0, cy: -40, rx: 24, ry: 5, fill: 'rgba(226,242,252,.6)', stroke: '#7FA6C4', 'stroke-width': 2.4 });
+    const inner = api.g(d, 0, 12);
+    return { g: inner };
+  }
+  // một đoạn ống sinh tinh (vẽ vào nhóm d): màu trắng đục, hoặc màu đỏ sau khi nhuộm
+  const gpPiece = (api, d, c) => api.el('rect', { x: -9, y: -3.2, width: 18, height: 6.4, rx: 3.2, fill: c || '#FBFAF2', stroke: 'rgba(90,80,60,.7)', 'stroke-width': 1 }, d);
+
+  D({
+    id: 'TB32', code: 'TB 3.2', name: 'Quan sát tiêu bản giảm phân', icon: '🦗', grade: 'Sinh học 10 · Giảm phân',
+    hook: 'Tinh trùng chỉ mang một nửa số nhiễm sắc thể của tế bào sinh ra nó. Số nhiễm sắc thể giảm đi một nửa ở giai đoạn nào?',
+    goal: 'Em lấy ống sinh tinh của châu chấu đực, làm tiêu bản ép, tìm sáu giai đoạn của giảm phân dưới kính, xếp chúng theo thứ tự rồi đếm nhiễm sắc thể để biết số nhiễm sắc thể giảm đi một nửa lúc nào.',
+    predict: { q: 'Em dự đoán: trong giảm phân, số nhiễm sắc thể của tế bào giảm đi một nửa sau lần phân bào nào?', o: ['Sau lần phân bào I', 'Sau lần phân bào II', 'Sau mỗi lần phân bào lại giảm một nửa', 'Không lần nào: số nhiễm sắc thể giữ nguyên'], a: 0 },
+    truth: 'tế bào ở kì giữa I có 23 nhiễm sắc thể (11 cặp bắt đôi và một chiếc X đứng lẻ); hai tế bào sinh ra sau lần phân bào I chỉ còn 12 và 11 nhiễm sắc thể.',
+    param: 'Châu chấu đực Oxya chinensis (2n = 23) · KCl nhược trương · dung dịch Carnoy · acetocarmine 2% · acid acetic đặc · kính hiển vi, vật kính 40× và 100×',
+    conclusion: 'Trong giảm phân, các cặp nhiễm sắc thể tương đồng bắt đôi rồi tách nhau ở lần phân bào I, nên số nhiễm sắc thể giảm đi một nửa ngay sau lần phân bào I. Lần phân bào II chỉ tách hai bản của mỗi nhiễm sắc thể kép. Ở châu chấu đực Oxya chinensis (2n = 23), tinh tử mang 12 hoặc 11 nhiễm sắc thể.',
+    note: 'Tiêu bản dưới kính là hình vẽ. Cách làm theo SGK Sinh học 10 Kết nối tri thức, bài 18; sách không ghi nồng độ KCl (một nghiên cứu nhiễm sắc thể châu chấu dùng KCl 0,075 M trong 30 phút: Phimphan và cs., 2018, KKU Science Journal 46: 469–477). Số theo nguồn: con đực Oxya chinensis có 2n = 23, gồm 4 cặp dài, 4 cặp vừa, 3 cặp ngắn và một nhiễm sắc thể X (Phimphan và cs., 2017, Nucleus 60: 9–15); ở châu chấu đực, X không có chiếc bắt cặp trong suốt giảm phân (Viera và cs., 2007, PLoS Genetics 3: e28). Số suy ra từ cơ chế đó, chưa đọc được ở một bài về châu chấu: tế bào sinh ra sau lần phân bào I và tinh tử mang 12 hoặc 11 nhiễm sắc thể. Số minh hoạ: cỡ tế bào, hình và cỡ từng nhiễm sắc thể, cách các đám tế bào xếp dọc ống. Thời gian cố định 24 giờ được tua nhanh.',
+    tests: [
+      {
+        n: 'Lấy ống sinh tinh', short: 'Ống sinh tinh', label: 'Phần 1/5 · Ống sinh tinh', say: 'Em nhìn phần cuối bụng của hai con châu chấu rồi chọn con đực', hint: 'So hai hình vẽ to rồi chọn ở bảng bên phải',
+        custom(api, g, env) {
+          gpSpec(env);
+          const ttl = env.title(290, 40);
+          // chặng đầu: hai hình vẽ to phần cuối bụng của hai con châu chấu (con A là con cái, con B là con đực)
+          const pick = api.g(g, 0, 0);
+          [['Con A', 166, 'f'], ['Con B', 414, 'm']].forEach(q => {
+            api.el('rect', { x: q[1] - 118, y: 70, width: 236, height: 250, rx: 14, fill: '#FFFFFF', stroke: '#C3CCD6', 'stroke-width': 2 }, pick);
+            api.text(pick, q[1], 102, q[0], fs(19), INK, 800);
+            const tg = api.g(pick, q[1] + 16, 196); tg._extra = ' scale(1.4)'; api.place(tg); gpTail(api, tg, 0, 0, q[2]);
+            api.text(pick, q[1], 300, 'Phần cuối bụng, vẽ to', fs(12.5), '#4A6A8A', 800);
+          });
+          env.fit([40, 18, 500, 320], 'panel');
+          // chặng sau: khay mổ có châu chấu đực, đĩa Petri đựng KCl nhược trương, lọ dung dịch Carnoy, kệ dụng cụ
+          const HX = 340, HY = 219, HS = 1.9, bench = api.g(g, 0, 0);
+          api.el('rect', { x: 30, y: 64, width: 600, height: 310, rx: 20, fill: '#C9D5DE', stroke: '#8496A6', 'stroke-width': 3 }, bench);
+          api.el('rect', { x: 44, y: 78, width: 572, height: 282, rx: 13, fill: '#EEF3F6', stroke: '#A9B8C5', 'stroke-width': 1.6 }, bench);
+          api.text(bench, 330, 398, 'Khay mổ · châu chấu đực', fs(15), '#4A6A8A', 800);
+          const hop = gpHopper(api, bench, HX, HY, HS);
+          const DX = 730, DY = 276, DS = 1.4, VX = 896, VY = 264, VS = 1.4;
+          const dg = api.g(bench, DX, DY); dg._extra = ` scale(${DS})`; api.place(dg); const PD = gpPetri(api, dg);
+          ['Đĩa Petri', 'KCl nhược trương'].forEach((t, i) => api.text(bench, DX, DY + 46 + i * (fs(13.5) + 3), t, fs(13.5), '#4A6A8A', 800));
+          const vg = api.g(bench, VX, VY); vg._extra = ` scale(${VS})`; api.place(vg); const VA = gpVial(api, vg);
+          ['Lọ dung dịch', 'Carnoy'].forEach((t, i) => api.text(bench, VX, DY + 46 + i * (fs(13.5) + 3), t, fs(13.5), '#4A6A8A', 800));
+          const sh1 = api.el('rect', { x: 650, y: 130, width: 300, height: 9, rx: 4, fill: '#C99A6B' }, bench);
+          const it = {
+            keo: env.item(690, 90, d => { K.art.scissors(api, d); K.art.cap(api, d, 'Kéo', 66 / 1.22); }, 1.22),
+            kep: env.item(800, 90, d => { K.art.forceps(api, d); K.art.cap(api, d, 'Kẹp', 66 / 1.22); }, 1.22),
+            kim: env.item(910, 90, d => { K.art.needle(api, d); K.art.cap(api, d, 'Kim|mũi mác', 66 / 1.22); }, 1.22)
+          };
+          Object.keys(it).forEach(k => { it[k]._rest = [it[k]._hx, it[k]._hy]; });
+          const tools = [sh1, it.keo, it.kep, it.kim], later = [bench, it.keo, it.kep, it.kim];
+          later.forEach(n => { n.style.display = 'none'; });
+          const back = (d, next) => env.move(d, d._rest[0], d._rest[1], 420, next);
+          const FULL = [20, 14, 940, 396], setBox = q => ['x', 'y', 'width', 'height'].forEach((k, i) => env.F.box.setAttribute(k, q[i]));
+          const open = { run(next) { pick.style.display = 'none'; later.forEach(n => { n.style.display = ''; }); setBox(FULL); ttl.setAttribute('x', 330); env.refit('full', true); api.wait(0.45, next); } };
+          const TX = HX + 34 * HS, TY = HY;   // chỗ chùm ống sinh tinh trong bụng
+          let mass = null, MA = null, inDish = null, DM = null, tub = null;
+          K.steps(api, env, [
+            {
+              ask: {
+                n: 'Chọn châu chấu đực', label: 'Con nào là con đực?', q: 'Chỉ con đực mới có ống sinh tinh. Nhìn phần cuối bụng: con nào là châu chấu đực?', o: [
+                  { t: 'Con B: cuối bụng là một tấm cong lên, tròn đầu', ok: true, good: 'Cuối bụng châu chấu đực là một tấm cong lên như cái gàu, che cơ quan sinh dục từ phía dưới; nó không có mấu nhọn. Ở loài này, con đực cũng nhỏ hơn con cái.' },
+                  { t: 'Con A: cuối bụng có hai đôi mấu nhọn, ngắn', bad: 'Hai đôi mấu nhọn ngắn ở cuối bụng là máng đẻ trứng: châu chấu cái dùng chúng để đào đất và đẻ trứng. Con A là con cái, không có ống sinh tinh.', sub: 'Chọn con có cuối bụng tròn, cong lên.' },
+                  { t: 'Con nào cũng được: hai con giống hệt nhau', bad: 'Em nhìn kĩ phần cuối bụng ở hai hình vẽ to: một con có hai đôi mấu nhọn, con kia chỉ có một tấm cong lên, tròn đầu.', sub: 'So phần cuối bụng của hai con.' }]
+              }
+            },
+            {
+              run(next) {
+                env.say('Em trả lời câu hỏi trước khi mổ'); env.hint('Trả lời câu hỏi ở khung bên phải');
+                env.ask({
+                  q: 'Vì sao chọn ống sinh tinh của châu chấu đực để quan sát giảm phân?', a: 0,
+                  o: ['Vì ở đó có nhiều tế bào đang giảm phân để tạo tinh trùng', 'Vì tế bào ở đó không có nhân nên dễ nhuộm', 'Vì chỉ con đực mới có nhiễm sắc thể', 'Vì ở đó tế bào chỉ nguyên phân, không giảm phân'],
+                  whys: ['', 'Tế bào trong ống sinh tinh đều có nhân. Chính nhân và nhiễm sắc thể là thứ em cần nhuộm để quan sát.', 'Con cái cũng có nhiễm sắc thể. Ở loài châu chấu này, con cái có 24 chiếc, con đực có 23 chiếc.', 'Ống sinh tinh là nơi tạo tinh trùng, mà tinh trùng được tạo ra nhờ giảm phân.'],
+                  e: 'Ống sinh tinh là nơi tạo tinh trùng, nên trong ống có nhiều tế bào đang giảm phân ở các giai đoạn khác nhau. Chỉ một tiêu bản đã thấy được nhiều kì.'
+                }, '🧪 Vì sao làm vậy?', () => { env.obs('Mẫu vật', 'Ống sinh tinh của châu chấu đực Oxya chinensis: nơi có nhiều tế bào đang giảm phân'); next(); });
+              }
+            },
+            open,
+            {
+              drag: it.keo, to: [HX + 30 * HS, HY], r: 100, snap: [HX + 46 * HS, HY - 36], say: 'Kéo chiếc kéo tới lưng châu chấu: cắt bỏ hai đôi cánh', hint: 'Kéo chiếc kéo đang sáng thả vào phần cánh phủ trên lưng châu chấu', run(next, d) {
+                NL.audio.play('click'); api.wait(0.3, () => { hop.cutWings(); NL.audio.play('pop'); back(d, next); });
+              }
+            },
+            {
+              drag: it.keo, to: [HX + 40 * HS, HY], r: 100, snap: [HX + 58 * HS, HY - 36], say: 'Kéo chiếc kéo tới bụng châu chấu: mổ bụng theo đường dọc giữa lưng', hint: 'Kéo chiếc kéo đang sáng thả vào phần bụng (đã lộ ra sau khi cắt cánh)', run(next, d) {
+                NL.audio.play('click'); api.wait(0.3, () => { hop.cutBack(); NL.audio.play('pop'); back(d, next); });
+              }
+            },
+            {
+              drag: it.kep, to: [TX, TY], r: 96, snap: [TX + 30, TY - 36], say: 'Kéo kẹp tới chỗ vừa mổ: gắp chùm ống sinh tinh màu trắng đục', hint: 'Kéo chiếc kẹp đang sáng thả vào chùm ống màu trắng đục trong bụng', run(next, d) {
+                NL.audio.play('click'); hop.take();
+                mass = env.item(TX, TY, q => { MA = gpMass(api, q, 1); K.art.cap(api, q, 'Chùm ống sinh tinh', -24); }, 1.3);
+                env.move(mass, TX + 44, TY - 94, 420, () => back(d, next));
+              }
+            },
+            {
+              drag: () => mass, to: [DX, DY - 8], r: 104, say: 'Kéo chùm ống sinh tinh thả vào đĩa Petri đựng dung dịch KCl nhược trương', hint: 'Kéo chùm ống sinh tinh đang sáng thả vào đĩa Petri', run(next, d) {
+                d.style.display = 'none'; inDish = api.g(PD.g, 0, 0); DM = gpMass(api, inDish, 0.72); NL.audio.play('pop'); api.wait(0.4, next);
+              }
+            },
+            {
+              run(next) {
+                env.refit('panel', true);
+                env.say('Em trả lời câu hỏi về bước vừa làm'); env.hint('Trả lời câu hỏi ở khung bên phải');
+                env.ask({
+                  q: 'Ống sinh tinh được thả vào dung dịch KCl nhược trương để làm gì?', a: 0,
+                  o: ['Tế bào trương lên, nhiễm sắc thể tản ra, ít chồng lên nhau', 'Nhuộm nhiễm sắc thể thành màu đỏ', 'Làm tế bào co lại cho dễ ép', 'Làm tế bào phân chia nhanh hơn trước khi soi'],
+                  whys: ['', 'Dung dịch KCl không có màu. Thuốc nhuộm là acetocarmine, em sẽ nhỏ lên lam ở phần sau.', 'Ngược lại: trong dung dịch nhược trương, nước đi vào tế bào làm tế bào trương lên, không co lại.', 'KCl nhược trương không làm tế bào chia nhanh hơn. Nó làm nước đi vào tế bào.'],
+                  e: 'Dung dịch nhược trương có nồng độ chất tan thấp hơn trong tế bào, nên nước đi vào làm tế bào trương lên. Nhờ vậy các nhiễm sắc thể tản ra, ít chồng lên nhau, dễ quan sát và dễ đếm.'
+                }, '🧪 Vì sao làm vậy?', () => { env.obs('Ngâm KCl nhược trương', 'Tế bào trương lên, nhiễm sắc thể tản ra, ít chồng lên nhau'); env.refit('full', true); api.wait(0.4, next); });
+              }
+            },
+            {
+              drag: it.kim, to: [DX, DY - 12], r: 96, snap: [DX + 30, DY - 44], say: 'Kéo kim mũi mác tới đĩa Petri: gỡ sạch mỡ vàng để mỡ không che tế bào khi soi', hint: 'Kéo kim mũi mác đang sáng thả vào đĩa Petri. Mỡ vàng bám quanh ống sinh tinh sẽ che mất tế bào nếu không gỡ sạch', run(next, d) {
+                NL.audio.play('click'); api.wait(0.5, () => { if (DM) DM.clean(); NL.audio.play('pop'); back(d, next); });
+              }
+            },
+            {
+              drag: it.kep, to: [DX, DY - 12], r: 96, snap: [DX + 28, DY - 46], say: 'Kéo kẹp tới đĩa Petri: gắp các ống sinh tinh đã sạch mỡ', hint: 'Kéo chiếc kẹp đang sáng thả vào đĩa Petri', run(next, d) {
+                NL.audio.play('click'); if (inDish) inDish.style.display = 'none';
+                tub = env.item(DX, DY - 10, q => { gpMass(api, q, 0.9, 0); K.art.cap(api, q, 'Ống sinh tinh', -22); }, 1.25);
+                env.move(tub, DX + 50, DY - 92, 420, () => back(d, next));
+              }
+            },
+            {
+              drag: () => tub, to: [VX, VY - 24], r: 84, say: 'Kéo các ống sinh tinh thả vào lọ dung dịch Carnoy để cố định', hint: 'Kéo các ống sinh tinh đang sáng thả vào lọ dung dịch Carnoy', run(next, d) {
+                d.style.display = 'none'; gpMass(api, VA.g, 0.52, 0); NL.audio.play('pop'); api.wait(0.4, next);
+              }
+            },
+            { wait: { label: 'Cố định', total: 86400, unit: 'giờ', ms: 4600, at: [800, 380], say: 'Chờ 24 giờ cho dung dịch Carnoy cố định tế bào (đồng hồ đang tua nhanh)' } }
+          ], () => { env.obs('Lấy ống sinh tinh', 'Cắt cánh, mổ bụng từ phía lưng, gắp chùm ống sinh tinh trắng đục vào KCl nhược trương, gỡ sạch mỡ vàng'); env.obs('Cố định', 'Dung dịch Carnoy, 24 giờ'); env.finish('Ống sinh tinh đã được cố định trong dung dịch Carnoy'); });
+        }
+      },
+      {
+        n: 'Làm tiêu bản ép', short: 'Ép tiêu bản', label: 'Phần 2/5 · Tiêu bản ép', say: 'Kéo kẹp tới lọ Carnoy: gắp một đoạn ống sinh tinh đã cố định', hint: 'Kéo chiếc kẹp đang sáng thả vào lọ Carnoy',
+        custom(api, g, env) {
+          gpSpec(env);
+          // lọ Carnoy có ống sinh tinh đã cố định (mẫu lấy từ phần 1)
+          const src = api.g(g, 196, 206); src._extra = ' scale(1.6)'; api.place(src);
+          const VA = gpVial(api, src); gpMass(api, VA.g, 0.52, 0);
+          api.text(g, 196, 286, 'Ống sinh tinh đã cố định', fs(16), '#4A6A8A', 800);
+          const P = prepScene(api, g, env, { shelf: [{ id: 'kep', kind: 'forceps', n: 'Kẹp' }, { id: 'carm', kind: 'bottle', n: 'Acetocarmine|2%', c: 'rgba(170,30,70,.9)' }, { id: 'acid', kind: 'bottle', n: 'Acid acetic|đặc', c: 'rgba(215,232,245,.8)' }, { id: 'lamen', kind: 'cover', n: 'Lamen' }, { id: 'giay', kind: 'blot', n: 'Giấy thấm' }, { id: 'but', kind: 'pencil', n: 'Bút chì' }] });
+          const S = P.S, c = P.c; let piece = null, bit = null, paper = null, film = null;
+          const at = (u, v) => S.P(S.cu + u, v);
+          K.steps(api, env, [
+            P.tool('kep', [196, 214], 'Kéo kẹp tới lọ Carnoy: gắp một đoạn ống sinh tinh đã cố định', done => {
+              NL.audio.play('click');
+              piece = env.item(196, 196, q => { gpPiece(api, q); K.art.cap(api, q, 'Đoạn ống sinh tinh', 30); }, 1.5);
+              env.move(piece, 276, 306, 420, done);
+            }, { snap: [216, 178], hint: 'Kéo chiếc kẹp đang sáng thả vào lọ Carnoy' }),
+            {
+              drag: () => piece, to: c, r: 84, say: 'Kéo đoạn ống sinh tinh thả lên giữa lam kính', hint: 'Kéo đoạn ống sinh tinh đang sáng thả lên giữa lam kính', run(next, d) {
+                d.style.display = 'none'; const p = at(0, 0); bit = api.g(S.lay, p[0], p[1]); gpPiece(api, bit); NL.audio.play('pop'); api.wait(0.4, next);
+              }
+            },
+            P.drop('carm', 'rgba(170,30,70,.6)', 'Kéo lọ acetocarmine 2% tới lam kính: nhỏ một giọt lên đoạn ống sinh tinh', { dropColor: 'rgba(170,30,70,.95)', effect() { S.drop('rgba(170,30,70,.6)', 32); const r = bit && bit.querySelector('rect'); if (r) r.setAttribute('fill', 'rgb(150,50,95)'); if (bit) S.lay.appendChild(bit); } }),
+            P.drop('acid', 'rgba(190,60,100,.5)', 'Kéo lọ acid acetic đặc tới lam kính: nhỏ thêm một giọt', { dropColor: 'rgba(205,225,240,.95)', effect() { S.drop('rgba(185,70,110,.42)', 37); if (bit) S.lay.appendChild(bit); } }),
+            {
+              run(next) {
+                env.say('Em trả lời câu hỏi về bước vừa làm'); env.hint('Trả lời câu hỏi ở khung bên phải');
+                env.ask({
+                  q: 'Nhỏ thêm một giọt acid acetic đặc lên mẫu để làm gì?', a: 0,
+                  o: ['Làm mềm mô để khi ép, các tế bào tách rời và dàn mỏng', 'Nhuộm nhiễm sắc thể thành màu đỏ', 'Làm tế bào trương lên như trong dung dịch KCl', 'Làm lamen dính chặt vào lam kính'],
+                  whys: ['', 'Thuốc nhuộm là acetocarmine, giọt màu đỏ em vừa nhỏ trước đó. Acid acetic không có màu.', 'Việc làm tế bào trương lên đã xong ở bước ngâm KCl nhược trương. Giọt acid acetic đặc có việc khác.', 'Acid acetic không phải là keo dán. Giọt acid này tác động lên mô của đoạn ống sinh tinh.'],
+                  e: 'Acid acetic đặc làm mềm mô. Nhờ vậy khi gõ nhẹ lên lamen, các tế bào tách rời nhau và dàn thành một lớp mỏng.'
+                }, '🧪 Vì sao làm vậy?', () => { env.obs('Giọt acid acetic đặc', 'Làm mềm mô để các tế bào tách rời, dàn mỏng khi ép'); next(); });
+              }
+            },
+            P.cover('lamen', 'Kéo lamen tới đậy lên mẫu'),
+            P.tool('giay', [c[0], c[1] - 4], 'Kéo giấy thấm phủ lên lamen', done => {
+              const q = [at(-62, -42), at(62, -42), at(62, 42), at(-62, 42)].map(p => p.join(',')).join(' ');
+              paper = api.g(S.top, 0, 0); api.el('polygon', { points: q, fill: 'rgba(251,251,246,.93)', stroke: '#C9C6B6', 'stroke-width': 2, 'stroke-linejoin': 'round' }, paper);
+              [-24, 0, 24].forEach(v => { const a = at(-52, v), b = at(52, v); api.el('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: '#E4E1D2', 'stroke-width': 1.5 }, paper); });
+              NL.audio.play('drop'); api.wait(0.35, done);
+            }, { snap: [c[0] - 6, c[1] - 30], hint: 'Kéo giấy thấm đang sáng thả lên lamen' }),
+            {
+              drag: P.it.but, to: [c[0], c[1] - 10], r: 86, snap: [c[0] + 34, c[1] - 36], say: 'Kéo bút chì tới lamen: gõ nhẹ đầu bút lên giấy thấm để các tế bào dàn mỏng', hint: 'Kéo chiếc bút chì đang sáng thả lên tờ giấy thấm phủ trên lamen', run(next, d) {
+                // đầu bút gõ nhẹ sáu lần lên lamen; đoạn ống bên dưới dàn mỏng dần thành một lớp
+                const t0 = performance.now(), ms = 2400, cx0 = c[0] + 34, cy0 = c[1] - 36; NL.audio.play('click');
+                const p = at(0, 0); film = api.el('ellipse', { cx: p[0], cy: p[1], rx: 9, ry: 3.4, fill: 'rgba(196,90,128,.5)', stroke: 'rgba(150,60,100,.5)', 'stroke-width': 1 }, S.lay);
+                let beat = -1;
+                api.loop((dt, now) => {
+                  const k = Math.min(1, (now - t0) / ms), a = k * Math.PI * 12, b = Math.floor(k * 6);
+                  if (b !== beat && b < 6) { beat = b; NL.audio.play('click'); }
+                  d._hx = cx0 + (k - 0.5) * 16; d._hy = cy0 - Math.abs(Math.sin(a / 2)) * 11; api.place(d, env.F.X(d._hx), env.F.Y(d._hy));
+                  film.setAttribute('rx', 9 + 20 * k); film.setAttribute('ry', 3.4 + 6.4 * k); film.setAttribute('fill', `rgba(206,110,146,${(0.5 - 0.18 * k).toFixed(2)})`);
+                  if (bit) bit.setAttribute('opacity', (1 - k).toFixed(2));
+                  if (k >= 1) { if (bit) bit.remove(); NL.audio.play('pop'); P.back(d, next); return false; }
+                });
+              }
+            },
+            { run(next) { env.say('Nhấc giấy thấm ra: tiêu bản ép đã xong'); api.wait(0.5, () => { if (paper) paper.remove(); NL.audio.play('ting'); api.wait(0.7, next); }); } }
+          ], () => { env.obs('Tiêu bản ép ống sinh tinh', 'Một đoạn ống trên lam, 1 giọt acetocarmine 2% và 1 giọt acid acetic đặc, đậy lamen, phủ giấy thấm rồi gõ nhẹ'); env.finish('Tiêu bản ép đã xong: các tế bào đã dàn thành một lớp mỏng'); });
+        }
+      },
+      {
+        n: 'Nhận biết sáu giai đoạn', short: 'Sáu giai đoạn', label: 'Phần 3/5 · Sáu giai đoạn', say: 'Kéo trong khung phóng to để đẩy lam. Chạm một tế bào để chụp ảnh nó', hint: 'Khung bên phải vẽ to vùng trong ô nét đứt. Kéo trong khung để xem chỗ khác; chạm vào một tế bào để chụp',
+        custom(api, g, env) {
+          const spec = gpSpec(env), st = spec.st; st.field = null; st.tag = new Map();
+          const ph = env.PH() > 1, Y1 = ph ? 46 : 50, ZH = ph ? 226 : 258, RR = ph ? 88 : 104, bx = 2 * RR + (ph ? 20 : 24), bw = 690 - bx, DIV = 56, co = spec.core, s0 = spec.cystOf('P1', 2);   // khung rộng 56 vạch × 2 µm = 112 µm
+          const V = SC.view(api, g, { cx: RR + 8, cy: Y1 + RR, R: RR, spec, obj: 40, x: s0[0], y: s0[1], on: true });
+          V.S.af = true; V.S.lampK = 1.22; V.S.lock.pan = true; V.S.hideMarks = true;
+          const frame = api.el('rect', { x: bx, y: Y1, width: bw, height: ZH, rx: 10, fill: '#07090B' }, g);
+          const t1 = api.text(g, bx + 4, Y1 - 10, 'Vùng trong ô nét đứt, phóng to · kéo để đẩy lam', fs(15), INK, 800); t1.setAttribute('text-anchor', 'start');
+          if (!ph) api.text(g, RR + 8, Y1 + 2 * RR + 26, 'Thị trường · vật kính 40×', fs(14), INK, 800);
+          // sáu ô có tên, xếp theo thứ tự ngẫu nhiên (thứ tự đúng em sẽ tự xếp ở phần sau)
+          const ORD = shuffle(GP.K.slice()), sy = Y1 + ZH + 10, alb = gpAlbum(api, g, 6, sy, 688, ORD, { R: ph ? 28 : 36 }), slots = alb.slots, yB = sy + alb.h + 4;
+          env.formFit = 'form'; env.fit([0, 18, 700, yB], 'form');
+          const B = SC.band(api, V, frame, { from: 50 - DIV / 2, to: 50 + DIV / 2 });
+          const um = DIV * V.gratUm(); V.S.zbox = { w: um, h: um * ZH / bw }; V.redraw();
+          NL._zoom = { V, B, spec, slotAt: i => { const m = api.svg.getScreenCTM(), F2 = env.F; return [m.e + m.a * F2.X(slots[i].x), m.f + m.d * F2.Y(slots[i].y)]; }, slotOf: k => ORD.indexOf(k) };
+          V.onChange(() => { const S2 = V.S, x = Math.max(co.x0, Math.min(co.x1, S2.x)), y = Math.max(co.y0, Math.min(co.y1, S2.y)); if (x !== S2.x || y !== S2.y) V.set({ x, y }); });
+          // cột bên phải: khay «Ảnh vừa chụp» và nút mở thẻ dấu hiệu. Vẽ ngoài nhóm cảnh để không làm lệch phép căn.
+          const F = env.F, Rf = env.region('form'), Ra = env.region('full'), cL = (Rf.xR - F.tx) / F.k + 14, cR = (Ra.xR - F.tx) / F.k - 6, cx = (cL + cR) / 2;
+          const PR = ph ? 44 : 52, ty = Y1 + 34 + PR; let cnt, tip1, tip2;
+          const tray = env.item(0, 0, d => {
+            api.text(d, cx, Y1 + 12, 'Ảnh vừa chụp', fs(15), INK, 800);
+            api.el('rect', { x: cx - PR - 6, y: ty - PR - 6, width: 2 * PR + 12, height: 2 * PR + 12, rx: 10, fill: '#FFFFFF', stroke: '#B4BFCA', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, d);
+            tip1 = api.text(d, cx, ty - 2, 'Chưa có ảnh', fs(12.5), '#8A97A6', 800);
+            cnt = api.text(d, cx, ty + PR + 30, 'Đã xếp 0/6 ảnh', fs(14), '#2E7D4F', 800);
+            tip2 = api.text(d, cx, ty + PR + 30 + fs(14) + 6, '', fs(11.5), '#4A6A8A', 800);
+            // nút mở thẻ dấu hiệu của sáu giai đoạn
+            const bw2 = Math.min(cR - cL, 170), by = ty + PR + 30 + fs(14) + 6 + fs(11.5) + 14, gb = api.g(d, cx, by);
+            api.el('rect', { x: -bw2 / 2, y: 0, width: bw2, height: fs(14) + 18, rx: (fs(14) + 18) / 2, fill: '#FFFFFF', stroke: '#4AA3E0', 'stroke-width': 2.4 }, gb);
+            api.text(gb, 0, 9 + fs(14) * 0.82, '🔎 Dấu hiệu', fs(14), '#1E6FB0', 800);
+            gb.style.cursor = 'pointer'; gb.setAttribute('class', 'gp-guide');
+            gb.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); NL.audio.play('click'); gpGuide(); });
+          });
+          let imgEl = null;
+          const photo = env.item(cx, ty, d => { imgEl = api.el('image', { x: -PR, y: -PR, width: 2 * PR, height: 2 * PR }, d); api.el('rect', { x: -PR, y: -PR, width: 2 * PR, height: 2 * PR, rx: 4, fill: 'none', stroke: '#E8A300', 'stroke-width': 3 }, d); });
+          photo.style.display = 'none';
+          const got = {}; let pending = null, n = 0;
+          const missing = () => GP.K.filter(k => !got[k]);
+          const idle = first => {
+            pending = null; V.ringAt(null); photo.style.display = 'none'; api.setOn(photo, false); tip1.style.display = '';
+            cnt.textContent = `Đã xếp ${n}/6 ảnh`; tip2.textContent = n ? 'Còn thiếu: ' + missing().map(k => GP.N[k].replace('Kì ', '')).join(', ') : '';
+            if (!first) env.say(`Đã xếp ${n}/6 ảnh. Tìm và chụp tiếp một tế bào ở giai đoạn còn thiếu`);
+            env.hint('Các tế bào nằm thành từng đám; mỗi đám một giai đoạn. Kéo trong khung phóng to để tìm đám khác, chạm vào tế bào em muốn chụp. Bấm «🔎 Dấu hiệu» để đọc mô tả từng giai đoạn');
+            env.auto(() => { const k = missing()[0], q = spec.find(k, V, null, co); if (!q) return false; V.set({ x: q[0], y: q[1] }); shoot({ x: q[0], y: q[1] }); return 'tap'; });
+          };
+          const finishAll = () => {
+            B.tapHandler = V.tapHandler = null; env.auto(null); B.lock = true; tray.style.display = 'none';
+            env.store.gpAlbum = {}; GP.K.forEach(k => { env.store.gpAlbum[k] = got[k].url; });
+            env.obs('Sáu ảnh đã chụp và nhận biết', 'Kì đầu I · kì giữa I · kì sau I · kì giữa II · kì sau II · tinh tử (mỗi giai đoạn một tế bào)');
+            env.refit('panel', true); env.say('Em trả lời câu hỏi về kì giữa I'); env.hint('Nhìn lại ảnh kì giữa I em vừa xếp rồi trả lời câu hỏi ở khung bên phải');
+            env.ask({
+              q: 'Dấu hiệu nào phân biệt kì giữa I với kì giữa của nguyên phân?', a: 0,
+              o: ['Các cặp bắt đôi xếp ở giữa tế bào, thành hai hàng', 'Từng chiếc đứng riêng, xếp một hàng ở giữa tế bào', 'Hai nhóm nhiễm sắc thể nằm ở hai cực của tế bào', 'Những sợi nhiễm sắc thể rối còn nằm trong nhân'],
+              whys: ['', 'Một hàng, mỗi chiếc đứng riêng là kì giữa của nguyên phân (và của lần phân bào II). Ở kì giữa I, nhiễm sắc thể đứng theo từng cặp bắt đôi.', 'Hai nhóm ở hai cực là dấu hiệu của kì sau, không phải kì giữa.', 'Sợi rối nằm trong nhân là dấu hiệu của kì đầu, khi nhiễm sắc thể chưa xếp hàng.'],
+              e: 'Ở kì giữa I, hai chiếc của mỗi cặp tương đồng bắt đôi với nhau rồi cả cặp xếp ở giữa tế bào, nên thấy hai hàng sát nhau. Ở kì giữa của nguyên phân, mỗi nhiễm sắc thể đứng riêng và tất cả xếp thành một hàng.'
+            }, '🔎 So sánh', () => { env.obs('Kì giữa I khác kì giữa của nguyên phân', 'Nhiễm sắc thể xếp theo từng cặp bắt đôi (hai hàng), không phải một hàng'); env.finish('Em đã chụp và nhận biết đủ sáu giai đoạn'); });
+          };
+          const shoot = pt => {
+            const cl = spec.at(pt.x, pt.y);
+            if (!cl) { env.toast('Chỗ em vừa chạm không có tế bào. Em chạm vào giữa một tế bào nhé.'); return; }
+            if (cl.sg === 'SZ') { env.toast('Đây là một bó tinh trùng đang hoàn thiện, không phải tế bào đang phân bào. Em chọn tế bào khác.'); return; }
+            pending = { cl, url: npPhoto(spec, cl, 180) };
+            V.ringAt(cl.cx, cl.cy, cl.r * 1.3, '#FFD54A');
+            imgEl.setAttribute('href', pending.url); tip1.style.display = 'none'; NL.audio.play('click');
+            photo._hx = cx; photo._hy = ty; api.place(photo, env.F.X(cx), env.F.Y(ty));
+            env.say('Kéo ảnh vừa chụp thả vào ô của giai đoạn mà em cho là đúng'); env.hint('Kéo ảnh ở khung «Ảnh vừa chụp» thả vào một trong sáu ô bên dưới. Muốn chụp tế bào khác thì chạm vào tế bào đó');
+            env.auto(null);
+            const want = ORD.indexOf(cl.sg);
+            npDragToSlots(api, env, photo, slots, want, (i, again) => {
+              const k = ORD[i];
+              if (k !== cl.sg) { env.miss(); env.toast(`Chưa đúng. ${GP.SIGN[k]} Em nhìn lại ảnh.`); again(); env.move(photo, cx, ty, 320, () => { if (pending && pending.cl === cl) api.setOn(photo, true); }); return; }
+              if (got[k]) { env.toast(`Đúng là ${k === 'ST' ? 'tinh tử' : GP.N[k].toLowerCase().replace(' i', ' I')}, nhưng ô này đã có ảnh. Em tìm tế bào ở giai đoạn còn thiếu.`); idle(); return; }
+              got[k] = { url: pending.url, id: cl.id }; slots[i].set(pending.url); st.tag.set(cl.id, { c: GP.C[k], t: '' }); V.redraw(); n++; NL.audio.play('pop');
+              if (n >= 6) { photo.style.display = 'none'; V.ringAt(null); cnt.textContent = 'Đã xếp 6/6 ảnh'; tip2.textContent = ''; api.wait(0.8, finishAll); } else idle();
+            });
+          };
+          B.tapHandler = pt => shoot(pt);
+          V.tapHandler = pt => { if (!pending) V.set({ x: pt.x, y: pt.y }); };   // chạm vào thị trường tròn: đưa chỗ đó vào khung phóng to
+          idle(true);
+        }
+      },
+      {
+        n: 'Xếp sáu giai đoạn theo thứ tự', short: 'Thứ tự', label: 'Phần 4/5 · Thứ tự', say: 'Kéo từng ảnh thả vào ô theo đúng thứ tự diễn ra của giảm phân', hint: 'Ô «Thứ 1» là giai đoạn xảy ra đầu tiên, ô «Thứ 6» là giai đoạn cuối cùng. Kéo một ảnh đang sáng thả vào ô em chọn',
+        custom(api, g, env) {
+          const ph = env.PH() > 1, urls = gpPhotos(env), W = 900, cw = W / 6, R = ph ? 52 : 46, f1 = Math.min(fs(13.5), (cw - 12) / 6.2);
+          if (!ph) env.title(W / 2, 40, 'Sáu ảnh em đã chụp');
+          const y1 = ph ? 24 : 62, ch = 2 * R + 20 + f1, y2 = y1 + ch + (ph ? 46 : 64);
+          api.text(g, W / 2, y2 - (ph ? 14 : 22), 'Thứ tự diễn ra của giảm phân', fs(ph ? 13 : 15), INK, 800);
+          const alb = gpAlbum(api, g, 0, y2, W, GP.K, { R, num: true, arrows: true }), slots = alb.slots;
+          env.fit([0, ph ? 18 : 16, W, y2 + alb.h + 6 - (ph ? 18 : 0)], 'full');
+          NL._zoom = { slotAt: i => { const m = api.svg.getScreenCTM(), F2 = env.F; return [m.e + m.a * F2.X(slots[i].x), m.f + m.d * F2.Y(slots[i].y)]; } };
+          // sáu thẻ ảnh (có tên giai đoạn) xếp ngẫu nhiên ở hàng trên
+          const ORD = shuffle(GP.K.slice()); let n = 0;
+          ORD.forEach((k, j) => {
+            const hx = cw * (j + 0.5), hy = y1 + 7 + R;
+            const card = env.item(hx, hy, d => {
+              api.el('rect', { x: -cw / 2 + 5, y: -R - 7, width: cw - 10, height: ch, rx: 12, fill: '#FFFFFF', stroke: GP.C[k], 'stroke-width': 2.6 }, d);
+              api.el('image', { x: -R, y: -R, width: 2 * R, height: 2 * R, href: urls[k] }, d);
+              api.text(d, 0, R + 6 + f1 * 0.8, GP.N[k], f1, GP.C[k], 800);
+            });
+            card.dataset.k = k;
+            const want = GP.K.indexOf(k);
+            const arm = () => npDragToSlots(api, env, card, slots, want, (i, again) => {
+              if (slots[i].filled) { env.toast('Ô này đã có ảnh. Em chọn một ô còn trống.'); again(); env.move(card, hx, hy, 320, () => api.setOn(card, true)); return; }
+              if (i !== want) { env.miss(); env.toast(`Chưa đúng chỗ. ${GP.ORDER[k]}`); again(); env.move(card, hx, hy, 320, () => api.setOn(card, true)); return; }
+              card.style.display = 'none'; slots[i].set(urls[k], GP.N[k], GP.C[k]); n++; NL.audio.play('pop');
+              env.say(n < 6 ? `Đã xếp ${n}/6 ảnh. Kéo tiếp một ảnh vào ô theo đúng thứ tự` : 'Sáu ảnh đã xếp đúng thứ tự');
+              if (n >= 6) api.wait(0.8, done);
+            });
+            arm();
+          });
+          const done = () => {
+            env.obs('Thứ tự của giảm phân', 'Kì đầu I → kì giữa I → kì sau I → kì giữa II → kì sau II → tinh tử');
+            env.card({ kicker: '🔬 Hai lần phân bào liên tiếp', text: 'Giảm phân gồm hai lần phân bào nối tiếp nhau. Lần phân bào I (kì đầu I, kì giữa I, kì sau I) diễn ra ở tế bào to. Lần phân bào II (kì giữa II, kì sau II) diễn ra ở hai tế bào nhỏ hơn vừa sinh ra, và kết thúc bằng các tinh tử.', sub: 'Giữa hai lần phân bào, nhiễm sắc thể không nhân đôi thêm lần nào. Ở phần sau, em đếm nhiễm sắc thể để biết số lượng thay đổi ra sao.', btn: 'Đã hiểu ➜' }, () => env.finish('Em đã xếp sáu giai đoạn theo đúng thứ tự'));
+          };
+        }
+      },
+      {
+        n: 'Đếm nhiễm sắc thể', short: 'Đếm NST', label: 'Phần 5/5 · Đếm', say: 'Em đếm nhiễm sắc thể của tế bào ở kì giữa I rồi ghi vào bảng', hint: 'Mỗi khối dày hai thuỳ là một cặp nhiễm sắc thể bắt đôi; thanh mảnh, đậm màu là chiếc đứng lẻ',
+        custom(api, g, env) {
+          const spec = gpSpec(env), ph = env.PH() > 1, W = ph ? 470 : 520, PX = ph ? 300 : 330;
+          const ttl = env.title(W / 2, 38, 'Một tế bào ở kì giữa I · nhiễm sắc thể tản rộng');
+          const url = kind => { try { return spec.plate(kind, 560).toDataURL('image/jpeg', 0.9); } catch (e) { return ''; } };
+          const g1 = api.g(g, 0, 0), g2 = api.g(g, 0, 0); g2.style.display = 'none';
+          const frame = (p, x, y, s, u, cap) => {
+            api.el('rect', { x: x - 3, y: y - 3, width: s + 6, height: s + 6, rx: 10, fill: '#1B2026' }, p);
+            api.el('image', { x, y, width: s, height: s, href: u, preserveAspectRatio: 'none' }, p);
+            if (cap) api.text(p, x + s / 2, y + s + 8 + fs(14) * 0.8, cap, fs(14), INK, 800);
+          };
+          frame(g1, (W - PX) / 2, 56, PX, url('M1'));
+          const nt = api.text(g1, W / 2, 56 + PX + 10 + fs(13) * 0.8, 'Vật kính 100× · tế bào đã trương trong KCl nhược trương rồi được ép dẹp', fs(12.5), '#4A6A8A', 800);
+          const P2 = ph ? 222 : 246, gap = 16, x2 = (W - 2 * P2 - gap) / 2;
+          frame(g2, x2, 56, P2, url('M2x'), 'Tế bào bên trái'); frame(g2, x2 + P2 + gap, 56, P2, url('M2o'), 'Tế bào bên phải');
+          api.text(g2, W / 2, 56 + P2 + 8 + fs(14) + 12 + fs(13) * 0.8, 'Hai tế bào sinh ra từ một tế bào sau lần phân bào I', fs(12.5), '#4A6A8A', 800);
+          env.fit([0, 16, W, 56 + PX + 14 + fs(13) + 6], 'panel');
+          K.steps(api, env, [
+            {
+              run(next) {
+                K.form(api, env, {
+                  title: 'Kì giữa I', head: ['Em đếm', 'Số lượng'], fit: 'panel',
+                  rows: [['Số cặp nhiễm sắc thể bắt đôi (khối dày, hai thuỳ)', { num: 11, w: 52 }], ['Số nhiễm sắc thể đứng lẻ (thanh mảnh, đậm màu)', { num: 1, w: 52 }], ['Tổng số nhiễm sắc thể (mỗi cặp gồm 2 chiếc)', { num: 23, w: 52 }]],
+                  why: r => ['Em đếm lại các khối dày có hai thuỳ; đếm theo vòng từ ngoài vào trong để không sót.', 'Chiếc đứng lẻ là thanh mảnh, đậm màu, không có chiếc nào bắt đôi với nó.', 'Mỗi cặp bắt đôi gồm 2 nhiễm sắc thể: em lấy số cặp nhân 2 rồi cộng thêm chiếc đứng lẻ.'][r]
+                }, (vals, card) => api.wait(0.8, () => { card.remove(); env.obs('Kì giữa I', '11 cặp nhiễm sắc thể bắt đôi và 1 chiếc đứng lẻ: 11 × 2 + 1 = 23 nhiễm sắc thể'); next(); }));
+              }
+            },
+            {
+              run(next) {
+                g1.style.display = 'none'; g2.style.display = ''; ttl.textContent = 'Hai tế bào ở kì giữa II · nhiễm sắc thể tản rộng';
+                const F = env.F; if (F && F.box) F.box.setAttribute('height', 56 + P2 + 8 + fs(14) + 12 + fs(13) + 6);
+                env.refit('panel', true); env.say('Em đếm nhiễm sắc thể của từng tế bào ở kì giữa II rồi ghi vào bảng'); env.hint('Mỗi chữ V là một nhiễm sắc thể kép: hai bản còn dính nhau ở một đầu');
+                K.form(api, env, {
+                  title: 'Kì giữa II', head: ['Tế bào', 'Số nhiễm sắc thể'], fit: 'panel',
+                  rows: [['Tế bào bên trái', { num: 12, w: 52 }], ['Tế bào bên phải', { num: 11, w: 52 }]],
+                  note: 'Mỗi chữ V là một nhiễm sắc thể kép: hai bản còn dính nhau ở một đầu.',
+                  why: () => 'Em đếm lại từng chữ V; đếm theo vòng từ ngoài vào trong để không sót.'
+                }, (vals, card) => api.wait(0.8, () => { card.remove(); env.obs('Kì giữa II', 'Tế bào bên trái: 12 nhiễm sắc thể kép · tế bào bên phải: 11 nhiễm sắc thể kép'); next(); }));
+              }
+            },
+            {
+              run(next) {
+                env.refit('panel', true); env.say('Từ các số vừa đếm, em rút ra kết luận'); env.hint('Trả lời câu hỏi kết luận ở khung bên phải');
+                env.ask({
+                  q: 'Từ các số em vừa đếm, số nhiễm sắc thể giảm đi một nửa sau lần phân bào nào?', a: 0,
+                  o: ['Sau lần phân bào I: từ 23 chiếc còn 12 hoặc 11 chiếc', 'Sau lần phân bào II: ở kì giữa II vẫn còn đủ 23 chiếc', 'Không giảm: tế bào nào cũng có 23 chiếc', 'Giảm ngay ở kì đầu I, trước khi tế bào phân chia'],
+                  whys: ['', 'Em xem lại số vừa đếm ở kì giữa II: mỗi tế bào chỉ có 12 hoặc 11 nhiễm sắc thể, không còn 23.', 'Em so hai lần đếm: kì giữa I có 23 chiếc, kì giữa II chỉ còn 12 hoặc 11 chiếc.', 'Ở kì giữa I em vẫn đếm được đủ 23 chiếc (11 cặp và một chiếc lẻ): lúc đó số nhiễm sắc thể chưa giảm.'],
+                  e: 'Tế bào ở kì giữa I có 23 nhiễm sắc thể. Ở kì sau I, hai chiếc của mỗi cặp tương đồng tách nhau về hai cực, nên mỗi tế bào con chỉ nhận 12 hoặc 11 chiếc: số nhiễm sắc thể đã giảm một nửa ngay sau lần phân bào I.'
+                }, '🧠 Kết luận', () => { env.concl('Số nhiễm sắc thể giảm đi một nửa ngay sau lần phân bào I, khi hai chiếc của mỗi cặp tương đồng tách nhau về hai cực'); next(); });
+              }
+            },
+            { run(next) { env.card({ kicker: '🔬 Vì sao có tế bào 12, có tế bào 11?', text: 'Châu chấu đực Oxya chinensis có 23 nhiễm sắc thể: 11 cặp tương đồng và một nhiễm sắc thể X không có chiếc bắt cặp. Ở lần phân bào I, mỗi cặp tách đôi về hai cực, còn X đi nguyên về một cực. Vì vậy một tế bào con nhận 11 + 1 = 12 chiếc, tế bào kia nhận 11 chiếc.', sub: 'Ở lần phân bào II, hai bản của mỗi nhiễm sắc thể kép tách nhau, số nhiễm sắc thể không giảm nữa. Một nửa số tinh tử mang 12 nhiễm sắc thể (có X), nửa còn lại mang 11 (không có X).', btn: 'Đã hiểu ➜' }, next); } }
+          ], () => env.finish('Em đã tìm ra lúc số nhiễm sắc thể giảm đi một nửa'));
+        }
+      }
+    ]
+  });
+  // =====================================================================================================
   // CÂU HỎI ÔN (mỗi bài 10 câu, web rút 4 câu mỗi lần)
   // =====================================================================================================
   NL.QUIZ = NL.QUIZ || {};
@@ -735,5 +1269,17 @@
     { q: 'So với mẫu sát đầu mút, mẫu rễ hành cắt xa đầu mút hơn có chỉ số nguyên phân thế nào?', o: ['Thấp hơn', 'Cao hơn', 'Bằng nhau', 'Cao gấp đôi'], a: 0, e: 'Tế bào đang chia tập trung ở vùng phân sinh sát đầu mút của rễ. Ở mẫu cắt xa đầu mút hơn, số tế bào đang chia ít hẳn đi nên chỉ số nguyên phân thấp hơn.', h: 'Vùng phân sinh nằm sát đầu mút của rễ.' },
     { q: 'Vì sao chỉ số nguyên phân giảm khi ra xa đầu mút của rễ?', o: ['Vì xa đầu mút, tế bào chia ít dần rồi ngừng chia và dài ra', 'Vì xa đầu mút, tế bào nhỏ hơn nên khó nhìn thấy và khó đếm hơn', 'Vì thuốc nhuộm không ngấm tới được vùng xa đầu mút của rễ', 'Vì xa đầu mút, kì trung gian của tế bào ngắn lại'], a: 0, e: 'Mô phân sinh nằm ngay sau chóp rễ. Xa đầu mút hơn, tế bào chia ít dần rồi ngừng chia và dài ra, nên trong cùng số tế bào đã đếm có ít tế bào đang chia hơn.', h: 'Rễ dài ra nhờ tế bào ngừng chia rồi dài ra ở phía sau vùng phân sinh.' },
     { q: 'Vì sao nên đếm tế bào ở ba thị trường thay vì chỉ đếm một thị trường?', o: ['Để có nhiều tế bào hơn, kết quả ít phụ thuộc vào một chỗ may rủi trên tiêu bản', 'Vì mỗi thị trường chỉ có tế bào ở một kì, phải gộp ba thị trường mới đủ các kì', 'Vì tế bào ở thị trường thứ ba luôn chia nhanh hơn tế bào ở hai thị trường đầu', 'Để thuốc nhuộm có thêm thời gian ngấm vào tế bào trước khi đếm'], a: 0, e: 'Số tế bào đang chia ở mỗi chỗ trên tiêu bản không giống nhau. Đếm nhiều thị trường rồi cộng lại thì có nhiều tế bào hơn, chỉ số tính ra ít phụ thuộc vào một chỗ may rủi.', h: 'Ba thị trường của cùng một mẫu cho ba số đếm không giống nhau.' }
+  ];
+  NL.QUIZ.TB32 = [
+    { q: 'Vì sao dùng ống sinh tinh của châu chấu đực để quan sát giảm phân?', o: ['Vì trong ống có nhiều tế bào đang giảm phân để tạo tinh trùng', 'Vì tế bào trong ống sinh tinh không có nhân nên rất dễ nhuộm màu', 'Vì chỉ có châu chấu đực mới mang nhiễm sắc thể trong tế bào', 'Vì tế bào trong ống sinh tinh chỉ nguyên phân, không giảm phân'], a: 0, e: 'Ống sinh tinh là nơi tạo tinh trùng, nên trong ống có nhiều tế bào đang giảm phân ở các giai đoạn khác nhau. Chỉ một tiêu bản đã thấy được nhiều kì.', h: 'Ống sinh tinh là nơi tạo ra tinh trùng.' },
+    { q: 'Dấu hiệu nào ở cuối bụng cho biết một con châu chấu là con đực?', o: ['Một tấm cong lên như cái gàu, tròn đầu, không có mấu nhọn', 'Hai đôi mấu nhọn ngắn dùng để đào đất và đẻ trứng', 'Một ống dài và thẳng, dài hơn cả phần bụng của con vật ấy', 'Hai sợi râu dài mọc ra từ đốt bụng cuối cùng'], a: 0, e: 'Cuối bụng châu chấu đực là một tấm cong lên, tròn đầu, che cơ quan sinh dục từ phía dưới. Con cái có máng đẻ trứng gồm các mấu nhọn ngắn, dùng để đào đất và đẻ trứng.', h: 'Các mấu nhọn ở cuối bụng là máng đẻ trứng của con cái.' },
+    { q: 'Ngâm ống sinh tinh trong dung dịch KCl nhược trương có tác dụng gì?', o: ['Làm tế bào trương lên, nhiễm sắc thể tản ra, ít chồng lên nhau', 'Làm nhiễm sắc thể bắt màu đỏ đậm để dễ nhìn dưới kính hiển vi', 'Làm tế bào co nhỏ lại để dễ ép thành một lớp mỏng trên lam', 'Làm tế bào dừng lại ở đúng một kì của quá trình giảm phân'], a: 0, e: 'Dung dịch nhược trương có nồng độ chất tan thấp hơn trong tế bào, nên nước đi vào làm tế bào trương lên. Nhờ vậy các nhiễm sắc thể tản ra, ít chồng lên nhau, dễ quan sát và dễ đếm.', h: 'Trong dung dịch nhược trương, nước đi vào tế bào.' },
+    { q: 'Vì sao phải gỡ sạch mỡ vàng bám quanh ống sinh tinh trước khi làm tiêu bản?', o: ['Để mỡ không che mất tế bào khi soi dưới kính', 'Để mỡ không làm tế bào tiếp tục phân chia', 'Để thuốc nhuộm không làm mỡ đổi sang màu đỏ đậm', 'Để ống sinh tinh nổi lên mặt dung dịch KCl'], a: 0, e: 'Mỡ bám quanh ống sinh tinh nếu còn lại trên lam sẽ che mất tế bào, làm khó nhìn nhiễm sắc thể. Vì vậy cần gỡ sạch mỡ trước khi cố định và nhuộm.', h: 'Thứ gì nằm đè lên tế bào thì cản việc quan sát tế bào.' },
+    { q: 'Trong tiêu bản ép ống sinh tinh, acetocarmine 2% được dùng để làm gì?', o: ['Nhuộm nhiễm sắc thể để nhìn rõ dưới kính', 'Làm mềm mô để các tế bào dễ tách rời', 'Làm tế bào trương lên trước khi đem ép', 'Cố định tế bào trong khoảng 24 giờ'], a: 0, e: 'Acetocarmine là thuốc nhuộm: nhiễm sắc thể bắt màu đỏ đậm nên nổi rõ. Làm mềm mô là việc của giọt acid acetic đặc; cố định tế bào là việc của dung dịch Carnoy.', h: 'Sau khi nhỏ dung dịch này, mẫu chuyển sang màu đỏ.' },
+    { q: 'Dấu hiệu nào phân biệt kì giữa I của giảm phân với kì giữa của nguyên phân?', o: ['Các cặp nhiễm sắc thể bắt đôi xếp ở giữa tế bào, thành hai hàng', 'Từng nhiễm sắc thể đứng riêng, xếp thành một hàng ở giữa tế bào', 'Nhiễm sắc thể đã tách thành hai nhóm nằm ở hai cực của tế bào', 'Nhiễm sắc thể còn là những sợi rối nằm trong nhân của tế bào'], a: 0, e: 'Ở kì giữa I, hai chiếc của mỗi cặp tương đồng bắt đôi với nhau rồi cả cặp xếp ở giữa tế bào, nên thấy hai hàng. Ở kì giữa của nguyên phân, mỗi nhiễm sắc thể đứng riêng và tất cả xếp thành một hàng.', h: 'Ở kì giữa I, nhiễm sắc thể đứng theo từng cặp.' },
+    { q: 'Thứ tự nào đúng với diễn biến của giảm phân?', o: ['Kì đầu I → kì giữa I → kì sau I → kì giữa II → kì sau II → tinh tử', 'Kì đầu I → kì giữa II → kì sau I → kì giữa I → kì sau II → tinh tử', 'Kì giữa I → kì đầu I → kì sau I → kì sau II → kì giữa II → tinh tử', 'Kì đầu I → kì sau I → kì giữa I → kì giữa II → kì sau II → tinh tử'], a: 0, e: 'Giảm phân gồm hai lần phân bào nối tiếp nhau: lần I (kì đầu I, kì giữa I, kì sau I) rồi lần II (kì giữa II, kì sau II), kết thúc bằng các tinh tử. Trong mỗi lần, kì giữa luôn đứng trước kì sau.', h: 'Lần phân bào I xong mới tới lần phân bào II; trong mỗi lần, kì giữa đứng trước kì sau.' },
+    { q: 'Một tế bào của châu chấu đực Oxya chinensis ở kì giữa I có 11 cặp nhiễm sắc thể bắt đôi và 1 chiếc đứng lẻ. Tế bào đó có bao nhiêu nhiễm sắc thể?', o: ['23', '11', '12', '24'], a: 0, e: '11 cặp gồm 11 × 2 = 22 chiếc, cộng 1 chiếc đứng lẻ là 23 nhiễm sắc thể.', h: 'Mỗi cặp bắt đôi gồm 2 nhiễm sắc thể.' },
+    { q: 'Trong giảm phân, số nhiễm sắc thể của tế bào giảm đi một nửa sau lần phân bào nào?', o: ['Sau lần phân bào I, khi các cặp tương đồng tách nhau về hai cực', 'Sau lần phân bào II, khi hai bản của mỗi nhiễm sắc thể tách nhau', 'Sau mỗi lần phân bào, số nhiễm sắc thể lại giảm đi một nửa', 'Không lần nào: số nhiễm sắc thể giữ nguyên tới khi thành tinh trùng'], a: 0, e: 'Ở kì sau I, hai chiếc của mỗi cặp tương đồng tách nhau về hai cực, nên mỗi tế bào con chỉ nhận một chiếc của mỗi cặp: số nhiễm sắc thể giảm một nửa ngay sau lần phân bào I. Lần phân bào II chỉ tách hai bản của mỗi nhiễm sắc thể kép.', h: 'Em nhớ lại hai lần đếm: 23 chiếc ở kì giữa I, 12 hoặc 11 chiếc ở kì giữa II.' },
+    { q: 'Vì sao ở châu chấu đực Oxya chinensis, hai tế bào sinh ra sau lần phân bào I có 12 và 11 nhiễm sắc thể?', o: ['Vì nhiễm sắc thể X không có chiếc bắt cặp nên đi nguyên về một cực', 'Vì một nhiễm sắc thể đã bị mất đi trong lúc làm tiêu bản', 'Vì một cặp tương đồng không tách nhau mà đi cùng về một cực', 'Vì tế bào có 12 chiếc đã nhân đôi thêm một nhiễm sắc thể'], a: 0, e: 'Con đực có 23 nhiễm sắc thể: 11 cặp tương đồng và một nhiễm sắc thể X không có chiếc bắt cặp. Ở lần phân bào I, mỗi cặp tách đôi về hai cực, còn X đi nguyên về một cực: một tế bào nhận 11 + 1 = 12 chiếc, tế bào kia nhận 11 chiếc.', h: 'Con đực của loài này có 11 cặp nhiễm sắc thể và một chiếc X đứng lẻ.' }
   ];
 })();

@@ -763,7 +763,7 @@
           K.steps(api, env, [
             { drag: disc, to: [62, 163], r: 80, snap: [62, 150], say: 'Kéo thước thị kính lắp vào thị kính', run(next, d) { d.style.display = 'none'; V.set({ grat: true }); NL.audio.play('drop'); C.note('Thước thị kính đã nằm trong thị kính'); api.wait(0.5, next); } },
             T.place('Kéo thước vật kính đặt lên bàn kính, giữa hai kẹp giữ lam'),
-            T.focus('Vật kính 4× đang ở vị trí soi. Kéo thanh «Ốc chỉnh thô» tới khi thấy rõ vòng tròn khắc trên thước vật kính'),
+            T.focus('Kéo thanh «Ốc chỉnh thô» tới khi thấy rõ vòng tròn khắc trên thước vật kính'),
             T.center([0, 0], 'Thước vật kính là vạch đen nhỏ nằm trong vòng tròn. Đưa nó vào giữa thị trường', 300),
             T.obj(10), T.focus(),
             {
@@ -790,7 +790,7 @@
           const M = measureScene(api, g, env, { spec: NL.spec.micrometer(), obj: 10, x: 500 + (7.6 - 50) * 8, y: 15, mode: 'full' });
           K.steps(api, env, [
             { run(next) { env.card({ kicker: '🔍 Vì sao có hai khung?', text: 'Trên màn hình, thị trường tròn quá nhỏ để đọc 100 vạch. Vì thế web phóng to dải giữa của thị trường và cắt làm hai khung: khung trên là đoạn thước thị kính từ vạch 0 đến vạch 50, khung dưới là đoạn từ vạch 50 đến vạch 100.', sub: 'Số ghi phía trên đường ngang là của thước thị kính. Số ghi phía dưới là của thước vật kính (đếm theo khoảng, mỗi khoảng 10 µm). Kính đang ở vật kính 10× và đã chỉnh nét sẵn.', btn: 'Đã hiểu ➜' }, next); } },
-            M.align(500, 0, 'Kéo trong khung cho vạch 0 của thước vật kính (dưới) trùng vạch 0 của thước thị kính (trên)'),
+            M.align(500, 0, 'Kéo trong khung cho vạch 0 của thước vật kính trùng vạch 0 của thước thị kính'),
             TB15_CAL(api, env, M, 10, 8)
           ], () => { env.concl('Ở vật kính 10×, một vạch thước thị kính ứng với 8 µm'); env.finish('Đã hiệu chuẩn xong ở vật kính 10×'); });
         }
@@ -803,7 +803,7 @@
           K.steps(api, env, [
             {
               ask: {
-                n: 'Hệ số khi đổi vật kính', q: 'Ở vật kính 10×, một vạch thị kính ứng với 8 µm. Em sắp đổi sang vật kính 40×: hệ số 8 µm ấy có dùng tiếp được không?', o: [
+                n: 'Hệ số khi đổi vật kính', q: 'Ở vật kính 10×, một vạch thị kính ứng với 8 µm. Sang 40× còn dùng số ấy được không?', o: [
                   { t: 'Không. Phải hiệu chuẩn lại ở vật kính 40×', ok: true, good: 'Thước thị kính không đổi, nhưng ở vật kính 40× ảnh của mẫu to gấp 4 lần so với ở vật kính 10×. Mỗi vạch thị kính vì thế ứng với một đoạn ngắn hơn trên mẫu.' },
                   { t: 'Có. Thước thị kính vẫn là thước cũ nên hệ số không đổi', bad: 'Thước thị kính vẫn thế, nhưng ảnh của mẫu ở vật kính 40× to gấp 4 lần so với ở vật kính 10×. Dùng hệ số cũ thì mọi số đo ở vật kính 40× đều lớn gấp 4 lần giá trị thật.', sub: 'Mỗi vật kính phải có một hệ số riêng.' }]
               }
@@ -1197,7 +1197,7 @@
           const oil = env.item(112, 76, d => K.art.bottle(api, d, 'Dầu soi', 'rgba(236,206,110,.92)'), 0.9); oil.style.display = 'none';
           K.steps(api, env, [
             T.place('Kéo tiêu bản vết bôi nước dưa đặt lên bàn kính, giữa hai kẹp giữ lam'),
-            T.focus('Vật kính 4× đang ở vị trí soi. Kéo thanh «Ốc chỉnh thô» tới khi vết bôi màu xanh nhạt hiện rõ'),
+            T.focus('Kéo thanh «Ốc chỉnh thô» tới khi vết bôi màu xanh nhạt hiện rõ'),
             T.obj(10), T.focus(), T.obj(40), T.focus(),
             formStep(api, env, C, {
               title: 'Vết bôi nước dưa ở vật kính 40×', head: ['Điều cần ghi', 'Em thấy'], rows: [

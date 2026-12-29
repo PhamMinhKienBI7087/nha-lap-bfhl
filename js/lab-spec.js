@@ -917,6 +917,8 @@ NL.spec = (function () {
       // vị trí (toạ độ mẫu) và trạng thái của không bào thứ kk trong con trùng giày đang theo dõi
       vac(kk) { const f = vacs(st.t, 0).find(q => q.kk === (kk || 0)); if (!f) return null; const p = toSpec(ORG[0], f.p); return { x: p[0], y: p[1], r: f.r, a: f.a, col: f.col, pH: pH(f.a), size: sizeOf(f.a) }; },
       colOf, pH, sizeOf,
+      // cuối hầu của con trùng giày đang theo dõi (toạ độ mẫu): nơi không bào tiêu hoá hình thành
+      gullet() { return toSpec(ORG[0], G0); },
       hit(x, y, V) {
         const o = ORG[0], p = toLocal(o, x, y), kp = kpx(V), tol = Math.max(2, 4 / kp);
         const fv = vacs(st.t, 0).slice().reverse().find(f => Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) <= f.r + tol);

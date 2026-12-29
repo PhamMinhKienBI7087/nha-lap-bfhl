@@ -189,12 +189,12 @@
           const T = scopeScene(api, g, env, { spec, objs: [4, 10, 40], startObj: 4, tint: 'rgba(170,84,160,.55)' }), C = T.C, V = T.V;
           K.steps(api, env, [
             T.place(),
-            T.focus('Vật kính 4× đang ở vị trí soi. Kéo thanh «Ốc chỉnh thô» tới khi thấy rõ mảnh biểu bì màu tím'),
+            T.focus('Kéo thanh «Ốc chỉnh thô» tới khi thấy rõ mảnh biểu bì màu tím'),
             T.center([tg.x, tg.y], 'Đưa vùng được khoanh trên mảnh biểu bì vào giữa thị trường', 300),
             T.obj(10), T.focus(),
             T.center([tg.x, tg.y], 'Đưa vùng được khoanh vào đúng giữa thị trường để soi kĩ hơn', 80),
             T.obj(40), T.focus(),
-            T.label([{ k: 'wall', n: 'Thành tế bào', hint: 'Chạm đúng vào đường viền bao quanh một tế bào' }, { k: 'vacuole', n: 'Khối màu tím', ask: 'khối màu tím bên trong một tế bào', hint: 'Chạm vào vùng màu tím ở giữa một tế bào' }, { k: 'guard', n: 'Tế bào khí khổng', ask: 'một tế bào khí khổng (tế bào hình hạt đậu, có hạt màu lục)', hint: 'Tìm hai tế bào hình hạt đậu úp vào nhau rồi chạm vào một trong hai' }, { k: 'pore', n: 'Lỗ khí', ask: 'lỗ khí (khe hở giữa hai tế bào khí khổng)', hint: 'Chạm vào khe sáng nằm giữa hai tế bào khí khổng' }], {
+            T.label([{ k: 'wall', n: 'Thành tế bào', hint: 'Chạm đúng vào đường viền bao quanh một tế bào' }, { k: 'vacuole', n: 'Khối màu tím', ask: 'khối màu tím bên trong một tế bào', hint: 'Chạm vào vùng màu tím ở giữa một tế bào' }, { k: 'guard', n: 'Tế bào khí khổng', ask: 'một tế bào khí khổng (hình hạt đậu)', hint: 'Tìm hai tế bào hình hạt đậu úp vào nhau rồi chạm vào một trong hai' }, { k: 'pore', n: 'Lỗ khí', ask: 'lỗ khí (khe hở giữa hai tế bào khí khổng)', hint: 'Chạm vào khe sáng nằm giữa hai tế bào khí khổng' }], {
               tip: { wall: 'Thành tế bào là đường viền bao quanh mỗi tế bào.', vacuole: 'Khối màu tím là không bào lớn chứa sắc tố, chiếm gần hết tế bào.', guard: 'Hai tế bào khí khổng hình hạt đậu úp vào nhau, bên trong có các hạt màu lục.', pore: 'Lỗ khí là khe sáng nằm giữa hai tế bào khí khổng.' }
             }),
             formStep(api, env, C, {
@@ -1146,6 +1146,344 @@
   });
 
   // =====================================================================================================
+  // TB24 · THỰC BÀO Ở TRÙNG GIÀY
+  // Nguồn. Phiếu «Feeding Paramecia» của Flinn Scientific (bản PDF, mở lại 29/12/2026): vẽ một vòng methyl cellulose 3% trên lam, nhỏ giọt dịch nuôi trùng giày vào giữa,
+  //   thêm một giọt nấm men đã nhuộm đỏ Congo (nấm men đun sôi nhẹ 5 phút với thuốc nhuộm), đậy lamen, soi ngay; trùng giày nuốt nấm men có khi chỉ sau khoảng 10 giây;
+  //   theo dõi một không bào ít nhất 10 phút; đỏ Congo đỏ ở pH 5, xanh ở pH thấp hơn.
+  //   Allen & Fok 1983, J. Cell Biol. 97(2): 566–570, https://doi.org/10.1083/jcb.97.2.566 (đọc toàn văn theo PubMed, PMC2112527): các túi acid (acidosome, không phải lysosome)
+  //   hoà vào không bào mới sau 15–30 giây; pH trong không bào từ 7,0 xuống 3,0 trong 5 phút; từ phút thứ 8 pH tăng nhanh về trung tính; lysosome chỉ hoà vào không bào
+  //   đã từ 8 phút tuổi trở lên. Fok và cs. 1984, Eur. J. Cell Biol. 34: 265–270 (tóm tắt): bốn quá trình: hình thành; acid hoá và cô đặc; hoà lysosome và tiêu hoá; thải bã.
+  //   Mast 1947, Biol. Bull. 92: 31–72 (đợt tra nguồn 26/12): với đỏ Congo, không bào ngả xanh trong lúc co nhỏ, nhỏ nhất sau khoảng 8 phút, rồi ngả cam khi phồng lại.
+  //   Trang «Paramecium Morphology», Bảo tàng Cổ sinh vật học ĐH California Berkeley: không bào tiêu hoá hình thành ở cuối hầu, đi vòng trong tế bào, bã thải ra ở lỗ thoát.
+  // Thẻ kịch bản ghi «lysosome hoà vào làm không bào acid hoá»: bản dựng sửa theo Allen & Fok 1983. Hình vẽ và các số minh hoạ: xem js/lab-spec.js (paramecium).
+  // =====================================================================================================
+  const tgSpec = env => (env.store.tg = env.store.tg || NL.spec.paramecium({ seed: 9, t: 1.2, on: true }));
+  // KK: không bào được theo dõi (không bào thứ hai của mẫu, hình thành lúc T0 = 2,02 phút kể từ khi trùng giày bắt đầu ăn); RING: bán kính vòng đánh dấu (µm)
+  const TG = { T: [1, 5, 8, 12], INK: { 'Đỏ': '#C22F22', 'Xanh tím': '#3A4EBE', 'Cam đỏ': '#C9541F' }, PICK: ['Đỏ', 'Xanh tím', 'Cam đỏ'], KK: 1, T0: 2.02, RING: 14 };
+  // ảnh nhỏ hình tròn (cạnh n px) cắt từ giữa khung phóng to: vùng rộng um micromet quanh tâm; vẽ thêm vòng nét đứt bán kính ring µm (luôn cùng một cỡ) để so cỡ không bào giữa các ảnh
+  function tgThumb(B, um, n, ring) {
+    try {
+      const cv = B.el.querySelector('canvas'), side = um * B.kb() * cv.width / Math.max(1, B.w), t = document.createElement('canvas'); t.width = t.height = n; const c = t.getContext('2d');
+      c.save(); c.beginPath(); c.arc(n / 2, n / 2, n / 2 - 2, 0, 7); c.clip(); c.drawImage(cv, cv.width / 2 - side / 2, cv.height / 2 - side / 2, side, side, 0, 0, n, n); c.restore();
+      if (ring) { c.strokeStyle = '#E8A300'; c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.arc(n / 2, n / 2, ring / um * n, 0, 7); c.stroke(); c.setLineDash([]); }
+      c.strokeStyle = '#1B2026'; c.lineWidth = 4; c.beginPath(); c.arc(n / 2, n / 2, n / 2 - 2, 0, 7); c.stroke();
+      return t.toDataURL('image/png');
+    } catch (e) { return ''; }
+  }
+  // Sổ theo dõi: bốn ô (phút 1, 5, 8, 12 của một không bào); mỗi ô có ảnh nhỏ của không bào và màu học sinh đã ghi. y: mép trên của sổ.
+  // o: { R: bán kính ảnh, hz: true = ô nằm ngang (ảnh bên trái, chữ bên phải; dùng cho màn hình thấp), cols: số ô một hàng (mặc định 4) }. rec: [{ url, col }]. Trả về { cells, h }
+  function tgStrip(api, g, x0, y, w, rec, o) {
+    o = o || {}; const R = o.R || 40, hz = !!o.hz, cols = o.cols || 4, cw = w / cols, f1 = fs(13.5), f2 = fs(hz ? 12.5 : 13), h = hz ? 2 * R + 12 : 2 * R + 22 + f1 + f2 + 10;
+    const cells = TG.T.map((t, i) => {
+      const s = api.g(g, x0 + (i % cols) * cw, y + Math.floor(i / cols) * (h + 8)), cx = hz ? 10 + R : cw / 2, cy = hz ? h / 2 : 8 + R;
+      api.el('rect', { x: 4, y: 0, width: cw - 8, height: h, rx: 12, fill: '#FFFFFF', stroke: '#C3CCD6', 'stroke-width': 2 }, s);
+      const hole = api.el('circle', { cx, cy, r: R - 1, fill: '#EEF1F4', stroke: '#B4BFCA', 'stroke-width': 2, 'stroke-dasharray': '5 5' }, s);
+      const img = api.el('image', { x: cx - R, y: cy - R, width: 2 * R, height: 2 * R }, s); img.style.display = 'none';
+      let tx;
+      if (hz) {
+        const tx0 = 2 * R + 16, t1 = api.text(s, tx0, h / 2 - 3, `Phút ${t}`, f1, INK, 800); t1.setAttribute('text-anchor', 'start');
+        tx = api.text(s, tx0, h / 2 + f2 * 1.02, '', f2, '#4A6A8A', 800); tx.setAttribute('text-anchor', 'start');
+      } else { api.text(s, cw / 2, 2 * R + 14 + f1 * 0.8, `Phút ${t}`, f1, INK, 800); tx = api.text(s, cw / 2, 2 * R + 18 + f1 + f2 * 0.8, '', f2, '#4A6A8A', 800); }
+      const c = { set(url, col) { if (url) { img.setAttribute('href', url); img.style.display = ''; hole.style.display = 'none'; } tx.textContent = col || ''; tx.setAttribute('fill', TG.INK[col] || '#4A6A8A'); } };
+      if (rec && rec[i]) c.set(rec[i].url, rec[i].col);
+      return c;
+    });
+    const rows = Math.ceil(4 / cols);
+    return { cells, h: rows * h + (rows - 1) * 8 };
+  }
+  D({
+    id: 'TB24', code: 'TB 2.4', name: 'Thực bào ở trùng giày', icon: '🦠', grade: 'Sinh học 10 · Trao đổi chất qua màng tế bào (nhập bào, tiêu hoá nội bào)',
+    hook: 'Trùng giày chỉ là một tế bào, không có dạ dày hay ruột, vậy mà vẫn «ăn» được nấm men. Thức ăn đi đâu và biến đổi thế nào bên trong tế bào?',
+    goal: 'Em cho trùng giày ăn nấm men đã nhuộm đỏ Congo, một chất đổi màu theo độ acid, rồi bám theo một không bào tiêu hoá trong 12 phút để xem điều gì xảy ra với thức ăn.',
+    predict: { q: 'Trùng giày nuốt nấm men đã nhuộm đỏ Congo, chất đổi màu theo độ acid. Em dự đoán màu của nấm men trong một không bào tiêu hoá thay đổi thế nào trong 12 phút?', o: ['Đỏ, rồi xanh tím, rồi ngả cam đỏ trở lại', 'Giữ nguyên màu đỏ', 'Đỏ rồi mất màu hẳn', 'Xanh tím ngay từ đầu rồi giữ nguyên'], a: 0 },
+    truth: 'nấm men trong không bào đỏ lúc đầu, chuyển xanh tím sau khoảng 5 phút trong lúc không bào co nhỏ, rồi ngả cam đỏ khi không bào phồng lại sau phút thứ 8.',
+    param: 'Dịch nuôi trùng giày · nấm men nhuộm đỏ Congo · methyl cellulose 3% · lam kính, lamen · kính hiển vi, vật kính 4×, 10×, 40×',
+    conclusion: 'Lông bơi cuốn nấm men dọc rãnh miệng vào cuối hầu, nơi không bào tiêu hoá hình thành. Trong không bào, nấm men đổi từ đỏ sang xanh tím (dịch trở nên acid, không bào co nhỏ), rồi ngả cam đỏ khi không bào phồng lại (dịch bớt acid, thức ăn được tiêu hoá). Trùng giày tiêu hoá thức ăn ngay bên trong tế bào.',
+    note: 'Mẫu trong thị trường là hình vẽ. Cách làm tiêu bản theo phiếu «Feeding Paramecia» của Flinn Scientific: vòng methyl cellulose 3%, nhỏ dịch nuôi rồi nấm men nhuộm đỏ Congo, soi ngay, theo dõi một không bào ít nhất 10 phút. Số đo: pH trong không bào từ 7,0 xuống 3,0 trong 5 phút, tăng trở lại từ phút thứ 8; lysosome chỉ hoà vào không bào từ 8 phút tuổi (Allen và Fok, 1983, J. Cell Biol. 97: 566–570). Không bào co nhỏ nhất sau khoảng 8 phút rồi phồng lại; với đỏ Congo, màu ngả xanh rồi ngả cam (Mast, 1947, Biol. Bull. 92: 31–72). Trùng giày Paramecium caudatum dài 170–330 µm (Wikipedia tiếng Anh), web vẽ 230 µm; một buổi thực hành thật tại Trường ĐHSP Hà Nội đo được khoảng 162,5 µm. Bề rộng thị trường 0,45 mm ở vật kính 40× là số tính cho kính ảo của web (18 mm : 40). Số minh hoạ: mức co của không bào, khoảng 2 phút có một không bào mới, đường đi của không bào trong tế bào; các chấm trùng giày trong bình nuôi vẽ to hơn thật nhiều lần.',
+    tests: [
+      {
+        n: 'Làm tiêu bản trùng giày', short: 'Làm tiêu bản', label: 'Phần 1/5 · Tiêu bản', say: 'Em chọn cách để quan sát được trùng giày', hint: 'Chọn một cách làm ở bảng bên phải',
+        custom(api, g, env) {
+          tgSpec(env);
+          // bình nuôi trùng giày (để biết mẫu lấy từ đâu); các chấm trắng bơi trong bình là trùng giày, vẽ to hơn thật nhiều lần cho dễ thấy
+          const src = api.g(g, 0, 0), jar = api.g(src, 196, 214), je = (t, a) => api.el(t, a, jar);
+          je('ellipse', { cx: 4, cy: 88, rx: 92, ry: 11, fill: 'rgba(60,50,30,.13)' });
+          je('path', { d: 'M-30 -96 L-30 -52 L-78 70 Q-82 86 -64 86 L64 86 Q82 86 78 70 L30 -52 L30 -96 Z', fill: 'rgba(222,240,252,.5)', stroke: '#7FA6C4', 'stroke-width': 3.2, 'stroke-linejoin': 'round' });
+          je('path', { d: 'M-52 6 L-75 70 Q-78 82 -64 82 L64 82 Q78 82 75 70 L52 6 Z', fill: 'rgba(176,196,150,.55)' });
+          const rnd = SC.rng(24), swim = [];
+          for (let i = 0; i < 9; i++) { const y = 16 + rnd() * 56, hw = 44 + (y - 6) * 0.36, a = rnd() * 6.283; swim.push({ x: (rnd() * 2 - 1) * hw, y, a, v: 11 + rnd() * 9, turn: 0, el: je('ellipse', { cx: 0, cy: 0, rx: 3.4, ry: 1.4, fill: 'rgba(250,252,244,.96)', stroke: 'rgba(96,110,92,.75)', 'stroke-width': 0.6 }) }); }
+          api.loop(dt => {
+            if (!jar.isConnected) return false; const d = Math.min(0.05, dt || 0.016);
+            swim.forEach(q => {
+              q.turn -= d; if (q.turn <= 0) { q.turn = 0.4 + rnd() * 1.2; q.a += (rnd() - 0.5) * 2.2; }
+              q.x += Math.cos(q.a) * q.v * d; q.y += Math.sin(q.a) * q.v * d * 0.6;
+              const hw = 44 + (q.y - 6) * 0.36; if (q.y < 14) { q.y = 14; q.a = -q.a; } if (q.y > 74) { q.y = 74; q.a = -q.a; } if (q.x < -hw) { q.x = -hw; q.a = Math.PI - q.a; } if (q.x > hw) { q.x = hw; q.a = Math.PI - q.a; }
+              q.el.setAttribute('transform', `translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${(Math.atan2(Math.sin(q.a) * 0.6, Math.cos(q.a)) * 57.3).toFixed(0)})`);
+            });
+          });
+          je('rect', { x: -36, y: -104, width: 72, height: 12, rx: 5, fill: 'rgba(222,240,252,.8)', stroke: '#7FA6C4', 'stroke-width': 3 });
+          api.text(src, 196, 326, 'Bình nuôi trùng giày', fs(15), '#4A6A8A', 800);
+          const P = prepScene(api, g, env, { shelf: [{ id: 'mc', kind: 'bottle', n: 'Methyl|cellulose 3%', c: 'rgba(226,226,204,.9)' }, { id: 'lamen', kind: 'cover', n: 'Lamen' }, { id: 'tg', kind: 'bottle', n: 'Dịch nuôi|trùng giày', c: 'rgba(176,196,150,.75)' }, { id: 'men', kind: 'bottle', n: 'Nấm men|đỏ Congo', c: 'rgba(214,66,52,.88)' }] });
+          const S = P.S; let dropEl = null;
+          // cảnh hai chặng: lúc chọn cách làm chỉ hiện bình nuôi (to, cạnh bảng chọn); chọn xong mới bày lam kính và kệ lọ
+          const rest = [...g.children].filter(n => n !== src && n !== env.F.box).concat(Object.keys(P.it).map(k => P.it[k])), FULL = ['x', 'y', 'width', 'height'].map(k => env.F.box.getAttribute(k));
+          const setBox = b => ['x', 'y', 'width', 'height'].forEach((k, i) => env.F.box.setAttribute(k, b[i]));
+          rest.forEach(n => { n.style.display = 'none'; }); setBox([92, 96, 208, 244]); env.refit('panel', true);
+          const open = { run(next) { rest.forEach(n => { n.style.display = ''; }); setBox(FULL); env.refit('full', true); api.wait(0.45, next); } };
+          K.steps(api, env, [
+            {
+              ask: {
+                n: 'Cách giữ trùng giày trong thị trường', q: 'Trùng giày bơi rất nhanh. Em làm gì để quan sát được nó dưới kính?', o: [
+                  { t: 'Vẽ một vòng methyl cellulose 3% rồi nhỏ dịch nuôi vào giữa', ok: true, good: 'Methyl cellulose là dung dịch đặc sánh. Trùng giày bơi trong đó chậm hẳn lại nhưng vẫn sống và vẫn bắt mồi, nên em theo dõi được nó.' },
+                  { t: 'Hơ lam trên ngọn lửa cho trùng giày đứng yên', bad: 'Trùng giày đứng yên thật, vì nó đã chết. Tế bào chết không còn cuốn nấm men vào, không còn không bào tiêu hoá nào để theo dõi.', sub: 'Làm cho trùng giày bơi chậm lại, không làm nó chết.' },
+                  { t: 'Cứ soi bình thường rồi đẩy lam đuổi theo', bad: 'Ở vật kính 40×, thị trường chỉ rộng 0,45 mm. Trùng giày lướt qua trước khi em kịp nhìn, và em không thể bám theo một không bào suốt 10 phút.', sub: 'Làm cho trùng giày bơi chậm lại.' }]
+              }
+            },
+            open,
+            P.drop('mc', 'rgba(226,226,204,.9)', 'Kéo lọ methyl cellulose 3% tới lam kính để vẽ một vòng dung dịch sánh', { dropColor: 'rgba(214,214,190,.95)', effect() { const p = S.P(S.cu, 0); api.el('ellipse', { cx: p[0], cy: p[1], rx: 58, ry: 21, fill: 'none', stroke: 'rgba(206,206,178,.95)', 'stroke-width': 9 }, S.lay); api.el('ellipse', { cx: p[0], cy: p[1], rx: 58, ry: 21, fill: 'none', stroke: 'rgba(255,255,255,.55)', 'stroke-width': 2, 'stroke-dasharray': '14 22' }, S.lay); } }),
+            P.drop('tg', 'rgba(176,196,150,.6)', 'Kéo lọ dịch nuôi trùng giày tới lam: nhỏ một giọt vào giữa vòng', { dropColor: 'rgba(176,196,150,.95)', effect() { dropEl = S.drop('rgba(186,206,165,.6)', 36); } }),
+            P.drop('men', 'rgba(214,66,52,.9)', 'Kéo lọ nấm men nhuộm đỏ Congo tới lam: nhỏ thêm một giọt vào giọt dịch nuôi', { dropColor: 'rgba(214,66,52,.95)', effect() { if (dropEl) dropEl.setAttribute('fill', 'rgba(226,150,130,.66)'); const p = S.P(S.cu, 0); [[-14, -3], [6, 4], [16, -5], [-4, 6], [0, -6]].forEach(q => api.el('circle', { cx: p[0] + q[0], cy: p[1] + q[1], r: 1.6, fill: '#D63A2C' }, S.lay)); } }),
+            P.cover('lamen', 'Kéo lamen đậy lên giọt dịch'),
+            {
+              ask: {
+                n: 'Lúc đem tiêu bản đi soi', q: 'Tiêu bản đã xong. Khi nào em đem soi?', o: [
+                  { t: 'Soi ngay', ok: true, good: 'Trùng giày nuốt nấm men có khi chỉ sau khoảng 10 giây. Soi ngay thì em bắt gặp được một không bào tiêu hoá từ lúc nó vừa hình thành và tính được tuổi của nó.' },
+                  { t: 'Để yên khoảng 30 phút rồi mới soi', bad: 'Sau 30 phút, trong tế bào đã có nhiều không bào ở đủ mọi giai đoạn. Em không còn biết không bào nào hình thành lúc nào, nên không tính được tuổi của nó.', sub: 'Em cần thấy một không bào từ lúc nó vừa hình thành.' },
+                  { t: 'Chờ nấm men lắng hết xuống rồi soi', bad: 'Trùng giày nuốt nấm men có khi chỉ sau khoảng 10 giây. Chờ thêm thì em lỡ mất lúc những không bào đầu tiên hình thành.', sub: 'Em cần thấy một không bào từ lúc nó vừa hình thành.' }]
+              }
+            }
+          ], () => { env.obs('Tiêu bản trùng giày', 'Giọt dịch nuôi trùng giày và nấm men nhuộm đỏ Congo, nằm trong vòng methyl cellulose 3%, dưới lamen'); env.obs('Lúc soi', 'Soi ngay sau khi đậy lamen'); env.finish('Tiêu bản đã xong: đem soi ngay khi trùng giày đang ăn'); });
+        }
+      },
+      {
+        n: 'Tìm trùng giày dưới kính', short: 'Soi kính', label: 'Phần 2/5 · Soi kính', say: 'Kéo tiêu bản đặt lên bàn kính', hint: 'Kéo tiêu bản đang sáng thả lên bàn kính, giữa hai kẹp',
+        custom(api, g, env) {
+          const spec = tgSpec(env); spec.st.on = true; spec.st.t = 1.2;
+          const T = scopeScene(api, g, env, { spec, objs: [4, 10, 40], startObj: 4, tint: 'rgba(226,150,130,.6)' });
+          K.steps(api, env, [
+            T.place(),
+            T.focus('Kéo thanh «Ốc chỉnh thô» tới khi thấy các chấm thuôn dài: đó là trùng giày'),
+            T.center([0, 0], 'Đưa con trùng giày được khoanh vào giữa thị trường', 260),
+            T.obj(10), T.focus(),
+            T.center([0, 0], 'Đưa con trùng giày được khoanh vào đúng giữa thị trường để soi kĩ hơn', 60),
+            T.obj(40), T.focus(),
+            T.ask({
+              q: 'Ở vật kính 40×, thị trường rộng 0,45 mm. Con trùng giày dài bằng khoảng một nửa đường kính thị trường. Nó dài khoảng bao nhiêu?', a: 1,
+              o: ['Khoảng 0,02 mm', 'Khoảng 0,2 mm', 'Khoảng 2 mm', 'Khoảng 20 mm'],
+              whys: ['0,02 mm chỉ bằng khoảng một phần hai mươi đường kính thị trường. Con trùng giày em thấy dài hơn thế nhiều.', '', '2 mm dài hơn cả đường kính thị trường (0,45 mm). Nếu dài 2 mm, em chỉ thấy được một đoạn của nó.', '20 mm là 2 cm, dài gấp hơn 40 lần đường kính thị trường.'],
+              e: 'Một nửa của 0,45 mm là khoảng 0,2 mm, tức khoảng 200 µm. Cả con trùng giày ấy chỉ là một tế bào.'
+            }, '📏 Ước lượng', () => env.obs('Kích thước trùng giày', 'Dài khoảng 0,2 mm (chiếm khoảng một nửa thị trường 0,45 mm ở vật kính 40×)'))
+          ], () => env.finish('Trùng giày đã nằm giữa thị trường ở vật kính 40×'));
+        }
+      },
+      {
+        n: 'Nhận biết các bộ phận của trùng giày', short: 'Bộ phận', label: 'Phần 3/5 · Bộ phận', say: 'Quan sát khung phóng to: trùng giày đang ăn nấm men', hint: 'Khung bên phải vẽ to vùng nằm trong ô nét đứt ở giữa thị trường',
+        custom(api, g, env) {
+          const spec = tgSpec(env), st = spec.st; st.on = true; st.t = 1.2;
+          const ph = env.PH() > 1, Y1 = ph ? 46 : 50, ZH = ph ? 240 : 330, RR = ph ? 88 : 104, bx = 2 * RR + (ph ? 20 : 24), bw = 690 - bx, DIV = 110;
+          const V = SC.view(api, g, { cx: RR + 8, cy: Y1 + RR, R: RR, spec, obj: 40, x: 0, y: 0, on: true });
+          V.S.af = true; V.S.lampK = 1.22; V.S.lock.pan = true; V.S.hideMarks = true;
+          const frame = api.el('rect', { x: bx, y: Y1, width: bw, height: ZH, rx: 10, fill: '#07090B' }, g);
+          const t1 = api.text(g, bx + 4, Y1 - 10, 'Vùng trong ô nét đứt, phóng to', fs(15), INK, 800); t1.setAttribute('text-anchor', 'start');
+          api.text(g, RR + 8, Y1 + 2 * RR + 26, ph ? 'Vật kính 40×' : 'Thị trường · vật kính 40×', fs(14), INK, 800);
+          env.fit([0, 18, 700, Y1 + ZH + 8], 'full');
+          const B = SC.band(api, V, frame, { from: 50 - DIV / 2, to: 50 + DIV / 2 }); B.lock = true;
+          const um = DIV * V.gratUm(); V.S.zbox = { w: um, h: um * ZH / bw }; V.redraw(); NL._zoom = { V, B, spec };   // để bộ kiểm thử chạm thật vào khung
+          const LBL = [
+            { k: 'cilia', n: 'Lông bơi', ask: 'lông bơi', tip: 'Lông bơi là lớp lông tơ phủ quanh thân, đang đập liên tục.' },
+            { k: 'groove', n: 'Rãnh miệng', ask: 'rãnh miệng', tip: 'Rãnh miệng là dải lõm ở một bên thân, nơi nấm men đang trôi vào.' },
+            { k: 'cv', n: 'Không bào co bóp', ask: 'không bào co bóp (túi trong suốt, có ống toả ra)', tip: 'Không bào co bóp trong suốt, cứ phồng lên rồi xẹp xuống, quanh nó có các ống toả hình sao.' },
+            { k: 'fv', n: 'Không bào tiêu hoá', ask: 'một không bào tiêu hoá (túi chứa nấm men đỏ)', tip: 'Không bào tiêu hoá là túi tròn nằm trong tế bào, bên trong có nấm men màu đỏ.' }];
+          const NAME = { fv: 'một không bào tiêu hoá', cv: 'một không bào co bóp', groove: 'rãnh miệng', cilia: 'lông bơi', nucleus: 'nhân lớn', body: 'tế bào chất' };
+          K.steps(api, env, [
+            {
+              run(next) {
+                let i = 0;
+                const one = () => {
+                  if (i >= LBL.length) { B.tapHandler = V.tapHandler = null; env.auto(null); api.wait(0.7, next); return; }
+                  const L = LBL[i]; env.say(`Gắn nhãn ${i + 1}/${LBL.length} · Chạm vào ${L.ask}`); env.hint('Chạm ngay trong khung phóng to. ' + L.tip);
+                  B.tapHandler = V.tapHandler = pt => {
+                    if (spec.test(L.k, pt.x, pt.y, V)) { const h = spec.hit(pt.x, pt.y, V), q = h && h.k === L.k && (L.k === 'fv' || L.k === 'cv') ? h : pt; V.mark(q.x, q.y, L.n); NL.audio.play('pop'); i++; one(); return; }
+                    const h = spec.hit(pt.x, pt.y, V); env.miss();
+                    env.toast((h ? `Chỗ em vừa chạm là ${NAME[h.k]}. ` : 'Chỗ em vừa chạm nằm ngoài tế bào. ') + L.tip);
+                  };
+                  env.auto(() => { const q = spec.find(L.k, V); if (!q) return false; B.tapHandler({ x: q[0], y: q[1] }); return 'label'; });
+                };
+                one();
+              }
+            },
+            {
+              run(next) {
+                env.refit('panel', true); env.say('Quan sát trùng giày đang ăn rồi trả lời câu hỏi ở khung bên phải'); env.hint('Nhìn các tế bào nấm men màu đỏ đang trôi ở rãnh miệng');
+                env.ask({
+                  q: 'Nấm men màu đỏ đi vào tế bào trùng giày bằng đường nào?', a: 0,
+                  o: ['Lông bơi cuốn nấm men dọc rãnh miệng vào khoang miệng', 'Nấm men thấm qua khắp bề mặt tế bào', 'Nấm men đi vào qua không bào co bóp', 'Nấm men tự bơi vào trong tế bào'],
+                  whys: ['', 'Tế bào nấm men lớn hơn rất nhiều so với những chất thấm được qua màng. Em nhìn lại rãnh miệng: nấm men đang trôi dọc theo đó.', 'Không bào co bóp chỉ phồng lên rồi xẹp xuống tại chỗ, không có tế bào nấm men nào đi vào nó.', 'Nấm men trong tiêu bản đã được đun sôi khi nhuộm nên không tự di chuyển. Em nhìn lông bơi ở rãnh miệng: chính chúng tạo dòng nước cuốn nấm men đi.'],
+                  e: 'Lông bơi ở rãnh miệng đập tạo dòng nước, dồn nấm men vào khoang miệng rồi xuống cuối hầu. Ở đó màng tế bào bao lấy thức ăn thành một không bào tiêu hoá.'
+                }, '🔎 Quan sát', () => { env.obs('Đường đi của thức ăn', 'Lông bơi cuốn nấm men dọc rãnh miệng vào khoang miệng'); next(); });
+              }
+            }
+          ], () => env.finish('Em đã nhận ra bốn bộ phận của trùng giày và đường đi của thức ăn'));
+        }
+      },
+      {
+        n: 'Theo dõi một không bào tiêu hoá', short: 'Theo dõi', label: 'Phần 4/5 · Theo dõi', say: 'Quan sát cuối hầu: nấm men đang được dồn lại thành một không bào tiêu hoá mới', hint: 'Nhìn khung phóng to: nấm men đỏ đang được dồn vào cuối hầu',
+        custom(api, g, env) {
+          const spec = tgSpec(env), st = spec.st; st.on = true; st.t = TG.T0 - 0.25;
+          const ph = env.PH() > 1, Y1 = ph ? 46 : 50, ZH = ph ? 236 : 268, RR = ph ? 88 : 104, bx = 2 * RR + (ph ? 20 : 24), bw = 690 - bx, gp = spec.gullet(), DIV = 44;
+          // thị trường tròn (toàn cảnh) bên trái, khung phóng to vùng giữa thị trường bên phải, sổ theo dõi ở dưới
+          const V = SC.view(api, g, { cx: RR + 8, cy: Y1 + RR, R: RR, spec, obj: 40, x: gp[0], y: gp[1], on: true });
+          V.S.af = true; V.S.lampK = 1.22; V.S.lock.pan = true; V.S.hideMarks = true;
+          const frame = api.el('rect', { x: bx, y: Y1, width: bw, height: ZH, rx: 10, fill: '#07090B' }, g);
+          const t1 = api.text(g, bx + 4, Y1 - 10, 'Vùng trong ô nét đứt, phóng to', fs(15), INK, 800); t1.setAttribute('text-anchor', 'start');
+          if (!ph) api.text(g, RR + 8, Y1 + 2 * RR + 26, 'Thị trường · vật kính 40×', fs(14), INK, 800);
+          const sy = Y1 + ZH + 10, strip = tgStrip(api, g, 6, sy, 688, null, { R: ph ? 32 : 40, hz: ph }), cells = strip.cells, yB = sy + strip.h + 4;
+          env.formFit = 'form'; env.fit([0, 18, 700, yB], 'form');
+          const B = SC.band(api, V, frame, { from: 50 - DIV / 2, to: 50 + DIV / 2 }); B.lock = true;
+          const um = DIV * V.gratUm(); V.S.zbox = { w: um, h: um * ZH / bw }; V.redraw(); NL._zoom = { V, B, spec };   // để bộ kiểm thử chạm thật vào khung
+          // cột bên phải (chỗ của bảng ghi): đồng hồ và dòng thời gian của không bào đang theo dõi. Vẽ ngoài nhóm cảnh để không làm lệch phép căn; ẩn đi khi bảng ghi hiện.
+          const F = env.F, Rf = env.region('form'), Ra = env.region('full'), cL = (Rf.xR - F.tx) / F.k + 14, cR = (Ra.xR - F.tx) / F.k - 6, cx = (cL + cR) / 2;
+          const hC = fs(15) + fs(12.5) + 20, yT = Y1 + (ph ? 16 : 18), ya = yT + hC + (ph ? 32 : 50), yb = yB - 16, ax = cx - (ph ? 58 : 52), yOf = a => ya + (yb - ya) * Math.max(0, Math.min(12, a)) / 12;
+          let ck, mark, prog; const dots = [], labs = [];
+          const tl = env.item(0, 0, d => {
+            api.text(d, cx, yT, 'Tuổi của không bào', fs(15), INK, 800);
+            ck = K.clock(api, d, cx, yT + 12 + hC / 2);
+            api.el('line', { x1: ax, y1: ya, x2: ax, y2: yb, stroke: '#C3CCD6', 'stroke-width': 7, 'stroke-linecap': 'round' }, d);
+            prog = api.el('line', { x1: ax, y1: ya, x2: ax, y2: ya, stroke: '#E0B23A', 'stroke-width': 7, 'stroke-linecap': 'round' }, d);
+            api.el('circle', { cx: ax, cy: ya, r: 5, fill: '#8A97A6' }, d);
+            TG.T.forEach((t, i) => { dots[i] = api.el('circle', { cx: ax, cy: yOf(t), r: 9, fill: '#FFFFFF', stroke: '#8A97A6', 'stroke-width': 3 }, d); labs[i] = api.text(d, ax + 22, yOf(t) + fs(13.5) * 0.36, `Phút ${t}`, fs(13.5), INK, 800); labs[i].setAttribute('text-anchor', 'start'); });
+            mark = api.el('path', { d: 'M-25 -9 L-10 0 L-25 9 Z', fill: '#B3541E' }, d);
+          });
+          const tick = speed => {
+            const a = st.t - TG.T0, y = yOf(a);
+            ck.set(a < 0 ? '⏱ Chưa hình thành' : a < 1 ? `⏱ Tuổi: ${Math.round(a * 60)} giây` : `⏱ Tuổi: ${vn(a, 1)} phút`, speed ? `⏩ tua nhanh ${speed} lần` : '⏸ đang dừng');
+            mark.setAttribute('transform', `translate(${ax} ${y})`); prog.setAttribute('y2', y);
+          };
+          tick(0);
+          // bám theo không bào đã đánh dấu: tâm khung trượt dần về phía không bào, vòng nét đứt màu vàng (luôn cùng một cỡ) khoanh quanh nó
+          let follow = false; const rec = [];
+          const lp = api.loop(() => { if (!follow) return; const q = spec.vac(TG.KK); if (!q) return; const S = V.S; V.set({ x: S.x + (q.x - S.x) * 0.22, y: S.y + (q.y - S.y) * 0.22 }); V.ringAt(q.x, q.y, TG.RING, '#FFD54A'); });
+          // tua nhanh tới lúc không bào được theo dõi tròn «age» phút tuổi
+          const run = (age, ms, say) => ({
+            run(next) {
+              const from = st.t, to = TG.T0 + age, speed = Math.max(2, Math.round((to - from) * 60 / (ms / 1000))); let t0 = 0, fin = false;
+              env.say(say); env.hint('Đồng hồ đang tua nhanh. Em theo dõi màu và cỡ của không bào trong khung phóng to.');
+              api.loop((dt, now) => { if (!t0) t0 = now; const k = Math.max(0, Math.min(1, (now - t0) / ms)); st.t = from + (to - from) * k; tick(k < 1 ? speed : 0); if (k >= 1 && !fin) { fin = true; api.wait(0.45, next); return false; } });
+            }
+          });
+          // ghi một mốc: web chụp ảnh nhỏ của không bào vào sổ theo dõi, học sinh tự ghi màu và tự so cỡ với ảnh của mốc trước
+          const SIZE = ['Nhỏ hơn', 'Như cũ', 'To hơn'];
+          const note = (i, cmp) => ({
+            run(next) {
+              tl.style.display = 'none';
+              rec[i] = { url: tgThumb(B, 46, 140, TG.RING), col: '' }; cells[i].set(rec[i].url, ''); NL.audio.play('drop');
+              const rows = [['Màu của nấm men', { pick: TG.PICK, a: [0, 1, 1, 2][i] }]];
+              if (cmp) rows.push([`Cỡ, so với ảnh phút ${cmp.t}`, { pick: SIZE, a: cmp.a }]);
+              env.say(`Phút thứ ${TG.T[i]}: ghi điều em thấy ở không bào đang theo dõi`); env.hint('Nhìn không bào trong vòng nét đứt màu vàng rồi chọn từng ô và bấm «Kiểm tra»');
+              K.form(api, env, {
+                title: `Không bào ở phút thứ ${TG.T[i]}`, head: ['Điều em thấy', 'Em ghi'], rows,
+                why: r => (r ? `Em so hai ảnh «Phút ${cmp.t}» và «Phút ${TG.T[i]}» trong sổ theo dõi. Vòng nét đứt ở hai ảnh to bằng nhau.` : i === 3 ? 'Màu lúc này không còn xanh tím, cũng không đỏ tươi như lúc đầu. Em nhìn kĩ lại nhé.' : 'Em nhìn các tế bào nấm men nằm giữa vòng nét đứt màu vàng: chúng có màu gì?')
+              }, (vals, card) => api.wait(0.7, () => {
+                card.remove(); rec[i].col = vals[0][1]; cells[i].set(rec[i].url, rec[i].col);
+                dots[i].setAttribute('fill', TG.INK[rec[i].col] || '#FFFFFF'); labs[i].textContent = `Phút ${TG.T[i]} ✓`;
+                tl.style.display = ''; env.refit('form', true); NL.audio.play('ting'); next();
+              }));
+            }
+          });
+          K.steps(api, env, [
+            run(0.35, 5200, 'Quan sát cuối hầu: nấm men đang được dồn lại thành một không bào tiêu hoá mới'),
+            {
+              run(next) {
+                env.say('Chạm vào không bào vừa hình thành ở cuối hầu để đánh dấu nó'); env.hint('Trong khung phóng to, chạm vào túi tròn chứa nấm men đỏ nằm ngay cuối hầu');
+                const pick = pt => {
+                  const h = spec.hit(pt.x, pt.y, V);
+                  if (h && h.k === 'fv' && h.kk === TG.KK) { B.tapHandler = V.tapHandler = null; env.auto(null); follow = true; NL.audio.play('pop'); env.toast('Đã đánh dấu: vòng nét đứt màu vàng sẽ đi theo không bào này'); api.wait(0.9, next); return; }
+                  env.miss(); env.toast(h && h.k === 'fv' ? 'Không bào này hình thành từ trước rồi. Em tìm không bào vừa tách ra ở cuối hầu.' : 'Chưa trúng. Không bào mới là túi tròn chứa nấm men đỏ, nằm ngay cuối hầu.');
+                };
+                B.tapHandler = V.tapHandler = pick;
+                env.auto(() => { const q = spec.vac(TG.KK); if (!q) return false; pick({ x: q.x, y: q.y }); return 'tap'; });
+              }
+            },
+            run(1, 3800, 'Không bào rời cuối hầu, trôi vào trong tế bào (đồng hồ đang tua nhanh)'),
+            note(0),
+            run(5, 7000, 'Theo dõi không bào tới phút thứ 5 (đồng hồ đang tua nhanh)'),
+            note(1, { t: 1, a: 0 }),
+            run(8, 5200, 'Theo dõi không bào tới phút thứ 8 (đồng hồ đang tua nhanh)'),
+            note(2, { t: 1, a: 0 }),
+            run(12, 6400, 'Theo dõi không bào tới phút thứ 12 (đồng hồ đang tua nhanh)'),
+            note(3, { t: 8, a: 2 })
+          ], () => {
+            lp.stop(); tl.style.display = 'none'; env.store.tgRec = rec.slice();
+            env.obs('Màu nấm men trong không bào', 'Phút 1: đỏ · phút 5: xanh tím · phút 8: xanh tím · phút 12: cam đỏ'); env.obs('Cỡ của không bào', 'Co nhỏ dần tới phút 8, rồi phồng lại ở phút 12');
+            env.finish('Em đã theo dõi một không bào tiêu hoá suốt 12 phút');
+          });
+        }
+      },
+      {
+        n: 'Điều gì xảy ra trong không bào?', short: 'Giải thích', label: 'Phần 5/5 · Giải thích', say: 'Em nhìn sổ theo dõi rồi trả lời câu hỏi ở khung bên phải', hint: 'So màu của nấm men ở bốn ảnh rồi trả lời câu hỏi',
+        custom(api, g, env) {
+          const ph = env.PH() > 1, rec = env.store.tgRec || TG.T.map((t, i) => ({ url: '', col: ['Đỏ', 'Xanh tím', 'Xanh tím', 'Cam đỏ'][i] }));
+          // Màn hình thấp có hai bố cục: lúc trả lời câu hỏi chỉ hiện sổ theo dõi xếp 2 × 2 (ảnh to) trong khung rộng 460; lúc xếp thẻ thì khung rộng 900 (thẻ ít dòng hơn) với một sổ theo dõi riêng xếp một hàng.
+          const BW = ph ? 900 : 700, AW = ph ? 460 : 700, TT = ['Sổ theo dõi của em', 'Điều gì xảy ra trong không bào?'], ttl = env.title(AW / 2, 38, ph ? TT[0] : TT[1]), sA = api.g(g, 0, 0), cg = api.g(g, 0, 0);
+          const strip = ph ? tgStrip(api, sA, 6, 54, AW - 12, rec, { R: 50, hz: true, cols: 2 }) : tgStrip(api, sA, 6, 54, 688, rec, { R: 62 }), sB = ph ? tgStrip(api, cg, 6, 54, BW - 12, rec, { R: 40, hz: true }) : strip;
+          // bốn thẻ mô tả, xếp lộn thứ tự: A = lysosome hoà vào, tiêu hoá (việc 3) · B = hình thành (1) · C = thải bã (4) · D = acid hoá, co nhỏ (2). Chỉ hiện sau câu hỏi đầu.
+          const CARD = [['A', 'Lysosome hoà vào không bào, đưa enzyme tới. Thức ăn bị phân giải, dịch bớt acid, không bào phồng lại.'], ['B', 'Lông bơi dồn nấm men xuống cuối hầu. Màng bao lấy thức ăn thành một túi rồi túi tách ra.'], ['C', 'Phần không tiêu hoá được bị đẩy ra ngoài qua lỗ thoát trên màng tế bào.'], ['D', 'Các túi nhỏ chứa acid hoà vào không bào. Dịch bên trong acid dần, không bào co nhỏ lại.']];
+          const y0 = 54 + sB.h + 12, cw = (BW - 20) / 2, lf = fs(15), per = Math.floor((cw - 66) / (lf * 0.57));
+          const wrap = t => { const out = []; let cur = ''; t.split(' ').forEach(w => { if ((cur + ' ' + w).trim().length > per) { out.push(cur.trim()); cur = w; } else cur += ' ' + w; }); if (cur.trim()) out.push(cur.trim()); return out; };
+          const LN = CARD.map(c => wrap(c[1])), chh = Math.max.apply(null, LN.map(l => l.length)) * (lf + 4) + 20;
+          CARD.forEach((cd, i) => {
+            const s = api.g(cg, 6 + (i % 2) * (cw + 8), y0 + Math.floor(i / 2) * (chh + 8));
+            api.el('rect', { x: 0, y: 0, width: cw, height: chh, rx: 12, fill: '#FFFDF4', stroke: '#E0B23A', 'stroke-width': 2.2 }, s);
+            api.el('circle', { cx: 25, cy: chh / 2, r: 16, fill: '#E0B23A' }, s); api.text(s, 25, chh / 2 + fs(16) * 0.36, cd[0], fs(16), '#FFFFFF', 800);
+            LN[i].forEach((ln, k) => { const tx = api.text(s, 52, 12 + lf * 0.82 + k * (lf + 4), ln, lf, INK, 800); tx.setAttribute('text-anchor', 'start'); });
+          });
+          cg.style.display = 'none';
+          env.formFit = 'form'; env.fit([0, 18, AW, 54 + strip.h + 6], 'panel');
+          const lay = cards => {
+            cg.style.display = cards ? '' : 'none'; if (ph) { sA.style.display = cards ? 'none' : ''; ttl.setAttribute('x', cards ? BW / 2 : AW / 2); ttl.textContent = TT[cards ? 1 : 0]; }
+            const F = env.F; if (F && F.box) { F.box.setAttribute('width', cards ? BW : AW); F.box.setAttribute('height', (cards ? y0 + 2 * chh + 14 : 54 + strip.h + 6) - 18); }
+          };
+          K.steps(api, env, [
+            {
+              run(next) {
+                env.ask({
+                  q: 'Nấm men trong không bào đổi từ đỏ sang xanh tím. Điều gì đã thay đổi bên trong không bào?', a: 0,
+                  o: ['Dịch trong không bào đã trở nên acid', 'Không bào vừa nhận thêm thuốc nhuộm màu xanh', 'Nấm men trong không bào đã sinh sản thêm', 'Không bào đã bị không bào co bóp hút hết nước'],
+                  whys: ['', 'Trong tiêu bản chỉ có một thuốc nhuộm là đỏ Congo. Chất này tự đổi màu khi môi trường quanh nó thay đổi.', 'Nấm men đã được đun sôi khi nhuộm nên không còn sinh sản. Màu đổi là do chất nhuộm trên nấm men gặp môi trường khác đi.', 'Không bào co bóp nằm ở chỗ khác và chỉ bơm nước ra khỏi tế bào. Mất nước không làm đỏ Congo đổi sang xanh tím.'],
+                  e: 'Đỏ Congo là chất chỉ thị pH: đỏ khi pH từ khoảng 5 trở lên, xanh tím khi pH xuống gần 3. Nấm men chuyển xanh tím nghĩa là dịch trong không bào đã rất acid.'
+                }, '🔎 Đọc sổ theo dõi', () => { env.obs('Nấm men đổi từ đỏ sang xanh tím', 'Dịch trong không bào đã trở nên acid'); next(); });
+              }
+            },
+            {
+              run(next) {
+                lay(true);
+                env.say('Đọc bốn thẻ A, B, C, D rồi xếp theo đúng thứ tự xảy ra'); env.hint('Đối chiếu từng thẻ với sổ theo dõi rồi chọn thứ tự ở bảng bên phải');
+                K.form(api, env, {
+                  title: 'Thứ tự các việc', head: ['Thứ tự', 'Thẻ'], rows: [['Việc đầu tiên', { pick: ['A', 'B', 'C', 'D'], a: 1 }], ['Việc thứ hai', { pick: ['A', 'B', 'C', 'D'], a: 3 }], ['Việc thứ ba', { pick: ['A', 'B', 'C', 'D'], a: 0 }], ['Việc cuối cùng', { pick: ['A', 'B', 'C', 'D'], a: 2 }]],
+                  why: r => ['Việc đầu tiên phải là lúc không bào được tạo ra. Thẻ nào nói về điều đó?', 'Em nhìn ô «Phút 5» và «Phút 8»: không bào co nhỏ, nấm men chuyển xanh tím. Thẻ nào nói về điều đó?', 'Em nhìn ô «Phút 12»: không bào phồng lại, nấm men ngả cam đỏ. Thẻ nào nói về điều đó?', 'Việc cuối cùng xảy ra khi thức ăn đã được tiêu hoá xong. Thẻ nào nói về phần còn lại?'][r]
+                }, (vals, card) => api.wait(0.9, () => { card.remove(); env.obs('Thứ tự các việc trong không bào tiêu hoá', 'Hình thành ở cuối hầu → acid hoá và co nhỏ → lysosome hoà vào, tiêu hoá → thải bã'); next(); }));
+              }
+            },
+            {
+              run(next) {
+                if (ph) lay(false); env.refit('panel', true); env.say('Từ cả bài, em rút ra kết luận'); env.hint('Trả lời câu hỏi kết luận ở khung bên phải');
+                const f = {
+                  q: 'Từ sổ theo dõi, thức ăn của trùng giày được tiêu hoá ở đâu?', a: 0,
+                  o: ['Bên trong tế bào, trong không bào tiêu hoá', 'Bên ngoài tế bào, ngay ở rãnh miệng', 'Trong không bào co bóp', 'Trong nhân của tế bào'],
+                  whys: ['', 'Ở rãnh miệng, nấm men vẫn nguyên màu đỏ. Sự thay đổi chỉ bắt đầu khi nấm men đã nằm trong không bào.', 'Không bào co bóp không hề chứa nấm men: nó chỉ phồng lên rồi xẹp xuống để bơm nước ra ngoài.', 'Không có tế bào nấm men nào đi vào nhân. Mọi thay đổi em ghi được đều xảy ra trong không bào chứa nấm men.'],
+                  e: 'Thức ăn được bao trong không bào tiêu hoá và bị phân giải ngay bên trong tế bào: đó là tiêu hoá nội bào.'
+                };
+                env.ask(f, '🧠 Kết luận', () => { env.concl(f.o[0]); next(); });
+              }
+            },
+            { run(next) { env.card({ kicker: '🔬 Tiêu hoá ngay trong tế bào', text: 'Màng tế bào ở cuối hầu bao lấy nấm men thành một không bào tiêu hoá: đó là thực bào. Màu của đỏ Congo cho biết độ acid trong không bào: gần trung tính lúc mới hình thành, rất acid sau khoảng 5 phút (pH từ 7 xuống 3), rồi bớt acid từ phút thứ 8.', sub: 'Dịch trở nên acid là nhờ các túi nhỏ chứa acid hoà vào không bào ngay trong nửa phút đầu. Lysosome mang enzyme tiêu hoá chỉ hoà vào khi không bào đã khoảng 8 phút tuổi; lúc đó thức ăn mới bị phân giải (Allen và Fok, 1983).', btn: 'Đã hiểu ➜' }, next); } }
+          ], () => env.finish('Em đã giải thích được điều xảy ra trong không bào tiêu hoá'));
+        }
+      }
+    ]
+  });
+
+  // =====================================================================================================
   // CÂU HỎI ÔN (mỗi bài 10 câu, web rút 4 câu mỗi lần)
   // =====================================================================================================
   NL.QUIZ = NL.QUIZ || {};
@@ -1184,5 +1522,17 @@
     { q: 'Vì sao mỗi mức nhiệt độ cần đo ba ống dịch rồi lấy trung bình?', o: ['Để kết quả đáng tin hơn, bớt ảnh hưởng của sai lệch ở từng ống', 'Để dùng hết số lát củ dền', 'Để dịch ngâm đỏ hơn', 'Vì máy so màu chỉ đo được ba ống'], a: 0, e: 'Mỗi ống có thể lệch đôi chút do lát cắt hoặc do cách đo. Trung bình của ba ống gần với giá trị thật hơn số đo của một ống.', h: 'Ba ống cùng một nhiệt độ có cho ba số giống hệt nhau không?' },
     { q: 'Vì sao các lát củ dền dùng trong thí nghiệm phải dài bằng nhau?', o: ['Để lượng sắc tố rỉ ra chỉ khác nhau do nhiệt độ', 'Để dễ xếp vào ống nghiệm', 'Để ngâm nhanh hơn', 'Để lát nào cũng chìm trong nước'], a: 0, e: 'Lát lớn chứa nhiều sắc tố hơn lát nhỏ. Các lát cùng cỡ thì màu dịch khác nhau chỉ còn do nhiệt độ.', h: 'Nếu một lát to gấp đôi lát khác thì dịch của nó sẽ ra sao?' },
     { q: 'Ở 0 °C và 22 °C, dịch ngâm lát củ dền gần như trong suốt. Điều đó cho thấy gì?', o: ['Màng tế bào còn nguyên vẹn, giữ sắc tố ở trong', 'Củ dền không có sắc tố', 'Sắc tố bị nước lạnh phá huỷ', 'Các tế bào đã chết hết'], a: 0, e: 'Sắc tố vẫn nằm trong không bào vì màng còn nguyên vẹn. Chỉ khi màng hỏng, sắc tố mới rỉ ra làm đỏ dịch ngâm.', h: 'Lát củ dền vẫn đỏ thẫm. Vậy sắc tố đang ở đâu?' }
+  ];
+  NL.QUIZ.TB24 = [
+    { q: 'Khi làm tiêu bản trùng giày, người ta vẽ một vòng methyl cellulose 3% quanh giọt dịch nuôi để làm gì?', o: ['Để trùng giày bơi chậm lại, dễ quan sát', 'Để nhuộm màu trùng giày', 'Để làm chết trùng giày', 'Để trùng giày lớn nhanh hơn'], a: 0, e: 'Methyl cellulose là dung dịch đặc sánh. Trùng giày bơi trong đó chậm hẳn lại nhưng vẫn sống và vẫn bắt mồi.', h: 'Trùng giày bơi rất nhanh, lướt qua thị trường trong chớp mắt.' },
+    { q: 'Vì sao cho trùng giày ăn nấm men đã nhuộm đỏ Congo, chứ không dùng nấm men không nhuộm?', o: ['Vì đỏ Congo đổi màu theo độ acid, cho biết môi trường trong không bào', 'Vì đỏ Congo làm trùng giày ăn nhiều hơn', 'Vì đỏ Congo làm trùng giày bơi chậm lại', 'Vì đỏ Congo làm nấm men to ra'], a: 0, e: 'Đỏ Congo là chất chỉ thị pH: đỏ khi pH từ khoảng 5 trở lên, xanh tím khi pH xuống gần 3. Nhìn màu của nấm men là biết dịch trong không bào acid tới đâu.', h: 'Đỏ Congo thuộc nhóm chất chỉ thị.' },
+    { q: 'Thức ăn đi vào tế bào trùng giày qua bộ phận nào?', o: ['Rãnh miệng', 'Không bào co bóp', 'Nhân lớn', 'Lỗ thoát'], a: 0, e: 'Lông bơi ở rãnh miệng đập tạo dòng nước, cuốn thức ăn dọc rãnh miệng vào khoang miệng rồi xuống cuối hầu.', h: 'Bộ phận này là một dải lõm ở một bên thân.' },
+    { q: 'Không bào tiêu hoá của trùng giày hình thành ở đâu?', o: ['Ở cuối hầu', 'Ở trong nhân lớn', 'Ở đầu các lông bơi', 'Ở không bào co bóp'], a: 0, e: 'Thức ăn được dồn xuống cuối hầu. Ở đó màng tế bào bao lấy thức ăn thành một túi, rồi túi tách ra thành không bào tiêu hoá.', h: 'Thức ăn đi theo rãnh miệng, qua khoang miệng, rồi tới đâu?' },
+    { q: 'Tế bào dùng màng bao lấy một hạt thức ăn lớn rồi đưa vào trong thành một túi. Kiểu vận chuyển này gọi là gì?', o: ['Thực bào', 'Khuếch tán', 'Thẩm thấu', 'Xuất bào'], a: 0, e: 'Thực bào là một kiểu nhập bào: màng tế bào bao lấy hạt rắn lớn, như một tế bào nấm men, tạo thành túi rồi đưa vào trong tế bào.', h: 'Tên gọi có nghĩa là «tế bào ăn».' },
+    { q: 'Trùng giày ăn nấm men nhuộm đỏ Congo. Sau khoảng 5 phút, nấm men trong không bào tiêu hoá có màu gì?', o: ['Xanh tím', 'Đỏ tươi như lúc đầu', 'Vàng chanh', 'Mất màu hẳn'], a: 0, e: 'Trong khoảng 5 phút đầu, pH trong không bào giảm từ 7 xuống 3. Ở pH gần 3, đỏ Congo có màu xanh tím.', h: 'Lúc này dịch trong không bào đã rất acid.' },
+    { q: 'Nấm men nhuộm đỏ Congo trong không bào tiêu hoá chuyển từ đỏ sang xanh tím. Điều đó cho biết gì?', o: ['Dịch trong không bào đã trở nên acid', 'Nấm men đang sinh sản', 'Không bào đã vỡ', 'Trùng giày đã chết'], a: 0, e: 'Đỏ Congo có màu xanh tím khi pH xuống gần 3. Màu đổi nghĩa là dịch trong không bào đã acid hơn nhiều.', h: 'Đỏ Congo đổi màu theo yếu tố nào của môi trường?' },
+    { q: 'Trong 8 phút đầu sau khi hình thành, kích thước của không bào tiêu hoá ở trùng giày thay đổi thế nào?', o: ['Co nhỏ dần', 'Phồng to dần', 'Giữ nguyên', 'Phồng lên rồi xẹp xuống theo nhịp'], a: 0, e: 'Không bào co nhỏ dần trong lúc dịch bên trong acid dần, nhỏ nhất sau khoảng 8 phút, rồi mới phồng lại.', h: 'Giai đoạn này thức ăn trong không bào bị cô đặc lại.' },
+    { q: 'Bào quan nào mang enzyme tới phân giải thức ăn trong không bào tiêu hoá?', o: ['Lysosome', 'Ribosome', 'Nhân tế bào', 'Không bào co bóp'], a: 0, e: 'Lysosome chứa enzyme tiêu hoá. Ở trùng giày, lysosome hoà vào không bào tiêu hoá khi không bào đã khoảng 8 phút tuổi; lúc đó thức ăn mới bị phân giải.', h: 'Bào quan này là một túi chứa enzyme thuỷ phân.' },
+    { q: 'Không bào co bóp của trùng giày làm nhiệm vụ gì?', o: ['Bơm nước thừa ra khỏi tế bào', 'Tiêu hoá thức ăn', 'Giúp tế bào bơi', 'Chứa vật chất di truyền'], a: 0, e: 'Nước từ môi trường liên tục đi vào tế bào trùng giày. Không bào co bóp gom nước thừa rồi bơm ra ngoài, nên nó cứ phồng lên rồi xẹp xuống.', h: 'Bộ phận này trong suốt, cứ phồng lên rồi xẹp xuống theo nhịp.' }
   ];
 })();

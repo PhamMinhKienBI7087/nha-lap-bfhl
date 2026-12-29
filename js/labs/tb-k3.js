@@ -424,19 +424,316 @@
     ]
   });
   // =====================================================================================================
+  // TB33 · CHỈ SỐ NGUYÊN PHÂN (đếm tế bào theo kì trên tiêu bản đầu rễ hành của bài TB 3.1)
+  // Nguồn. Tỉ lệ tế bào ở từng kì của các mẫu vẽ: nhóm đối chứng 24 giờ của Özkul và cs. 2016, Cytotechnology 68(6): 2395–2405, https://doi.org/10.1007/s10616-016-9956-3
+  //   (trang PMC5101310, đọc qua bản tóm tắt tự động ngày 29/12/2026): 1000 tế bào mỗi củ × 10 củ; chỉ số nguyên phân 8,01 ± 0,27%; 801 tế bào đang chia, gồm kì đầu 36,70%,
+  //   kì giữa 35,95%, kì sau 13,11%, kì cuối 14,23%. Hai bài khác cho chỉ số rất khác: dos Santos và cs. 2022 (52,3%), Eren và cs. 2014 (85,26%); lệch chủ yếu ở số tế bào xếp vào kì đầu.
+  //   Thẻ kịch bản đề xuất theo dos Santos; bản dựng theo Özkul vì với tỉ lệ của dos Santos, kì đầu (42,4%) gần bằng kì trung gian (47,6%), trái với câu hỏi «kì trung gian có nhiều tế bào nhất».
+  //   Cách suy thời gian của một kì từ tỉ lệ tế bào ở kì đó: Practical Biology «Investigating mitosis in allium root tip squash»; trang bài tập của CUNY và ĐH Arizona (đợt tra nguồn 26/12).
+  //   Chu kì tế bào ở mô phân sinh đầu rễ hành: 15,5 ± 1,6 giờ đến 16,6 ± 1,3 giờ (Zhukovskaya và cs. 2018, Annals of Botany 122(5): 811–822, https://doi.org/10.1093/aob/mcx216;
+  //   trang PMC6215031, đọc qua bản tóm tắt tự động). Xa chóp rễ, tế bào chia ít dần rồi ngừng (Atlas mô học, ĐH Vigo).
+  // Ngân hàng mẫu: 12 mẫu sát đầu mút (mã R-01…R-12) và 6 mẫu cắt xa đầu mút hơn (X-01…X-06). Mỗi mẫu là một hình vẽ cố định (theo seed); đáp án của mẫu là số đếm của chính mẫu đó.
+  //   Ba ô đếm mỗi mẫu, mỗi ô 240 × 80 µm (số minh hoạ). Mức giảm số tế bào đang chia ở mẫu xa đầu mút là số minh hoạ.
+  // =====================================================================================================
+  const CS = {
+    FW: 240, FH: 80, ORD: ['P', 'M', 'A', 'T', 'I'], L: { P: 'Đ', M: 'G', A: 'S', T: 'C', I: '' },
+    TIP: [[-440, -130], [-270, 0], [-440, 130]], FAR: [[-600, -150], [-600, 0], [-600, 150]],
+    BANK: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112], FARBANK: [201, 202, 203, 204, 205, 206]
+  };
+  // chờ tới khi không còn thẻ nào đang mở (thẻ mở đầu bài, câu dự đoán) rồi mới chạy f
+  const csFree = (api, f) => { const t = () => (NL.learn.busy ? api.wait(0.25, t) : f()); t(); };
+  const csRect = p => ({ x0: p[0] - CS.FW / 2, x1: p[0] + CS.FW / 2, y0: p[1] - CS.FH / 2, y1: p[1] + CS.FH / 2 });
+  const cs2 = n => (n < 10 ? '0' : '') + n;
+  // mẫu của lượt làm này: rút ngẫu nhiên một lần khi mở bài rồi giữ suốt bài (mỗi lần làm lại nhận mẫu khác)
+  const csPick = env => (env.store.cs = env.store.cs || (() => {
+    const i = Math.floor(Math.random() * CS.BANK.length), j = Math.floor(Math.random() * CS.FARBANK.length);
+    return { code: 'R-' + cs2(i + 1), fcode: 'X-' + cs2(j + 1), spec: NL.spec.roottip({ seed: CS.BANK[i] }), fspec: NL.spec.roottip({ seed: CS.FARBANK[j], far: true }) };
+  })());
+  // đáp án của một mẫu: số tế bào từng kì ở ba ô đếm
+  const csKey = (spec, pts) => pts.map(p => spec.count(csRect(p)));
+  const csSum = res => { const t = { I: 0, P: 0, M: 0, A: 0, T: 0, n: 0 }; res.forEach(r => Object.keys(t).forEach(k => { t[k] += r[k]; })); t.d = t.n - t.I; t.mi = t.n ? 100 * t.d / t.n : 0; return t; };
+  // các viền đúng của một ô đếm (để vẽ ảnh ô đã đếm xong)
+  const csTruth = (spec, rc) => { const m = new Map(); spec.cells(rc.x0, rc.x1, rc.y0, rc.y1).forEach(cl => m.set(cl.id, { c: NP.C[cl.ph], t: CS.L[cl.ph] })); return m; };
+  // ảnh một ô đếm (bề ngang w px) kèm các viền trong tags; ảnh ngược chiều như trong khung soi
+  function csShot(spec, rc, tags, w) {
+    const mx = 8, um = rc.x1 - rc.x0 + 2 * mx, hu = rc.y1 - rc.y0 + 12, k = w / um, h = Math.round(hu * k);
+    try {
+      const t = document.createElement('canvas'); t.width = w; t.height = h; const c = t.getContext('2d'), cx = (rc.x0 + rc.x1) / 2, cy = (rc.y0 + rc.y1) / 2;
+      c.fillStyle = spec.bg || '#F6F2EF'; c.fillRect(0, 0, w, h); c.setTransform(-k, 0, 0, -k, w / 2 + cx * k, h / 2 + cy * k);
+      const st = spec.st, a = st.tag, b = st.field, e = st.bad; st.tag = tags || new Map(); st.field = rc; st.bad = null;
+      try { spec.draw(c, { x0: rc.x0 - mx - 4, x1: rc.x1 + mx + 4, y0: rc.y0 - 10, y1: rc.y1 + 10, k, obj: 40, t: 0, px: w, pw: w, ph: h, band: true }); } finally { st.tag = a; st.field = b; st.bad = e; }
+      return { url: t.toDataURL('image/jpeg', 0.86), w, h };
+    } catch (er) { return { url: '', w, h }; }
+  }
+  // ảnh mẫu của năm kì (dùng làm hình trên các nút của bộ đếm): lấy từ một tiêu bản cố định để mẫu nào cũng có cùng bộ ảnh mẫu
+  let csIco = null;
+  const csIcons = () => (csIco = csIco || (() => { const s = NL.spec.roottip({ seed: 3 }), o = {}; NP.K.forEach(k => { const q = s.find(k, null, null, s.core), cl = q && s.at(q[0], q[1]); o[k] = cl ? npPhoto(s, cl, 72) : ''; }); return o; })());
+  // dấu hiệu của một kì, viết gọn (bỏ «Ở kì …,» ở đầu câu của NP.SIGN)
+  const csSign = k => { const t = NP.SIGN[k].replace(/^Ở kì [^,]+, /, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+  // thẻ ảnh mẫu của năm kì kèm dấu hiệu: học sinh mở khi cần so một tế bào trong ô đếm với ảnh mẫu
+  function csGuide() {
+    const ico = csIcons(), ph = innerHeight < 500, sz = ph ? 40 : 54;
+    const rows = NP.K.map(k => `<div style="display:flex;align-items:center;gap:10px;margin:${ph ? 2 : 4}px 0;text-align:left"><img src="${ico[k]}" alt="" style="width:${sz}px;height:${sz}px;border-radius:6px;flex:none;border:2.5px solid ${NP.C[k]}"><div style="font-size:${ph ? 13 : 15}px;line-height:1.25;font-weight:700;color:#35506B"><b style="color:${NP.C[k]};font-weight:800">${NP.N[k]}.</b> ${csSign(k)}</div></div>`).join('');
+    NL.learn.card({ kicker: '🔎 Dấu hiệu của năm kì', pic: `<div style="width:100%">${rows}</div>`, text: 'Em so từng tế bào trong ô đếm với năm ảnh mẫu này.', btn: 'Đã hiểu ➜' });
+  }
+  // Cảnh đếm: một khung lớn vẽ to vùng quanh ô đếm (khung nét đứt 240 × 80 µm); cột bên phải là bộ đếm năm kì.
+  // Học sinh chọn một kì ở bộ đếm rồi chạm vào từng tế bào đang ở kì đó (tế bào được viền màu của kì). Bấm «Đếm xong ô này»: web so với đáp án của mẫu.
+  // o: { spec, pts: tâm ba ô đếm, code: mã mẫu, done(res: [{ I, P, M, A, T, n }], shots: [{ url, w, h }]) }
+  function csCount(api, g, env, o) {
+    const spec = o.spec, st = spec.st, ph = env.PH() > 1, Y1 = 50, ZH = 270, bx = 6, bw = 688, DIV = 132;   // khung rộng 132 vạch × 2 µm = 264 µm, cao khoảng 104 µm: ô đếm 240 × 80 µm nằm trọn, tế bào ở mép ô không bị cắt
+    st.tag = new Map(); st.bad = new Set(); st.field = csRect(o.pts[0]);
+    const V = SC.view(api, g, { cx: 350, cy: 8, R: 1, hidden: true, spec, obj: 40, x: o.pts[0][0], y: o.pts[0][1], on: true });
+    V.S.af = true; V.S.lampK = 1.22; V.S.lock.pan = true;
+    const frame = api.el('rect', { x: bx, y: Y1, width: bw, height: ZH, rx: 10, fill: '#07090B' }, g);
+    const t1 = api.text(g, bx + 4, Y1 - 10, '', fs(15), INK, 800); t1.setAttribute('text-anchor', 'start');
+    let SH = 0;
+    if (!ph) {
+      const ic = csIcons(), sy = Y1 + ZH + 16, R = 40, cw = bw / 5, f1 = fs(15);
+      const cap = api.text(g, bx + 4, sy + f1 * 0.8, 'Ảnh mẫu của năm kì', f1, '#4A6A8A', 800); cap.setAttribute('text-anchor', 'start');
+      NP.K.forEach((k, i) => {
+        const cx = bx + cw * (i + 0.5), y0 = sy + f1 + 6;
+        api.el('rect', { x: cx - R - 3, y: y0 - 3, width: 2 * R + 6, height: 2 * R + 6, rx: 8, fill: NP.C[k] }, g);
+        if (ic[k]) api.el('image', { x: cx - R, y: y0, width: 2 * R, height: 2 * R, href: ic[k], preserveAspectRatio: 'none' }, g);
+        api.text(g, cx, y0 + 2 * R + 6 + f1, NP.N[k], f1, NP.C[k], 800);
+      });
+      SH = 16 + f1 + 6 + 2 * R + 6 + f1 + 8;
+    }
+    env.formFit = 'form'; env.fit([0, 18, 700, Y1 + ZH + 8 + SH], 'form');
+    const B = SC.band(api, V, frame, { from: 50 - DIV / 2, to: 50 + DIV / 2 }); B.lock = true;
+    NL._zoom = { V, B, spec };   // để bộ kiểm thử chạm thật vào khung
+    const ico = csIcons(), d = api.panel('', 'data-card hs-tbl bk-form'), isz = ph ? 22 : 30, REST = '＋ Còn lại', PW = ph ? 250 : 300;
+    // nút của một kì: ảnh mẫu của kì, tên kì, số tế bào đã viền. Các nút xếp hai cột để cả bảng (kể cả lời nhắc và nút «Đếm xong») nằm gọn trong màn hình.
+    const btn = (k, flex) => `<button type="button" class="cs-b" data-k="${k}" style="display:flex;align-items:center;gap:${ph ? 4 : 6}px;flex:${flex || 1} 1 0;min-width:0;margin:0;box-sizing:border-box;padding:${ph ? '1px 5px 1px 2px' : '3px 8px 3px 4px'};border-radius:10px;border:2.5px solid ${NP.C[k]};background:#fff;font:800 ${ph ? 13 : 14.5}px 'Baloo 2',sans-serif;color:${NP.C[k]};cursor:pointer"><img src="${ico[k]}" alt="" style="width:${isz}px;height:${isz}px;border-radius:4px;flex:none"><span style="flex:1;text-align:left;white-space:nowrap">${NP.N[k]}</span><b class="cs-c" style="min-width:${ph ? 16 : 20}px;text-align:right;font-size:${ph ? 14 : 16}px">0</b></button>`;
+    const restB = `<button type="button" class="btn small pop cs-rest" title="Viền các tế bào còn lại là kì trung gian" style="flex:1 1 0;min-width:0;margin:0;font-size:${ph ? 12.5 : 14}px;padding:${ph ? '3px 4px' : '5px 6px'};white-space:nowrap">${REST}</button>`;
+    const row = h => `<div style="display:flex;gap:${ph ? 4 : 6}px;margin-bottom:${ph ? 3 : 5}px">${h}</div>`;
+    d.innerHTML = (ph ? '' : '<div class="bk-ttl"></div>') + row(btn('P') + btn('M')) + row(btn('A') + btn('T')) + row(btn('I', 1.75) + restB)
+      + `<div class="bk-note cs-left" style="margin-top:2px"></div><div class="bk-msg"></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button type="button" class="btn small pop bk-ok"${ph ? ' style="padding:4px 10px"' : ''}>✔ Đếm xong ô này</button><button type="button" class="btn small cs-guide" style="padding:${ph ? '4px 8px' : '5px 10px'};font-size:${ph ? 12.5 : 13.5}px;white-space:nowrap">🔎 Dấu hiệu</button></div>`;
+    // bề rộng bảng cố định (lời nhắc dài thì xuống dòng), để bảng không nở ra đè lên khung soi
+    d.classList.add('hs-glow'); d.style.width = PW + 'px'; d.style.maxWidth = PW + 'px'; d.style.boxSizing = 'border-box';
+    requestAnimationFrame(() => { if (d.isConnected) env.refit('form', true); });
+    const bs = [...d.querySelectorAll('.cs-b')], msg = d.querySelector('.bk-msg'), left = d.querySelector('.cs-left'), ttl = d.querySelector('.bk-ttl'), okB = d.querySelector('.bk-ok');
+    let fi = 0, sel = 'P', fails = 0, busy = false; const tags = new Map(), res = [], shots = [];   // busy: ô vừa đếm xong, đang chuyển sang ô kế tiếp
+    const rect = () => csRect(o.pts[fi]), cells = () => { const r = rect(); return spec.cells(r.x0, r.x1, r.y0, r.y1); };
+    const sync = () => {
+      const cs = cells(), n = { I: 0, P: 0, M: 0, A: 0, T: 0 }; let done = 0;
+      cs.forEach(cl => { const k = tags.get(cl.id); if (k) { n[k]++; done++; st.tag.set(cl.id, { c: NP.C[k], t: CS.L[k] }); } else st.tag.delete(cl.id); });
+      bs.forEach(b => { const k = b.dataset.k, on = k === sel; b.querySelector('.cs-c').textContent = n[k]; b.style.background = on ? NP.C[k] : '#fff'; b.style.color = on ? '#fff' : NP.C[k]; });
+      left.textContent = `Đã viền ${done}/${cs.length} tế bào trong khung`; V.redraw();
+      return { n, done, total: cs.length };
+    };
+    const head = () => {
+      if (ttl) ttl.textContent = `Mẫu ${o.code} · thị trường ${fi + 1}/3`; t1.textContent = `Mẫu ${o.code} · thị trường ${fi + 1}/3 · chỉ đếm tế bào trong khung nét đứt`;
+      env.say(fi ? `Thị trường ${fi + 1}/3: đếm tiếp như ô trước` : 'Chọn một kì ở bảng bên phải rồi chạm vào từng tế bào đang ở kì đó');
+      env.hint(`Tế bào đang chia có sợi hoặc dải đậm màu thay cho nhân tròn; bấm «🔎 Dấu hiệu» để xem ảnh mẫu của năm kì. Viền xong các tế bào đang chia thì bấm «${REST}» để viền các tế bào còn lại là kì trung gian, rồi bấm «Đếm xong ô này»`);
+    };
+    bs.forEach(b => b.addEventListener('click', () => { NL.audio.play('click'); sel = b.dataset.k; sync(); }));
+    d.querySelector('.cs-guide').addEventListener('click', () => { NL.audio.play('click'); csGuide(); });
+    d.querySelector('.cs-rest').addEventListener('click', () => { NL.audio.play('click'); cells().forEach(cl => { if (!tags.get(cl.id)) tags.set(cl.id, 'I'); }); sync(); });
+    B.tapHandler = pt => {
+      if (busy) return;
+      const cl = spec.at(pt.x, pt.y);
+      if (!cl || !spec.inField(cl)) { env.toast('Chỗ em chạm nằm ngoài ô đếm. Em chỉ viền những tế bào nằm trong khung nét đứt.'); return; }
+      if (tags.get(cl.id) === sel) tags.delete(cl.id); else tags.set(cl.id, sel);
+      st.bad.delete(cl.id); NL.audio.play('pop'); msg.textContent = ''; sync();
+    };
+    const nextField = () => {
+      const r = rect(), key = spec.count(r); res[fi] = key; shots[fi] = csShot(spec, r, csTruth(spec, r), 560);
+      env.obs(`Mẫu ${o.code} · thị trường ${fi + 1}`, `${key.n} tế bào: trung gian ${key.I} · đầu ${key.P} · giữa ${key.M} · sau ${key.A} · cuối ${key.T}`);
+      NL.audio.play('ting'); fi++; fails = 0; sel = 'P';
+      if (fi >= o.pts.length) { B.tapHandler = null; env.auto(null); st.field = null; d.remove(); api.wait(0.5, () => o.done(res, shots)); return; }
+      msg.textContent = ''; st.field = rect(); B.lock = true;
+      V.tween({ x: o.pts[fi][0], y: o.pts[fi][1] }, 800, () => { busy = false; head(); sync(); });
+    };
+    okB.addEventListener('click', () => {
+      if (busy) return;
+      NL.audio.play('click'); const s = sync(), cs = cells();
+      if (s.done < s.total) { msg.textContent = `Còn ${s.total - s.done} tế bào trong khung chưa được viền. Em viền hết rồi bấm lại.`; return; }
+      const wrong = cs.filter(cl => tags.get(cl.id) !== cl.ph);
+      if (!wrong.length) { busy = true; msg.textContent = '✅ Khớp với đáp án của mẫu.'; api.wait(0.7, nextField); return; }
+      env.miss(); fails++;
+      if (fails < 2) {
+        // lần đầu chưa khớp: chỉ báo kì nào lệch số, để học sinh tự soi lại
+        const key = spec.count(rect()), dif = CS.ORD.filter(k => s.n[k] !== key[k]).map(k => `${NP.N[k].toLowerCase()}: em đếm ${s.n[k]}, mẫu có ${key[k]}`);
+        const d1 = dif.join('; ');
+        msg.textContent = dif.length ? `Chưa khớp với đáp án của mẫu. ${d1.charAt(0).toUpperCase() + d1.slice(1)}. Em soi lại các tế bào đã viền.` : 'Số đếm từng kì đã khớp nhưng có tế bào bị viền nhầm kì cho nhau. Em soi lại các tế bào đang chia.';
+      } else {
+        wrong.forEach(cl => st.bad.add(cl.id)); V.redraw();
+        msg.textContent = `Còn ${wrong.length} tế bào xếp chưa đúng kì: web đã khoanh đỏ. Em chọn lại kì rồi chạm vào từng tế bào ấy.`;
+      }
+    });
+    env.auto(() => { if (busy) return false; cells().forEach(cl => tags.set(cl.id, cl.ph)); st.bad.clear(); sync(); okB.click(); return 'count'; });
+    head(); sync();
+    return { V, B };
+  }
+  // Ba ảnh ô đếm xếp dọc (bên trái), kèm số tế bào của từng ô. Trả về chiều cao đã dùng.
+  function csThumbs(api, g, x, y, w, shots, res, code) {
+    let yy = y; const f = fs(13.5);
+    shots.forEach((s, i) => {
+      const h = Math.round(w * s.h / s.w);
+      const tx = api.text(g, x, yy + f * 0.85, `Mẫu ${code} · thị trường ${i + 1}: ${res[i].n} tế bào, ${res[i].n - res[i].I} đang chia`, f, INK, 800); tx.setAttribute('text-anchor', 'start');
+      api.el('rect', { x: x - 2, y: yy + f + 4, width: w + 4, height: h + 4, rx: 6, fill: '#1B2026' }, g);
+      if (s.url) api.el('image', { x, y: yy + f + 6, width: w, height: h, href: s.url, preserveAspectRatio: 'none' }, g);
+      yy += f + 6 + h + 10;
+    });
+    return yy - y;
+  }
+  // Biểu đồ cột ngang. rows: [{ n: tên, v: giá trị (%), c: màu }]; max: giá trị ứng với cột dài nhất
+  function csBars(api, g, x, y, w, rows, max) {
+    const f = fs(14), rh = f + 16, lw = Math.max.apply(null, rows.map(r => r.n.length)) * f * 0.56 + 10, bw = w - lw - f * 4.2;
+    rows.forEach((r, i) => {
+      const yy = y + i * rh, tx = api.text(g, x + lw - 6, yy + rh / 2 + f * 0.36, r.n, f, r.c || INK, 800); tx.setAttribute('text-anchor', 'end');
+      api.el('rect', { x: x + lw, y: yy + 3, width: bw, height: rh - 6, rx: 5, fill: '#EEF1F4' }, g);
+      api.el('rect', { x: x + lw, y: yy + 3, width: Math.max(2, bw * Math.min(1, r.v / max)), height: rh - 6, rx: 5, fill: r.c || '#1E7FCB' }, g);
+      const t2 = api.text(g, x + lw + bw + 6, yy + rh / 2 + f * 0.36, vn(r.v, 1) + '%', f, INK, 800); t2.setAttribute('text-anchor', 'start');
+    });
+    return rows.length * rh;
+  }
+  // dữ liệu của mẫu sát đầu mút và mẫu xa đầu mút (nếu mở thẳng một phần sau thì lấy đáp án của mẫu)
+  const csData = (env, far) => {
+    const P = csPick(env), key = far ? 'csFar' : 'csNear', spec = far ? P.fspec : P.spec, pts = far ? CS.FAR : CS.TIP;
+    if (!env.store[key]) { const res = csKey(spec, pts); env.store[key] = { res, shots: pts.map(p => csShot(spec, csRect(p), csTruth(spec, csRect(p)), 560)) }; }
+    return Object.assign({ code: far ? P.fcode : P.code, sum: csSum(env.store[key].res) }, env.store[key]);
+  };
+  D({
+    id: 'TB33', code: 'TB 3.3', name: 'Chỉ số nguyên phân', icon: '🔢', grade: 'Sinh học 10 · Chu kì tế bào và nguyên phân',
+    hook: 'Trên một tiêu bản đầu rễ, phần lớn tế bào trông như đang «nghỉ». Bao nhiêu phần trăm tế bào đang thật sự phân chia, và kì nào kéo dài nhất?',
+    goal: 'Em nhận một mẫu tiêu bản đầu rễ hành, đếm tế bào ở từng kì trong ba thị trường, tự tính chỉ số nguyên phân, rồi so với một mẫu cắt xa đầu mút hơn.',
+    predict: { q: 'Em dự đoán: trong 100 tế bào ở vùng phân sinh của đầu rễ hành, có khoảng bao nhiêu tế bào đang ở các kì phân chia?', o: ['Dưới 20 tế bào', 'Khoảng 50 tế bào', 'Khoảng 80 tế bào', 'Cả 100 tế bào'], a: 0 },
+    truth: 'ở các mẫu của bài, cứ 100 tế bào vùng phân sinh chỉ có khoảng 5 đến 12 tế bào đang chia; phần lớn tế bào đang ở kì trung gian.',
+    param: 'Tiêu bản ép đầu rễ hành nhuộm carmine acetic (một mẫu sát đầu mút, một mẫu cắt xa đầu mút hơn) · kính hiển vi, vật kính 40× · bộ đếm theo kì',
+    conclusion: 'Ở vùng phân sinh sát đầu mút của rễ hành, chỉ một phần nhỏ tế bào đang chia; phần lớn tế bào ở kì trung gian, nên kì trung gian là kì dài nhất của chu kì tế bào. Ra xa đầu mút, chỉ số nguyên phân giảm vì tế bào chia ít dần rồi ngừng.',
+    note: 'Mẫu trong thị trường là hình vẽ. Ngân hàng có 12 mẫu sát đầu mút và 6 mẫu cắt xa đầu mút hơn; mỗi mẫu được vẽ một lần rồi giữ cố định, nên đáp án của một mẫu là số đếm của chính mẫu đó. Tỉ lệ các kì của mẫu sát đầu mút theo nhóm đối chứng của Özkul và cs. (2016, Cytotechnology 68: 2395–2405): 801 tế bào đang chia trên 10 000 tế bào đầu rễ hành, tức chỉ số nguyên phân 8,01%. Các bài khác cho chỉ số rất khác (52,3% ở dos Santos và cs., 2022; 85,26% ở Eren và cs., 2014), lệch chủ yếu ở số tế bào được xếp vào kì đầu. Chu kì tế bào ở mô phân sinh đầu rễ hành dài khoảng 16 giờ (Zhukovskaya và cs., 2018, Annals of Botany 122: 811–822). Số tính: 8% của 16 giờ là khoảng 1,3 giờ. Số minh hoạ: cỡ ô đếm 240 × 80 µm, mức giảm số tế bào đang chia ở mẫu xa đầu mút.',
+    tests: [
+      {
+        n: 'Đếm ba thị trường của mẫu sát đầu mút', short: 'Đếm mẫu 1', label: 'Phần 1/4 · Đếm', say: 'Em đọc thẻ giới thiệu mẫu vừa nhận', hint: 'Đọc thẻ rồi bấm «Đã hiểu»',
+        custom(api, g, env) {
+          const P = csPick(env); env.store.csNear = null;
+          csFree(api, () => K.steps(api, env, [
+            { info: { k: `Mẫu của em: ${P.code}`, t: `Em nhận mẫu ${P.code}: một tiêu bản ép làm từ 2–3 mm đầu mút của rễ hành, đã nhuộm carmine acetic. Em sẽ đếm tế bào ở ba ô trong vùng phân sinh, mỗi ô một thị trường.`, sub: 'Đếm ở ba thị trường để có nhiều tế bào hơn: chỉ số tính ra ít phụ thuộc vào một chỗ may rủi trên tiêu bản. Mỗi lần làm bài, em nhận một mẫu khác; mã mẫu được ghi vào phiếu kết quả.', pic: () => SC.stillImg(P.spec, { obj: 4, x: 0, y: 0, px: 300 }, innerHeight < 500 ? 84 : 140) } },
+            { run(next) { csCount(api, g, env, { spec: P.spec, pts: CS.TIP, code: P.code, done(res, shots) { env.store.csNear = { res, shots }; next(); } }); } }
+          ], () => { const t = csSum(env.store.csNear.res); env.obs(`Mẫu ${P.code} · cả ba thị trường`, `${t.n} tế bào, trong đó ${t.d} tế bào đang chia`); env.finish('Em đã đếm xong ba thị trường của mẫu sát đầu mút'); }));
+        }
+      },
+      {
+        n: 'Tính chỉ số nguyên phân', short: 'Tính chỉ số', label: 'Phần 2/4 · Tính', say: 'Cộng số tế bào của từng kì ở ba thị trường rồi ghi vào cột «Tổng»', hint: 'Mỗi dòng: cộng ba số của ba thị trường rồi ghi tổng vào ô trống',
+        custom(api, g, env) {
+          const D1 = csData(env, false), res = D1.res, T = D1.sum, ph = env.PH() > 1, TW = ph ? 250 : 400;
+          const ttl = env.title(TW / 2 + 6, 38, 'Ba thị trường em đã đếm'), tg = api.g(g, 0, 0), bg = api.g(g, 0, 0);
+          const th = csThumbs(api, tg, 6, 52, TW, D1.shots, res, D1.code);
+          env.fit([0, 16, TW + 12, 52 + th], 'panel');
+          const ROWS = [['I', 'Kì trung gian'], ['P', 'Kì đầu'], ['M', 'Kì giữa'], ['A', 'Kì sau'], ['T', 'Kì cuối']];
+          K.steps(api, env, [
+            {
+              run(next) {
+                K.form(api, env, {
+                  title: `Bảng đếm · mẫu ${D1.code}`, head: ['Kì', 'TT 1', 'TT 2', 'TT 3', 'Tổng'], fit: 'panel',
+                  rows: ROWS.map(r => [r[1], String(res[0][r[0]]), String(res[1][r[0]]), String(res[2][r[0]]), { num: T[r[0]], w: 50 }]),
+                  note: 'TT: thị trường.', why: r => `Em cộng ba số ở dòng «${ROWS[r][1]}»: ${res[0][ROWS[r][0]]} + ${res[1][ROWS[r][0]]} + ${res[2][ROWS[r][0]]}.`
+                }, (vals, card) => api.wait(0.8, () => { card.remove(); next(); }));
+              }
+            },
+            {
+              run(next) {
+                env.say('Tính tổng số tế bào, số tế bào đang chia rồi tính chỉ số nguyên phân'); env.hint('Tế bào đang chia là tế bào ở kì đầu, kì giữa, kì sau hoặc kì cuối. Chỉ số làm tròn tới một chữ số sau dấu phẩy');
+                K.form(api, env, {
+                  title: `Chỉ số nguyên phân · mẫu ${D1.code}`, head: ['Đại lượng', 'Em tính'], fit: 'panel',
+                  rows: [[`Tổng số tế bào (${T.I} + ${T.P} + ${T.M} + ${T.A} + ${T.T})`, { num: T.n, w: 58 }], [`Số tế bào đang chia (${T.P} + ${T.M} + ${T.A} + ${T.T})`, { num: T.d, w: 58 }], ['Chỉ số nguyên phân (%)', { num: T.mi, tol: 0.06, w: 58 }]],
+                  note: 'Chỉ số nguyên phân = số tế bào đang chia ÷ tổng số tế bào × 100%. Ví dụ: 6 tế bào đang chia trong 120 tế bào thì chỉ số là 6 ÷ 120 × 100% = 5%.',
+                  why: r => [`Em cộng năm số ở cột «Tổng» của bảng trước: ${T.I} + ${T.P} + ${T.M} + ${T.A} + ${T.T}.`, `Em chỉ cộng bốn kì phân chia: ${T.P} + ${T.M} + ${T.A} + ${T.T}. Kì trung gian không tính.`, 'Em lấy số tế bào đang chia chia cho tổng số tế bào rồi nhân 100, làm tròn tới một chữ số sau dấu phẩy.'][r]
+                }, (vals, card) => api.wait(0.8, () => { card.remove(); env.store.csMI = T.mi; env.obs(`Chỉ số nguyên phân của mẫu ${D1.code}`, `${T.d} ÷ ${T.n} × 100% = ${vn(T.mi, 1)}%`); next(); }));
+              }
+            },
+            {
+              run(next) {
+                // đổi hình bên trái: biểu đồ tỉ lệ tế bào ở từng kì (web tính từ bảng của học sinh)
+                const CW = ph ? 450 : TW; tg.style.display = 'none'; ttl.textContent = 'Tỉ lệ tế bào ở từng kì'; ttl.setAttribute('x', CW / 2 + 6);
+                const bh = csBars(api, bg, 6, 60, CW, ROWS.map(r => ({ n: r[1], v: 100 * T[r[0]] / T.n, c: NP.C[r[0]] })), 100);
+                const nt = api.text(bg, 6, 60 + bh + fs(13) + 6, `Mẫu ${D1.code} · ${T.n} tế bào ở ba thị trường`, fs(13), '#4A6A8A', 800); nt.setAttribute('text-anchor', 'start');
+                const F = env.F; if (F && F.box) { F.box.setAttribute('height', 60 + bh + fs(13)); F.box.setAttribute('width', CW + 12); }
+                env.refit('panel', true); env.say('Em nhìn biểu đồ rồi trả lời câu hỏi'); env.hint('So chiều dài các cột rồi trả lời câu hỏi ở khung bên phải');
+                env.ask({
+                  q: 'Kì trung gian có nhiều tế bào nhất. Điều đó nói gì về thời gian của kì này?', a: 0,
+                  o: ['Kì trung gian kéo dài nhất trong chu kì tế bào', 'Kì trung gian ngắn nhất trong chu kì tế bào', 'Các kì dài bằng nhau', 'Số tế bào không liên quan gì tới thời gian của kì'],
+                  whys: ['', 'Nếu kì trung gian rất ngắn thì ở một thời điểm bất kì chỉ có ít tế bào kịp «bị bắt gặp» ở kì này. Em nhìn biểu đồ: cột kì trung gian dài nhất.', 'Nếu các kì dài bằng nhau thì số tế bào ở mỗi kì phải gần bằng nhau. Biểu đồ của em không như vậy.', 'Các tế bào không chia cùng lúc, nên kì nào kéo dài hơn thì lúc làm tiêu bản có nhiều tế bào đang ở kì đó hơn.'],
+                  e: 'Các tế bào trong mô phân sinh không chia cùng lúc. Kì nào chiếm nhiều thời gian hơn thì ở một thời điểm bất kì có nhiều tế bào đang ở kì đó hơn. Kì trung gian có nhiều tế bào nhất, vậy nó là kì dài nhất.'
+                }, '🧠 Suy luận', () => { env.obs('Kì có nhiều tế bào nhất', 'Kì trung gian: kì dài nhất của chu kì tế bào'); next(); });
+              }
+            }
+          ], () => env.finish(`Chỉ số nguyên phân của mẫu ${D1.code} là ${vn(T.mi, 1)}%`));
+        }
+      },
+      {
+        n: 'Mẫu cắt xa đầu mút hơn', short: 'Mẫu 2', label: 'Phần 3/4 · Mẫu xa', say: 'Em đọc thẻ giới thiệu mẫu thứ hai', hint: 'Đọc thẻ rồi bấm «Đã hiểu»',
+        custom(api, g, env) {
+          const P = csPick(env); env.store.csFar = null; let T = null;
+          csFree(api, () => K.steps(api, env, [
+            { info: { k: `Mẫu thứ hai: ${P.fcode}`, t: `Mẫu ${P.fcode} cũng là tiêu bản ép của rễ hành, nhưng làm từ một đoạn cắt xa đầu mút hơn (đã bỏ phần chóp rễ). Em đếm ba thị trường như ở mẫu trước.`, sub: 'Em đoán thử trước khi đếm: chỉ số nguyên phân của mẫu này cao hơn hay thấp hơn mẫu thứ nhất?', pic: () => SC.stillImg(P.fspec, { obj: 4, x: 0, y: 0, px: 300 }, innerHeight < 500 ? 84 : 140) } },
+            { run(next) { csCount(api, g, env, { spec: P.fspec, pts: CS.FAR, code: P.fcode, done(res, shots) { env.store.csFar = { res, shots }; T = csSum(res); next(); } }); } },
+            {
+              run(next) {
+                const res = env.store.csFar.res;
+                env.say('Tính chỉ số nguyên phân của mẫu thứ hai'); env.hint('Cộng số tế bào của ba thị trường, cộng số tế bào đang chia, rồi tính chỉ số (làm tròn tới một chữ số sau dấu phẩy)');
+                K.form(api, env, {
+                  title: `Chỉ số nguyên phân · mẫu ${P.fcode}`, head: ['', 'Số tế bào', 'Đang chia'], fit: 'form',
+                  rows: [['Thị trường 1', String(res[0].n), String(res[0].n - res[0].I)], ['Thị trường 2', String(res[1].n), String(res[1].n - res[1].I)], ['Thị trường 3', String(res[2].n), String(res[2].n - res[2].I)], ['Cả ba', { num: T.n, w: 52 }, { num: T.d, w: 52 }], ['Chỉ số (%)', { num: T.mi, tol: 0.06, w: 52 }, '']],
+                  note: 'Chỉ số nguyên phân = số tế bào đang chia ÷ tổng số tế bào × 100%.',
+                  why: (r, c) => (r === 3 ? (c === 1 ? `Em cộng số tế bào của ba thị trường: ${res[0].n} + ${res[1].n} + ${res[2].n}.` : `Em cộng số tế bào đang chia của ba thị trường: ${res[0].n - res[0].I} + ${res[1].n - res[1].I} + ${res[2].n - res[2].I}.`) : 'Em lấy số tế bào đang chia chia cho tổng số tế bào rồi nhân 100, làm tròn tới một chữ số sau dấu phẩy.')
+                }, (vals, card) => api.wait(0.8, () => { card.remove(); env.obs(`Chỉ số nguyên phân của mẫu ${P.fcode}`, `${T.d} ÷ ${T.n} × 100% = ${vn(T.mi, 1)}%`); next(); }));
+              }
+            }
+          ], () => env.finish(`Chỉ số nguyên phân của mẫu ${P.fcode} là ${vn(T.mi, 1)}%`)));
+        }
+      },
+      {
+        n: 'So sánh hai mẫu', short: 'So sánh', label: 'Phần 4/4 · So sánh', say: 'Em so chỉ số nguyên phân của hai mẫu rồi trả lời câu hỏi', hint: 'So chiều dài hai cột rồi trả lời câu hỏi ở khung bên phải',
+        custom(api, g, env) {
+          const A1 = csData(env, false), A2 = csData(env, true), ph = env.PH() > 1, W = ph ? 430 : 520;
+          env.title(W / 2, 40, 'Chỉ số nguyên phân của hai mẫu');
+          const mx = Math.max(12, Math.ceil(Math.max(A1.sum.mi, A2.sum.mi) / 4) * 4);
+          const bh = csBars(api, g, 6, 64, W - 12, [{ n: `${A1.code} · sát đầu mút`, v: A1.sum.mi, c: '#8E44AD' }, { n: `${A2.code} · xa đầu mút`, v: A2.sum.mi, c: '#5B6B7A' }], mx);
+          const l1 = api.text(g, 6, 64 + bh + fs(13) + 8, `${A1.code}: ${A1.sum.d} tế bào đang chia trong ${A1.sum.n} tế bào`, fs(13), '#4A6A8A', 800); l1.setAttribute('text-anchor', 'start');
+          const l2 = api.text(g, 6, 64 + bh + 2 * fs(13) + 14, `${A2.code}: ${A2.sum.d} tế bào đang chia trong ${A2.sum.n} tế bào`, fs(13), '#4A6A8A', 800); l2.setAttribute('text-anchor', 'start');
+          env.fit([0, 16, W, 64 + bh + 2 * fs(13) + 24], 'panel');
+          const f = {
+            q: 'Từ hai mẫu của em, chỉ số nguyên phân thay đổi thế nào khi ra xa đầu mút của rễ?', a: 0,
+            o: ['Giảm đi', 'Tăng lên', 'Không đổi', 'Lúc tăng, lúc giảm'],
+            whys: ['', `Em nhìn hai cột: mẫu sát đầu mút ${vn(A1.sum.mi, 1)}%, mẫu xa đầu mút ${vn(A2.sum.mi, 1)}%. Số nào lớn hơn?`, `Hai chỉ số của em khác nhau rõ: ${vn(A1.sum.mi, 1)}% và ${vn(A2.sum.mi, 1)}%.`, 'Em chỉ có hai mẫu, một sát đầu mút và một xa đầu mút: so hai số ấy với nhau.'],
+            e: `Mẫu sát đầu mút có chỉ số ${vn(A1.sum.mi, 1)}%, mẫu xa đầu mút chỉ còn ${vn(A2.sum.mi, 1)}%. Tế bào đang chia tập trung ở vùng phân sinh sát đầu mút của rễ.`
+          };
+          K.steps(api, env, [
+            { run(next) { env.ask(f, '🧠 Kết luận', () => { env.concl('Ra xa đầu mút của rễ, chỉ số nguyên phân giảm: tế bào đang chia tập trung ở vùng phân sinh sát đầu mút'); next(); }); } },
+            { run(next) { env.card({ kicker: '🔬 Chỉ số nguyên phân cho biết điều gì?', text: 'Mô phân sinh nằm ngay sau chóp rễ: ở đó tế bào chia liên tục. Xa đầu mút hơn, tế bào chia ít dần rồi ngừng chia và dài ra, nên chỉ số nguyên phân giảm. Chỉ số nguyên phân vì vậy cho biết một mô đang phân chia mạnh hay yếu.', sub: 'Ước lượng thêm: ở mô phân sinh đầu rễ hành, một chu kì tế bào dài khoảng 16 giờ (Zhukovskaya và cs., 2018). Nếu khoảng 8% tế bào đang chia thì các kì phân chia chỉ chiếm khoảng 8% của 16 giờ, tức khoảng 1,3 giờ; phần còn lại là kì trung gian.', btn: 'Đã hiểu ➜' }, next); } }
+          ], () => env.finish('Em đã so sánh chỉ số nguyên phân của hai mẫu'));
+        }
+      }
+    ]
+  });
+  // =====================================================================================================
   // CÂU HỎI ÔN (mỗi bài 10 câu, web rút 4 câu mỗi lần)
   // =====================================================================================================
   NL.QUIZ = NL.QUIZ || {};
   NL.QUIZ.TB31 = [
-    { q: 'Muốn quan sát tế bào đang nguyên phân ở rễ hành, cần lấy đoạn nào của rễ để làm tiêu bản?', o: ['Đoạn 2–3 mm ở đầu mút của rễ', 'Một đoạn ở giữa rễ', 'Đoạn sát củ hành', 'Đoạn nào cũng được'], a: 0, e: 'Mô phân sinh ngọn nằm ngay sau chóp rễ, sát đầu mút. Chỉ ở vùng này tế bào còn phân chia; xa đầu mút hơn, tế bào ngừng chia và dài ra.', h: 'Rễ dài ra nhờ một vùng tế bào còn phân chia nằm gần chóp rễ.' },
-    { q: 'Khi làm tiêu bản đầu rễ hành, ngâm đầu rễ trong HCl 1,5 N ấm nhằm mục đích gì?', o: ['Làm mềm mô để các tế bào dễ tách rời khi ép', 'Nhuộm màu nhiễm sắc thể', 'Làm tế bào phân chia nhanh hơn', 'Làm sạch đất bám trên rễ'], a: 0, e: 'HCl ấm phá các liên kết giữa thành của những tế bào cạnh nhau nên đầu rễ mềm ra. Nhờ vậy khi ép, các tế bào tách rời và dàn thành một lớp.', h: 'Sau bước này đầu rễ mềm hẳn đi.' },
-    { q: 'Trong tiêu bản đầu rễ hành, carmine acetic được dùng để làm gì?', o: ['Nhuộm nhân và nhiễm sắc thể cho dễ thấy', 'Làm mềm thành tế bào', 'Giữ ấm cho đầu rễ', 'Làm lamen dính chặt vào lam kính'], a: 0, e: 'Carmine acetic là thuốc nhuộm. Nhân và nhiễm sắc thể bắt màu đậm nên nổi rõ trên nền tế bào chất nhạt màu.', h: 'Sau khi ngâm trong dung dịch này, đầu rễ đổi màu.' },
-    { q: 'Vì sao phải ép tiêu bản đầu rễ hành trước khi soi?', o: ['Để các tế bào dàn thành một lớp, không chồng lên nhau', 'Để nhiễm sắc thể bắt màu đậm hơn', 'Để tế bào tiếp tục phân chia', 'Để lamen không bị vỡ'], a: 0, e: 'Mẩu đầu rễ là một khối nhiều lớp tế bào. Ép nhẹ làm các tế bào đã tách rời dàn ra thành một lớp, nên nhìn rõ nhiễm sắc thể của từng tế bào.', h: 'Nếu không ép, nhân của lớp trên che mất lớp dưới.' },
-    { q: 'Dưới kính hiển vi, tế bào ở vùng phân sinh của đầu rễ hành có đặc điểm gì?', o: ['Nhỏ, gần vuông, xếp sít nhau, nhân lớn', 'Rất dài, nhân nhỏ', 'Tròn, nằm rời nhau', 'Không có nhân'], a: 0, e: 'Tế bào vùng phân sinh nhỏ, gần vuông, xếp sít nhau, nhân lớn so với tế bào. Xa đầu mút hơn, tế bào dài ra.', h: 'Vùng này trông sẫm màu hơn phần còn lại của mảnh rễ.' },
-    { q: 'Tế bào ở kì trung gian có dấu hiệu gì khi soi tiêu bản đầu rễ hành?', o: ['Nhân tròn, có hạch nhân, chưa thấy từng nhiễm sắc thể', 'Nhiễm sắc thể xếp một hàng ở giữa tế bào', 'Hai nhóm nhiễm sắc thể đang tách về hai cực', 'Giữa tế bào có vách ngăn mới'], a: 0, e: 'Ở kì trung gian, nhiễm sắc thể chưa co ngắn nên không thấy từng chiếc; nhân còn tròn và có hạch nhân.', h: 'Phần lớn tế bào trong thị trường đang ở kì này.' },
-    { q: 'Dấu hiệu nào cho biết một tế bào đang ở kì giữa của nguyên phân?', o: ['Các nhiễm sắc thể xếp thành một hàng ở giữa tế bào', 'Nhân tròn, có hạch nhân', 'Nhiễm sắc thể tách thành hai nhóm ở gần hai cực', 'Giữa tế bào có vách ngăn mới'], a: 0, e: 'Ở kì giữa, các nhiễm sắc thể đã co ngắn và xếp thành một hàng ở mặt phẳng giữa tế bào (mặt phẳng xích đạo).', h: 'Tên của kì gợi ý vị trí của nhiễm sắc thể trong tế bào.' },
-    { q: 'Ở kì sau của nguyên phân, các nhiễm sắc thể di chuyển thế nào?', o: ['Tách thành hai nhóm, đi về hai cực của tế bào', 'Tập trung thành một hàng ở giữa tế bào', 'Dồn lại thành một khối ở giữa tế bào', 'Đứng yên trong nhân'], a: 0, e: 'Ở kì sau, hai bản của mỗi nhiễm sắc thể tách nhau; hai nhóm nhiễm sắc thể đi về hai cực của tế bào.', h: 'Kì này diễn ra ngay sau khi nhiễm sắc thể đã xếp hàng ở giữa tế bào.' },
-    { q: 'Dấu hiệu nào cho biết một tế bào đầu rễ hành đang ở kì cuối của nguyên phân?', o: ['Hai khối nhiễm sắc thể ở hai cực, giữa tế bào có vách ngăn mới', 'Nhiễm sắc thể mới hiện thành sợi trong vùng nhân', 'Nhiễm sắc thể xếp một hàng ở giữa tế bào', 'Nhân tròn với hạch nhân rõ'], a: 0, e: 'Ở kì cuối, hai nhóm nhiễm sắc thể đã về hai cực; vách ngăn mới hình thành ở giữa, chia tế bào mẹ thành hai tế bào con.', h: 'Đây là lúc tế bào sắp tách thành hai.' },
-    { q: 'Vì sao trong cùng một thị trường lại thấy các tế bào đầu rễ ở những kì khác nhau?', o: ['Vì các tế bào không bắt đầu phân chia cùng một lúc', 'Vì mỗi tế bào thuộc một loài khác nhau', 'Vì thuốc nhuộm làm tế bào đổi kì', 'Vì tế bào ở giữa thị trường luôn chia nhanh hơn'], a: 0, e: 'Các tế bào trong mô phân sinh phân chia không đồng bộ, nên tại cùng một thời điểm mỗi tế bào đang ở một kì khác nhau.', h: 'Mỗi tế bào bắt đầu phân chia vào một lúc riêng.' }
+    { q: 'Muốn quan sát tế bào đang nguyên phân ở rễ hành, cần lấy đoạn nào của rễ để làm tiêu bản?', o: ['Đoạn 2–3 mm ở đầu mút của rễ', 'Một đoạn 2–3 mm ở giữa rễ', 'Đoạn 2–3 mm ở sát củ hành', 'Đoạn nào của rễ cũng được'], a: 0, e: 'Mô phân sinh ngọn nằm ngay sau chóp rễ, sát đầu mút. Chỉ ở vùng này tế bào còn phân chia; xa đầu mút hơn, tế bào ngừng chia và dài ra.', h: 'Rễ dài ra nhờ một vùng tế bào còn phân chia nằm gần chóp rễ.' },
+    { q: 'Khi làm tiêu bản đầu rễ hành, ngâm đầu rễ trong HCl 1,5 N ấm nhằm mục đích gì?', o: ['Làm mềm mô để các tế bào dễ tách rời khi ép', 'Nhuộm màu nhiễm sắc thể cho dễ thấy khi soi', 'Làm tế bào ở đầu rễ phân chia nhanh hơn', 'Làm sạch đất và vi khuẩn bám trên rễ'], a: 0, e: 'HCl ấm phá các liên kết giữa thành của những tế bào cạnh nhau nên đầu rễ mềm ra. Nhờ vậy khi ép, các tế bào tách rời và dàn thành một lớp.', h: 'Sau bước này đầu rễ mềm hẳn đi.' },
+    { q: 'Trong tiêu bản đầu rễ hành, carmine acetic được dùng để làm gì?', o: ['Nhuộm nhân và nhiễm sắc thể cho dễ thấy', 'Làm mềm thành tế bào để dễ ép tiêu bản', 'Giữ ấm cho đầu rễ trong lúc chờ soi', 'Làm lamen dính chặt vào lam kính'], a: 0, e: 'Carmine acetic là thuốc nhuộm. Nhân và nhiễm sắc thể bắt màu đậm nên nổi rõ trên nền tế bào chất nhạt màu.', h: 'Sau khi ngâm trong dung dịch này, đầu rễ đổi màu.' },
+    { q: 'Vì sao phải ép tiêu bản đầu rễ hành trước khi soi?', o: ['Để các tế bào dàn thành một lớp, không chồng lên nhau', 'Để nhiễm sắc thể bắt màu thuốc nhuộm đậm hơn trước khi soi', 'Để tế bào tiếp tục phân chia ngay trên lam kính', 'Để lamen dính chặt vào lam kính và không bị vỡ'], a: 0, e: 'Mẩu đầu rễ là một khối nhiều lớp tế bào. Ép nhẹ làm các tế bào đã tách rời dàn ra thành một lớp, nên nhìn rõ nhiễm sắc thể của từng tế bào.', h: 'Nếu không ép, nhân của lớp trên che mất lớp dưới.' },
+    { q: 'Dưới kính hiển vi, tế bào ở vùng phân sinh của đầu rễ hành có đặc điểm gì?', o: ['Nhỏ, gần vuông, xếp sít nhau, nhân lớn', 'Rất dài, xếp thành hàng, nhân nhỏ', 'Tròn, nằm rời nhau, nhân nhỏ', 'To, nhiều cạnh, không có nhân'], a: 0, e: 'Tế bào vùng phân sinh nhỏ, gần vuông, xếp sít nhau, nhân lớn so với tế bào. Xa đầu mút hơn, tế bào dài ra.', h: 'Vùng này trông sẫm màu hơn phần còn lại của mảnh rễ.' },
+    { q: 'Tế bào ở kì trung gian có dấu hiệu gì khi soi tiêu bản đầu rễ hành?', o: ['Nhân tròn, có hạch nhân, chưa thấy từng nhiễm sắc thể', 'Nhiễm sắc thể xếp một hàng ở giữa tế bào', 'Hai nhóm nhiễm sắc thể đang tách về hai cực', 'Hai khối nhiễm sắc thể ở hai cực, giữa tế bào có vách ngăn mới'], a: 0, e: 'Ở kì trung gian, nhiễm sắc thể chưa co ngắn nên không thấy từng chiếc; nhân còn tròn và có hạch nhân.', h: 'Phần lớn tế bào trong thị trường đang ở kì này.' },
+    { q: 'Dấu hiệu nào cho biết một tế bào đang ở kì giữa của nguyên phân?', o: ['Các nhiễm sắc thể xếp thành một hàng ở giữa tế bào', 'Nhân tròn, có hạch nhân, chưa thấy từng nhiễm sắc thể', 'Nhiễm sắc thể tách thành hai nhóm ở gần hai cực', 'Hai khối nhiễm sắc thể ở hai cực, giữa tế bào có vách ngăn mới'], a: 0, e: 'Ở kì giữa, các nhiễm sắc thể đã co ngắn và xếp thành một hàng ở mặt phẳng giữa tế bào (mặt phẳng xích đạo).', h: 'Tên của kì gợi ý vị trí của nhiễm sắc thể trong tế bào.' },
+    { q: 'Ở kì sau của nguyên phân, các nhiễm sắc thể di chuyển thế nào?', o: ['Tách thành hai nhóm, đi về hai cực của tế bào', 'Tập trung thành một hàng ở giữa tế bào', 'Dồn lại thành một khối ở giữa tế bào', 'Đứng yên trong nhân, chưa hiện thành từng chiếc'], a: 0, e: 'Ở kì sau, hai bản của mỗi nhiễm sắc thể tách nhau; hai nhóm nhiễm sắc thể đi về hai cực của tế bào.', h: 'Kì này diễn ra ngay sau khi nhiễm sắc thể đã xếp hàng ở giữa tế bào.' },
+    { q: 'Dấu hiệu nào cho biết một tế bào đầu rễ hành đang ở kì cuối của nguyên phân?', o: ['Hai khối nhiễm sắc thể ở hai cực, giữa tế bào có vách ngăn mới', 'Nhiễm sắc thể mới hiện thành những sợi rối trong vùng nhân, chưa xếp hàng', 'Các nhiễm sắc thể đã co ngắn, xếp thành một hàng ở giữa tế bào', 'Nhân còn tròn với hạch nhân rõ, chưa thấy từng nhiễm sắc thể'], a: 0, e: 'Ở kì cuối, hai nhóm nhiễm sắc thể đã về hai cực; vách ngăn mới hình thành ở giữa, chia tế bào mẹ thành hai tế bào con.', h: 'Đây là lúc tế bào sắp tách thành hai.' },
+    { q: 'Vì sao trong cùng một thị trường lại thấy các tế bào đầu rễ ở những kì khác nhau?', o: ['Vì các tế bào không bắt đầu phân chia cùng một lúc', 'Vì mỗi tế bào trong thị trường thuộc một loài khác nhau', 'Vì thuốc nhuộm làm tế bào chuyển sang kì khác', 'Vì tế bào ở giữa thị trường luôn chia nhanh hơn'], a: 0, e: 'Các tế bào trong mô phân sinh phân chia không đồng bộ, nên tại cùng một thời điểm mỗi tế bào đang ở một kì khác nhau.', h: 'Mỗi tế bào bắt đầu phân chia vào một lúc riêng.' }
+  ];
+  NL.QUIZ.TB33 = [
+    { q: 'Chỉ số nguyên phân của một mẫu mô cho biết điều gì?', o: ['Tỉ lệ phần trăm tế bào đang ở các kì phân chia trong tổng số tế bào đã đếm', 'Số nhiễm sắc thể đếm được trong một tế bào đang ở kì giữa của nguyên phân', 'Số lần một tế bào của mô phân sinh phân chia trong một ngày đêm', 'Tỉ lệ phần trăm tế bào đang ở kì trung gian trong tổng số tế bào đã đếm'], a: 0, e: 'Chỉ số nguyên phân là tỉ lệ phần trăm tế bào đang ở kì đầu, kì giữa, kì sau hoặc kì cuối trong tổng số tế bào đã đếm. Chỉ số càng cao, mô càng phân chia mạnh.', h: 'Chỉ số này so số tế bào đang chia với tổng số tế bào đã đếm.' },
+    { q: 'Chỉ số nguyên phân được tính bằng công thức nào?', o: ['Số tế bào đang chia ÷ tổng số tế bào × 100%', 'Số tế bào ở kì trung gian ÷ tổng số tế bào × 100%', 'Tổng số tế bào ÷ số tế bào đang chia × 100%', 'Số tế bào ở kì giữa ÷ số tế bào ở kì đầu × 100%'], a: 0, e: 'Lấy số tế bào đang ở các kì phân chia chia cho tổng số tế bào đã đếm rồi nhân 100%. Ví dụ: 6 tế bào đang chia trong 120 tế bào thì chỉ số là 6 ÷ 120 × 100% = 5%.', h: 'Tử số là số tế bào đang chia, mẫu số là tất cả tế bào đã đếm.' },
+    { q: 'Trong 150 tế bào đã đếm có 12 tế bào đang ở các kì phân chia. Chỉ số nguyên phân là bao nhiêu?', o: ['8%', '12%', '12,5%', '92%'], a: 0, e: 'Chỉ số nguyên phân = 12 ÷ 150 × 100% = 8%.', h: 'Em lấy 12 chia cho 150 rồi nhân 100.' },
+    { q: 'Khi tính chỉ số nguyên phân, tế bào ở những kì nào được tính là «đang chia»?', o: ['Kì đầu, kì giữa, kì sau và kì cuối', 'Chỉ kì giữa và kì sau', 'Kì trung gian và kì đầu', 'Cả năm kì, kể cả kì trung gian'], a: 0, e: 'Tế bào đang chia là tế bào ở một trong bốn kì của nguyên phân: kì đầu, kì giữa, kì sau, kì cuối. Tế bào ở kì trung gian chưa bước vào phân chia nên không tính.', h: 'Kì trung gian không thuộc các kì phân chia.' },
+    { q: 'Ở mô phân sinh đầu rễ hành, một chu kì tế bào dài khoảng 16 giờ. Nếu 8% tế bào đang chia thì các kì phân chia chiếm khoảng bao lâu?', o: ['Khoảng 1,3 giờ', 'Khoảng 2 giờ', 'Khoảng 8 giờ', 'Khoảng 14,7 giờ'], a: 0, e: 'Tỉ lệ tế bào ở một giai đoạn xấp xỉ tỉ lệ thời gian của giai đoạn đó trong chu kì. 8% của 16 giờ là 16 × 0,08 ≈ 1,3 giờ; khoảng 14,7 giờ còn lại là kì trung gian.', h: 'Em tính 8% của 16 giờ.' },
+    { q: 'Trên tiêu bản đầu rễ hành, kì nào có nhiều tế bào nhất?', o: ['Kì trung gian', 'Kì đầu', 'Kì giữa', 'Kì cuối'], a: 0, e: 'Phần lớn tế bào trong thị trường có nhân tròn, chưa thấy từng nhiễm sắc thể: đó là tế bào ở kì trung gian. Chỉ một phần nhỏ tế bào đang ở các kì phân chia.', h: 'Phần lớn tế bào trong thị trường có nhân tròn.' },
+    { q: 'Kì trung gian có nhiều tế bào nhất trên tiêu bản. Vì sao từ đó suy ra được kì trung gian là kì dài nhất?', o: ['Vì các tế bào không chia cùng lúc, kì nào dài hơn thì có nhiều tế bào đang ở kì đó hơn', 'Vì tế bào ở kì trung gian to hơn nên dễ thấy và dễ đếm hơn tế bào ở các kì khác', 'Vì thuốc nhuộm chỉ bắt màu ở kì trung gian, không bắt màu ở các kì phân chia', 'Vì tế bào đã vào kì trung gian thì không bao giờ chuyển sang kì khác nữa'], a: 0, e: 'Các tế bào trong mô phân sinh không chia cùng lúc. Tiêu bản «chụp» lại mô ở một thời điểm: kì nào chiếm nhiều thời gian của chu kì hơn thì lúc đó có nhiều tế bào đang ở kì ấy hơn.', h: 'Tiêu bản ghi lại mô ở một thời điểm, khi mỗi tế bào đang ở một kì riêng.' },
+    { q: 'So với mẫu sát đầu mút, mẫu rễ hành cắt xa đầu mút hơn có chỉ số nguyên phân thế nào?', o: ['Thấp hơn', 'Cao hơn', 'Bằng nhau', 'Cao gấp đôi'], a: 0, e: 'Tế bào đang chia tập trung ở vùng phân sinh sát đầu mút của rễ. Ở mẫu cắt xa đầu mút hơn, số tế bào đang chia ít hẳn đi nên chỉ số nguyên phân thấp hơn.', h: 'Vùng phân sinh nằm sát đầu mút của rễ.' },
+    { q: 'Vì sao chỉ số nguyên phân giảm khi ra xa đầu mút của rễ?', o: ['Vì xa đầu mút, tế bào chia ít dần rồi ngừng chia và dài ra', 'Vì xa đầu mút, tế bào nhỏ hơn nên khó nhìn thấy và khó đếm hơn', 'Vì thuốc nhuộm không ngấm tới được vùng xa đầu mút của rễ', 'Vì xa đầu mút, kì trung gian của tế bào ngắn lại'], a: 0, e: 'Mô phân sinh nằm ngay sau chóp rễ. Xa đầu mút hơn, tế bào chia ít dần rồi ngừng chia và dài ra, nên trong cùng số tế bào đã đếm có ít tế bào đang chia hơn.', h: 'Rễ dài ra nhờ tế bào ngừng chia rồi dài ra ở phía sau vùng phân sinh.' },
+    { q: 'Vì sao nên đếm tế bào ở ba thị trường thay vì chỉ đếm một thị trường?', o: ['Để có nhiều tế bào hơn, kết quả ít phụ thuộc vào một chỗ may rủi trên tiêu bản', 'Vì mỗi thị trường chỉ có tế bào ở một kì, phải gộp ba thị trường mới đủ các kì', 'Vì tế bào ở thị trường thứ ba luôn chia nhanh hơn tế bào ở hai thị trường đầu', 'Để thuốc nhuộm có thêm thời gian ngấm vào tế bào trước khi đếm'], a: 0, e: 'Số tế bào đang chia ở mỗi chỗ trên tiêu bản không giống nhau. Đếm nhiều thị trường rồi cộng lại thì có nhiều tế bào hơn, chỉ số tính ra ít phụ thuộc vào một chỗ may rủi.', h: 'Ba thị trường của cùng một mẫu cho ba số đếm không giống nhau.' }
   ];
 })();

@@ -21,12 +21,13 @@
   // S.at(x, y) → tế bào chứa điểm · S.cells(x0, x1, y0, y1) → các tế bào có tâm trong khung · S.count(khung) → { I, P, M, A, T, n } · S.core: vùng lõi của mô phân sinh
   // S.find(kì, V, bỏ qua, khung) → tâm của tế bào gần tâm thị trường nhất đang ở kì ấy (cho bộ kiểm tự động)
   // S.st.tag: Map(id → { c: màu, t: chữ }) = tế bào đã được học sinh đánh dấu · S.st.field: { x0, x1, y0, y1 } = khung đang đếm (tế bào ngoài khung vẽ mờ)
+  // S.st.bad: Set(id) = tế bào học sinh xếp chưa đúng kì (web khoanh đỏ nét đứt để học sinh xem lại)
   // Kì của tế bào: 'I' trung gian · 'P' đầu · 'M' giữa · 'A' sau · 'T' cuối
   // =====================================================================================================
   function roottip(opt) {
     opt = opt || {};
     const seed = opt.seed || 3, zone = opt.zone || 'tip', thick = !!opt.thick, W = opt.w || { P: 0.0294, M: 0.0288, A: 0.0105, T: 0.0114 };
-    const far = !!opt.far, X0 = -760, X1 = 760, HW = 330, st = { tag: new Map(), field: null };
+    const far = !!opt.far, X0 = -760, X1 = 760, HW = 330, st = { tag: new Map(), field: null, bad: null };
     // CAP: hết chóp rễ · FULL: tới đây tế bào còn chia với tỉ lệ đầy đủ · MER: hết vùng phân sinh (từ FULL tới MER số tế bào đang chia giảm dần về 0)
     // far: mảnh cắt xa chóp hơn, không còn chóp rễ, chỉ còn phần cuối của vùng phân sinh (số tế bào đang chia đã giảm rõ)
     const CAP = far ? X0 - 1 : -610, FULL = far ? -1100 : -120, MER = far ? -420 : 130;
@@ -123,6 +124,7 @@
           if (fine && tg.t) { const fz = Math.min(6.2, cl.b * 0.62); c.translate(cl.a - 1, cl.b - 0.8); c.rotate(Math.PI); c.fillStyle = tg.c; c.fillRect(-0.6, -0.6, fz * 0.62 * tg.t.length + 1.6, fz + 1); c.fillStyle = '#FFFFFF'; c.font = `800 ${fz}px 'Baloo 2', sans-serif`; c.textAlign = 'left'; c.textBaseline = 'top'; c.fillText(tg.t, 0.3, -0.2); }
           c.restore();
         }
+        if (st.bad && st.bad.has(cl.id) && mid) { c.save(); c.translate(cl.cx, cl.cy); c.strokeStyle = '#E5534B'; c.lineWidth = Math.max(1.8, 2.8 / k); c.setLineDash([5 / k + 1.5, 3 / k + 1]); rr(c, -cl.a - 1.2, -cl.b - 1.2, cl.a * 2 + 2.4, cl.b * 2 + 2.4, 4); c.stroke(); c.setLineDash([]); c.restore(); }
       });
     }
     const S = {

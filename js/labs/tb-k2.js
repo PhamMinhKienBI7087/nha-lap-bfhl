@@ -1280,7 +1280,7 @@
         n: 'Nhận biết các bộ phận của trùng giày', short: 'Bộ phận', label: 'Phần 3/5 · Bộ phận', say: 'Quan sát khung phóng to: trùng giày đang ăn nấm men', hint: 'Khung bên phải vẽ to vùng nằm trong ô nét đứt ở giữa thị trường',
         custom(api, g, env) {
           const spec = tgSpec(env), st = spec.st; st.on = true; st.t = 1.2;
-          const ph = env.PH() > 1, Y1 = ph ? 46 : 50, ZH = ph ? 240 : 330, RR = ph ? 88 : 104, bx = 2 * RR + (ph ? 20 : 24), bw = 690 - bx, DIV = 110;
+          const ph = env.PH() > 1, Y1 = ph ? 46 : 50, ZH = ph ? 240 : 330, RR = ph ? 88 : 104, bx = 2 * RR + (ph ? 20 : 24), bw = 690 - bx, DIV = 124;   // khung rộng 124 vạch × 2 µm = 248 µm: con trùng giày dài 230 µm nằm trọn trong khung
           const V = SC.view(api, g, { cx: RR + 8, cy: Y1 + RR, R: RR, spec, obj: 40, x: 0, y: 0, on: true });
           V.S.af = true; V.S.lampK = 1.22; V.S.lock.pan = true; V.S.hideMarks = true;
           const frame = api.el('rect', { x: bx, y: Y1, width: bw, height: ZH, rx: 10, fill: '#07090B' }, g);

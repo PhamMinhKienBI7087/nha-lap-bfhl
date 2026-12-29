@@ -811,8 +811,10 @@ NL.spec = (function () {
     const GROOVE = [[-101, 11], [-72, 15], [-36, 15], [-6, 21], [6, 22], [2, 12], [-14, 7], [-44, 5], [-78, 6], [-98, 6]];   // rãnh miệng: dải lõm chạy từ đầu trước tới giữa thân
     const GUL = [[-4, 21], [8, 22], [20, 14], [28, 5], [24, 0], [15, 7], [4, 12]];                                          // khoang miệng và hầu, đi chéo vào trong
     const G0 = [27, 3];                                                                                                     // cuối hầu: nơi không bào tiêu hoá hình thành
-    const LOOP = [[78, 4], [62, -15], [12, -21], [-50, -19], [-88, -6], [-72, 6], [-30, 7], [30, 14], [66, 11]];             // vòng đi của không bào trong tế bào
-    const CV = [[-64, -9], [66, -7]], NUC = [-10, -4];
+    // vòng đi của không bào tiêu hoá: từ cuối hầu ra phía đuôi, theo phía lưng lên nửa trước, vòng về qua giữa thân rồi tới vùng lỗ thoát ở phía bụng gần đuôi (điểm cuối của LOOP).
+    // Đường đi được chọn sao cho không bào tiêu hoá không bao giờ đè lên hai không bào co bóp (đã tính: hở ít nhất 1 µm) và không chạm viền thân.
+    const LOOP = [[80, 6], [84, -6], [66, 4], [50, 2], [34, -8], [8, -17], [-28, -16.5], [-44, -6], [-30, 1], [-2, 3], [26, -8], [52, 13]], TLOOP = 9, LIFE = 18.25;   // TLOOP: số phút đi hết một vòng (9 phút: không trùng nhịp 2 phút của các không bào mới, nên hai không bào không đi kèm nhau mãi); LIFE: tuổi lúc không bào tới vùng lỗ thoát lần thứ hai và thải bã
+    const CV = [[-62, -15], [60, -15]], CVR = 8, NUC = [-22, -5], NRX = 20, NRY = 9;                                                              // hai không bào co bóp nằm sát phía lưng
     const UNIT = []; { const R = rng(seed + 40); for (let i = 0; i < 12; i++) { const a = R() * TAU, d = Math.sqrt(0.08 + 0.92 * (i / 12)) * 0.78; UNIT.push([Math.cos(a) * d, Math.sin(a) * d]); } }
     const smoothPath = (c, P) => { const n = P.length; c.beginPath(); for (let i = 0; i < n; i++) { const p = P[i], q = P[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (!i) { const z = P[n - 1]; c.moveTo((z[0] + p[0]) / 2, (z[1] + p[1]) / 2); } c.quadraticCurveTo(p[0], p[1], mx, my); } c.closePath(); };
     const inPoly = (pts, x, y) => { let inside = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside; } return inside; };
@@ -826,15 +828,15 @@ NL.spec = (function () {
     // cỡ so với lúc vừa tách khỏi hầu; 0,3 phút đầu là lúc không bào đang phồng dần ở cuối hầu
     const sizeOf = a => (a < 0.3 ? sm(a / 0.3) : a < 0.8 ? 1 : a < 6 ? 1 - 0.4 * (a - 0.8) / 5.2 : a < 8 ? 0.6 - 0.02 * (a - 6) / 2 : a < 11 ? 0.58 + 0.27 * (a - 8) / 3 : 0.85);
     function vacAt(a, kk) {
-      const ox = (SC.hash(kk, 1, seed) - 0.5) * 7, oy = (SC.hash(kk, 2, seed) - 0.5) * 5;
+      const ox = (SC.hash(kk, 1, seed) - 0.5) * 4, oy = (SC.hash(kk, 2, seed) - 0.5) * 3;
       if (a < 0.3) return [G0[0], G0[1]];
       if (a < 1) { const f = sm((a - 0.3) / 0.7); return [G0[0] + (LOOP[0][0] - G0[0]) * f + ox * f, G0[1] + (LOOP[0][1] - G0[1]) * f + oy * f]; }
-      const n = LOOP.length, s = (((a - 1) / 9) % 1) * n, i = Math.floor(s), f = s - i, p0 = LOOP[(i + n - 1) % n], p1 = LOOP[i % n], p2 = LOOP[(i + 1) % n], p3 = LOOP[(i + 2) % n], f2 = f * f, f3 = f2 * f;
+      const n = LOOP.length, s = (((a - 1) / TLOOP) % 1) * n, i = Math.floor(s), f = s - i, p0 = LOOP[(i + n - 1) % n], p1 = LOOP[i % n], p2 = LOOP[(i + 1) % n], p3 = LOOP[(i + 2) % n], f2 = f * f, f3 = f2 * f;
       const cr = q => 0.5 * (2 * p1[q] + (-p0[q] + p2[q]) * f + (2 * p0[q] - 5 * p1[q] + 4 * p2[q] - p3[q]) * f2 + (-p0[q] + 3 * p1[q] - 3 * p2[q] + p3[q]) * f3);
       return [cr(0) + ox, cr(1) + oy];
     }
-    // các không bào đang có trong một con trùng giày ở phút t: cứ 2 phút thêm một cái; cái quá 16 phút tuổi coi như đã thải bã
-    const vacs = (t, lag) => { const out = []; if (!st.on) return out; for (let kk = 0; kk < 12; kk++) { const a = t - lag - (0.02 + 2 * kk); if (a < 0) break; if (a > 16) continue; out.push({ kk, a, r: 9.5 * sizeOf(a), p: vacAt(a, kk), col: colOf(a) }); } return out; };
+    // các không bào đang có trong một con trùng giày ở phút t: cứ 2 phút thêm một cái; cái quá LIFE phút tuổi coi như đã thải bã
+    const vacs = (t, lag) => { const out = []; if (!st.on) return out; for (let kk = 0; kk < 12; kk++) { const a = t - lag - (0.02 + 2 * kk); if (a < 0) break; if (a > LIFE) continue; out.push({ kk, a, r: 9.5 * sizeOf(a), p: vacAt(a, kk), col: colOf(a) }); } return out; };
     const ORG = [
       { x: 0, y: 0, rot: 0.32, sc: 1, lag: 0, ph: 0, main: true },
       { x: 560, y: -310, rot: 2.3, sc: 0.93, lag: 1.1, ph: 1.7 }, { x: -640, y: 250, rot: -0.95, sc: 1.06, lag: 0.5, ph: 3.1 },
@@ -866,15 +868,15 @@ NL.spec = (function () {
         c.strokeStyle = 'rgba(70,84,70,.6)'; c.lineWidth = 0.7; c.beginPath(); for (let i = 0; i < 16; i++) { const x = -92 + i * 6, y0 = 14.5 + Math.max(0, x + 20) * 0.22, w = Math.sin(tr * 10 - i * 0.7) * 2; c.moveTo(x, y0); c.lineTo(x + 2 + w, y0 - 6.5); } c.stroke();
       }
       // nhân lớn (mờ, vì tiêu bản không nhuộm nhân) và nhân nhỏ nằm sát bên
-      c.fillStyle = 'rgba(160,174,184,.5)'; c.strokeStyle = 'rgba(108,122,134,.55)'; c.lineWidth = 1; c.beginPath(); c.ellipse(NUC[0], NUC[1], 25, 10.5, -0.08, 0, TAU); c.fill(); if (fine) { c.stroke(); c.beginPath(); c.arc(NUC[0] + 20, NUC[1] + 10, 3.2, 0, TAU); c.fill(); c.stroke(); }
+      c.fillStyle = 'rgba(160,174,184,.5)'; c.strokeStyle = 'rgba(108,122,134,.55)'; c.lineWidth = 1; c.beginPath(); c.ellipse(NUC[0], NUC[1], NRX, NRY, -0.08, 0, TAU); c.fill(); if (fine) { c.stroke(); c.beginPath(); c.arc(NUC[0] + NRX - 4, NUC[1] + NRY + 0.5, 3.2, 0, TAU); c.fill(); c.stroke(); }
       // hai không bào co bóp: phồng dần rồi xẹp nhanh; lúc xẹp thì các ống toả quanh nó phồng lên
       CV.forEach((p, i) => {
-        const f = ((tr / 7 + i * 0.5 + o.ph * 0.1) % 1 + 1) % 1, rr = 9 * (f < 0.82 ? sm(f / 0.82) : 1 - sm((f - 0.82) / 0.18));
-        if (fine) { c.strokeStyle = 'rgba(110,128,144,.7)'; for (let q2 = 0; q2 < 7; q2++) { const an = q2 / 7 * TAU + 0.3; c.lineWidth = 0.8 + 2.4 * (1 - rr / 9); c.beginPath(); c.moveTo(p[0] + Math.cos(an) * 10, p[1] + Math.sin(an) * 10 * 0.8); c.lineTo(p[0] + Math.cos(an) * 20, p[1] + Math.sin(an) * 20 * 0.8); c.stroke(); } }
+        const f = ((tr / 7 + i * 0.5 + o.ph * 0.1) % 1 + 1) % 1, rr = CVR * (f < 0.82 ? sm(f / 0.82) : 1 - sm((f - 0.82) / 0.18));
+        if (fine) { c.strokeStyle = 'rgba(110,128,144,.7)'; for (let q2 = 0; q2 < 7; q2++) { const an = q2 / 7 * TAU + 0.3; c.lineWidth = 0.8 + 2.4 * (1 - rr / CVR); c.beginPath(); c.moveTo(p[0] + Math.cos(an) * (CVR + 1), p[1] + Math.sin(an) * (CVR + 1) * 0.8); c.lineTo(p[0] + Math.cos(an) * (CVR + 10), p[1] + Math.sin(an) * (CVR + 10) * 0.8); c.stroke(); } }
         c.fillStyle = 'rgba(250,252,255,.96)'; c.strokeStyle = '#7C8E9E'; c.lineWidth = 1.2; c.beginPath(); c.arc(p[0], p[1], Math.max(1.2, rr), 0, TAU); c.fill(); c.stroke();
       });
       // vài không bào cũ chứa vi khuẩn (không màu)
-      if (fine) [[-34, -20, 6], [38, -19, 5], [48, 14, 5.5], [-58, 9, 4.5]].forEach(p => { c.fillStyle = 'rgba(214,214,190,.8)'; c.strokeStyle = 'rgba(128,128,104,.7)'; c.lineWidth = 0.9; c.beginPath(); c.arc(p[0], p[1], p[2], 0, TAU); c.fill(); c.stroke(); });
+      if (fine) [[-76, -5, 5], [30, -23, 4.5], [40, 17, 5], [-93, -3, 4]].forEach(p => { c.fillStyle = 'rgba(214,214,190,.8)'; c.strokeStyle = 'rgba(128,128,104,.7)'; c.lineWidth = 0.9; c.beginPath(); c.arc(p[0], p[1], p[2], 0, TAU); c.fill(); c.stroke(); });
       // các không bào tiêu hoá chứa nấm men đã nhuộm đỏ Congo
       vacs(st.t, o.lag).forEach(f => {
         const x = f.p[0], y = f.p[1];
@@ -923,16 +925,16 @@ NL.spec = (function () {
         const o = ORG[0], p = toLocal(o, x, y), kp = kpx(V), tol = Math.max(2, 4 / kp);
         const fv = vacs(st.t, 0).slice().reverse().find(f => Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) <= f.r + tol);
         if (fv) { const q = toSpec(o, fv.p); return { k: 'fv', x: q[0], y: q[1], kk: fv.kk }; }
-        for (const cv of CV) if (Math.hypot(p[0] - cv[0], p[1] - cv[1]) <= 10 + tol) { const q = toSpec(o, cv); return { k: 'cv', x: q[0], y: q[1] }; }
+        for (const cv of CV) if (Math.hypot(p[0] - cv[0], p[1] - cv[1]) <= CVR + 1 + tol) { const q = toSpec(o, cv); return { k: 'cv', x: q[0], y: q[1] }; }
         const inB = inPoly(RIM, p[0], p[1]), dr = distPoly(RIM, p[0], p[1]);
         if (inPoly(GROOVE, p[0], p[1]) || inPoly(GUL, p[0], p[1])) return { k: 'groove', x, y };
         if ((!inB && dr <= 10 + tol) || (inB && dr <= 2.5)) return { k: 'cilia', x, y };
-        if (Math.pow((p[0] - NUC[0]) / 25, 2) + Math.pow((p[1] - NUC[1]) / 10.5, 2) <= 1) return { k: 'nucleus', x, y };
+        if (Math.pow((p[0] - NUC[0]) / NRX, 2) + Math.pow((p[1] - NUC[1]) / NRY, 2) <= 1) return { k: 'nucleus', x, y };
         return inB ? { k: 'body', x, y } : null;
       },
       test(kk, x, y, V) {
         const o = ORG[0], p = toLocal(o, x, y), kp = kpx(V), m = Math.max(3, 7 / kp);
-        const onFv = mm => vacs(st.t, 0).some(f => Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) <= f.r + mm), onCv = mm => CV.some(cv => Math.hypot(p[0] - cv[0], p[1] - cv[1]) <= 10 + mm);
+        const onFv = mm => vacs(st.t, 0).some(f => Math.hypot(p[0] - f.p[0], p[1] - f.p[1]) <= f.r + mm), onCv = mm => CV.some(cv => Math.hypot(p[0] - cv[0], p[1] - cv[1]) <= CVR + 1 + mm);
         if (kk === 'fv') return onFv(m);
         if (kk === 'cv') return onCv(m) && !onFv(0);
         if (onFv(0) || onCv(0)) return false;

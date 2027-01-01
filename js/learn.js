@@ -215,7 +215,10 @@ NL.learn = (function () {
     return pick.map(q => {
       const opts = q.o.map((t, i) => ({ t, ok: i === q.a })).map(o => [Math.random(), o]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
       opts.forEach(o => { if (!o.ok) o.why = q.h ? 'Chưa đúng. ' + q.h : 'Chưa đúng. Em nhớ lại điều vừa quan sát trong thí nghiệm rồi chọn lại nhé'; });
-      return { q: q.q, options: opts, explain: q.e ? 'Chính xác! ' + q.e : 'Chính xác!' };
+      // Thẻ «đặt thấp» (nhường chỗ cho đồ thị đang hiện) chỉ hợp với câu hỏi về đồ thị. Câu ôn của sáu lab mới tầng 4′ không có đồ thị phía sau nên luôn đặt giữa màn hình;
+      // nếu không, câu nào có chữ «hình», «trục», «vân»… sẽ bị đặt thấp và học sinh phải cuộn mới thấy đủ bốn phương án. Muốn khác đi thì ghi low vào chính câu hỏi.
+      const low = q.low !== undefined ? q.low : (/^(TB|VS|TV|DV|DT|ST)\d\d$/.test(id) ? false : undefined);
+      return { q: q.q, options: opts, explain: q.e ? 'Chính xác! ' + q.e : 'Chính xác!', low };
     });
   }
   function closeAll() { document.querySelectorAll('#lab .quiz').forEach(b => b.remove()); const p = $('termPop'); if (p) p.classList.add('hidden'); }

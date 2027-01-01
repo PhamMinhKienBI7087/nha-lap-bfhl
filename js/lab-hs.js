@@ -1097,7 +1097,7 @@ NL.hs = (function () {
     // ---------- lắp các bước ----------
     const steps = [];
     const first = fn => api => {
-      if (cfg.predict && !api.prediction && !st.asked) { st.asked = true; api.ask({ predict: true, q: cfg.predict.q, options: cfg.predict.o.map(t => ({ t })) }); }
+      if (cfg.predict && !api.prediction && !st.asked) { st.asked = true; api.ask({ predict: true, q: cfg.predict.q, options: cfg.predict.o.map(t => ({ t })), low: cfg.lab && cfg.lab !== 'hs' ? false : undefined }); }
       fn(api);
     };
     // gợi ý đổi theo việc đang làm (st.hint); chưa có thì dùng gợi ý chung của bước

@@ -391,10 +391,12 @@ NL.m3d = (function () {
       let x = x0 + (p.x * 0.5 + 0.5) * W, y = (-p.y * 0.5 + 0.5) * h;
       const bw = l.el.offsetWidth || 60, bh = l.el.offsetHeight || 22, hid = l.el.style.visibility === 'hidden';
       if (hid) { l.el.style.display = ''; l.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; return; }
-      // tránh chồng nhãn: đẩy xuống dưới nhãn đã đặt
-      for (let k = 0; k < 4; k++) {
+      // tránh chồng nhãn: đẩy xuống dưới nhãn đã đặt. Khi đã chạm một ô phải tránh nằm ở mép dưới (up) thì từ đó chỉ đẩy lên,
+      // để nhãn không bị đẩy qua đẩy lại rồi nằm khuất dưới ô đó
+      let goUp = false;
+      for (let k = 0; k < (goUp ? 8 : 4); k++) {
         const hit = placed.find(r => Math.abs(r.x - x) < (r.w + bw) / 2 + 2 && Math.abs(r.y - y) < (r.h + bh) / 2 + 2);
-        if (!hit) break; y = hit.up ? hit.y - (hit.h + bh) / 2 - 3 : hit.y + (hit.h + bh) / 2 + 3;
+        if (!hit) break; if (hit.up) goUp = true; y = goUp ? hit.y - (hit.h + bh) / 2 - 3 : hit.y + (hit.h + bh) / 2 + 3;
       }
       placed.push({ x, y, w: bw, h: bh });
       l.el.style.display = '';

@@ -25,7 +25,7 @@ window.NL = window.NL || {};
   // lab → { 'mã bục': 'tên gói' }; gói js/labs/<tên gói>.js chỉ nạp khi học sinh mở mô hình lần đầu.
   // Thêm mô hình mới: ghi mã bục và tên gói vào NL.MBUILT[lab]; mã mô hình = mã lab + 'M' + mã bục bỏ dấu chấm (TBM11).
   NL.MBUILT = {
-    tb: { '1.1': 'tbm-k1', '1.2': 'tbm-k1', '2.1': 'tbm-k2', '2.2': 'tbm-k2', '2.3': 'tbm-k2', '2.4': 'tbm-k2', '3.1': 'tbm-k3', '3.2': 'tbm-k3', '3.3': 'tbm-k3' },
+    tb: { '1.1': 'tbm-k1', '1.2': 'tbm-k1', '2.1': 'tbm-k2', '2.2': 'tbm-k2', '2.3': 'tbm-k2', '2.4': 'tbm-k2', '3.1': 'tbm-k3', '3.2': 'tbm-k3', '3.3': 'tbm-k3', '3.4': 'tbm-k3' },
     vsv: {},
     sltv: {},
     sldv: {},

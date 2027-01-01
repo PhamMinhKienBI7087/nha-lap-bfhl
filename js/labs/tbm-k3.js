@@ -1075,6 +1075,407 @@
     build(api, tab) { if (tab === 'where') tbm33where(api); else tbm33chain(api); } });
 
   // =====================================================================================================
+  // TBM34 · 3.4 «Chuỗi truyền electron và tổng hợp ATP ở màng trong ti thể (kèm nhánh lên men)»
+  // NGUỒN NỘI DUNG (đọc ngày 01/01 và 02/01/2027; chi tiết trong sổ nguồn Khu 3):
+  //   OpenStax Biology 2e, mục 7.4: thứ tự phức hệ I → ubiquinone → phức hệ III → cytochrome c → phức hệ IV → O₂; phức hệ II nhận FADH₂, bỏ qua phức hệ I; phức hệ I bơm 4 H⁺; cytochrome c chở từng electron;
+  //     O₂ nhận electron cuối, cùng H⁺ thành nước; H⁺ về chất nền qua ATP synthase (hoá thẩm); cyanide ức chế cytochrome c oxidase; DNP làm màng rò H⁺.
+  //   OpenStax Biology 2e, mục 7.3 và 7.5; OpenStax Biology for AP Courses 2e, mục 7.2: đường phân, oxi hoá pyruvate, chu trình Krebs, lên men (số ATP, NADH, FADH₂, CO₂ của từng chặng).
+  //   Rhea (CC BY 4.0): RHEA:29091 (phức hệ I), RHEA:13713 (phức hệ II), RHEA:11484 (phức hệ III), RHEA:11436 (phức hệ IV), RHEA:23444, RHEA:45484, RHEA:25290 (lên men).
+  //   Jakubowski & Flatt, Fundamentals of Biochemistry (LibreTexts, CC BY 4.0), mục 19.1: phương trình tổng của phức hệ III (4 H⁺ ra khoảng gian màng cho mỗi ubiquinol), chu trình Q, đường electron trong phức hệ IV,
+  //     phức hệ I, III, IV ở phần màng phẳng của mào, ATP synthase ở phần màng cong (đọc qua bản tóm lược, không phủ hết trang).
+  //   Ferguson 2010, PNAS 107:16755, doi:10.1073/pnas.1012260107: 10 H⁺ cho mỗi cặp electron từ NADH, 6 từ succinate; thêm 1 H⁺ cho mỗi ATP để đưa phosphate, ADP, ATP qua màng; P/O theo cấu trúc 2,7 và 1,6.
+  //   Watt và cs. 2010, PNAS 107:16823, doi:10.1073/pnas.1011099107 (tóm tắt theo PubMed): vòng c của bò có 8 tiểu phần, 8 H⁺ cho 3 ATP. Hinkle 2005, BBA 1706:1, doi:10.1016/j.bbabio.2004.09.004 (tóm tắt theo PubMed): P/O đo được khoảng 2,5 và 1,5.
+  //   PDB-101 Molecule of the Month: «Complex I» (doi:10.2210/rcsb_pdb/mom_2011_12), «Cytochrome bc1» (mom_2011_5), «Cytochrome c Oxidase» (mom_2000_5), «Cytochrome c» (mom_2002_12).
+  //   Toạ độ (RCSB PDB, CC0): 5XTD phức hệ I của người; 1ZOY phức hệ II tim lợn; 1BE3 cytochrome bc1 của bò; 1OCC cytochrome c oxidase tim bò; 5ARA ATP synthase ti thể bò; 2B4Z cytochrome c tim bò.
+  //     Các bài báo gốc của những cấu trúc này CHƯA đọc.
+  // HÌNH MINH HOẠ (không theo số đo): tốc độ, số hạt; đường đi của ubiquinone, cytochrome c, NADH, succinate, O₂; chỗ ubiquinone đậu ở phức hệ I (tệp 5XTD không có ubiquinone) và ở phức hệ III; chỗ cytochrome c đậu;
+  //   chỗ H⁺ hiện ra; chiều quay của rotor; hình trụ «protein vận chuyển»; chỗ vẽ cyanide; năm phức hệ xếp trên một dải màng phẳng.
+  // =====================================================================================================
+  const C34 = { mem: 0x60A5FA, per: 0xFB923C, acc: 0x94A3B8, fp: 0xF472B6, ip: 0xFBBF24, anc: 0x2DD4BF, core: 0xC4B5FD, b: 0x8B5CF6, c1: 0xF87171, isp: 0xFBBF24, sm: 0x94A3B8, s1: 0x34D399, s2: 0xA3E635, s3: 0x6EE7B7,
+    c: 0x0EA5E9, ge: 0x38BDF8, al: 0xF97316, be: 0xFDBA74, a: 0xE879F9, bb: 0x94A3B8, cyt: 0xDC2626, q: 0xFDE68A, qh: 0xF59E0B, e: 0x67E8F9, h: 0xFB7185, fes: 0xF59E0B, heme: 0xDC2626, cu: 0x0D9488, fl: 0xFACC15 };
+
+  function tbm34chain(api) {
+    if (!K.ready(api, ['mtc'])) return;
+    const T = api.T, D = K.data.mtc, sm = small(api), tx = (a, b) => sm ? b : a, rnd = api.rand(34), root = api.root;
+    // bố trí (nm): năm phức hệ xếp theo thứ tự electron đi qua, cách nhau 2,8 nm; chỗ đặt tính từ bề ngang thật của từng phức hệ sau khi xoay quanh trục vuông góc với màng.
+    // Phức hệ I xoay 135°: nhánh nhô vào chất nền ở phía sau bên trái, nhánh trong màng chĩa về phía người xem. Phức hệ IV xoay 90° để các tâm kim loại quay về phía người xem.
+    const ROT = { c1: Math.PI * 0.75, c2: 0, c3: 0, c4: Math.PI / 2, atp: 0 }, GAP = 2.8, PL = {}, EX = {}, ZCAR = -1.6, HY = MEM.HY, ZB = 18, ZF = 14.5, ZC = 0;
+    { let xc = 0; ['c1', 'c2', 'c3', 'c4', 'atp'].forEach(k => { const c = Math.cos(ROT[k]), sn = Math.sin(ROT[k]); let lo = 1e9, hi = -1e9; Object.keys(D[k].g).forEach(g => D[k].g[g].forEach(a => { for (let i = 0; i < a.length; i += 3) { const x = (a[i] * c + a[i + 2] * sn) * 0.1; if (x < lo) lo = x; if (x > hi) hi = x; } })); PL[k] = [xc - lo, ROT[k]]; EX[k] = [xc, xc + hi - lo]; xc += hi - lo + GAP; });
+      const tot = xc - GAP + 2.0 + 2.5, sh = -tot / 2; Object.keys(PL).forEach(k => { PL[k][0] += sh; EX[k][0] += sh; EX[k][1] += sh; }); PL.car = tot / 2 - 1.25; }
+    const X1 = PL.c1[0], X2 = PL.c2[0], X3 = PL.c3[0], X4 = PL.c4[0], XA = PL.atp[0], XC = PL.car, XL = EX.c1[0] - 2.4, XR = XC + 1.25 + 2.4, XM = 0;
+    delete PL.car;
+    const W = (a, k, i = 0) => { const p = P33(T, a, i), q = PL[k], c = Math.cos(q[1]), sn = Math.sin(q[1]), x = p.x * c + p.z * sn, z = -p.x * sn + p.z * c; p.x = x + q[0]; p.z = z; return p; };
+    const VALL = [[XM, sm ? 15.5 : 13.5, sm ? 76 : 81], [XM, sm ? 6.0 : 4.0, 0]];
+    api.view({ pos: VALL[0], target: VALL[1], min: 10, max: 300 }); api.homeView(true); liveBar(api, 1e-9);
+    const glow = (color, r) => { const m = api.mesh(new T.SphereGeometry(r, 14, 10), api.mat(color, { emissive: color, emissiveIntensity: 0.9, roughness: 0.4 }), [0, 0, 0], root); m.material.depthTest = false; m.material.depthWrite = false; m.renderOrder = 30; m.userData.noPick = true; m.visible = false; return m; };
+    // mọi điểm toạ độ của từng phức hệ, đã xoay và đặt vào chỗ (dùng để khoét màng và tìm chỗ đậu của các phân tử nhỏ)
+    const WP = {}; Object.keys(PL).forEach(k => { const out = []; Object.keys(D[k].g).forEach(g => D[k].g[g].forEach(a => { for (let i = 0; i < a.length; i += 3) out.push(W(a, k, i)); })); WP[k] = out; });
+    const lowAt = (k, x, z, rad) => { let y = 0; WP[k].forEach(p => { if (p.y < y && Math.hypot(p.x - x, p.z - z) < rad) y = p.y; }); return y; };
+    // ---------- màng trong ti thể: từng phân tử lipid. Nửa phía trước (z > ZC) cắt bớt để nhìn vào trong. Lipid không nằm trong vùng protein chiếm chỗ. ----------
+    const memb = api.group(root), membF = api.group(root); membF.visible = false; {
+      const GC = 0.5, gx = Math.ceil((XR - XL) / GC), gz = Math.ceil((ZB + ZF) / GC), occ = new Uint8Array(gx * gz), out = new Uint8Array(gx * gz), st = [];
+      const mark = (px, pz, r2) => { const cx = Math.floor((px - XL) / GC), cz = Math.floor((pz + ZB) / GC), n = Math.ceil(Math.sqrt(r2)); for (let u = -n; u <= n; u++) for (let v = -n; v <= n; v++) { if (u * u + v * v > r2) continue; const X = cx + u, Z = cz + v; if (X >= 0 && Z >= 0 && X < gx && Z < gz) occ[Z * gx + X] = 1; } };
+      Object.keys(WP).forEach(k => WP[k].forEach(p => { if (Math.abs(p.y) < 2.6) mark(p.x, p.z, 5); })); mark(XC, ZCAR, 9);
+      for (let i = 0; i < gx; i++) st.push(i, (gz - 1) * gx + i); for (let j = 0; j < gz; j++) st.push(j * gx, j * gx + gx - 1);
+      while (st.length) { const c = st.pop(); if (out[c] || occ[c]) continue; out[c] = 1; const X = c % gx, Z = (c - X) / gx; if (X > 0) st.push(c - 1); if (X < gx - 1) st.push(c + 1); if (Z > 0) st.push(c - gx); if (Z < gz - 1) st.push(c + gx); }
+      const free = (x, z) => { if (x < XL || x > XR || z < -ZB || z > ZF) return false; return !!out[Math.min(gz - 1, Math.floor((z + ZB) / GC)) * gx + Math.min(gx - 1, Math.floor((x - XL) / GC))]; };
+      const DX = MEM.DX, DZ = DX * 0.866, back = [], front = [];
+      for (let j = 0; -ZB + (j + 0.5) * DZ < ZF; j++) for (let i = 0; XL + (i + 0.75) * DX < XR; i++) { const x = XL + (i + 0.5 + (j % 2 ? 0.25 : -0.25)) * DX, z = -ZB + (j + 0.5) * DZ; if (!free(x, z)) continue;
+        const isB = z <= ZC, rim = !free(x - DX, z) || !free(x + DX, z) || !free(x, z - DZ) || !free(x, z + DZ) || (isB && z + DZ > ZC); (isB ? back : front).push([x, z, rim]); }
+      const cyl = (len, r) => { const c = new T.CylinderGeometry(r, r, len, 4, 1, true); c.translate(0, -len / 2, 0); return c; };
+      const tailG = (() => { const a1 = cyl(1.7, 0.085); a1.translate(-0.15, -0.3, 0); const b1 = cyl(0.9, 0.085); b1.translate(0.15, -0.3, 0); const b2 = cyl(0.85, 0.085); b2.rotateZ(Math.PI / 6); b2.translate(0.15, -1.2, 0); return M.mergeGeos(api, [a1, b1, b2]); })();
+      const headG = new T.IcosahedronGeometry(0.4, 0), o3 = new T.Object3D();
+      const lay = (sites, parent) => [1, -1].forEach(sd => { const nT = sites.filter(q => q[2]).length, heads = new T.InstancedMesh(headG, api.mat(sd > 0 ? 0xEA8A3A : 0xF2A65A, { roughness: 0.45 }), Math.max(1, sites.length)), tails = new T.InstancedMesh(tailG, api.mat(0xFDE9A8, { roughness: 0.7 }), Math.max(1, nT)); let kt = 0;
+        sites.forEach((q, k) => { o3.position.set(q[0], sd * HY, q[1]); o3.rotation.set(sd > 0 ? 0 : Math.PI, rnd() * 6.283, 0); o3.updateMatrix(); heads.setMatrixAt(k, o3.matrix); if (q[2]) tails.setMatrixAt(kt++, o3.matrix); });
+        heads.count = sites.length; tails.count = nT; [heads, tails].forEach(m => { m.instanceMatrix.needsUpdate = true; m.userData.noPick = true; m.frustumCulled = false; parent.add(m); }); });
+      lay(back, memb); lay(front, membF);
+    }
+    // ---------- năm phức hệ theo toạ độ thật ----------
+    const grp = k => { const g = api.group(root, [PL[k][0], 0, 0]); g.rotation.y = PL[k][1]; return g; };
+    const g1 = grp('c1'), g2 = grp('c2'), g3 = grp('c3'), g4 = grp('c4'), gATP = grp('atp'), RB = 0.34, PK = { pick: true };
+    [['acc', C34.acc], ['mem', C34.mem], ['per', C34.per]].forEach(q => segMesh(api, g1, D.c1.g[q[0]], q[1], RB, PK));
+    [['anc', C34.anc], ['ip', C34.ip], ['fp', C34.fp]].forEach(q => segMesh(api, g2, D.c2.g[q[0]], q[1], RB, PK));
+    [['core', C34.core], ['sm', C34.sm], ['b', C34.b], ['isp', C34.isp], ['c1', C34.c1]].forEach(q => segMesh(api, g3, D.c3.g[q[0]], q[1], RB, PK));
+    [['sm', C34.sm], ['s3', C34.s3], ['s1', C34.s1], ['s2', C34.s2]].forEach(q => segMesh(api, g4, D.c4.g[q[0]], q[1], RB, PK));
+    const gRot = api.group(gATP); segMesh(api, gRot, D.atp.g.c, C34.c, RB, PK); segMesh(api, gRot, D.atp.g.ge, C34.ge, RB, PK);
+    ['al', 'be', 'a', 'bb'].forEach(k => segMesh(api, gATP, D.atp.g[k], C34[k], RB, PK));
+    // «protein vận chuyển»: hình trụ minh hoạ (không theo toạ độ), đưa phosphate, ADP vào và ATP ra; mỗi ATP kèm 1 H⁺ đi vào chất nền (Ferguson 2010)
+    const gCar = api.group(root, [XC, 0, ZCAR]); { const m = api.mesh(new T.CylinderGeometry(1.25, 1.25, 4.8, 20, 1, true), api.mat(0xD6D3D1, { roughness: 0.8, side: T.DoubleSide }), [0, 0, 0], gCar); m.userData.noPick = false;
+      [2.4, -2.4].forEach(y => { const r = api.mesh(new T.TorusGeometry(1.25, 0.16, 8, 28), api.mat(0xA8A29E, { roughness: 0.7 }), [0, y, 0], gCar); r.rotation.x = Math.PI / 2; }); }
+    // chạm vào một protein thì hiện thẻ chú thích; vật nằm ở nửa trái thì thẻ dời sang phải để không che chính vật đó
+    const cardAt = right => () => { const c = api.el.querySelector('.m3d-info'), sd = api.el.querySelector('.m3d-side'); if (!c) return; c.style.left = ''; c.style.maxHeight = sm ? 'calc(100% - 162px)' : '';
+      if (right) { const r0 = api.el.getBoundingClientRect(), edge = sd && !api.el.classList.contains('side-off') ? sd.getBoundingClientRect().left - r0.left : r0.width; c.style.left = Math.max(12, edge - c.offsetWidth - 12) + 'px'; }
+      if (!right && !sm) return; const mo = new MutationObserver(() => { if (c.classList.contains('hidden')) { c.style.left = ''; c.style.maxHeight = ''; mo.disconnect(); } }); mo.observe(c, { attributes: true, attributeFilter: ['class'] }); };
+    const onL = cardAt(true), onR = cardAt(false), E1 = D.c1.meta.ext, EA = D.atp.meta.ext;
+    api.part(g1, { name: 'Phức hệ I', sci: 'Người · cấu trúc PDB 5XTD', focus: false, onSelect: onL, rows: [['H⁺ bơm ra', '4 cho mỗi NADH'], ['Dài', vn((E1[1] - E1[0]) / 10, 0) + ' nm (số tính)']], text: 'Nhận 2 electron của NADH ở nhánh nhô vào chất nền: electron qua nhóm FMN (chấm vàng) rồi chuỗi cụm sắt–lưu huỳnh (chấm vàng cam) xuống tới ubiquinone. Nhánh nằm trong màng bơm 4 H⁺ ra khoảng gian màng.' });
+    api.part(g2, { name: 'Phức hệ II', sci: 'Lợn · cấu trúc PDB 1ZOY', focus: false, onSelect: onL, rows: [['Số chuỗi protein', '4'], ['H⁺ bơm ra', 'không']], text: 'Chính là enzyme succinate dehydrogenase của chu trình Krebs, enzyme duy nhất của chu trình nằm trong màng trong. Electron của succinate vào nhóm FAD (chấm vàng), qua ba cụm sắt–lưu huỳnh tới ubiquinone. Phức hệ II không bơm H⁺.' });
+    api.part(g3, { name: 'Phức hệ III (cytochrome bc1)', sci: 'Bò · cấu trúc PDB 1BE3', focus: false, onSelect: onL, rows: [['Cấu tạo', 'hai nửa giống nhau, mỗi nửa 11 chuỗi'], ['H⁺ ra khoảng gian màng', '4 cho mỗi ubiquinol']], text: 'Nhận electron của ubiquinol, chuyển từng electron cho cytochrome c qua cụm sắt–lưu huỳnh và heme c1. Chấm đỏ là các nhóm heme, chấm vàng cam là cụm sắt–lưu huỳnh (theo toạ độ thật).' });
+    api.part(g4, { name: 'Phức hệ IV (cytochrome c oxidase)', sci: 'Bò · cấu trúc PDB 1OCC', focus: false, onSelect: onR, rows: [['Số chuỗi protein', '13'], ['H⁺ bơm ra', '4 cho mỗi O₂']], text: 'Nhận từng electron của cytochrome c ở tâm đồng CuA (chấm xanh ngọc), chuyền qua heme a tới heme a3 và đồng CuB, nơi O₂ được khử. Đủ 4 electron thì 1 O₂ cùng 4 H⁺ của chất nền thành 2 H₂O.' });
+    api.part(gATP, { name: 'ATP synthase', sci: 'Bò · cấu trúc PDB 5ARA', focus: false, onSelect: onR, rows: [['Vòng c', '8 tiểu phần'], ['Cao', vn((EA[3] - EA[2]) / 10, 1) + ' nm (số tính)']], text: 'H⁺ chảy từ khoảng gian màng về chất nền làm vòng c quay, kéo trục giữa quay theo; phần đầu nhô vào chất nền gắn phosphate vào ADP thành ATP. Một vòng quay cần 8 H⁺ và tạo 3 ATP (Watt 2010).' });
+    api.part(gCar, { name: 'Protein vận chuyển qua màng trong', focus: false, onSelect: onR, text: 'Đưa phosphate và ADP vào chất nền, đưa ATP ra khoảng gian màng. Việc này tốn thêm khoảng 1 H⁺ cho mỗi ATP (Ferguson 2010). Hình trụ là hình minh hoạ, không theo toạ độ.' });
+    // ---------- các tâm chuyền electron (toạ độ thật, đã xoay và cộng vị trí đặt phức hệ) ----------
+    const S1 = { fmn: W(D.c1.pts.fmn, 'c1'), n1a: W(D.c1.pts.n1a, 'c1'), fes: [], pump: [] }; for (let i = 0; i < D.c1.pts.fes.length; i += 3) S1.fes.push(W(D.c1.pts.fes, 'c1', i)); for (let i = 0; i < D.c1.pts.pump.length; i += 3) S1.pump.push(W(D.c1.pts.pump, 'c1', i));
+    { const n2 = S1.fes[S1.fes.length - 1], d = new T.Vector3(S1.pump[3].x - n2.x, 0, S1.pump[3].z - n2.z).normalize(); S1.q = new T.Vector3(n2.x + d.x * 0.7, 1.5, n2.z + d.z * 0.7); }
+    const S2 = {}; ['fad', 'fes', 'sf4', 'f3s', 'hem', 'uq'].forEach(k => { S2[k] = W(D.c2.pts[k], 'c2'); });
+    // phức hệ III: mô hình cho chạy nửa bên trái (gần phức hệ I và II). Cụm sắt–lưu huỳnh phục vụ nửa này thuộc chuỗi Rieske của nửa kia, đúng như trong cấu trúc.
+    const S3 = { bl: W(D.c3.pts.bl[1], 'c3'), bh: W(D.c3.pts.bh[1], 'c3'), fes: W(D.c3.pts.fes[0], 'c3'), c1: W(D.c3.pts.c1[1], 'c3') }; S3.qo = S3.bl.clone().lerp(S3.fes, 0.22); S3.qo.z += 0.5;
+    const S4 = {}; ['cua', 'a', 'a3', 'cub'].forEach(k => { S4[k] = W(D.c4.pts[k], 'c4'); }); S4.o2 = S4.a3.clone().lerp(S4.cub, 0.5);
+    const dot = (p, color, r) => { const m = api.mesh(new T.SphereGeometry(r, 12, 9), api.mat(color, { emissive: color, emissiveIntensity: 0.4, roughness: 0.45 }), [p.x, p.y, p.z], root); m.material.depthTest = false; m.material.depthWrite = false; m.renderOrder = 16; m.userData.noPick = true; return m; };
+    dot(S1.fmn, C34.fl, 0.55); S1.fes.concat([S1.n1a]).forEach(p => dot(p, C34.fes, 0.44));
+    dot(S2.fad, C34.fl, 0.55); [S2.fes, S2.sf4, S2.f3s].forEach(p => dot(p, C34.fes, 0.44)); dot(S2.hem, C34.heme, 0.46);
+    [0, 1].forEach(i => { ['bl', 'bh', 'c1'].forEach(k => dot(W(D.c3.pts[k][i], 'c3'), C34.heme, 0.46)); dot(W(D.c3.pts.fes[i], 'c3'), C34.fes, 0.44); });
+    dot(S4.cua, C34.cu, 0.46); dot(S4.a, C34.heme, 0.46); dot(S4.a3, C34.heme, 0.46); dot(S4.cub, C34.cu, 0.38);
+    const hold = [S4.cua, S4.a, S4.a3, S4.cub].map(p => { const m = glow(C34.e, 0.4); m.position.copy(p); m.renderOrder = 28; return m; });
+    // ---------- cytochrome c ×2 trong khoảng gian màng ----------
+    const carrier = (d, color, mColor) => { const g = api.group(root); segMesh(api, g, d.c, color, 0.3, { sub: 1.2, pick: true }); const m = api.mesh(new T.SphereGeometry(0.46, 12, 9), api.mat(mColor, { emissive: mColor, emissiveIntensity: 0.4 }), [d.m[0] * 0.1, d.m[1] * 0.1, d.m[2] * 0.1], g); m.userData.noPick = true;
+      const e = api.mesh(new T.SphereGeometry(0.46, 12, 9), api.mat(C34.e, { emissive: C34.e, emissiveIntensity: 0.9 }), [d.m[0] * 0.1, d.m[1] * 0.1, d.m[2] * 0.1], g); e.material.depthTest = false; e.renderOrder = 28; e.userData.noPick = true; e.visible = false; return { g, e, red: false, st: '', site: new T.Vector3(d.m[0] * 0.1, d.m[1] * 0.1, d.m[2] * 0.1) }; };
+    const c3Dock = new T.Vector3(S3.c1.x, lowAt('c3', S3.c1.x, S3.c1.z, 1.5) - 1.5, S3.c1.z), c4Dock = new T.Vector3(S4.cua.x, lowAt('c4', S4.cua.x, S4.cua.z, 1.5) - 1.5, S4.cua.z), cMid = (X3 + X4) / 2 + 1;
+    const cB = [new T.Vector3(c3Dock.x + 2.6, c3Dock.y - 1.6, c3Dock.z + 2.2), new T.Vector3(c3Dock.x + 5.2, c3Dock.y - 3.2, c3Dock.z - 1.6), new T.Vector3(c3Dock.x - 2.2, c3Dock.y - 3.4, c3Dock.z + 3.2)], cP = [new T.Vector3(c4Dock.x - 2.8, c4Dock.y - 1.4, c4Dock.z + 1.6), new T.Vector3(c4Dock.x - 5.0, c4Dock.y - 3.2, c4Dock.z - 1.8), new T.Vector3(c4Dock.x + 2.6, c4Dock.y - 3.0, c4Dock.z + 2.6)];
+    const I_CY = { name: 'Cytochrome c', sci: 'Bò · cấu trúc PDB 2B4Z', focus: false, onSelect: onR, rows: [['Cỡ', D.cytc.meta.nRes + ' amino acid']], text: 'Protein nhỏ có một nhóm heme (chấm đỏ), chở từng electron trong khoảng gian màng từ phức hệ III tới phức hệ IV. Chấm xanh lơ sáng lên khi nó đang mang electron.' };
+    const CY = [0, 1, 2].map(i => { const c = carrier(D.cytc, C34.cyt, C34.heme); c.g.position.copy(cB[i]); c.st = 'at3'; c.slot = i; api.part(c.g, I_CY); return c; });
+    // ---------- ubiquinone: bốn phân tử trong màng; Q rỗng màu nhạt, QH₂ (ubiquinol, đang mang 2 electron và 2 H⁺) màu đậm ----------
+    const QW = new T.Vector3(EX.c3[0] - 0.6, 0, 3.4), qHome = i => new T.Vector3(EX.c2[0] - 1.5 - (i % 2) * 1.9, 0, -1.4 - Math.floor(i / 2) * 2.1);
+    const I_Q = { name: 'Ubiquinone (coenzyme Q)', focus: false, onSelect: onL, text: 'Phân tử nhỏ tan trong màng. Nhận 2 electron và 2 H⁺ ở phức hệ I hoặc phức hệ II (khi đó tô màu đậm, gọi là ubiquinol) rồi mang tới phức hệ III. Hình cầu là hình minh hoạ, không theo toạ độ.' };
+    const Q = [0, 1, 2, 3].map(i => { const m = api.mesh(new T.SphereGeometry(0.62, 14, 10), api.mat(C34.q, { emissive: 0x92400E, emissiveIntensity: 0.15, roughness: 0.5 }), [0, 0, 0], root); m.position.copy(qHome(i)); m.material.depthTest = false; m.renderOrder = 12; api.part(m, I_Q); return { m, st: 'idle', i }; });
+    // ---------- hạt đánh dấu: NADH, succinate, O₂, cyanide, electron ----------
+    const token = (color, r, text, lc) => { const m = api.mesh(new T.SphereGeometry(r, 16, 12), api.mat(color, { emissive: color, emissiveIntensity: 0.35, roughness: 0.4 }), [0, 0, 0], root); m.material.depthTest = false; m.renderOrder = 26; m.userData.noPick = true; m.visible = false;
+      const label = api.label(text, m, { off: [0, 1.9, 0], lead: false, color: lc || '#0F172A' }); label.show(false); return { m, label }; };
+    const tokN = token(0x22C55E, 0.8, 'NADH', '#166534'), tokS = token(0xEC4899, 0.75, 'Succinate', '#9D174D'), tokO = token(0xEF4444, 0.62, 'O₂', '#B91C1C'), tokC = token(0x334155, 0.55, 'Cyanide', '#0F172A');
+    const el = [0, 1, 2, 3, 4, 5].map(() => glow(C34.e, 0.48));
+    const nFrom = new T.Vector3(S1.fmn.x + 3, S1.fmn.y + 9, S1.fmn.z + 6), nDock = new T.Vector3(S1.fmn.x - 0.6, S1.fmn.y + 0.9, S1.fmn.z + 0.9), nOut = new T.Vector3(S1.fmn.x - 2.5, S1.fmn.y + 8.5, S1.fmn.z + 5);
+    const sFrom = new T.Vector3(S2.fad.x - 4, S2.fad.y + 9, S2.fad.z + 5), sDock = new T.Vector3(S2.fad.x - 0.6, S2.fad.y + 1.0, S2.fad.z + 0.9), sOut = new T.Vector3(S2.fad.x + 5, S2.fad.y + 8, S2.fad.z + 4);
+    const oFrom = new T.Vector3(S4.o2.x + 5, 13, S4.o2.z + 6), oOut = new T.Vector3(S4.o2.x + 6.5, 10.5, S4.o2.z + 4), cnAt = new T.Vector3(S4.o2.x + 0.5, S4.o2.y + 0.9, S4.o2.z + 0.8);
+    // ---------- H⁺ ở khoảng gian màng ----------
+    const NH = 120, hDot = cloud(api, root, NH, new T.SphereGeometry(0.42, 10, 8), api.mat(C34.h, { emissive: 0xE11D48, emissiveIntensity: 0.85 })), hSlot = [], hFly = new Array(NH).fill(null);
+    for (let i = 0; i < NH; i++) { hSlot.push(new T.Vector3(XL + 4 + rnd() * (XR - XL - 8), -7.2 - rnd() * 6.0, -5 + rnd() * 13)); hDot.sc[i] = 0.0001; hDot.pos[i].copy(hSlot[i]); }
+    const atpFlash = glow(0xFDE047, 1.0), nuc = []; for (let i = 0; i < D.atp.nuc.length; i += 3) nuc.push(W(D.atp.nuc, 'atp', i));
+    const hIn = [new T.Vector3(XA + 2.7, -2.6, 0.3), new T.Vector3(XA + 2.9, 3.8, 0.3)], carIn = [new T.Vector3(XC, -2.8, ZCAR), new T.Vector3(XC, 3.6, ZCAR)];
+    const h3From = new T.Vector3(S3.qo.x - 0.4, -2.6, S3.qo.z + 0.6), h4From = new T.Vector3(S4.cua.x + 1.4, -2.8, S4.cua.z + 0.6);
+    // ---------- nhãn ----------
+    const LB = [], lb = (t, p, off, color, tag) => { const l = Array.isArray(p) ? api.label(t, p, { parent: root, off, lead: true, color }) : api.label(t, p, { off, lead: true, color }); LB.push({ l, tag: tag || '', base: l.off.clone() }); return l; };
+    const showFor = v => LB.forEach(q => { q.l.show(v === 'all' ? q.tag[0] !== '!' : q.tag.indexOf(v) >= 0); q.l.off.copy(q.base).multiplyScalar(v === 'all' ? 1 : 0.5); });
+    const topOf = k => { let b = WP[k][0]; WP[k].forEach(p => { if (p.y > b.y) b = p; }); return [b.x, b.y - 0.6, b.z]; }, T1 = topOf('c1'), T2 = topOf('c2'), T3 = topOf('c3'), T4 = topOf('c4'), TA = topOf('atp');
+    lb(tx('Chất nền của ti thể', 'Chất nền'), [(EX.c2[1] + EX.c3[0]) / 2 - 1, sm ? 13.5 : 12.5, 0], [0, 1.2, 0], '#0369A1'); lb('Khoảng gian màng', [EX.c1[0] + 5, -9.2, 0], [0, -1.3, 0], '#0369A1');
+    lb('Phức hệ I', T1, sm ? [3.2, 3.0, 0] : [3.6, 3.2, 0], '#C2410C', 'c1'); if (!sm) lb('Nơi NADH trao electron (FMN)', [S1.fmn.x, S1.fmn.y, S1.fmn.z], [-1.5, 7.4, 0], '#A16207', '!c1');
+    lb('Phức hệ II', T2, sm ? [0.4, 3.0, 0] : [0.5, 3.4, 0], '#BE185D', 'c2'); lb(tx('Ubiquinone (Q)', 'Ubiquinone'), Q[1].m, sm ? [-1.5, -7.5, 0] : [0.9, -7.4, 0], '#B45309', 'c1 c2 c3');
+    lb('Phức hệ III', T3, sm ? [0, 2.6, 0] : [0, 3.0, 0], '#6D28D9', 'c3'); lb('Cytochrome c', CY[0].g, sm ? [2.4, -6.0, 0] : [1.6, -6.4, 0], '#B91C1C', 'c3 c4');
+    lb('Phức hệ IV', T4, sm ? [0.4, 4.6, 0] : [0.4, 5.0, 0], '#047857', 'c4'); lb('ATP synthase', TA, sm ? [-4.6, 1.2, 0] : [-5.4, 1.4, 0], '#C2410C', 'atp');
+    lb(tx('Protein vận chuyển (minh hoạ)', 'Protein vận chuyển'), [XC, -2.6, ZCAR], sm ? [-4.4, -4.6, 0] : [-4.2, -5.4, 0], '#57534E', 'atp'); if (!sm) lb('Màng trong ti thể', [EX.c1[0] - 1.3, -1.5, ZC], [4.9, -5.4, 0], '#9A3412');
+    showFor('all'); K.legend(api, [[C34.fes, 'cụm sắt–lưu huỳnh'], [C34.heme, 'heme'], [C34.cu, 'đồng'], [C34.e, 'electron'], [C34.h, 'H⁺']]);
+    // ---------- trạng thái ----------
+    const clock = pillBox(api), stat = { set() {} }, list = { set() {} };
+    let cont = false, o2On = true, cn = false, dnp = false, c1Busy = false, c2Busy = false, q3 = null, c3Wait = [], e3 = 0, c3Giving = false, e4 = 0, c4In = false, c4Busy = false, synOn = false;
+    let nNADH = 0, nSuc = 0, nO2 = 0, nH2O = 0, nATP = 0, nPass = 0, nCarry = 0, nLeak = 0, hI = 0, hIII = 0, hIV = 0, lum = 0, rotTarget = 0, cur = -1, tFeed = 0.6, tSyn = 0, tLeak = 0, atpT = -1, nucI = 0;
+    const jobs = [], timers = [];
+    const move = (obj, pts, dur, done) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1])); obj.visible = true; obj.position.copy(pts[0]); jobs.push({ obj, pts, L, dur, t: 0, done }); };
+    const after = (t, fn) => timers.push({ t, fn });
+    const say = (i, t) => { cur = i; clock.set(t); refresh(); };
+    const STEPS = ['NADH trao 2 electron cho phức hệ I. Electron qua FMN và chuỗi cụm sắt–lưu huỳnh; phức hệ I bơm 4 H⁺ ra khoảng gian màng.', 'Succinate trao 2 electron cho phức hệ II qua FAD. Phức hệ II không bơm H⁺.', 'Ubiquinone nhận 2 electron cùng 2 H⁺ của chất nền, đi trong màng tới phức hệ III.', 'Phức hệ III chuyển từng electron cho cytochrome c và đưa 4 H⁺ ra khoảng gian màng.', 'Cytochrome c mang từng electron trong khoảng gian màng tới phức hệ IV.', 'Phức hệ IV gom đủ 4 electron rồi trao cho O₂: tạo 2 H₂O và bơm 4 H⁺.', 'H⁺ chảy qua ATP synthase về chất nền, làm rotor quay và tạo ATP.'];
+    let lastStat = '';
+    function refresh() {
+      const h = `NADH đã dùng: <b>${nNADH}</b> · succinate: <b>${nSuc}</b><br>O₂ đã dùng: <b>${nO2}</b> · H₂O tạo ra: <b>${nH2O}</b>` + barRow('H⁺ đang tích ở khoảng gian màng', String(lum), lum / 40, '#FB7185') + `<div style="margin-top:6px">H⁺ đã bơm: phức hệ I <b>${hI}</b> · III <b>${hIII}</b> · IV <b>${hIV}</b></div><div>H⁺ đã về chất nền: qua ATP synthase <b>${nPass}</b> · kèm vận chuyển <b>${nCarry}</b>${nLeak ? ` · rò qua màng <b>${nLeak}</b>` : ''}</div><div>ATP: <b>${nATP}</b></div>`;
+      if (h !== lastStat) { lastStat = h; stat.set(h); }
+      list.set(stepList('Bảy chặng của chuỗi', STEPS, cur, '#FFEDD5', '#7C2D12'));
+    }
+    const why = () => cn ? 'cyanide đang ức chế phức hệ IV' : !o2On ? 'không có O₂ nhận electron' : 'mọi ubiquinone đang bận';
+    // H⁺: thêm vào khoảng gian màng (đi xuyên màng tại nơi được bơm rồi trôi tới một chỗ trống), hoặc rút ra qua ATP synthase, protein vận chuyển, hay rò qua màng
+    function addH(n, from) { for (let k = 0; k < n; k++) { lum++; const f = Array.isArray(from) ? from[k % from.length] : from, i = hDot.sc.findIndex((s, j) => s < 0.01 && !hFly[j]);
+      if (i >= 0) hFly[i] = { a: new T.Vector3(f.x + (rnd() - 0.5) * 0.8, 2.6, f.z + (rnd() - 0.5) * 0.8), b: new T.Vector3(f.x + (rnd() - 0.5) * 0.8, -3.0, f.z + (rnd() - 0.5) * 0.8), c: hSlot[i], t: -k * 0.1, out: false }; } refresh(); }
+    function takeH(path) { if (lum <= 0) return false; lum--; let i = -1; for (let j = NH - 1; j >= 0; j--) if (hDot.sc[j] > 0.5 && !hFly[j]) { i = j; break; } if (i >= 0) hFly[i] = { a: hDot.pos[i].clone(), b: path[0], c: path[1], t: 0, out: true }; return true; }
+    function passH() { if (!takeH(hIn)) return; nPass++; rotTarget += Math.PI * 2 / 8;
+      if (nPass * 3 >= 8 * (nATP + 1)) { nATP++; atpT = 0; atpFlash.position.copy(nuc[nucI++ % 3]); atpFlash.visible = true; NL.audio.play('pop'); if (takeH(carIn)) nCarry++; say(6, `ATP synthase: thêm 1 ATP (đã có ${nATP})`); } else refresh(); }
+    // ----- phức hệ I -----
+    function toQ(q, site, via, then) { q.st = 'in'; move(q.m, [q.m.position.clone()].concat(via, [site]), 0.75, () => { q.st = 'at'; if (then) then(); }); }
+    function sendQ(q, via) { const k = c3Wait.length + Q.filter(x => x.st === 'go').length; q.st = 'go'; q.m.material.color.setHex(C34.qh); move(q.m, [q.m.position.clone()].concat(via, [new T.Vector3(QW.x - k * 1.45, 0, QW.z + (k % 2) * 1.4)]), 1.5, () => { q.st = 'wait3'; c3Wait.push(q); pump3(); }); }
+    function feedNADH(manual) {
+      if (c1Busy) { if (manual) clock.set('Phức hệ I đang bận với NADH trước'); return false; }
+      const q = Q.find(x => x.st === 'idle'); if (!q) { if (manual) clock.set('NADH chưa trao được electron: ' + why()); return false; }
+      c1Busy = true; nNADH++; let ready = 0; const go = () => { if (++ready < 2) return; hI += 4; addH(4, S1.pump); say(2, 'Phức hệ I bơm 4 H⁺; ubiquinone nhận 2 electron, thành ubiquinol'); sendQ(q, [new T.Vector3(EX.c1[1] - 3.5, 0, 6.5), new T.Vector3(X2 + 1, 0, 5.4)]); c1Busy = false; };
+      toQ(q, S1.q, [new T.Vector3(EX.c1[1] - 5, 0, 1.0)], go); say(0, 'NADH tới phức hệ I, trao 2 electron cho FMN'); tokN.label.set('NADH'); tokN.label.show(true);
+      move(tokN.m, [nFrom, nDock], 0.6, () => { NL.audio.play('click'); tokN.label.set('NAD⁺'); move(tokN.m, [nDock, nOut], 1.0, () => { tokN.m.visible = false; tokN.label.show(false); });
+        const path = [S1.fmn].concat(S1.fes, [S1.q]); move(el[0], path, 1.05, () => { el[0].visible = false; }); after(0.25, () => move(el[1], path, 1.05, () => { el[1].visible = false; go(); })); });
+      return true;
+    }
+    // ----- phức hệ II -----
+    function feedSuc(manual) {
+      if (c2Busy) { if (manual) clock.set('Phức hệ II đang bận với succinate trước'); return false; }
+      const q = Q.find(x => x.st === 'idle'); if (!q) { if (manual) clock.set('Succinate chưa trao được electron: ' + why()); return false; }
+      c2Busy = true; nSuc++; let ready = 0; const go = () => { if (++ready < 2) return; say(2, 'Phức hệ II không bơm H⁺; ubiquinone nhận 2 electron, thành ubiquinol'); sendQ(q, [new T.Vector3(EX.c2[1] + 0.8, 0, 3.0)]); c2Busy = false; };
+      toQ(q, S2.uq, [new T.Vector3(EX.c2[0] - 0.6, 0, 1.6)], go); say(1, 'Succinate tới phức hệ II, trao 2 electron cho FAD (thành FADH₂)'); tokS.label.set('Succinate'); tokS.label.show(true);
+      move(tokS.m, [sFrom, sDock], 0.6, () => { NL.audio.play('click'); tokS.label.set('Fumarate'); move(tokS.m, [sDock, sOut], 1.0, () => { tokS.m.visible = false; tokS.label.show(false); });
+        const path = [S2.fad, S2.fes, S2.sf4, S2.f3s, S2.uq]; move(el[4], path, 0.85, () => { el[4].visible = false; }); after(0.25, () => move(el[5], path, 0.85, () => { el[5].visible = false; go(); })); });
+      return true;
+    }
+    // ----- phức hệ III (đếm theo phương trình tổng: mỗi ubiquinol trả 2 electron cho 2 cytochrome c, 4 H⁺ ra khoảng gian màng; mỗi electron trao đi kèm 2 H⁺) -----
+    function pump3() { if (q3 || !c3Wait.length) return; const q = c3Wait.shift(); q3 = q; q.st = 'toQo'; c3Wait.forEach((w, k) => move(w.m, [w.m.position.clone(), new T.Vector3(QW.x - k * 1.45, 0, QW.z + (k % 2) * 1.4)], 0.3));
+      move(q.m, [q.m.position.clone(), S3.qo], 0.4, () => { q.st = 'qo'; e3 = 2; give3(); }); }
+    function give3() { if (c3Giving || !q3 || q3.st !== 'qo') return; if (e3 <= 0) { const q = q3; q3 = null; q.m.material.color.setHex(C34.q); q.st = 'back'; move(q.m, [S3.qo.clone(), new T.Vector3(EX.c3[0] - 0.4, 0, 0.6), qHome(q.i)], 1.2, () => { q.st = 'idle'; }); pump3(); return; }
+      const c = CY.find(x => x.st === 'at3' && !x.red); if (!c) return;
+      c3Giving = true; c.st = 'load'; move(c.g, [c.g.position.clone(), c3Dock], 0.25, () => { move(el[2], [S3.qo, S3.fes, S3.c1, c3Dock.clone().add(c.site)], 0.45, () => { el[2].visible = false; c3Giving = false; e3--; hIII += 2; addH(2, h3From); c.red = true; c.e.visible = true; c.st = 'to4';
+        say(3, 'Phức hệ III: 1 electron sang cytochrome c, 2 H⁺ ra khoảng gian màng'); move(c.g, [c3Dock.clone(), new T.Vector3(cMid, c3Dock.y - 2.4 - c.slot * 1.2, 2.6 - c.slot * 2.4), cP[c.slot]], 0.95, () => { c.st = 'at4'; say(4, 'Cytochrome c mang 1 electron tới phức hệ IV'); feed4(); }); after(0.2, give3); }); }); }
+    // ----- phức hệ IV -----
+    const showHold = () => hold.forEach((m, i) => { m.visible = i < e4; });
+    function feed4() { if (c4In || c4Busy || e4 >= 4) return; const c = CY.find(x => x.st === 'at4'); if (!c) return; c4In = true; c.st = 'give';
+      move(c.g, [c.g.position.clone(), c4Dock], 0.25, () => { c.e.visible = false; c.red = false; move(el[3], [c4Dock.clone().add(c.site), S4.cua, S4.a, S4.a3], 0.4, () => { el[3].visible = false; e4++; c4In = false; showHold(); c.st = 'to3';
+        move(c.g, [c4Dock.clone(), new T.Vector3(cMid, c4Dock.y - 4.4 - c.slot * 1.1, -0.6 + c.slot * 2.4), cB[c.slot]], 0.95, () => { c.st = 'at3'; give3(); });
+        if (e4 < 4) { say(5, `Phức hệ IV đang giữ ${e4} electron, cần đủ 4 để khử 1 O₂`); feed4(); } else reduceO2(); }); }); }
+    function reduceO2() { if (e4 < 4 || c4Busy) return;
+      if (cn || !o2On) { say(5, cn ? 'Cyanide ức chế phức hệ IV: 4 electron bị giữ lại, không tới được O₂' : 'Không có O₂: phức hệ IV giữ 4 electron, không trao cho ai được'); return; }
+      c4Busy = true; tokO.label.set('O₂'); tokO.label.show(true); move(tokO.m, [oFrom, S4.o2], 0.7, () => { e4 = 0; showHold(); nO2++; nH2O += 2; hIV += 4; addH(4, h4From); NL.audio.play('ting'); say(5, 'Phức hệ IV: 4 electron + O₂ + 4 H⁺ → 2 H₂O; bơm thêm 4 H⁺');
+        tokO.label.set('2 H₂O'); move(tokO.m, [S4.o2.clone(), oOut], 1.0, () => { tokO.m.visible = false; tokO.label.show(false); }); c4Busy = false; feed4(); }); }
+    // ---------- bảng điều khiển ----------
+    api.section('🔋 Từ NADH tới ATP');
+    api.button('➕ Đưa 1 NADH tới phức hệ I', () => feedNADH(true)); api.button('➕ Đưa 1 succinate tới phức hệ II', () => feedSuc(true));
+    const tgCont = api.toggle({ label: 'Cấp NADH liên tục', value: false, onChange: v => { cont = v; clock.set(v ? 'Đang cấp NADH liên tục' : 'Ngừng cấp NADH'); } });
+    const tgO2 = api.toggle({ label: 'Có O₂', value: true, onChange: v => { o2On = v; if (v) { clock.set('Có O₂ trở lại'); reduceO2(); } else clock.set('Đã rút hết O₂: theo dõi xem chuỗi tắc từ đâu'); } });
+    const tgCN = api.toggle({ label: 'Thả cyanide (ức chế phức hệ IV)', value: false, onChange: v => { cn = v; tokC.m.visible = v; tokC.label.show(v); if (v) { tokC.m.position.copy(cnAt); clock.set('Cyanide ức chế phức hệ IV'); } else { clock.set('Đã rửa sạch cyanide'); reduceO2(); } } });
+    const tgDNP = api.toggle({ label: 'Thả chất làm màng rò H⁺ (DNP)', value: false, onChange: v => { dnp = v; clock.set(v ? 'Màng đang rò H⁺: H⁺ về chất nền mà không qua ATP synthase' : 'Màng hết rò H⁺'); } });
+    api.toggle({ label: 'Hiện cả nửa màng phía trước', value: false, onChange: v => { membF.visible = v; } });
+    const VIEW = { all: VALL, c1: [[X1 - 2.1 - 31, 9.5, -2.1 + 31], [X1 - 2.1, 4.5, -2.1]], c2: [[X2 + 1, 6, 26], [X2 + 1, 3.2, 0]], c3: [[X3, 3, 34], [X3, 0.5, 0]], c4: [[X4 + 0.4, 1.5, 26], [X4 + 0.4, -1.2, 0]], atp: [[XA + 3, 11, 44], [XA + 3, 7, 0]] };
+    api.choices({ label: 'Nhìn gần', items: [{ t: 'Toàn cảnh', v: 'all' }, { t: 'Phức hệ I', v: 'c1' }, { t: 'Phức hệ II', v: 'c2' }, { t: 'Phức hệ III', v: 'c3' }, { t: 'Phức hệ IV', v: 'c4' }, { t: 'ATP synthase', v: 'atp' }], value: 'all', onPick: v => { const q = VIEW[v]; api.flyTo(new T.Vector3(q[0][0], q[0][1], q[0][2]), new T.Vector3(q[1][0], q[1][1], q[1][2]), 0.8); showFor(v); } });
+    api.button('↺ Làm lại từ đầu', () => reset());
+    const statN = api.note(''); stat.set = h => statN.set(h); const listN = api.note(''); list.set = h => { if (listN._h !== h) { listN._h = h; listN.set(h); } };
+    api.note('<b>Cách dùng:</b> em bấm «Đưa 1 NADH tới phức hệ I» và theo 2 electron đi hết chuỗi. Bấm thêm lần nữa: phức hệ IV phải gom đủ 4 electron (của 2 NADH) mới khử được 1 O₂. Sau đó em bật «Cấp NADH liên tục», rồi thử tắt «Có O₂» hoặc thả cyanide để xem chuỗi tắc từ đâu.');
+    api.note('<b>Vì sao cần O₂?</b> O₂ là chất nhận electron cuối cùng. Thiếu O₂, phức hệ IV giữ nguyên electron, cytochrome c không trao được electron, ubiquinol không trả được electron, NADH không được dùng: cả chuỗi dừng, H⁺ không còn được bơm và ATP synthase hết việc. Cyanide gây hậu quả giống như thiếu O₂ vì nó ức chế phức hệ IV.');
+    api.note('<b>Hai đường vào.</b> NADH vào ở phức hệ I. Electron của succinate vào ở phức hệ II (qua FADH₂ gắn sẵn trong phức hệ này) và bỏ qua phức hệ I. Phức hệ II không bơm H⁺, nên mỗi cặp electron từ FADH₂ chỉ đưa được 6 H⁺ ra khoảng gian màng, so với 10 H⁺ của NADH (Ferguson, 2010).');
+    api.note('<b>Bao nhiêu ATP cho 1 NADH?</b> Vòng c của ATP synthase ti thể bò có 8 tiểu phần: một vòng quay cần 8 H⁺ và tạo 3 ATP (Watt và cộng sự, 2010). Đưa phosphate, ADP vào chất nền và đưa ATP ra tốn thêm khoảng 1 H⁺ cho mỗi ATP (Ferguson, 2010). Tính ra 1 NADH cho khoảng 2,7 ATP, 1 FADH₂ cho khoảng 1,6 ATP. <b>Số đo</b> trên ti thể thật thấp hơn một chút: khoảng 2,5 và 1,5 (Hinkle, 2005), một phần vì màng còn rò H⁺. Mô hình đếm theo cách tính thứ nhất.');
+    api.note('<b>Chất làm màng rò H⁺.</b> Chất độc dinitrophenol (DNP) làm H⁺ lọt qua màng trong mà không đi qua ATP synthase. Chuỗi truyền electron vẫn chạy, O₂ vẫn bị dùng, nhưng ATP tạo ra ít hẳn. Em bật công tắc rồi so số ATP với số O₂ đã dùng.');
+    api.note('<b>Bên trong phức hệ III.</b> Mô hình đếm theo phương trình tổng: mỗi ubiquinol trả 2 electron cho 2 cytochrome c, 4 H⁺ ra khoảng gian màng (2 H⁺ do ubiquinol mang tới, 2 H⁺ lấy từ chất nền). Thật ra hai electron của ubiquinol đi hai ngả: một ngả tới cytochrome c qua cụm sắt–lưu huỳnh và heme c1, ngả kia qua hai heme b để khử một ubiquinone khác ở phía chất nền («chu trình Q»). Mô hình chỉ vẽ ngả tới cytochrome c.');
+    api.note('<b>Số tính từ toạ độ thật</b> (Nhà Láp tính): phức hệ I dài ' + vn((E1[1] - E1[0]) / 10, 0) + ' nm, nhánh nhô vào chất nền cao ' + vn(E1[3] / 10, 1) + ' nm tính từ giữa màng; ATP synthase cao ' + vn((EA[3] - EA[2]) / 10, 1) + ' nm, vòng c rộng ' + vn(D.atp.meta.ringR * 2 / 10, 1) + ' nm. <b>Ba nguồn nói khác nhau</b> về số chuỗi protein của phức hệ I: giáo trình OpenStax ghi 44, trang PDB-101 ghi 46 ở người, còn tệp cấu trúc 5XTD dựng được ' + D.c1.meta.nChain + ' chuỗi thuộc 44 loại.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: tốc độ; số hạt; đường đi của ubiquinone, cytochrome c, NADH, succinate, O₂; chỗ ubiquinone và cytochrome c đậu; chỗ H⁺ hiện ra; chiều quay của rotor; hình trụ «protein vận chuyển»; chỗ vẽ cyanide. Phức hệ III có hai nửa giống nhau, mô hình chỉ cho chạy một nửa. Trong ti thể, các phức hệ I, III, IV nằm ở phần màng phẳng của mào còn ATP synthase ở mép cong của mào; mô hình xếp chúng trên một dải màng phẳng cho dễ theo dõi, và xoay từng phức hệ trong mặt phẳng màng cho gọn. Nửa màng phía trước được cắt bớt để em nhìn vào trong. <b>Theo toạ độ thật:</b> hình dạng sáu protein và vị trí từng nhóm FMN, FAD, heme, cụm sắt–lưu huỳnh, tâm đồng. Cấu trúc lấy từ Ngân hàng dữ liệu protein (PDB): phức hệ I của người (mã 5XTD), phức hệ II của lợn (1ZOY), phức hệ III (1BE3), phức hệ IV (1OCC), ATP synthase (5ARA) và cytochrome c (2B4Z) của bò. Em chạm vào từng protein để xem thẻ chú thích.');
+    K.source(api, 'Thứ tự chuỗi, 4 H⁺ ở phức hệ I, cytochrome c, O₂ nhận electron cuối, hoá thẩm, cyanide, DNP: OpenStax Biology 2e, mục 7.4. Succinate dehydrogenase nằm trong màng trong: OpenStax Biology 2e, mục 7.3. Hệ số phản ứng: Rhea RHEA:29091, 13713, 11484, 11436 (CC BY 4.0). Phương trình tổng của phức hệ III, chu trình Q, đường electron trong phức hệ IV, vị trí các phức hệ trên mào: Jakubowski & Flatt, Fundamentals of Biochemistry, mục 19.1 (LibreTexts, CC BY 4.0). 10 và 6 H⁺ cho mỗi cặp electron, thêm 1 H⁺ cho mỗi ATP, P/O 2,7 và 1,6: Ferguson 2010, PNAS 107:16755–16756, doi:10.1073/pnas.1012260107. Vòng c 8 tiểu phần: Watt và cs. 2010, PNAS 107:16823–16827, doi:10.1073/pnas.1011099107 (đọc tóm tắt theo PubMed). P/O đo được 2,5 và 1,5: Hinkle 2005, Biochim Biophys Acta 1706:1–11, doi:10.1016/j.bbabio.2004.09.004 (đọc tóm tắt theo PubMed). Đường electron trong từng phức hệ: PDB-101 Molecule of the Month «Complex I» (doi:10.2210/rcsb_pdb/mom_2011_12), «Cytochrome bc1» (doi:10.2210/rcsb_pdb/mom_2011_5), «Cytochrome c Oxidase» (doi:10.2210/rcsb_pdb/mom_2000_5), «Cytochrome c» (doi:10.2210/rcsb_pdb/mom_2002_12). Toạ độ: RCSB PDB 5XTD, 1ZOY, 1BE3, 1OCC, 5ARA, 2B4Z (CC0).');
+    function reset() {
+      jobs.length = 0; timers.length = 0; if (cont) tgCont.set(false); cont = false; if (!o2On) tgO2.set(true); o2On = true; if (cn) tgCN.set(false); cn = false; if (dnp) tgDNP.set(false); dnp = false;
+      c1Busy = c2Busy = false; q3 = null; c3Wait.length = 0; e3 = 0; c3Giving = false; e4 = 0; c4In = false; c4Busy = false; synOn = false;
+      nNADH = nSuc = nO2 = nH2O = nATP = nPass = nCarry = nLeak = 0; hI = hIII = hIV = 0; lum = 0; rotTarget = 0; gRot.rotation.y = 0; tFeed = 0.6; tSyn = 0; tLeak = 0; atpT = -1;
+      Q.forEach(q => { q.st = 'idle'; q.m.position.copy(qHome(q.i)); q.m.material.color.setHex(C34.q); });
+      CY.forEach((c, i) => { c.st = 'at3'; c.red = false; c.e.visible = false; c.g.position.copy(cB[i]); });
+      [tokN, tokS, tokO, tokC].forEach(t => { t.m.visible = false; t.label.show(false); }); el.concat([atpFlash]).forEach(m => { m.visible = false; }); showHold();
+      for (let i = 0; i < NH; i++) { hDot.sc[i] = 0.0001; hDot.pos[i].copy(hSlot[i]); hFly[i] = null; } hDot.sync();
+      say(-1, 'Chưa có NADH nào');
+    }
+    say(-1, 'Chưa có NADH nào');
+    // ---------- vòng lặp ----------
+    api.onFrame((dtRaw) => {
+      const dt = Math.min(0.05, dtRaw);
+      for (let i = timers.length - 1; i >= 0; i--) { const q = timers[i]; q.t -= dt; if (q.t <= 0) { timers.splice(i, 1); q.fn(); } }
+      for (let i = jobs.length - 1; i >= 0; i--) { const j = jobs[i]; j.t += dt; const u = clamp(j.t / j.dur), s = u * j.L[j.L.length - 1]; let k = 1; while (k < j.L.length - 1 && j.L[k] < s) k++; const a = j.L[k - 1], b = j.L[k], f = b > a ? (s - a) / (b - a) : 1; j.obj.position.lerpVectors(j.pts[k - 1], j.pts[k], f); if (u >= 1) { jobs.splice(i, 1); if (j.done) j.done(); } }
+      if (cont) { tFeed += dt; if (tFeed > 1.9) { if (feedNADH(false)) tFeed = 0; else tFeed = 1.5; } }
+      // ATP synthase: H⁺ chỉ chảy khi khoảng gian màng đã tích được một ít
+      if (!synOn && lum >= 6) synOn = true; if (synOn && lum <= 1) synOn = false; tSyn += dt; if (synOn && tSyn > 0.2) { tSyn = 0; passH(); }
+      if (dnp) { tLeak += dt; if (tLeak > 0.1) { tLeak = 0; const x = XL + 4 + rnd() * (XR - XL - 8), z = -7 + rnd() * 6; if (takeH([new T.Vector3(x, -2.6, z), new T.Vector3(x, 3.4, z)])) { nLeak++; refresh(); } } }
+      gRot.rotation.y += (rotTarget - gRot.rotation.y) * Math.min(1, dt * 7);
+      // chấm H⁺
+      let dirty = false; for (let i = 0; i < NH; i++) { const f = hFly[i]; if (!f) continue; dirty = true; f.t += dt; if (f.t < 0) continue;
+        if (!f.out) { const u = clamp(f.t / 1.0); if (u < 0.4) hDot.pos[i].lerpVectors(f.a, f.b, sstep(0, 0.4, u)); else hDot.pos[i].lerpVectors(f.b, f.c, sstep(0.4, 1, u)); hDot.sc[i] = u < 0.1 ? Math.max(0.0001, u / 0.1) : 1; if (u >= 1) hFly[i] = null; }
+        else { const u = clamp(f.t / 0.9); if (u < 0.55) hDot.pos[i].lerpVectors(f.a, f.b, sstep(0, 0.55, u)); else hDot.pos[i].lerpVectors(f.b, f.c, sstep(0.55, 1, u)); hDot.sc[i] = u > 0.85 ? Math.max(0.0001, (1 - u) / 0.15) : 1; if (u >= 1) { hDot.sc[i] = 0.0001; hDot.pos[i].copy(hSlot[i]); hFly[i] = null; } } }
+      if (dirty) hDot.sync();
+      if (atpT >= 0) { atpT += dt; atpFlash.scale.setScalar(0.4 + 1.2 * Math.sin(Math.PI * clamp(atpT / 0.5))); if (atpT > 0.5) { atpFlash.visible = false; atpT = -1; } }
+    });
+    api.data(() => ({ title: 'Chuỗi truyền electron: sổ đếm cho mỗi cặp electron', sub: 'Cột «Mô hình đang đếm» là số của lần chạy này.', table: { head: ['Đại lượng', 'Từ 1 NADH', 'Từ 1 FADH₂ (succinate)', 'Nguồn', 'Mô hình đang đếm'], rows: [
+      ['H⁺ do phức hệ I bơm', '4', '0', 'OpenStax; Rhea 29091', String(hI)], ['H⁺ ra ở phức hệ III', '4', '4', 'Jakubowski & Flatt', String(hIII)], ['H⁺ do phức hệ IV bơm', '2', '2', 'Rhea 11436', String(hIV)],
+      ['Tổng H⁺ ra khoảng gian màng', '10', '6', 'Ferguson 2010', String(hI + hIII + hIV)], ['O₂ cần dùng', '½', '½', 'Rhea 11436', `${nO2} (cho ${nNADH + nSuc} cặp electron)`],
+      ['ATP, tính theo cấu trúc', '10 ÷ 3,67 ≈ 2,7', '6 ÷ 3,67 ≈ 1,6', 'Watt 2010; Ferguson 2010', String(nATP)], ['ATP, theo số đo', 'khoảng 2,5', 'khoảng 1,5', 'Hinkle 2005', '']] } }));
+  }
+
+  // ---------- tab «Một phân tử glucose»: một ti thể cắt mở nằm trong tế bào chất; theo 6 nguyên tử carbon của một glucose qua bốn chặng, hoặc rẽ sang lên men khi thiếu O₂. Đơn vị của cảnh: 1 = 0,1 µm. ----------
+  function tbm34glucose(api) {
+    const T = api.T, sm = small(api), tx = (a, b) => sm ? b : a, root = api.root, np = m => { m.userData.noPick = true; return m; };
+    // ti thể: viên nang dài 2,5 µm, đường kính 0,6 µm (SỐ TÍNH từ số đo ở tế bào gan chuột: mỗi ti thể 0,65 µm³, coi là hình trụ đường kính 0,6 µm; Weibel và cs. 1969). Cắt bỏ nửa phía trước.
+    const L = 25, R = 3, RI = R - 0.3, hl = L / 2 - R, MX = 3.5, MY = -2.6, gM = api.group(root, [MX, MY, 0]);
+    const VW = { all: [[-2.6, 1.0, sm ? 38 : 40], [-2.6, sm ? 1.0 : 0.6, 0]], mito: [[MX, MY + 1.2, 21], [MX, MY, 0]], cr: [[MX + 8.6, MY + 0.9, 8], [MX + 8.6, MY + 0.5, -0.8]] };
+    api.view({ pos: VW.all[0], target: VW.all[1], min: 4, max: 170 }); api.homeView(true); liveBar(api, 1e-7);
+    const mt = (c, x) => api.mat(c, Object.assign({ roughness: 0.6, side: T.DoubleSide, forceSinglePass: true }, x || {}));
+    const prof = r => { const pr = []; for (let i = 0; i <= 14; i++) { const a = -Math.PI / 2 + i / 14 * Math.PI / 2; pr.push(new T.Vector2(Math.cos(a) * r, -hl + Math.sin(a) * r)); } for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI / 2; pr.push(new T.Vector2(Math.cos(a) * r, hl + Math.sin(a) * r)); } return pr; };
+    const shell = (r, m) => { const s = api.mesh(new T.LatheGeometry(prof(r), 48, Math.PI / 2, Math.PI), m, [0, 0, 0], gM); s.rotation.z = Math.PI / 2; return s; };
+    api.part(shell(R, mt(0xD97706)), { name: 'Màng ngoài của ti thể', focus: false, text: 'Lớp màng bao ngoài ti thể. Pyruvate tạo ra ở tế bào chất phải đi qua màng ngoài rồi màng trong mới vào được chất nền.' });
+    { const inner = shell(RI, mt(0xFFFFFF)), g = inner.geometry, pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new T.Color();
+      for (let i = 0; i < pos.count; i++) { const d = Math.min(1, Math.abs(pos.getZ(i)) / RI), b = 1 - 0.42 * Math.pow(d, 1.3); c.setHex(0xFCD98A).multiplyScalar(b); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      g.setAttribute('color', new T.BufferAttribute(col, 3)); inner.material.vertexColors = true; inner.material.needsUpdate = true;
+      api.part(inner, { name: 'Màng trong và chất nền', focus: false, text: 'Mặt em vừa chạm là mặt trong của màng trong. Khoang chứa dịch ở trong cùng là chất nền: nơi diễn ra oxi hoá pyruvate và chu trình Krebs. Khe hẹp giữa màng trong và màng ngoài là khoảng gian màng, nơi H⁺ được bơm ra.' }); }
+    // mặt cắt: dải nằm giữa hai lớp màng (khoảng gian màng) và hai đường viền màng
+    const stad = r => { const pts = []; for (let i = 0; i <= 24; i++) { const a = Math.PI / 2 - i / 24 * Math.PI; pts.push(new T.Vector2(hl + Math.cos(a) * r, Math.sin(a) * r)); } for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 - i / 24 * Math.PI; pts.push(new T.Vector2(-hl + Math.cos(a) * r, Math.sin(a) * r)); } return pts; };
+    { const sh = new T.Shape(stad(R)); sh.holes.push(new T.Path(stad(RI).reverse())); np(api.mesh(new T.ShapeGeometry(sh, 24), mt(0xFDE7C2, { roughness: 0.85 }), [0, 0, 0.002], gM)); }
+    const rim = (r, color, w) => np(M.vtube(api, stad(r).map(p => [p.x, p.y, 0]).concat([[hl, r, 0]]), w, api.mat(color, { roughness: 0.6 }), gM, { rs: 6, seg: 160, capA: false, capB: false }));
+    rim(R, 0x92400E, 0.05); rim(RI, 0xB45309, 0.045);
+    // mào: vách mỏng mọc từ màng trong, xen kẽ từ trên xuống và từ dưới lên (số mào, hình dạng: minh hoạ). Chừa một khoảng ở chất nền để vẽ sơ đồ chu trình Krebs.
+    const KX = -3.4, KR = 1.42, cristae = [];
+    for (let x = -hl - 1.5, i = 0; x <= hl + 1.55; x += 1.38, i++) { if (Math.abs(x - KX) < KR + 0.72) continue;
+      const up = i % 2 === 0, e0 = RI - 0.03, edge = Math.abs(x) > hl ? Math.sqrt(Math.max(0.2, e0 * e0 - (Math.abs(x) - hl) * (Math.abs(x) - hl))) : e0, depth = edge * (1.2 + 0.28 * Math.sin(i * 2.1)), y0 = up ? edge : -edge, y1 = up ? edge - depth : -edge + depth;
+      const geo = new T.BoxGeometry(0.24, Math.abs(y1 - y0), edge * 1.55, 1, 6, 8), p = geo.attributes.position;
+      for (let v = 0; v < p.count; v++) { const zz = p.getZ(v), yy = p.getY(v) + (y0 + y1) / 2, lim = Math.sqrt(Math.max(0.01, edge * edge - Math.min(edge * edge - 0.01, yy * yy))); p.setZ(v, Math.max(-lim, Math.min(0, zz - edge * 0.775))); p.setX(v, p.getX(v) + 0.1 * Math.sin(yy * 1.3 + i)); }
+      geo.translate(x, (y0 + y1) / 2, 0); geo.computeVertexNormals(); cristae.push({ x, y0, y1, edge, up, geo }); }
+    api.part(api.mesh(M.mergeGeos(api, cristae.map(c => c.geo)), mt(0xF6C453), [0, 0, 0], gM), { name: 'Mào', focus: false, text: 'Màng trong gấp nếp thành các mào. Chuỗi truyền electron và ATP synthase nằm ngay trên màng của mào: các phức hệ I, III, IV ở phần màng phẳng, ATP synthase dọc mép cong. Số mào và hình dạng mào ở đây là hình minh hoạ.' });
+    { const pos = [], idx = []; cristae.forEach((c, ci) => { const n = 14, sg = c.up ? 1 : -1, ya = c.y0 + sg * 0.16, yb = c.y1 + sg * 0.09, b0 = pos.length / 3, i0 = Math.round((c.x + hl + 1.5) / 1.38);
+        for (let k = 0; k <= n; k++) { const y = ya + (yb - ya) * k / n, xc = c.x + 0.1 * Math.sin(y * 1.3 + i0); pos.push(xc - 0.05, y, 0.004, xc + 0.05, y, 0.004); if (k < n) { const a = b0 + k * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } } });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); np(api.mesh(g, mt(0xFDE7C2, { roughness: 0.85 }), [0, 0, 0], gM)); }
+    // hạt ATP synthase dọc mép tự do của mỗi mào
+    { const kn = []; cristae.forEach(c => { for (let z = -0.14; z > -c.edge * 1.15; z -= 0.24) kn.push([c.x, c.y1 + (c.up ? -0.1 : 0.1), z]); });
+      const im = new T.InstancedMesh(new T.SphereGeometry(0.075, 8, 6), api.mat(0x0EA5E9, { roughness: 0.5 }), kn.length), m4 = new T.Matrix4(); kn.forEach((k, i) => im.setMatrixAt(i, m4.makeTranslation(k[0], k[1], k[2]))); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; gM.add(im);
+      api.part(im, { name: 'ATP synthase', focus: false, text: 'Mỗi hạt xanh là phần đầu của một ATP synthase nhô vào chất nền. Chúng xếp dọc mép cong của mào (Jakubowski & Flatt). Số hạt và cỡ hạt là hình minh hoạ. Em xem enzyme này ở cỡ phân tử trong tab «Chuỗi electron».' }); }
+    // sơ đồ chu trình Krebs trong chất nền
+    const KC = new T.Vector3(MX + KX, MY, -0.55), kAt = u => new T.Vector3(KC.x + Math.sin(u * Math.PI * 2) * KR, KC.y + Math.cos(u * Math.PI * 2) * KR, KC.z);
+    const wheel = api.mesh(new T.TorusGeometry(KR, 0.075, 10, 64), api.mat(0x7C3AED, { roughness: 0.5, emissive: 0x5B21B6, emissiveIntensity: 0.25 }), [KC.x, KC.y, KC.z], root);
+    api.part(wheel, { name: 'Chu trình Krebs (sơ đồ)', focus: false, rows: [['Mỗi vòng', '2 CO₂ · 3 NADH · 1 FADH₂ · 1 ATP']], text: 'Vòng tròn này là sơ đồ, không phải một cấu trúc có thật: các enzyme của chu trình tan trong chất nền, riêng succinate dehydrogenase nằm trong màng trong. Mỗi vòng nhận 1 nhóm acetyl (2 carbon). Hai CO₂ nhả ra ở một vòng không nhất thiết chứa đúng hai carbon vừa vào: hai carbon đó rời chu trình ở những vòng sau.' });
+    const runner = np(api.mesh(new T.SphereGeometry(0.17, 12, 9), api.mat(0xFDE047, { emissive: 0xEAB308, emissiveIntensity: 0.8 }), [0, 0, 0], root)); runner.position.copy(kAt(0)); runner.material.depthTest = false; runner.renderOrder = 21;
+    // nơi có chuỗi truyền electron: đánh dấu mép một mào
+    const cr0 = cristae.filter(c => !c.up).reduce((b, c) => (Math.abs(c.x - 8.6) < Math.abs(b.x - 8.6) ? c : b)), EAT = new T.Vector3(MX + cr0.x, MY + cr0.y1 + 0.12, -0.8);
+    const mark = np(api.mesh(new T.TorusGeometry(0.42, 0.05, 8, 36), api.mat(0xFACC15, { emissive: 0xEAB308, emissiveIntensity: 0.9 }), [EAT.x, EAT.y, EAT.z], root)); mark.material.depthTest = false; mark.renderOrder = 20;
+    // ---------- các phân tử (vẽ to gấp rất nhiều lần; mỗi hạt xám là một nguyên tử carbon) ----------
+    const CC = 0x94A3B8, C_AC = 0x8B5CF6, C_LA = 0xF97316, C_ET = 0x0EA5E9, onTop = m => { m.material.depthTest = false; m.material.depthWrite = false; m.renderOrder = 22; return m; };
+    const ball = (parent, color, r) => onTop(np(api.mesh(new T.SphereGeometry(r, 14, 10), api.mat(color, { roughness: 0.45, emissive: color, emissiveIntensity: 0.14 }), [0, 0, 0], parent)));
+    const mol = (n, ring) => { const g = api.group(root), b = []; for (let i = 0; i < n; i++) { const m = ball(g, CC, 0.55); if (ring) { const a = i / n * Math.PI * 2; m.position.set(Math.cos(a) * 1.05, Math.sin(a) * 1.05, 0); } else m.position.set((i - (n - 1) / 2) * 1.0, i % 2 ? 0.26 : -0.26, 0); b.push(m); } g.visible = false; return { g, b }; };
+    const glu = mol(6, true), pyr = [mol(3), mol(3)];
+    const pool = (n, make) => { const a = []; for (let i = 0; i < n; i++) { const m = make(); m.visible = false; a.push(m); } let k = 0; return { a, next() { const m = a[k % n]; k++; m.visible = true; m.scale.setScalar(1); return m; }, reset() { k = 0; a.forEach(m => { m.visible = false; }); } }; };
+    const CO2 = pool(6, () => { const g = api.group(root); ball(g, CC, 0.42); [-0.62, 0.62].forEach(dx => { ball(g, 0xEF4444, 0.36).position.x = dx; }); return g; });
+    const O2 = pool(6, () => { const g = api.group(root); [-0.34, 0.34].forEach(dx => { ball(g, 0xEF4444, 0.38).position.x = dx; }); return g; });
+    const H2O = pool(6, () => { const g = api.group(root); ball(g, 0x38BDF8, 0.38); return g; });
+    const NAD = pool(10, () => ball(root, 0x22C55E, 0.46)), FAD = pool(2, () => ball(root, 0xEC4899, 0.46)), ATP = pool(34, () => ball(root, 0xFACC15, 0.42)), RES = [0, 1].map(() => ball(root, 0xFDE68A, 0.42));
+    // chỗ đứng
+    const gAt = new T.Vector3(-16.8, 6.3, 1), spAt = new T.Vector3(-12.9, 5.5, 1), pAt = i => new T.Vector3(-9.6, 4.9 - i * 2.0, 1), inAt = i => new T.Vector3(MX - L / 2 + 0.3, MY + 0.9 - i * 1.7, 0.3), poAt = i => new T.Vector3(MX - 9.4, MY + 0.95 - i * 1.9, -0.5);
+    const resAt = i => new T.Vector3(-18.0 + i * 1.1, 8.9, 1), gnAt = i => new T.Vector3(-11.2 + i * 1.1, 8.0, 1), nmAt = k => new T.Vector3(MX - 1.2 + (k % 8) * 1.0, MY + 0.62, -0.4), fmAt = k => new T.Vector3(MX - 1.2 + k * 1.0, MY - 0.62, -0.4);
+    const TX = -18.4, TY = -2.4, trayAt = i => new T.Vector3(TX + (i % 8) * 1.02, TY - Math.floor(i / 8) * 1.02, 1);
+    // ---------- nhãn ----------
+    const lb = (t, p, off, color, parent) => api.label(t, p, { parent: parent || root, off, lead: true, color });
+    if (!sm) lb('Tế bào chất (đường phân, lên men)', [-15.2, 1.6, 0], [0, -1.2, 0], '#0369A1');
+    lb(tx('Ti thể (đã cắt mở)', 'Ti thể'), [MX - 3.5, MY + R, 0], [-1.0, 1.8, 0], '#92400E'); lb('Màng ngoài', [MX + hl + R * 0.72, MY + R * 0.7, 0], [0.4, 2.0, 0], '#B45309'); lb('Màng trong', [MX + hl + RI * 0.93, MY - RI * 0.37, 0], [-0.4, -3.0, 0], '#A16207');
+    if (!sm) lb('Khoảng gian màng', [MX + 6.4, MY - R + 0.15, 0], [0.4, -1.7, 0], '#9A3412');
+    lb(tx('Chất nền (oxi hoá pyruvate, chu trình Krebs)', 'Chất nền'), [MX + KX + 0.4, MY - 1.9, -0.5], [-4.6, -3.4, 0], '#6D28D9');
+    const c2 = cristae.filter(c => c.up && c.x > 2 && c.x < 7)[0] || cristae[2]; lb('Mào', [MX + c2.x, MY + c2.y1 + 0.5, 0], [0.6, 4.6, 0], '#A16207');
+    lb(tx('Chuỗi truyền electron (xem tab bên)', 'Chuỗi truyền electron'), [EAT.x, EAT.y, EAT.z], [tx(-1.4, -2.4), 6.4, 0], '#A16207');
+    if (!sm) api.label('ATP có sẵn', [resAt(0).x + 0.55, resAt(0).y, 1], { parent: root, off: [0, 1.3, 0], lead: false, color: '#A16207' });
+    const lGlu = api.label('Glucose (6 carbon)', glu.g, { off: [0, -2.5, 0], lead: false, color: '#334155' }), lPyr = api.label('Pyruvate (3 carbon)', pyr[0].g, { off: [1.0, 1.8, 0], lead: false, color: '#334155' }); lPyr.show(false);
+    const lTray = api.label('ATP thu được', [TX + 3.6, TY + 0.7, 1], { parent: root, off: [0, sm ? 2.1 : 1.0, 0], lead: false, color: '#A16207' });
+    K.legend(api, [[CC, 'carbon'], [0x22C55E, 'NADH'], [0xEC4899, 'FADH₂'], [0xFACC15, 'ATP'], [0xEF4444, 'oxygen']]);
+    // ---------- trạng thái ----------
+    const clock = pillBox(api), jobs = [], timers = [], parked = [];
+    let stage = 0, busy = false, auto = false, o2On = true, kind = 'muscle', cur = -1, nATP = 0, nCO2 = 0, nO2 = 0, spinT = -1, spinDur = 2.0;
+    const led = { g: false, p: false, k: false, e: false, f: false };
+    const move = (obj, pts, dur, done) => { const Ln = [0]; for (let i = 1; i < pts.length; i++) Ln.push(Ln[i - 1] + pts[i].distanceTo(pts[i - 1])); obj.visible = true; obj.position.copy(pts[0]); jobs.push({ obj, pts, L: Ln, dur, t: 0, done }); };
+    const after = (t, fn) => timers.push({ t, fn });
+    const STEPS = ['<b>Đường phân</b> (tế bào chất): glucose 6 carbon thành 2 pyruvate 3 carbon. Dùng 2 ATP, tạo 4 ATP và 2 NADH.', '<b>Oxi hoá pyruvate</b> (chất nền): mỗi pyruvate nhả 1 CO₂, còn nhóm acetyl 2 carbon; tạo 1 NADH.', '<b>Chu trình Krebs</b> (chất nền): mỗi nhóm acetyl cho 2 CO₂, 3 NADH, 1 FADH₂ và 1 ATP.', '<b>Chuỗi truyền electron</b> (màng trong): NADH và FADH₂ trao electron, O₂ nhận electron thành nước, ATP synthase tạo ATP.', '<b>Khi thiếu O₂: lên men</b> (tế bào chất): NADH trả electron cho pyruvate, NAD⁺ quay lại cho đường phân. Không thêm ATP.'];
+    const listN = { set() {} }, ledN = { set() {} };
+    const cell = (on, v) => on ? `<b>${v}</b>` : '—';
+    function refresh() {
+      listN.set(stepList('Một glucose đi qua các chặng', STEPS, cur, '#EDE9FE', '#4C1D95'));
+      const row = (n, a, b, c, d) => `<tr><td style="padding:2px 6px 2px 0">${n}</td><td style="text-align:center">${a}</td><td style="text-align:center">${b}</td><td style="text-align:center">${c}</td><td style="text-align:center">${d}</td></tr>`;
+      ledN.set('<b>Sổ đếm của lần chạy này</b><table style="width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em"><tr style="color:#475569"><td></td><td style="text-align:center">ATP</td><td style="text-align:center">NADH</td><td style="text-align:center">FADH₂</td><td style="text-align:center">CO₂</td></tr>' +
+        row('Đường phân', cell(led.g, '+2'), cell(led.g, '2'), cell(led.g, '0'), cell(led.g, '0')) + row('Oxi hoá pyruvate', cell(led.p, '0'), cell(led.p, '2'), cell(led.p, '0'), cell(led.p, '2')) + row('Chu trình Krebs', cell(led.k, '+2'), cell(led.k, '6'), cell(led.k, '2'), cell(led.k, '4')) +
+        row('Chuỗi truyền electron', cell(led.e, '+28'), cell(led.e, 'dùng 10'), cell(led.e, 'dùng 2'), cell(led.e, '0')) + (led.f ? row('Lên men', '<b>0</b>', '<b>dùng 2</b>', '<b>0</b>', `<b>${kind === 'yeast' ? 2 : 0}</b>`) : '') +
+        `</table><div style="margin-top:6px">ATP thu được: <b>${nATP}</b> · CO₂ đã nhả: <b>${nCO2}</b> · O₂ đã dùng: <b>${nO2}</b></div>`);
+    }
+    const say = (i, t) => { cur = i; clock.set(t); refresh(); };
+    const gain = (from, delay) => { const m = ATP.next(), to = trayAt(nATP); nATP++; m.visible = false; after(delay || 0, () => { move(m, [from.clone(), to], 0.7); NL.audio.play('pop'); }); refresh(); };
+    const park = (pl, knd, at, from) => { const m = pl.next(); m.material.color.setHex(knd === 'N' ? 0x22C55E : 0xEC4899); move(m, [from.clone(), at], 0.6); parked.push({ m, kind: knd }); };
+    const nIdx = () => parked.filter(x => x.kind === 'N').length - (led.g ? 2 : 0);
+    const flyCO2 = from => { const g = CO2.next(); nCO2++; move(g, [from.clone(), new T.Vector3(from.x - 1.5, from.y + 5.5, 1.2), new T.Vector3(from.x - 3.5, from.y + 10.5, 1.2)], 2.2, () => { g.visible = false; }); refresh(); };
+    const fin = (s, msg, i) => { stage = s; busy = false; say(i, msg); if (auto && s !== 4 && s !== 9) after(0.7, () => next(false)); else auto = false; };
+    // ----- chặng 1: đường phân -----
+    function glyco() { busy = true; say(0, 'Đường phân: tế bào đầu tư 2 ATP để hoạt hoá glucose');
+      RES.forEach((c, i) => move(c, [resAt(i), new T.Vector3(gAt.x + (i ? 0.6 : -0.6), gAt.y + 0.8, 1)], 0.7, () => { c.visible = false; }));
+      after(0.9, () => move(glu.g, [gAt, spAt], 0.9, () => { glu.g.visible = false; lGlu.show(false); lPyr.set('Pyruvate (3 carbon)'); lPyr.show(true); pyr.forEach((p, i) => move(p.g, [spAt.clone(), pAt(i)], 0.9));
+        after(1.0, () => { RES.forEach((c, i) => move(c, [spAt.clone(), resAt(i)], 0.7)); gain(spAt, 0); gain(spAt, 0.12); [0, 1].forEach(i => park(NAD, 'N', gnAt(i), spAt)); NL.audio.play('success'); led.g = true; fin(1, 'Đường phân xong: 1 glucose thành 2 pyruvate; lãi 2 ATP, thêm 2 NADH', 0); }); })); }
+    // ----- chặng 2: oxi hoá pyruvate -----
+    function pyrOx() { busy = true; say(1, 'Hai pyruvate đi qua hai lớp màng vào chất nền của ti thể');
+      pyr.forEach((p, i) => move(p.g, [p.g.position.clone(), inAt(i), poAt(i)], 1.3, () => { p.b[2].visible = false; flyCO2(poAt(i)); p.b.forEach(b => b.material.color.setHex(C_AC)); park(NAD, 'N', nmAt(nIdx()), poAt(i));
+        if (i === 0) { lPyr.set('Nhóm acetyl (2 carbon)'); led.p = true; fin(2, 'Oxi hoá pyruvate xong: 2 CO₂, 2 NADH và 2 nhóm acetyl (2 carbon)', 1); } })); }
+    // ----- chặng 3: chu trình Krebs (2 vòng) -----
+    function krebs() { busy = true; let i = 0; const turn = () => { const p = pyr[i]; say(2, `Chu trình Krebs, vòng ${i + 1}: nhóm acetyl (2 carbon) đi vào chu trình`); if (i === 0) lPyr.show(false);
+      move(p.g, [p.g.position.clone(), kAt(0)], 0.6, () => { spinT = 0; p.g.visible = false;
+        after(spinDur * 0.25, () => { flyCO2(kAt(0.25)); park(NAD, 'N', nmAt(nIdx()), kAt(0.25)); }); after(spinDur * 0.42, () => { flyCO2(kAt(0.42)); park(NAD, 'N', nmAt(nIdx()), kAt(0.42)); });
+        after(spinDur * 0.58, () => gain(kAt(0.58), 0)); after(spinDur * 0.72, () => park(FAD, 'F', fmAt(parked.filter(x => x.kind === 'F').length), kAt(0.72))); after(spinDur * 0.9, () => park(NAD, 'N', nmAt(nIdx()), kAt(0.9)));
+        after(spinDur + 0.15, () => { spinT = -1; runner.position.copy(kAt(0)); i++; if (i < 2) turn(); else { led.k = true; fin(3, 'Chu trình Krebs xong (2 vòng): 4 CO₂, 6 NADH, 2 FADH₂ và 2 ATP', 2); } }); }); }; turn(); }
+    // ----- chặng 4: chuỗi truyền electron và hoá thẩm -----
+    function etc() { busy = true; say(3, 'NADH và FADH₂ mang electron tới chuỗi truyền electron ở màng trong'); const list = parked.slice(); let k = 0, nN = 0, nF = 0;
+      const step = () => { if (k >= list.length) { after(1.0, () => { led.e = true; parked.length = 0; NL.audio.play('success'); fin(4, `Xong: 1 glucose cho khoảng ${nATP} ATP; O₂ nhận electron cuối, thành nước`, 3); }); return; }
+        const c = list[k], n = c.kind === 'N' ? (nN++ % 2 ? 2 : 3) : (nF++ % 2 ? 1 : 2); k++; const two = k % 2 === 0;
+        move(c.m, [c.m.position.clone(), EAT], 0.55, () => { c.m.visible = false; for (let j = 0; j < n; j++) gain(EAT, j * 0.09);
+          if (two) { const o = O2.next(); nO2++; move(o, [new T.Vector3(EAT.x + 5, EAT.y + 7, 1.2), EAT], 0.5, () => { o.visible = false; const w = H2O.next(); move(w, [EAT.clone(), new T.Vector3(EAT.x + 3.5, EAT.y - 5.5, 1.2)], 0.9, () => { w.visible = false; }); }); refresh(); } });
+        after(0.36, step); }; step(); }
+    // ----- nhánh lên men -----
+    function ferment() { busy = true; say(4, kind === 'yeast' ? 'Không có O₂: pyruvate nhả CO₂, phần còn lại nhận electron của NADH' : 'Không có O₂: NADH của đường phân trao electron cho pyruvate'); const ns = parked.slice(0, 2);
+      ns.forEach((c, i) => move(c.m, [c.m.position.clone(), pAt(i).add(new T.Vector3(0, 0.9, 0))], 0.8, () => { const p = pyr[i];
+        if (kind === 'yeast') { p.b[2].visible = false; flyCO2(pAt(i)); p.b.forEach(b => b.material.color.setHex(C_ET)); } else p.b.forEach(b => b.material.color.setHex(C_LA));
+        c.m.material.color.setHex(0xBBF7D0); move(c.m, [c.m.position.clone(), new T.Vector3(gAt.x + 2.4 + i * 1.1, gAt.y + 1.6, 1)], 1.0);
+        if (i === 1) { lPyr.set(kind === 'yeast' ? 'Ethanol (2 carbon)' : 'Lactate (3 carbon)'); parked.length = 0; led.f = true;
+          fin(9, kind === 'yeast' ? 'Lên men rượu: 2 ethanol, 2 CO₂; NAD⁺ quay lại đường phân; lãi 2 ATP' : 'Lên men lactic: 2 lactate; NAD⁺ quay lại đường phân; lãi 2 ATP', 4); } })); }
+    function next(manual) { if (busy) { if (manual) clock.set('Chặng này đang chạy, em chờ một chút'); return; }
+      if (stage === 0) return glyco(); if (stage === 1) return o2On ? pyrOx() : ferment();
+      if (stage === 2 || stage === 3) { if (!o2On) { auto = false; clock.set('Thiếu O₂: chuỗi electron tắc, Krebs cũng dừng. Em bật lại «Có O₂».'); return; } return stage === 2 ? krebs() : etc(); }
+      auto = false; clock.set(stage === 4 ? 'Đã đi hết bốn chặng. Bấm «Phân tử glucose mới» để làm lại.' : 'Lên men đã xong. Bấm «Phân tử glucose mới» để làm lại.'); }
+    function reset() { jobs.length = 0; timers.length = 0; stage = 0; busy = false; auto = false; nATP = nCO2 = nO2 = 0; spinT = -1; parked.length = 0; Object.keys(led).forEach(k => { led[k] = false; });
+      [CO2, O2, H2O, NAD, FAD, ATP].forEach(p => p.reset()); glu.g.visible = true; glu.g.position.copy(gAt); lGlu.show(true); lPyr.show(false); runner.position.copy(kAt(0));
+      pyr.forEach(p => { p.g.visible = false; p.b.forEach(b => { b.visible = true; b.material.color.setHex(CC); }); }); RES.forEach((c, i) => { c.visible = true; c.position.copy(resAt(i)); });
+      say(-1, 'Một phân tử glucose đang ở tế bào chất. Bấm «Chặng tiếp theo».'); }
+    // ---------- bảng điều khiển ----------
+    api.section('🍬 Một glucose cho bao nhiêu ATP?');
+    api.button('▶ Chặng tiếp theo', () => next(true)); api.button('⏩ Chạy hết các chặng', () => { auto = true; next(true); }); api.button('↺ Phân tử glucose mới', () => reset());
+    api.toggle({ label: 'Có O₂', value: true, onChange: v => { o2On = v; clock.set(v ? 'Có O₂: pyruvate sẽ vào ti thể' : 'Đã rút hết O₂: sau đường phân, tế bào sẽ rẽ sang lên men'); } });
+    api.choices({ label: 'Khi thiếu O₂, xét tế bào nào?', items: [{ t: 'Tế bào cơ (lên men lactic)', v: 'muscle' }, { t: 'Nấm men (lên men rượu)', v: 'yeast' }], value: 'muscle', onPick: v => { kind = v; } });
+    api.choices({ label: 'Nhìn gần', items: [{ t: 'Toàn cảnh', v: 'all' }, { t: 'Ti thể', v: 'mito' }, { t: 'Một mào', v: 'cr' }], value: 'all', onPick: v => { const q = VW[v]; api.flyTo(new T.Vector3(q[0][0], q[0][1], q[0][2]), new T.Vector3(q[1][0], q[1][1], q[1][2]), 0.9); } });
+    const n1 = api.note(''); listN.set = h => { if (n1._h !== h) { n1._h = h; n1.set(h); } }; const n2 = api.note(''); ledN.set = h => { if (n2._h !== h) { n2._h = h; n2.set(h); } };
+    api.note('<b>Cách dùng:</b> em bấm «Chặng tiếp theo» và theo 6 hạt carbon của glucose: tính chung, cả 6 carbon cuối cùng rời tế bào ở dạng 6 phân tử CO₂. Mỗi chặng xong, em đọc «Sổ đếm». Sau đó em bấm «Phân tử glucose mới», tắt «Có O₂» rồi chạy lại để xem tế bào rẽ sang lên men.');
+    api.note('<b>ATP đến từ đâu nhiều nhất?</b> Đường phân và chu trình Krebs chỉ trực tiếp tạo 4 ATP. Phần lớn năng lượng của glucose nằm trong 10 NADH và 2 FADH₂. Chuỗi truyền electron và ATP synthase đổi chúng thành khoảng 28 ATP, tính với khoảng 2,5 ATP cho 1 NADH và 1,5 ATP cho 1 FADH₂ (số đo; Hinkle, 2005). Tổng cộng khoảng 32 ATP cho 1 glucose.');
+    api.note('<b>Vì sao các sách ghi số khác nhau?</b> 32 là số tính với 2,5 và 1,5. Ở những tế bào đưa electron của 2 NADH đường phân vào ti thể bằng con thoi dùng FAD (giáo trình OpenStax nêu tế bào não), tổng còn khoảng 30. Trước đây người ta tính 3 ATP cho 1 NADH và 2 ATP cho 1 FADH₂, ra 36 đến 38; cách tính đó nay được coi là không đúng (Ferguson, 2010).');
+    api.note('<b>Khi thiếu O₂.</b> Chuỗi truyền electron tắc, NADH không được dùng, tế bào cạn NAD⁺ cho đường phân. Lên men gỡ chỗ tắc đó: ở tế bào cơ, pyruvate nhận electron của NADH thành lactate; ở nấm men, pyruvate nhả CO₂ thành acetaldehyde rồi nhận electron thành ethanol. Lên men không tạo thêm ATP, nên mỗi glucose chỉ cho 2 ATP của đường phân. Hồng cầu của thú không có ti thể nên chỉ dựa vào đường phân và lên men lactic.');
+    api.note('<b>Số đo và số tính.</b> Ti thể vẽ theo số đo ở tế bào gan chuột: mỗi ti thể 0,65 µm³, đường kính 0,6 µm (Weibel và cộng sự, 1969); chiều dài 2,5 µm là <b>số tính</b> từ hai số đó. Một tế bào gan chuột có khoảng 1.\u2060665 ti thể, chiếm 22% thể tích tế bào. Thước tỉ lệ dựa trên các số này.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: các phân tử được vẽ to gấp rất nhiều lần so với ti thể; mỗi hạt xám là một nguyên tử carbon, các nguyên tử khác của phân tử không vẽ; vòng tròn «chu trình Krebs» là sơ đồ, và mô hình vẽ gọn là 2 carbon vào thì 2 CO₂ ra ngay trong vòng đó (thật ra hai carbon vừa vào rời chu trình ở những vòng sau); đường đi và tốc độ; chỗ đứng chờ của NADH, FADH₂; số mào, hình dạng mào, số hạt ATP synthase. Mỗi NADH cho trung bình 2,5 ATP nên mô hình cho lần lượt 3 rồi 2 hạt ATP; mỗi FADH₂ cho trung bình 1,5 ATP nên cho 2 rồi 1 hạt. Ti thể được cắt bỏ nửa phía trước để em nhìn vào trong.');
+    K.source(api, 'Đường phân (2 ATP đầu tư, 4 ATP tạo ra, 2 NADH, 2 pyruvate; hồng cầu): OpenStax Biology for AP Courses 2e, mục 7.2. Oxi hoá pyruvate và chu trình Krebs (CO₂, NADH, FADH₂, ATP của mỗi vòng; succinate dehydrogenase): OpenStax Biology 2e, mục 7.3. Chuỗi truyền electron, hoá thẩm, con thoi NAD⁺ và FAD: OpenStax Biology 2e, mục 7.4. Lên men lactic và lên men rượu: OpenStax Biology 2e, mục 7.5; Rhea RHEA:23444, 45484, 25290 (CC BY 4.0). P/O đo được 2,5 và 1,5: Hinkle 2005, Biochim Biophys Acta 1706:1–11, doi:10.1016/j.bbabio.2004.09.004 (đọc tóm tắt theo PubMed). Tỉ lệ 3 và 2 trước đây: Ferguson 2010, PNAS 107:16755–16756, doi:10.1073/pnas.1012260107. Vị trí các phức hệ trên mào: Jakubowski & Flatt, Fundamentals of Biochemistry, mục 19.1 (LibreTexts, CC BY 4.0). Số đo ti thể ở gan chuột: Weibel, Stäubli, Gnägi & Hess 1969, J Cell Biol 42:68–91, doi:10.1083/jcb.42.1.68.');
+    reset();
+    api.onFrame((dtRaw, time) => { const dt = Math.min(0.05, dtRaw);
+      for (let i = timers.length - 1; i >= 0; i--) { const q = timers[i]; q.t -= dt; if (q.t <= 0) { timers.splice(i, 1); q.fn(); } }
+      for (let i = jobs.length - 1; i >= 0; i--) { const j = jobs[i]; j.t += dt; const u = clamp(j.t / j.dur), s = u * j.L[j.L.length - 1]; let k = 1; while (k < j.L.length - 1 && j.L[k] < s) k++; const a = j.L[k - 1], b = j.L[k], f = b > a ? (s - a) / (b - a) : 1; j.obj.position.lerpVectors(j.pts[k - 1], j.pts[k], f); if (u >= 1) { jobs.splice(i, 1); if (j.done) j.done(); } }
+      if (spinT >= 0) { spinT += dt; runner.position.copy(kAt(Math.min(1, spinT / spinDur))); }
+      mark.scale.setScalar(1 + 0.12 * Math.sin(time * 3)); });
+    api.data(() => ({ title: 'Một glucose: sản phẩm của từng chặng khi có O₂', sub: 'Số ATP của chuỗi truyền electron tính với 2,5 ATP cho 1 NADH và 1,5 ATP cho 1 FADH₂ (Hinkle 2005).', table: { head: ['Chặng', 'Nơi diễn ra', 'ATP', 'NADH', 'FADH₂', 'CO₂'], rows: [
+      ['Đường phân', 'tế bào chất', '2 (dùng 2, tạo 4)', '2', '0', '0'], ['Oxi hoá pyruvate', 'chất nền ti thể', '0', '2', '0', '2'], ['Chu trình Krebs (2 vòng)', 'chất nền ti thể', '2', '6', '2', '4'],
+      ['Chuỗi truyền electron', 'màng trong ti thể', '10 × 2,5 + 2 × 1,5 = 28', 'dùng 10', 'dùng 2', '0'], ['Tổng', '', 'khoảng 32', '', '', '6'], ['Lên men (khi thiếu O₂)', 'tế bào chất', '0 (tổng chỉ còn 2)', 'dùng 2', '0', '0 hoặc 2 (nấm men)']] } }));
+  }
+
+  reg('TBM34', { title: 'Chuỗi truyền electron và tổng hợp ATP ở ti thể', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Chuỗi electron', v: 'chain' }, { t: 'Một phân tử glucose', v: 'glucose' }],
+    build(api, tab) { if (tab === 'glucose') tbm34glucose(api); else tbm34chain(api); } });
+
+  // =====================================================================================================
   // «ẢNH THẬT», «THỬ TÀI» và 10 CÂU ÔN TẬP của các mô hình Khu 3 (Phòng mô hình Lab Tế bào học).
   // ẢNH: lấy từ Wikimedia Commons, giấy phép mở, nhúng bằng link (không lưu trên máy chủ của Nhà Láp).
   //   - «Neutrophil with anthrax copy.jpg»: tác giả Volker Brinkmann; nguồn: ảnh bìa PLoS Pathogens 1(3), tháng 11/2005; giấy phép CC BY 2.5 (trang mô tả ghi «All PLoS content released under CC-BY license»);
@@ -1083,6 +1484,7 @@
   //     của tế bào trùm lên đầu các que; vạch trắng (thước) ở góc dưới bên trái. Trang mô tả KHÔNG ghi ảnh được tô màu; câu «màu do tô thêm» trong lời chú là suy ra từ việc kính hiển vi điện tử quét không ghi màu.
   //   - «SEM blood cells.jpg»: Bruce Wetzel và Harry Schaefer (National Cancer Institute), tháng 2/1982; phạm vi công cộng; đã đọc trang mô tả và đã xem bằng mắt khi dùng cho mô hình 2.1 (19:22 ngày 01/01/2027).
   //   - «Plagiomnium affine laminazellen.jpeg»: Kristian Peters (Fabelfroh), 01/11/2006; GFDL 1.2 trở lên và CC BY-SA 3.0; đã đọc trang mô tả và đã xem bằng mắt khi dùng cho mô hình 2.3 (20:05 và 20:14 ngày 01/01/2027). Dùng lại cho mô hình 3.3.
+  //   - «Mitochondria, mammalian lung - TEM (2).jpg»: Louisa Howard; phạm vi công cộng; đã đọc trang mô tả ngày 26/12/2026 (dùng ở Lab Hóa sinh) và đã xem bằng mắt khi dùng cho mô hình 2.3 (20:14 ngày 01/01/2027). Dùng lại cho mô hình 3.4.
   //   CÒN THIẾU (chưa mở được trang mô tả của tệp nên chưa dùng): ảnh tế bào thực vật co nguyên sinh (trong hạng mục «Plasmolysis» của Commons có vài ảnh vảy hành tím và lá lẻ bạn), ảnh hồng cầu phồng và hồng cầu teo,
   //   ảnh hiển vi điện tử của hố có áo clathrin, ảnh túi tiết đang xuất bào, ảnh hiển vi điện tử lát cắt lục lạp (chồng grana).
   // CÂU ÔN TẬP: q câu hỏi; o bốn phương án; a vị trí đáp án đúng (0 = A); e lời giải thích; h gợi ý khi chọn sai. Chỉ hỏi điều mô hình cho thấy; nguồn của nội dung ghi ở đầu mã từng mô hình.
@@ -1102,6 +1504,10 @@
     TBM33: [
       P3('Plagiomnium affine laminazellen.jpeg', 'Tế bào phiến lá của rêu <i>Plagiomnium affine</i> dưới kính hiển vi quang học: mỗi hạt tròn màu xanh lục là một lục lạp', 'Kristian Peters', SA3K,
         'Mô hình đang ở tab «Trong lục lạp». Trong ảnh, mỗi ô nhiều cạnh là một tế bào, mỗi hạt tròn xanh lục bên trong là một lục lạp. Mô hình phóng to một hạt như thế rồi cắt mở ra. Màu xanh của hạt là màu của diệp lục nằm trong màng thylakoid.', { tab: 'where' })
+    ],
+    TBM34: [
+      P3('Mitochondria, mammalian lung - TEM (2).jpg', 'Ti thể trong mô phổi động vật có vú dưới kính hiển vi điện tử truyền qua (thước 200 nm)', 'Louisa Howard', PD3,
+        'Mô hình đang ở tab «Một phân tử glucose». Ảnh là một lát cắt rất mỏng qua ti thể nên thấy được bên trong: hai lớp màng bao ngoài, và các mào do màng trong gấp nếp. Trên mô hình, ti thể được cắt mở để em thấy các mào đó trong không gian ba chiều. Chuỗi truyền electron và ATP synthase nằm trên màng của các mào.', { tab: 'glucose' })
     ]
   });
 
@@ -1121,6 +1527,12 @@
         ['Ferredoxin', 'Protein nhỏ nhận electron ở phía chất nền'], ['Enzyme FNR', 'Enzyme biến NADP⁺ thành NADPH'], ['ATP synthase', 'Nơi H⁺ chảy về chất nền và ATP được tạo ra'], ['Xoang thylakoid', 'Khoang tích tụ H⁺'], ['Chất nền', 'Phía có ATP và NADPH được tạo ra']] },
       steps: { t: 'Xếp sáu chặng trên đường đi của electron theo thứ tự', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ lúc ánh sáng chiếu tới.', items: ['Anten của quang hệ II bắt photon', 'Nước bị tách, electron bù cho P680', 'Plastoquinone chở electron tới cytochrome b6f', 'Plastocyanin chở electron tới quang hệ I', 'Quang hệ I bắt photon, đẩy electron sang ferredoxin', 'Enzyme FNR biến NADP⁺ thành NADPH'],
         done: 'Trên đường electron đi, H⁺ được đưa vào xoang thylakoid. H⁺ chảy về chất nền qua ATP synthase thì tạo ra ATP. Em xem lại ở tab «Chuỗi electron».' }
+    },
+    TBM34: {
+      spots: { tab: 'chain', items: [['=Phức hệ I', 'Phức hệ nhận electron của NADH'], ['=Phức hệ II', 'Phức hệ nhận electron của succinate và không bơm H⁺'], ['Ubiquinone', 'Phân tử nhỏ chở electron đi trong màng'], ['=Phức hệ III', 'Phức hệ chuyển electron từ ubiquinol sang cytochrome c'], ['Cytochrome c', 'Protein nhỏ chở electron trong khoảng gian màng'],
+        ['=Phức hệ IV', 'Phức hệ trao electron cho O₂'], ['ATP synthase', 'Nơi H⁺ chảy về chất nền và ATP được tạo ra'], ['Khoảng gian màng', 'Khoang tích tụ H⁺'], ['Chất nền', 'Phía có NADH trao electron và có ATP được tạo ra'], ['Protein vận chuyển', 'Nơi đưa ADP, phosphate vào và đưa ATP ra']] },
+      steps: { t: 'Xếp sáu chặng trên đường đi của electron theo thứ tự', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ NADH.', items: ['NADH trao 2 electron cho phức hệ I', 'Ubiquinone chở electron trong màng tới phức hệ III', 'Phức hệ III chuyển electron cho cytochrome c', 'Cytochrome c chở electron tới phức hệ IV', 'Phức hệ IV trao electron cho O₂, tạo nước', 'H⁺ chảy qua ATP synthase về chất nền, tạo ATP'],
+        done: 'Trên đường electron đi, các phức hệ I, III và IV đưa H⁺ ra khoảng gian màng. H⁺ chảy về chất nền qua ATP synthase thì tạo ra ATP. Em xem lại ở tab «Chuỗi electron».' }
     }
   });
 
@@ -1190,6 +1602,28 @@
         e: 'H⁺ tích trong xoang chảy về chất nền qua ATP synthase, làm rotor quay và enzyme gắn phosphate vào ADP thành ATP. Ánh sáng chỉ gián tiếp tạo ra mức chênh lệch H⁺ đó.', h: 'Em nhìn gần ATP synthase khi các chấm H⁺ đi qua.' },
       { q: 'Trong dòng electron không vòng, vì sao quang hệ I ngừng chạy khi quang hệ II ngừng hoạt động?', o: ['Vì quang hệ I không có diệp lục', 'Vì quang hệ I cần O₂ để hoạt động', 'Vì không còn electron mới bù cho P700', 'Vì quang hệ I nằm ngoài màng thylakoid'], a: 2,
         e: 'Mỗi lần quang hệ I đẩy một electron sang ferredoxin, P700 cần một electron mới do plastocyanin mang tới. Electron đó bắt nguồn từ nước ở quang hệ II, nên quang hệ II ngừng thì cả chuỗi tắc. Lục lạp còn có dòng electron vòng quanh quang hệ I, chỉ tạo ATP; mô hình không vẽ dòng đó.', h: 'Em chỉ bắn photon vào quang hệ I vài lần và đọc dòng thông báo.' }
+    ],
+    TBM34: [
+      { q: 'Chuỗi truyền electron của hô hấp tế bào nằm ở đâu trong ti thể?', o: ['Ở màng ngoài', 'Ở màng trong', 'Ở chất nền', 'Ở khoảng gian màng'], a: 1,
+        e: 'Các phức hệ I, II, III, IV và ATP synthase nằm trong màng trong của ti thể, lớp màng gấp nếp thành các mào. Chất nền là nơi diễn ra chu trình Krebs.', h: 'Em mở tab «Một phân tử glucose» và tìm vòng vàng nhấp nháy.' },
+      { q: 'Trong chuỗi truyền electron ở ti thể, NADH trao electron cho phức hệ nào?', o: ['Phức hệ I', 'Phức hệ II', 'Phức hệ III', 'Phức hệ IV'], a: 0,
+        e: 'NADH trao 2 electron cho phức hệ I. Electron của FADH₂ thì vào ở phức hệ II và bỏ qua phức hệ I.', h: 'Em bấm «Đưa 1 NADH tới phức hệ I» và xem hạt NADH bay tới đâu.' },
+      { q: 'Phân tử nào chở electron đi trong màng từ phức hệ I và phức hệ II tới phức hệ III?', o: ['Cytochrome c', 'Ubiquinone', 'NADH', 'ATP'], a: 1,
+        e: 'Ubiquinone là phân tử nhỏ tan trong màng. Nó nhận 2 electron cùng 2 H⁺ rồi đi trong màng tới phức hệ III. Cytochrome c chở electron ở chặng sau, trong khoảng gian màng.', h: 'Phân tử này đi ngay trong lớp màng.' },
+      { q: 'Protein nào chở electron trong khoảng gian màng từ phức hệ III tới phức hệ IV?', o: ['Ubiquinone', 'ATP synthase', 'Cytochrome c', 'Ferredoxin'], a: 2,
+        e: 'Cytochrome c là protein nhỏ có nhóm heme, mỗi lần chở 1 electron từ phức hệ III tới phức hệ IV.', h: 'Em tìm protein nhỏ màu đỏ ở phía dưới màng.' },
+      { q: 'Chất nào nhận electron cuối cùng của chuỗi truyền electron ở ti thể?', o: ['CO₂', 'NAD⁺', 'H₂O', 'O₂'], a: 3,
+        e: 'Ở phức hệ IV, O₂ nhận 4 electron cùng 4 H⁺ của chất nền và thành 2 H₂O. Nước là sản phẩm, không phải chất nhận electron.', h: 'Em xem phân tử nào bay vào phức hệ IV khi phức hệ này đã giữ đủ 4 electron.' },
+      { q: 'Khi electron đi qua chuỗi, các phức hệ I, III và IV đưa ion H⁺ về phía nào?', o: ['Từ chất nền ra khoảng gian màng', 'Từ khoảng gian màng vào chất nền', 'Từ tế bào chất vào nhân', 'Từ chất nền ra ngoài tế bào'], a: 0,
+        e: 'Ba phức hệ này đưa H⁺ từ chất nền ra khoảng gian màng, làm H⁺ ở khoảng gian màng nhiều hơn ở chất nền. H⁺ quay về chất nền chủ yếu qua ATP synthase.', h: 'Em xem các chấm H⁺ màu hồng hiện ra ở phía nào của màng.' },
+      { q: 'Phức hệ nào của chuỗi truyền electron ở ti thể không bơm H⁺?', o: ['Phức hệ I', 'Phức hệ II', 'Phức hệ III', 'Phức hệ IV'], a: 1,
+        e: 'Phức hệ II (succinate dehydrogenase) chỉ chuyển electron của succinate cho ubiquinone, không bơm H⁺. Vì vậy mỗi FADH₂ cho ít ATP hơn mỗi NADH.', h: 'Em bấm «Đưa 1 succinate tới phức hệ II» rồi xem dòng «H⁺ đã bơm».' },
+      { q: 'ATP synthase ở ti thể dùng nguồn năng lượng trực tiếp nào để tạo ATP?', o: ['Năng lượng ánh sáng chiếu vào ti thể', 'Nhiệt do tế bào toả ra', 'Dòng H⁺ chảy từ khoảng gian màng về chất nền', 'Dòng electron chạy từ chất nền ra khoảng gian màng'], a: 2,
+        e: 'H⁺ chảy qua ATP synthase về chất nền làm rotor quay; phần đầu của enzyme gắn phosphate vào ADP thành ATP. Electron không đi qua ATP synthase.', h: 'Em chọn «Nhìn gần: ATP synthase» khi khoảng gian màng đã có nhiều H⁺.' },
+      { q: 'Vì sao chuỗi truyền electron ở ti thể dừng lại khi tế bào hết O₂?', o: ['Vì ATP synthase bị phân huỷ khi không có O₂', 'Vì phức hệ IV không còn chất nhận electron', 'Vì NADH không đi qua được màng ngoài của ti thể', 'Vì màng trong của ti thể bị thủng'], a: 1,
+        e: 'Không có O₂, phức hệ IV giữ nguyên electron. Cytochrome c, ubiquinol rồi NADH lần lượt không trao được electron, nên cả chuỗi tắc.', h: 'Em bật «Cấp NADH liên tục» rồi tắt «Có O₂».' },
+      { q: 'Khi thiếu O₂, lên men giúp tế bào điều gì?', o: ['Tạo thêm khoảng 28 ATP cho mỗi glucose', 'Tạo ra O₂ cho chuỗi truyền electron', 'Trả lại NAD⁺ để đường phân chạy tiếp', 'Đưa pyruvate vào chu trình Krebs'], a: 2,
+        e: 'Trong lên men, NADH trao electron cho pyruvate (hoặc cho chất tạo ra từ pyruvate) và trở lại thành NAD⁺. Nhờ đó đường phân tiếp tục chạy, cho 2 ATP mỗi glucose. Lên men không tạo thêm ATP.', h: 'Em mở tab «Một phân tử glucose», tắt «Có O₂» rồi chạy.' }
     ]
   });
 })();

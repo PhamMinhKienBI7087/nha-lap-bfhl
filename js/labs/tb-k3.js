@@ -1243,6 +1243,440 @@
     ]
   });
   // =====================================================================================================
+  // TB34 · ỨC CHẾ TIẾP XÚC Ở TẾ BÀO (MÔ PHỎNG nuôi cấy tế bào động vật)
+  // Nguồn. Todaro & Green 1963, Journal of Cell Biology 17(2): 299–313, https://doi.org/10.1083/jcb.17.2.299 (đọc toàn văn, theo PubMed; bản chữ nhận dạng từ ảnh quét):
+  //   nguyên bào sợi phôi chuột, đĩa Petri nhựa đường kính 50 mm; gieo 3 × 10⁵ tế bào mỗi đĩa thì lúc đầu dòng 3T3 và dòng 3T12 mọc nhanh như nhau, nhân đôi khoảng 24 giờ một lần;
+  //   3T3 ngừng hẳn khi tới gần 10⁶ tế bào mỗi đĩa, thành một lớp mỏng không chồng lên nhau; 3T12 mọc tiếp tới khoảng 7 × 10⁶ tế bào mỗi đĩa; các dòng khác 3T3 mọc chồng nhiều lớp.
+  //   Thầy chốt ngày 26/12/2026: đĩa thứ hai ghi «dòng 3T12 đã mất ức chế tiếp xúc», không ghi «tế bào ung thư».
+  // Vạch vệt trống: Gurney 1969, PNAS 62(3): 906–911, doi 10.1073/pnas.62.3.906 (tóm tắt): chỉ tế bào tự do ở mép vệt trống mọc nhanh lên; tế bào bị vây kín mọi phía không tổng hợp DNA
+  //   trở lại dù chỉ cách vệt trống 0,2 mm. Dulbecco & Stoker 1970, PNAS 66(1): 204–210, doi 10.1073/pnas.66.1.204 (tóm tắt): theo dõi tế bào 3T3 di vào vệt trống bằng quay phim tua nhanh;
+  //   vị trí của tế bào so với các tế bào quanh nó có vai trò lớn trong việc khởi động tổng hợp DNA. Lipton và cs. 1971, PNAS 68(11): 2799–2801 (tóm tắt): chỉ đứt tiếp xúc là chưa đủ, còn cần huyết thanh.
+  // SỐ TÍNH từ các số của Todaro & Green: số tế bào từng ngày = nhân đôi mỗi 24 giờ cho tới mức dừng (3T3: 3 → 6 → gần 10 → 10 ×10⁵; 3T12: 3 → 6 → 12 → 24 ×10⁵, giả định vẫn nhân đôi đều);
+  //   ô đếm 0,14 mm × 0,14 mm = 0,0196 mm², đáy đĩa 50 mm có π × 25² ≈ 1963 mm² (theo đường kính danh nghĩa) → ô đếm bằng 1/100 000 đáy đĩa: mỗi tế bào trong ô ứng với 10⁵ tế bào cả đĩa.
+  // SỐ MINH HOẠ: hình dạng tế bào, bề rộng vệt trống, lúc thấy tế bào phân chia ở mép vệt (từ khoảng 22 giờ sau khi vạch), thời gian vệt trống kín lại (2 ngày).
+  // Cách vẽ: tế bào còn thưa là các hình thoi rời nhau; lớp tế bào đã kín đáy vẽ bằng ô Voronoi quanh từng nhân (sát nhau, không chồng lên nhau);
+  //   đĩa 3T12 ngày 3 vẽ một lớp kín ở dưới và một nửa số tế bào nằm đè lên trên.
+  // =====================================================================================================
+  const CC = { A: [3, 6, 10, 10], B: [3, 6, 12, 24], NA: 'Đĩa A · dòng 3T3', NB: 'Đĩa B · dòng 3T12', CA: '#1E7FCB', CB: '#D9731A', FOV: 420, H: 70, M: 9, WIN: 190 };
+  // Khung bao của một cảnh cao: trên máy tính chừa thêm 34 đơn vị phía trên, để khi lời dẫn dài hai dòng thì cảnh không chạm thanh lời dẫn (trên điện thoại khung đã tự chừa).
+  const ccExt = (x0, top, x1, bot, ph) => [x0, top - (ph ? 6 : 34), x1, bot];
+  // Tập nhân tế bào của một thị trường cạnh 420 µm: đúng n nhân nằm trong ô đếm cạnh 140 µm ở giữa (không nhân nào nằm trên cạnh ô), 8n nhân ở ngoài ô (cùng mật độ).
+  // Mỗi phần tử: { x, y (µm, gốc ở tâm thị trường), a (góc thân tế bào), r, in (nằm trong ô đếm), lay (0 lớp dưới | 1 lớp trên, chỉ dùng khi vẽ tế bào chồng lớp) }
+  function ccCells(n, seed) {
+    const R = SC.rng(seed * 7919 + n * 31), FOV = CC.FOV, H = CC.H, M = CC.M, d0 = Math.sqrt(4 * H * H / n), pts = [];
+    const far = (x, y, d) => pts.every(p => (p.x - x) * (p.x - x) + (p.y - y) * (p.y - y) >= d * d);
+    const add = (x, y, inn) => pts.push({ x, y, a: R() * Math.PI, r: R(), in: inn, lay: pts.length % 2 });
+    const put = (cnt, ok, inn) => {
+      let d = d0 * 0.76, tries = 0, got = 0;
+      while (got < cnt && tries < 400000) { const x = (R() - 0.5) * FOV, y = (R() - 0.5) * FOV; tries++; if (tries % 3000 === 0) d = Math.max(15.5, d * 0.93); if (!ok(x, y) || !far(x, y, d)) continue; add(x, y, inn); got++; }
+      return got;
+    };
+    let got = put(n, (x, y) => Math.abs(x) < H - M && Math.abs(y) < H - M, true);
+    // phòng hờ (không xảy ra với n ≤ 24): còn thiếu nhân nào thì xếp nốt theo lưới, để số nhân trong ô luôn đúng bằng n
+    for (let i = 0; got < n && i < 25; i++) { const x = -48 + (i % 5) * 24, y = -48 + Math.floor(i / 5) * 24; if (far(x, y, 15)) { add(x, y, true); got++; } }
+    put(8 * n, (x, y) => Math.abs(x) > H + M || Math.abs(y) > H + M, false);
+    return pts;
+  }
+  // Cắt đa giác poly bằng nửa mặt phẳng (X − m)·n ≤ 0 (Sutherland–Hodgman)
+  function ccClip(poly, mx, my, nx, ny) {
+    const out = [];
+    for (let i = 0; i < poly.length; i++) {
+      const a = poly[i], b = poly[(i + 1) % poly.length], da = (a[0] - mx) * nx + (a[1] - my) * ny, db = (b[0] - mx) * nx + (b[1] - my) * ny;
+      if (da <= 0) out.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
+    }
+    return out;
+  }
+  // Thân một tế bào trong lớp tế bào đã kín: phần mặt đáy gần nhân của nó hơn mọi nhân khác (ô Voronoi), không vượt quá bán kính Rm quanh nhân.
+  // Nhờ vậy các tế bào nằm sát nhau mà KHÔNG chồng lên nhau, đúng với một lớp tế bào.
+  function ccPoly(p, pts, Rm) {
+    let poly = [];
+    for (let i = 0; i < 14; i++) { const t = i / 14 * Math.PI * 2 + p.a, rr = Rm * (0.92 + 0.16 * ((Math.sin(p.r * 50 + i * 2.4) + 1) / 2)); poly.push([p.x + rr * Math.cos(t), p.y + rr * Math.sin(t)]); }
+    const lim = 5 * Rm * Rm;
+    for (let i = 0; i < pts.length && poly.length > 2; i++) { const q = pts[i]; if (q === p) continue; const dx = q.x - p.x, dy = q.y - p.y; if (dx * dx + dy * dy > lim) continue; poly = ccClip(poly, (p.x + q.x) / 2, (p.y + q.y) / 2, dx, dy); }
+    return poly;
+  }
+  // Vẽ một thị trường (hình vẽ) lên canvas rồi trả về địa chỉ ảnh.
+  // o: { pts, n, seed, win: bề rộng vùng được vẽ (µm), px, sq: vẽ ô đếm,
+  //      mode: 'sparse' tế bào còn thưa, hình thoi rời nhau | 'sheet' một lớp tế bào kín đáy, không chồng lên nhau | 'piled' tế bào chồng nhiều lớp (lớp dưới kín đáy, lớp trên nằm đè lên),
+  //      hide(p): không vẽ tế bào này, clipTo(p, đa giác): cắt thêm thân tế bào (mép vệt trống), div: [{ x, y, a }] các đôi tế bào đang phân chia (tròn, sáng) }
+  function ccDraw(o) {
+    const px = o.px || 480, win = o.win || CC.FOV, k = px / win, H = CC.H, TAU2 = Math.PI * 2, cv = document.createElement('canvas'); cv.width = cv.height = px;
+    const c = cv.getContext('2d'), R = SC.rng((o.seed || 1) * 977 + 5), d0 = Math.sqrt(4 * H * H / o.n), div = o.div || [], lim = win / 2 + 60, mode = o.mode || 'sparse';
+    c.fillStyle = '#E8E4DB'; c.fillRect(0, 0, px, px);
+    for (let q = 0; q < 260; q++) { c.fillStyle = `rgba(150,140,120,${(0.05 + 0.06 * R()).toFixed(3)})`; c.beginPath(); c.arc(R() * px, R() * px, 0.6 + R() * 1.2, 0, TAU2); c.fill(); }
+    const all = o.pts.filter(p => !(o.hide && o.hide(p)) && div.every(dv => Math.hypot(dv.x - p.x, dv.y - p.y) > 21)), list = all.filter(p => Math.abs(p.x) < lim && Math.abs(p.y) < lim);
+    c.save(); c.translate(px / 2, px / 2); c.scale(k, k); c.lineJoin = 'round';
+    // thân tế bào hình thoi dẹt (tế bào còn thưa, hoặc tế bào nằm đè ở lớp trên)
+    const spindle = (p, L, Wd, fill, line) => {
+      const l2 = L * (0.85 + 0.3 * p.r) / 2, w2 = Wd * (0.85 + 0.3 * p.r) / 2;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.fillStyle = fill; c.strokeStyle = line; c.lineWidth = 0.9;
+      c.beginPath(); c.moveTo(-l2, 0); c.quadraticCurveTo(-l2 * 0.3, -w2 * 1.25, 0, -w2); c.quadraticCurveTo(l2 * 0.3, -w2 * 1.25, l2, 0); c.quadraticCurveTo(l2 * 0.3, w2 * 1.25, 0, w2); c.quadraticCurveTo(-l2 * 0.3, w2 * 1.25, -l2, 0); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    };
+    // một lớp tế bào kín đáy: mỗi tế bào là một đa giác bo góc, sát các tế bào bên cạnh
+    const sheet = (set, Rm) => set.forEach(p => {
+      if (Math.abs(p.x) >= lim || Math.abs(p.y) >= lim) return;
+      let poly = ccPoly(p, set, Rm); if (o.clipTo && poly.length > 2) poly = o.clipTo(p, poly); if (poly.length < 3) return;
+      const v = poly.map(q => { const dx = q[0] - p.x, dy = q[1] - p.y, d = Math.hypot(dx, dy) || 1, f = Math.max(0, d - 1.2) / d; return [p.x + dx * f, p.y + dy * f]; }), n = v.length, T = 0.3;
+      c.beginPath();
+      for (let i = 0; i < n; i++) { const a = v[(i + n - 1) % n], b = v[i], e = v[(i + 1) % n], x1 = b[0] + (a[0] - b[0]) * T, y1 = b[1] + (a[1] - b[1]) * T, x2 = b[0] + (e[0] - b[0]) * T, y2 = b[1] + (e[1] - b[1]) * T; if (i) c.lineTo(x1, y1); else c.moveTo(x1, y1); c.quadraticCurveTo(b[0], b[1], x2, y2); }
+      c.closePath(); c.fillStyle = 'rgba(205,192,172,.6)'; c.fill(); c.strokeStyle = 'rgba(118,100,82,.62)'; c.lineWidth = 0.9; c.stroke();
+    });
+    if (mode === 'sheet') sheet(all, 1.08 * d0);
+    else if (mode === 'piled') {
+      // lớp dưới (một nửa số tế bào) kín đáy; nửa còn lại nằm đè lên trên, bắt chéo qua ranh giới của các tế bào lớp dưới
+      sheet(all.filter(p => !p.lay), 1.08 * d0 * Math.SQRT2);
+      c.shadowColor = 'rgba(60,45,30,.4)'; c.shadowBlur = 2.2 * k; c.shadowOffsetY = 1 * k;
+      list.filter(p => p.lay).forEach(p => spindle(p, Math.max(46, d0 * 1.8), Math.max(15, d0 * 0.56), 'rgba(178,158,134,.84)', 'rgba(92,74,58,.8)'));
+      c.shadowColor = 'rgba(0,0,0,0)'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    } else list.forEach(p => spindle(p, Math.max(34, Math.min(74, d0 * 1.55)), Math.max(13, Math.min(24, d0 * 0.5)), 'rgba(205,192,172,.62)', 'rgba(118,100,82,.6)'));
+    list.forEach(p => {
+      c.save(); c.translate(p.x, p.y); c.rotate(p.a);
+      c.fillStyle = '#75628A'; c.strokeStyle = '#4C3D60'; c.lineWidth = 0.8; c.beginPath(); c.ellipse(0, 0, 7.4, 5.2, 0, 0, TAU2); c.fill(); c.stroke();
+      c.fillStyle = 'rgba(40,28,52,.75)'; c.beginPath(); c.arc(-2.2, -0.8, 1.1, 0, TAU2); c.arc(2.4, 1, 1, 0, TAU2); c.fill();
+      c.restore();
+    });
+    // đôi tế bào đang phân chia: hai tế bào con co tròn, sáng, có quầng sáng, nằm sát nhau
+    div.forEach(dv => {
+      c.save(); c.translate(dv.x, dv.y); c.rotate(dv.a);
+      [-7.8, 7.8].forEach(s => {
+        const gr = c.createRadialGradient(s, 0, 2, s, 0, 12); gr.addColorStop(0, 'rgba(255,254,244,1)'); gr.addColorStop(0.62, 'rgba(255,251,228,1)'); gr.addColorStop(0.7, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        c.fillStyle = gr; c.beginPath(); c.arc(s, 0, 12, 0, TAU2); c.fill();
+        c.strokeStyle = '#6B5A48'; c.lineWidth = 1.1; c.beginPath(); c.arc(s, 0, 7.8, 0, TAU2); c.stroke();
+        c.fillStyle = '#5A4772'; c.beginPath(); c.ellipse(s, 0, 2.2, 3.7, 0, 0, TAU2); c.fill();
+      });
+      c.restore();
+    });
+    if (o.sq) {
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 4.6 / k; c.strokeRect(-H, -H, 2 * H, 2 * H);
+      c.strokeStyle = '#1F4E79'; c.lineWidth = 2.6 / k; c.setLineDash([10 / k, 7 / k]); c.strokeRect(-H, -H, 2 * H, 2 * H); c.setLineDash([]);
+    }
+    c.restore();
+    return cv.toDataURL('image/jpeg', 0.9);
+  }
+  // Khung ảnh thị trường có chú thích (vẽ vào nhóm p). Trả về { x, y, s, mk: lớp vẽ dấu, set(url), tag(chữ ở góc trên trái của ảnh) }
+  function ccFrame(api, p, x, y, s, cap, col, id) {
+    api.el('rect', { x: x - 4, y: y - 4, width: s + 8, height: s + 8, rx: 10, fill: '#1B2026' }, p);
+    const im = api.el('image', { x, y, width: s, height: s, preserveAspectRatio: 'none' }, p);
+    if (cap) api.text(p, x + s / 2, y - 12, cap, fs(15), col || INK, 800);
+    const cp = api.el('clipPath', { id: 'ccClip' + (id || 'A') }, p); api.el('rect', { x, y, width: s, height: s }, cp);
+    const mk = api.g(p, 0, 0); mk.setAttribute('clip-path', `url(#ccClip${id || 'A'})`);
+    const f = fs(12.5), bg = api.el('rect', { x: x + 6, y: y + 6, width: 10, height: f + 10, rx: 7, fill: 'rgba(20,26,34,.82)' }, p), tg = api.text(p, x + 14, y + 11 + f * 0.8, '', f, '#FFFFFF', 800);
+    tg.setAttribute('text-anchor', 'start'); bg.style.display = 'none';
+    return {
+      x, y, s, mk, set(u) { im.setAttribute('href', u); },
+      tag(t) { tg.textContent = t || ''; bg.style.display = t ? '' : 'none'; if (!t) return; let w = t.length * f * 0.56; try { w = tg.getComputedTextLength() || w; } catch (e) { /* chưa đo được thì dùng ước lượng */ } bg.setAttribute('width', w + 16); }
+    };
+  }
+  // Hình cắt ngang hai đĩa nuôi (SVG cho thẻ giải thích): đĩa A một lớp tế bào, đĩa B nhiều lớp chồng lên nhau
+  function ccSideSvg() {
+    const dish = (x, layers, t) => {
+      let s = `<path d="M${x} 20 L${x} 78 Q${x} 86 ${x + 8} 86 L${x + 142} 86 Q${x + 150} 86 ${x + 150} 78 L${x + 150} 20" fill="rgba(240,160,170,.28)" stroke="#7FA6C4" stroke-width="2.6"/><rect x="${x + 2}" y="40" width="146" height="44" fill="rgba(240,150,160,.3)"/>`;
+      for (let r = 0; r < layers; r++) for (let i = 0; i < 9 - r; i++) s += `<ellipse cx="${x + 15 + i * 15 + r * 7.5}" cy="${80 - r * 7}" rx="7.4" ry="3.6" fill="#C9B79C" stroke="#6B5A48" stroke-width="0.9"/><ellipse cx="${x + 15 + i * 15 + r * 7.5}" cy="${80 - r * 7}" rx="2.6" ry="1.7" fill="#75628A"/>`;
+      return s + `<text x="${x + 75}" y="107" text-anchor="middle" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="14" fill="#35506B">${t}</text>`;
+    };
+    // hình rộng hơn mức mặc định của thẻ (330 px) để chữ chú thích đọc được cả trên điện thoại
+    return `<svg viewBox="0 0 330 114" xmlns="http://www.w3.org/2000/svg" style="width:min(100%,500px);max-height:32vh">${dish(8, 1, 'Đĩa A · 3T3: một lớp')}${dish(172, 3, 'Đĩa B · 3T12: nhiều lớp')}</svg>`;
+  }
+  // Đồ thị hai đường: số tế bào mỗi đĩa (× 10⁵) theo ngày; mỗi điểm có ghi số
+  function ccChart(api, g, x, y, w, h, a, b) {
+    const p = api.g(g, x, y), n = a.length, mx = Math.max(12, Math.ceil(Math.max.apply(null, a.concat(b)) / 6) * 6), X = i => 50 + (w - 100) * i / (n - 1), Y = v => h - 36 - (h - 70) * v / mx, f = fs(12.5);
+    api.el('rect', { x: 0, y: 0, width: w, height: h, rx: 12, fill: '#FFFFFF', stroke: '#C3CCD6', 'stroke-width': 2 }, p);
+    for (let v = 0; v <= mx; v += mx / 4) { api.el('line', { x1: 50, y1: Y(v), x2: w - 18, y2: Y(v), stroke: v ? '#E3E8EE' : '#7B8794', 'stroke-width': v ? 1 : 1.6 }, p); const t = api.text(p, 43, Y(v) + f * 0.36, String(v), f, '#4A6A8A', 800); t.setAttribute('text-anchor', 'end'); }
+    api.el('line', { x1: 50, y1: Y(0), x2: 50, y2: 16, stroke: '#7B8794', 'stroke-width': 1.6 }, p);
+    for (let i = 0; i < n; i++) api.text(p, X(i), h - 36 + f + 5, 'Ngày ' + i, f, '#4A6A8A', 800);
+    const t2 = api.text(p, 56, 10 + f * 0.8, 'Số tế bào mỗi đĩa (× 10⁵)', f, '#4A6A8A', 800); t2.setAttribute('text-anchor', 'start');
+    // chú giải: đặt ở góc trên trái, nơi hai đường còn thấp
+    [[CC.CB, 'Đĩa B · dòng 3T12', 1], [CC.CA, 'Đĩa A · dòng 3T3', 0]].forEach((q, i) => {
+      const ly = 10 + f + 12 + i * (f + 8);
+      api.el('line', { x1: 60, y1: ly, x2: 92, y2: ly, stroke: q[0], 'stroke-width': 3.2, 'stroke-dasharray': q[2] ? '9 5' : 'none' }, p);
+      if (q[2]) api.el('rect', { x: 71, y: ly - 5, width: 10, height: 10, fill: q[0], stroke: '#fff', 'stroke-width': 1.5 }, p); else api.el('circle', { cx: 76, cy: ly, r: 5.6, fill: q[0], stroke: '#fff', 'stroke-width': 1.5 }, p);
+      const tl = api.text(p, 100, ly + f * 0.36, q[1], f, q[0], 800); tl.setAttribute('text-anchor', 'start');
+    });
+    [[a, CC.CA, 0], [b, CC.CB, 1]].forEach(q => {
+      api.el('polyline', { points: q[0].map((v, i) => X(i) + ',' + Y(v)).join(' '), fill: 'none', stroke: q[1], 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-dasharray': q[2] ? '9 5' : 'none' }, p);
+      q[0].forEach((v, i) => (q[2] ? api.el('rect', { x: X(i) - 5, y: Y(v) - 5, width: 10, height: 10, fill: q[1], stroke: '#fff', 'stroke-width': 1.5 }, p) : api.el('circle', { cx: X(i), cy: Y(v), r: 5.6, fill: q[1], stroke: '#fff', 'stroke-width': 1.5 }, p)));
+      // số của từng điểm: đĩa B ghi phía trên, đĩa A ghi phía dưới; hai đĩa trùng số thì chỉ ghi một lần (màu mực chung)
+      q[0].forEach((v, i) => { const same = a[i] === b[i]; if (same && !q[2]) return; api.text(p, X(i), q[2] ? Y(v) - 11 : Y(v) + f + 9, String(v), f, same ? INK : q[1], 800); });
+    });
+    return p;
+  }
+  // ---------- hình vẽ của phần gieo tế bào ----------
+  // Ống chứa huyền phù tế bào (vẽ vào nhóm d)
+  function ccTube(api, d, name) {
+    const e = (t, a) => api.el(t, a, d);
+    e('path', { d: 'M-11 -34 L-11 16 L0 36 L11 16 L11 -34 Z', fill: 'rgba(226,242,252,.6)', stroke: '#7FA6C4', 'stroke-width': 2.4, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M-9.6 -14 L-9.6 15.5 L0 33 L9.6 15.5 L9.6 -14 Z', fill: 'rgba(240,150,160,.62)' });
+    e('rect', { x: -14, y: -44, width: 28, height: 11, rx: 3, fill: '#4AA3E0', stroke: '#2B77B0', 'stroke-width': 1.6 });
+    K.art.cap(api, d, name, 62);
+  }
+  // Đĩa nuôi nhìn chếch. Trả về { fill(màu môi trường) }
+  function ccDish(api, d, name) {
+    const e = (t, a) => api.el(t, a, d);
+    e('ellipse', { cx: 2, cy: 17, rx: 66, ry: 9, fill: 'rgba(60,50,30,.13)' });
+    e('path', { d: 'M-62 -4 L-59 9 Q0 27 59 9 L62 -4 Q0 14 -62 -4 Z', fill: 'rgba(226,242,252,.85)', stroke: '#7FA6C4', 'stroke-width': 2.6, 'stroke-linejoin': 'round' });
+    e('ellipse', { cx: 0, cy: -4, rx: 62, ry: 15, fill: 'rgba(226,242,252,.55)', stroke: '#7FA6C4', 'stroke-width': 2.6 });
+    const liq = e('ellipse', { cx: 0, cy: -1.5, rx: 54, ry: 11.5, fill: 'none' });
+    e('path', { d: 'M-50 -9 Q0 -20 50 -9', fill: 'none', stroke: 'rgba(255,255,255,.9)', 'stroke-width': 1.6 });
+    K.art.cap(api, d, name, 44);
+    return { fill(c2) { liq.setAttribute('fill', c2 || 'none'); } };
+  }
+  // Tủ ấm mở cửa, có hai tầng giá (vẽ vào parent tại x, y: góc trên trái). Giá ở y + 128 và y + 232.
+  function ccIncub(api, parent, x, y) {
+    const g = api.g(parent, x, y), e = (t, a) => api.el(t, a, g);
+    e('rect', { x: 0, y: 0, width: 250, height: 300, rx: 14, fill: '#D5DCE3', stroke: '#7B8794', 'stroke-width': 3 });
+    e('rect', { x: 16, y: 44, width: 218, height: 240, rx: 8, fill: '#F7EFE2', stroke: '#9AA5B1', 'stroke-width': 2 });
+    [128, 232].forEach(yy => e('rect', { x: 16, y: yy, width: 218, height: 7, fill: '#B4BFCA' }));
+    e('rect', { x: 16, y: 12, width: 90, height: 22, rx: 6, fill: '#1B2026' }); api.text(g, 61, 28, 'Tủ ấm', fs(13), '#9BE38F', 800);
+    e('circle', { cx: 216, cy: 23, r: 7, fill: '#E8A300', stroke: '#9A6C00', 'stroke-width': 1.6 });
+    return g;
+  }
+  // Đầu tip nhựa vàng gắn trên micropipette (vẽ vào nhóm d): mũi nhọn ở gốc toạ độ, thân chếch lên phải. Trả về nhãn tên (để ẩn lúc đang vạch).
+  function ccTip(api, d) {
+    const e = (t, a) => api.el(t, a, d);
+    e('rect', { x: -10, y: -112, width: 88, height: 122, fill: 'rgba(0,0,0,0)' });
+    e('path', { d: 'M38 -74 L62 -118 L79 -109 L55 -65 Z', fill: '#DDE3EA', stroke: '#7B8794', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M0 0 L33 -60 L47 -52 Z', fill: 'rgba(250,214,92,.86)', stroke: '#B8860B', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    e('path', { d: 'M31 -63.5 L49.5 -53 L55.5 -64 L37 -74.5 Z', fill: '#F4C93A', stroke: '#B8860B', 'stroke-width': 2, 'stroke-linejoin': 'round' });
+    return api.text(d, 26, 24, 'Đầu tip', fs(13.5), INK, 800);
+  }
+  NL._cc = { cells: ccCells, draw: ccDraw };   // để bộ kiểm thử vẽ riêng từng thị trường
+
+  D({
+    id: 'TB34', code: 'TB 3.4', name: 'Ức chế tiếp xúc ở tế bào', icon: '🧫', grade: 'Sinh học 10 · Chu kì tế bào và kiểm soát phân bào',
+    hook: 'Vết xước ngoài da liền lại rồi dừng, không mọc thành u. Tế bào bình thường biết dừng phân chia nhờ đâu, và tế bào ung thư khác ở điểm nào?',
+    goal: 'Trong mô phỏng này, em gieo cùng một số tế bào của hai dòng vào hai đĩa nuôi, đếm tế bào mỗi ngày, rồi vạch một vệt trống trên đĩa đã kín đáy để xem tế bào dừng và chia trở lại lúc nào.',
+    predict: { q: 'Em dự đoán: khi tế bào bình thường đã mọc kín đáy đĩa nuôi, chúng sẽ làm gì?', o: ['Ngừng phân chia, giữ nguyên một lớp', 'Tiếp tục phân chia, chồng lên nhau nhiều lớp', 'Chết dần vì không còn chỗ bám', 'Nhỏ dần đi để nhường chỗ cho nhau'], a: 0 },
+    truth: 'dòng 3T3 dừng ở khoảng 10 × 10⁵ tế bào mỗi đĩa, thành một lớp kín đáy; dòng 3T12 đã mất ức chế tiếp xúc vẫn tăng tiếp và chồng nhiều lớp.',
+    param: 'Mô phỏng nuôi cấy tế bào động vật · hai dòng nguyên bào sợi phôi chuột 3T3 và 3T12 · đĩa Petri 50 mm · gieo 3 × 10⁵ tế bào mỗi đĩa · tủ ấm · kính hiển vi soi ngược',
+    conclusion: 'Tế bào còn ức chế tiếp xúc (dòng 3T3) phân chia tới khi phủ kín đáy đĩa thành một lớp rồi dừng. Khi có chỗ trống, chỉ các tế bào ở mép vệt trống di chuyển và chia trở lại cho tới khi kín. Dòng 3T12 đã mất ức chế tiếp xúc vẫn tiếp tục phân chia và chồng thành nhiều lớp, giống nhiều loại tế bào ung thư.',
+    note: 'Đây là mô phỏng nuôi cấy tế bào động vật; hình trong thị trường là hình vẽ. Số theo nguồn (Todaro và Green, 1963, Journal of Cell Biology 17: 299–313): gieo 3 × 10⁵ tế bào mỗi đĩa Petri 50 mm; lúc đầu cả hai dòng nhân đôi khoảng 24 giờ một lần; dòng 3T3 dừng ở gần 10⁶ tế bào mỗi đĩa, thành một lớp; dòng 3T12 mọc tiếp tới khoảng 7 × 10⁶ tế bào mỗi đĩa. Số tính từ các số ấy: số tế bào từng ngày (nhân đôi mỗi 24 giờ cho tới mức dừng) và cỡ ô đếm 0,14 mm × 0,14 mm, bằng 1/100 000 diện tích đáy đĩa, nên mỗi tế bào trong ô ứng với 10⁵ tế bào trên cả đĩa. Chỉ tế bào ở mép vệt trống chia trở lại: Gurney (1969), Dulbecco và Stoker (1970); theo Lipton và cộng sự (1971), tế bào ở mép vệt chỉ chia trở lại khi môi trường nuôi có huyết thanh. Số minh hoạ: bề rộng vệt trống, lúc thấy tế bào phân chia ở mép vệt (24 giờ), thời gian vệt trống kín lại (2 ngày), hình dạng tế bào.',
+    tests: [
+      {
+        n: 'Gieo tế bào vào hai đĩa', short: 'Gieo tế bào', label: 'Phần 1/3 · Gieo tế bào', say: 'Em chọn cách gieo tế bào để so sánh được hai dòng', hint: 'Chọn một cách làm ở bảng bên phải',
+        custom(api, g, env) {
+          const ph = env.PH() > 1, bench = api.g(g, 0, 0), IX = 450, IY = 70, f1 = fs(14);
+          api.el('rect', { x: 50, y: 200, width: 360, height: 8, rx: 4, fill: '#C99A6B' }, bench);
+          api.text(bench, 230, 44 + f1 * 0.8, 'Huyền phù tế bào', f1, '#4A6A8A', 800);
+          api.text(bench, 230, 44 + f1 * 0.8 + fs(13) + 3, '3 × 10⁵ tế bào mỗi ống', fs(13), '#4A6A8A', 800);
+          ccIncub(api, bench, IX, IY);
+          env.fit(ccExt(30, 44, 720, 400, ph), 'full');
+          const tA = env.item(130, 150, d => ccTube(api, d, 'Dòng|3T3'), 1.35), tB = env.item(330, 150, d => ccTube(api, d, 'Dòng|3T12'), 1.35);
+          let DA = null, DB = null;
+          const dA = env.item(130, 330, d => { DA = ccDish(api, d, 'Đĩa A'); }, 1.3), dB = env.item(330, 330, d => { DB = ccDish(api, d, 'Đĩa B'); }, 1.3);
+          [tA, tB, dA, dB].forEach(d => { d._rest = [d._hx, d._hy]; });
+          const back = (d, next) => env.move(d, d._rest[0], d._rest[1], 420, next);
+          const seed = (tube, dish, DD, name, line) => ({
+            drag: tube, to: [dish._hx, dish._hy - 30], r: 96, snap: [dish._hx + 30, dish._hy - 96], say: `Kéo ống tế bào dòng ${line} tới ${name}: gieo 3 × 10⁵ tế bào`, hint: `Kéo ống tế bào dòng ${line} đang sáng thả vào ${name}`, run(next, d) {
+              A.drop(api, g, dish._hx, dish._hy - 60, dish._hy - 4, 'rgba(240,150,160,.95)', () => { DD().fill('rgba(240,150,160,.55)'); NL.audio.play('pop'); back(d, next); });
+            }
+          });
+          const store = (dish, name, yy) => ({ drag: dish, to: [IX + 125, yy], r: 96, snap: [IX + 125, yy], say: `Kéo ${name} đặt vào tủ ấm`, hint: `Kéo ${name} đang sáng thả vào trong tủ ấm`, run(next) { NL.audio.play('drop'); next(); } });
+          K.steps(api, env, [
+            {
+              ask: {
+                n: 'Cách gieo tế bào', label: 'Hai đĩa phải giống nhau những gì?', q: 'Muốn so sánh hai dòng tế bào, hai đĩa nuôi phải giống nhau những gì?', o: [
+                  { t: 'Cùng số tế bào gieo, cùng môi trường, cùng tủ ấm; chỉ khác dòng tế bào', ok: true, good: 'Hai đĩa chỉ khác nhau ở một điểm là dòng tế bào. Nhờ vậy, nếu về sau số tế bào ở hai đĩa khác nhau thì đó là do dòng tế bào.' },
+                  { t: 'Chỉ cần cùng loại đĩa và cùng tủ ấm; số tế bào gieo vào mỗi đĩa thì tuỳ ý', bad: 'Nếu hai đĩa được gieo số tế bào khác nhau, về sau em không biết đĩa nào nhiều tế bào hơn là do dòng tế bào hay do lúc đầu đã gieo nhiều hơn.', sub: 'Gieo cùng một số tế bào vào hai đĩa.' },
+                  { t: 'Gieo dòng 3T12 ít hơn dòng 3T3, vì đoán trước là dòng 3T12 mọc nhanh hơn', bad: 'Em chưa đo mà đã chỉnh số gieo theo dự đoán thì hai đĩa khác nhau cả ở dòng tế bào lẫn số tế bào ban đầu: kết quả không còn so sánh được.', sub: 'Gieo cùng một số tế bào vào hai đĩa.' }]
+              }
+            },
+            seed(tA, dA, () => DA, 'đĩa A', '3T3'), seed(tB, dB, () => DB, 'đĩa B', '3T12'),
+            store(dA, 'đĩa A', IY + 128 - 23), store(dB, 'đĩa B', IY + 232 - 23)
+          ], () => { env.obs('Gieo tế bào', 'Mỗi đĩa Petri 50 mm nhận 3 × 10⁵ tế bào; đĩa A dòng 3T3, đĩa B dòng 3T12; cùng môi trường, cùng tủ ấm'); env.finish('Hai đĩa đã được gieo cùng số tế bào và đặt vào tủ ấm'); });
+        }
+      },
+      {
+        n: 'Đếm tế bào mỗi ngày', short: 'Đếm theo ngày', label: 'Phần 2/3 · Đếm theo ngày', say: 'Ngày 0: chạm từng nhân trong ô vuông nét đứt để đếm', hint: 'Mỗi nhân (hạt màu tím) là một tế bào. Chạm vào từng nhân nằm trong ô vuông nét đứt của cả hai đĩa; chạm lần nữa để bỏ dấu. Xong thì bấm «Đếm xong»',
+        custom(api, g, env) {
+          const ph = env.PH() > 1, S = ph ? 330 : 300, gap = 24, X0 = 8, Y0 = 40, W = 2 * S + gap + 2 * X0, WIN = CC.WIN, U = S / WIN, sd = 3 + Math.floor(Math.random() * 40), fT = fs(14);
+          const pic = api.g(g, 0, 0), ch = api.g(g, 0, 0), got = { A: [], B: [] }, list = [];
+          const Q = [
+            { k: 'A', name: 'đĩa A', Name: 'Đĩa A', col: CC.CA, fr: ccFrame(api, pic, X0, Y0, S, CC.NA, CC.CA, 'A'), pts: [], mark: new Set(), bad: new Set() },
+            { k: 'B', name: 'đĩa B', Name: 'Đĩa B', col: CC.CB, fr: ccFrame(api, pic, X0 + S + gap, Y0, S, CC.NB, CC.CB, 'B'), pts: [], mark: new Set(), bad: new Set() }];
+          // dòng «Đã đánh dấu» dưới mỗi ảnh; trên điện thoại bỏ dòng này (số đang đếm hiện ngay trong bảng bên phải) để ảnh được to nhất
+          Q.forEach(q => { q.tl = api.text(pic, q.fr.x + S / 2, Y0 + S + 10 + fT * 0.8, '', fT, q.col, 800); if (ph) q.tl.style.display = 'none'; });
+          // lớp phủ lúc hai đĩa đang ở trong tủ ấm
+          const veil = api.g(pic, 0, 0); Q.forEach(q => { api.el('rect', { x: q.fr.x, y: Y0, width: S, height: S, fill: 'rgba(20,26,34,.74)' }, veil); api.text(veil, q.fr.x + S / 2, Y0 + S / 2 - fs(15) - 6, 'Đĩa đang ở trong tủ ấm', fs(15), '#FFFFFF', 800); }); veil.style.display = 'none';
+          env.fit(ccExt(0, Y0 - 12 - fs(15), W, ph ? Y0 + S + 6 : Y0 + S + 10 + fT + 6, ph), 'form');
+          // bảng ghi số đếm theo ngày (cột bên phải): số ở dòng của ngày đang đếm chính là số nhân học sinh đã đánh dấu
+          const PW = ph ? 250 : 300, d = api.panel('', 'data-card hs-tbl bk-form');
+          d.innerHTML = `${ph ? '' : '<div class="bk-ttl">Số tế bào đếm được trong ô</div>'}<table><tr><th>Ngày</th><th style="color:${CC.CA}">A · 3T3</th><th style="color:${CC.CB}">B · 3T12</th></tr>${[0, 1, 2, 3].map(i => `<tr data-d="${i}"><td>${i}</td><td class="cc-a">–</td><td class="cc-b">–</td></tr>`).join('')}</table><div class="bk-note">Ô vuông nét đứt có cạnh 0,14 mm. Mỗi tế bào trong ô ứng với 10⁵ tế bào trên cả đĩa.</div><div class="bk-msg"></div><button type="button" class="btn small pop bk-ok">✔ Đếm xong</button>`;
+          d.classList.add('hs-glow'); d.style.width = PW + 'px'; d.style.maxWidth = PW + 'px'; d.style.boxSizing = 'border-box';
+          requestAnimationFrame(() => { if (d.isConnected) env.refit('form', true); });
+          const msg = d.querySelector('.bk-msg'), okB = d.querySelector('.bk-ok');
+          let day = 0, live = false, fails = 0, after = null;
+          const P2 = (q, p) => [q.fr.x + S / 2 + p.x * U, Y0 + S / 2 + p.y * U];
+          const wipe = q => { while (q.fr.mk.firstChild) q.fr.mk.firstChild.remove(); };
+          const paint = q => {
+            wipe(q);
+            q.mark.forEach(i => { const c = P2(q, q.pts[i]); api.el('circle', { cx: c[0], cy: c[1], r: 8.3 * U, fill: 'none', stroke: '#2B2100', 'stroke-width': 4 }, q.fr.mk); api.el('circle', { cx: c[0], cy: c[1], r: 8.3 * U, fill: 'none', stroke: '#FFD84A', 'stroke-width': 2.2 }, q.fr.mk); });
+            q.bad.forEach(i => { const c = P2(q, q.pts[i]); api.el('circle', { cx: c[0], cy: c[1], r: 12 * U, fill: 'none', stroke: '#E5484D', 'stroke-width': 3.2, 'stroke-dasharray': '7 4' }, q.fr.mk); });
+            q.tl.textContent = `Đã đánh dấu: ${q.mark.size}`;
+            const td = d.querySelector(`tr[data-d="${day}"] .cc-${q.k.toLowerCase()}`); if (td) td.textContent = q.mark.size ? String(q.mark.size) : '…';
+          };
+          Q.forEach(q => {
+            const hit = api.el('rect', { x: q.fr.x, y: Y0, width: S, height: S, fill: 'rgba(0,0,0,0)' }, pic); hit.style.pointerEvents = 'auto'; hit.style.cursor = 'crosshair'; q.hit = hit;
+            hit.addEventListener('click', e => {
+              if (!live) return;
+              const r = hit.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width - 0.5) * WIN, y = ((e.clientY - r.top) / r.height - 0.5) * WIN;
+              let best = -1, bd = 12.5;
+              q.pts.forEach((p, i) => { if (Math.abs(p.x) > WIN / 2 - 3 || Math.abs(p.y) > WIN / 2 - 3) return; const dd = Math.hypot(p.x - x, p.y - y); if (dd < bd) { bd = dd; best = i; } });
+              if (best < 0) { msg.textContent = 'Em chạm đúng vào nhân (hạt màu tím) của tế bào để đánh dấu.'; return; }
+              if (q.mark.has(best)) q.mark.delete(best); else q.mark.add(best);
+              q.bad.delete(best); NL.audio.play('pop'); msg.textContent = ''; paint(q);
+            });
+          });
+          NL._zoom = { Q, WIN, live: () => live, day: () => day };   // để bộ kiểm thử chạm thật vào từng nhân
+          const show = dd => {
+            day = dd; fails = 0;
+            Q.forEach(q => {
+              const n = CC[q.k][dd]; q.pts = ccCells(n, sd + dd * 3 + (q.k === 'B' ? 50 : 0)); q.mark.clear(); q.bad.clear();
+              q.fr.set(ccDraw({ pts: q.pts, n, seed: sd + dd, win: WIN, px: 600, sq: true, mode: n >= 20 ? 'piled' : n >= 10 ? 'sheet' : 'sparse' })); paint(q);
+            });
+            [...d.querySelectorAll('tr[data-d]')].forEach(tr => { tr.style.background = +tr.dataset.d === dd ? '#FFF4CC' : ''; });
+          };
+          okB.addEventListener('click', () => {
+            if (!live) return; NL.audio.play('click');
+            const st = Q.map(q => ({ q, out: [...q.mark].filter(i => !q.pts[i].in), miss: q.pts.map((p, i) => i).filter(i => q.pts[i].in && !q.mark.has(i)) }));
+            const none = st.find(s => !s.q.mark.size);
+            if (none) { msg.textContent = `Em chưa đánh dấu nhân nào ở ${none.q.name}. Chạm vào từng nhân (hạt màu tím) nằm trong ô vuông nét đứt.`; return; }
+            const o1 = st.find(s => s.out.length), m1 = st.find(s => s.miss.length);
+            if (!o1 && !m1) {
+              live = false; env.auto(null); Q.forEach(q => { got[q.k][day] = q.mark.size; }); msg.textContent = `✅ Đã ghi số đếm của ngày ${day}.`; NL.audio.play('ting'); okB.style.display = 'none';
+              env.obs(`Ngày ${day}`, `Đĩa A (3T3): ${got.A[day]} tế bào trong ô, tức ${got.A[day]} × 10⁵ mỗi đĩa · đĩa B (3T12): ${got.B[day]} tế bào trong ô, tức ${got.B[day]} × 10⁵ mỗi đĩa`);
+              api.wait(0.8, () => { const f = after; after = null; if (f) f(); }); return;
+            }
+            env.miss(); fails++;
+            if (o1) {
+              msg.textContent = `${o1.q.Name}: có ${o1.out.length} dấu nằm ngoài ô vuông nét đứt${fails >= 2 ? ' (web đã khoanh đỏ)' : ''}. Em chạm lại vào dấu ấy để bỏ: chỉ đếm nhân nằm trong ô.`;
+              if (fails >= 2) { o1.out.forEach(i => o1.q.bad.add(i)); paint(o1.q); } return;
+            }
+            if (fails < 2) msg.textContent = `${m1.q.Name}: trong ô còn nhân chưa được đánh dấu. Em rà lại từng hàng, từ trên xuống dưới.`;
+            else { m1.miss.forEach(i => m1.q.bad.add(i)); paint(m1.q); msg.textContent = `${m1.q.Name}: còn ${m1.miss.length} nhân trong ô chưa được đánh dấu (web đã khoanh đỏ). Em chạm vào các nhân ấy.`; }
+          });
+          const count = dd => ({
+            run(next) {
+              veil.style.display = 'none'; show(dd); after = next; live = true; okB.style.display = ''; okB.textContent = `✔ Đếm xong ngày ${dd}`; msg.textContent = '';
+              env.say(`Ngày ${dd}: chạm từng nhân trong ô vuông nét đứt để đếm`); env.hint('Mỗi nhân (hạt màu tím) là một tế bào. Chạm vào từng nhân nằm trong ô vuông nét đứt của cả hai đĩa; chạm lần nữa để bỏ dấu. Xong thì bấm «Đếm xong»');
+              env.auto(() => { if (!live) return false; Q.forEach(q => { q.mark.clear(); q.bad.clear(); q.pts.forEach((p, i) => { if (p.in) q.mark.add(i); }); paint(q); }); okB.click(); return 'count'; });
+            }
+          });
+          [0, 1, 2, 3].forEach(dd => {
+            if (dd) {
+              list.push({ run(next) { veil.style.display = ''; msg.textContent = ''; Q.forEach(q => { q.tl.textContent = ''; wipe(q); }); next(); } });
+              list.push({ wait: { label: 'Trong tủ ấm', total: 86400, unit: 'giờ', ms: 3600, at: [W / 2, Y0 + S / 2 + 26], say: `Chờ 24 giờ: hai đĩa ở trong tủ ấm tới ngày ${dd}` } });
+            }
+            list.push(count(dd));
+          });
+          list.push({
+            run(next) {
+              // đổi hình: đồ thị hai đường dựng từ chính các số học sinh vừa đếm
+              d.remove(); pic.style.display = 'none';
+              const CH = ph ? 300 : 290, fTt = fs(20);
+              api.text(ch, W / 2, 30, 'Số tế bào mỗi đĩa theo ngày', fTt, INK, 800); ccChart(api, ch, X0, 46, W - 2 * X0, CH, got.A, got.B);
+              const F = env.F, e2 = ccExt(0, 30 - fTt, W, 46 + CH + 6, ph); if (F && F.box) { F.box.setAttribute('y', e2[1]); F.box.setAttribute('height', e2[3] - e2[1]); }
+              env.refit('panel', true); env.say('Em nhìn đồ thị rồi trả lời câu hỏi'); env.hint('So hai đường từ ngày 2 sang ngày 3 rồi trả lời câu hỏi ở khung bên phải');
+              env.ask({
+                q: 'Từ ngày 2 sang ngày 3, số tế bào ở hai đĩa thay đổi thế nào?', a: 0,
+                o: ['Đĩa A không tăng nữa; đĩa B vẫn tăng gấp đôi', 'Đĩa A vẫn tăng gấp đôi; đĩa B không tăng nữa', 'Cả hai đĩa cùng tăng gấp đôi như những ngày đầu', 'Cả hai đĩa cùng không tăng nữa vì đã kín đáy'],
+                whys: ['', 'Em nhìn lại hai đường: đường đi ngang là của đĩa A (3T3), đường còn đi lên là của đĩa B (3T12).', `Em xem lại số của đĩa A: ngày 2 là ${got.A[2]}, ngày 3 vẫn là ${got.A[3]} (× 10⁵).`, `Em xem lại số của đĩa B: ngày 2 là ${got.B[2]}, ngày 3 là ${got.B[3]} (× 10⁵).`],
+                e: `Đĩa A dừng ở ${got.A[3]} × 10⁵ tế bào. Đĩa B tăng từ ${got.B[2]} lên ${got.B[3]} × 10⁵, tức vẫn nhân đôi sau 24 giờ.`
+              }, '🔎 Đọc đồ thị', () => { env.obs('Từ ngày 2 sang ngày 3', 'Đĩa A (3T3) không tăng nữa; đĩa B (3T12) vẫn tăng gấp đôi'); next(); });
+            }
+          });
+          list.push({ run(next) { env.card({ kicker: '🔬 Nhìn ngang hai đĩa', pic: ccSideSvg(), text: 'Đĩa A: tế bào 3T3 phủ kín đáy thành một lớp rồi ngừng phân chia. Đĩa B: tế bào 3T12 không dừng lại khi đã kín đáy; chúng tiếp tục phân chia và chồng lên nhau thành nhiều lớp.', sub: 'Trong thí nghiệm của Todaro và Green (1963), dòng 3T3 dừng ở gần 10⁶ tế bào mỗi đĩa, còn dòng 3T12 mọc tiếp tới khoảng 7 × 10⁶ tế bào mỗi đĩa.', btn: 'Đã hiểu ➜' }, next); } });
+          K.steps(api, env, list, () => { NL._zoom = null; env.finish('Đĩa A dừng lại khi kín đáy; đĩa B vẫn tăng'); });
+        }
+      },
+      {
+        n: 'Vạch vệt trống trên đĩa đã kín đáy', short: 'Vệt trống', label: 'Phần 3/3 · Vệt trống', say: 'Em dự đoán điều sẽ xảy ra ở mép vệt trống', hint: 'Chọn một phương án rồi bấm «Xác nhận dự đoán»',
+        custom(api, g, env) {
+          const ph = env.PH() > 1, S = ph ? 330 : 320, X0 = 8, Y0 = 40, W = X0 + S + 284, WIN = 360, G0 = 140, sd = 11 + Math.floor(Math.random() * 40), fC = fs(12.5);
+          const base = ccCells(10, sd), FA = ccFrame(api, g, X0, Y0, S, CC.NA, CC.CA, 'C');
+          // dòng chú thích dưới ảnh chỉ có trên máy tính; trên điện thoại bỏ đi để ảnh thị trường được to nhất
+          if (!ph) api.text(g, X0 + S / 2, Y0 + S + 10 + fC * 0.8, 'Thị trường kính hiển vi soi ngược', fC, '#4A6A8A', 800);
+          // Vệt trống (minh hoạ): dải dọc rộng G0 qua giữa thị trường. p = 0: vừa vạch; p = 1: đã kín (giống lúc chưa vạch). cut: đầu tip mới quệt tới tung độ này, phía dưới chưa bị cạo.
+          const strip = c => Math.abs(c.x) < G0 / 2;
+          const view = (p, cut) => {
+            const G = G0 * (1 - p), stp = Math.round(p * 24), R = SC.rng(sd * 53 + stp * 17 + 3), div = [], whole = p >= 1 && cut === undefined;
+            if (cut === undefined && p >= 0.45 && p <= 0.9) [[-1, -140], [1, -88], [-1, -28], [1, 34], [-1, 92], [1, 146]].forEach(q => div.push({ x: q[0] * (G / 2 + 17 + R() * 6), y: q[1] + (R() - 0.5) * 22, a: R() * Math.PI }));
+            FA.set(ccDraw({
+              pts: base, n: 10, seed: sd, win: WIN, px: 480, div, mode: 'sheet',
+              hide: c => strip(c) && (cut !== undefined ? c.y < cut : (!whole && Math.abs(c.x) - G / 2 < 8)),
+              // thân tế bào không vượt quá mép vệt trống (mép lùi dần vào giữa; mỗi tế bào lệch nhau vài micrômét cho mép vệt không thẳng tắp)
+              clipTo: (c, poly) => {
+                if (whole) return poly;
+                if (cut !== undefined) { if (strip(c)) return ccClip(poly, 0, cut - 3, 0, -1); if (c.y > cut + 14) return poly; }
+                const sg = c.x < 0 ? -1 : 1; return ccClip(poly, sg * (G / 2 - 5 + (c.r - 0.5) * 12), 0, -sg, 0);
+              }
+            }));
+          };
+          view(1); FA.tag('Ngày 3 · tế bào đã kín đáy');
+          env.fit(ccExt(0, Y0 - 12 - fs(15), W, ph ? Y0 + S + 6 : Y0 + S + 10 + fC + 6, ph), 'full');
+          let tipCap = null, guess = '', last = -1;
+          const tip = env.item(X0 + S + 110, Y0 + 170, d => { tipCap = ccTip(api, d); }, 1.22); tip.style.display = 'none';
+          const film = (lab, say, p0, h0) => ({ run(next) { last = -1; next(); } , _w: { wait: { label: lab, total: 86400, unit: 'giờ', ms: 4200, at: [X0 + S + 146, Y0 + S / 2], say, tick(k) { const s = Math.round(k * 12); if (s === last) return; last = s; view(p0 + s / 24); FA.tag(`${h0 + s * 2} giờ sau khi vạch`); } } } });
+          const f1 = film('Ngày thứ nhất', 'Chờ 24 giờ: em xem vệt trống qua phim tua nhanh', 0, 0), f2 = film('Ngày thứ hai', 'Chờ thêm 24 giờ: em xem tiếp phim tua nhanh', 0.5, 24);
+          K.steps(api, env, [
+            {
+              run(next) {
+                NL.learn.ask({
+                  predict: true, q: 'Em sắp vạch một đường qua lớp tế bào 3T3 đã kín đáy, để lại một vệt trống. Em dự đoán: tế bào ở mép vệt trống sẽ làm gì?',
+                  options: [{ t: 'Di chuyển vào vệt trống và phân chia trở lại' }, { t: 'Vẫn đứng yên vì chúng đã ngừng phân chia từ trước' }, { t: 'Chết dần từ mép vệt trống lan vào phía trong' }, { t: 'Chồng lên nhau thành nhiều lớp ở hai mép vệt' }]
+                }, r => { guess = r.answer; env.obs('Dự đoán trước khi vạch', guess); tip.style.display = ''; next(); });
+              }
+            },
+            {
+              drag: tip, to: [X0 + S / 2, Y0 + S / 2], r: 120, snap: [X0 + S / 2, Y0 + 6], say: 'Kéo đầu tip vạch một đường qua lớp tế bào', hint: 'Kéo đầu tip đang sáng thả vào giữa ảnh thị trường', run(next, d) {
+                // đầu tip quệt từ trên xuống dưới, cạo sạch tế bào trong một dải dọc
+                const t0 = performance.now(), ms = 1300; let stp = -1; NL.audio.play('click'); if (tipCap) tipCap.style.display = 'none';
+                api.loop((dt, now) => {
+                  const k = Math.max(0, Math.min(1, (now - t0) / ms)); d._hx = X0 + S / 2; d._hy = Y0 + 6 + (S - 12) * k; api.place(d, env.F.X(d._hx), env.F.Y(d._hy));
+                  const s = Math.round(k * 12); if (s !== stp) { stp = s; view(0, -WIN / 2 + WIN * (6 + (S - 12) * k) / S); }
+                  if (k >= 1) { view(0); FA.tag('Vừa vạch xong'); NL.audio.play('pop'); d.style.display = 'none'; api.wait(0.9, next); return false; }
+                });
+              }
+            },
+            f1, f1._w,
+            {
+              run(next) {
+                view(0.5); FA.tag('24 giờ sau khi vạch'); env.refit('panel', true);
+                env.say('Em quan sát thị trường rồi trả lời câu hỏi'); env.hint('Tế bào đang phân chia co tròn lại, sáng màu và nằm thành từng đôi. Em tìm xem chúng nằm ở đâu');
+                env.ask({
+                  q: 'Tế bào đang phân chia co tròn, sáng màu, nằm thành từng đôi. Sau 24 giờ, chúng nằm ở đâu?', a: 0,
+                  o: ['Chỉ ở mép vệt trống', 'Rải đều khắp thị trường', 'Chỉ ở xa vệt trống', 'Không thấy tế bào nào đang phân chia'],
+                  whys: ['', 'Em nhìn lại hai vùng ở xa vệt trống: ở đó không có đôi tế bào tròn, sáng màu nào.', 'Em nhìn lại: các đôi tế bào tròn, sáng màu đều nằm sát hai mép vệt trống.', 'Em nhìn sát hai mép vệt trống: có những đôi tế bào tròn, sáng màu.'],
+                  e: 'Chỉ những tế bào ở mép vệt trống, nơi còn chỗ trống bên cạnh, mới phân chia trở lại. Tế bào ở xa vệt trống vẫn bị các tế bào khác vây kín mọi phía nên vẫn dừng.'
+                }, '🔎 Quan sát', () => { env.obs('24 giờ sau khi vạch', 'Vệt trống hẹp lại vì tế bào ở hai mép di vào chỗ trống; chỉ ở mép vệt mới có tế bào đang phân chia'); env.refit('full', true); next(); });
+              }
+            },
+            f2, f2._w,
+            {
+              run(next) {
+                view(1); FA.tag('48 giờ sau khi vạch · đã kín');
+                env.card({ kicker: '🔎 So với dự đoán của em', text: `Em đã dự đoán: «${guess}». Kết quả: tế bào ở hai mép vệt trống đã di vào chỗ trống và phân chia trở lại; khi vệt trống kín, chúng lại dừng.`, sub: 'Trong mô phỏng này, vệt trống kín sau 2 ngày (số minh hoạ).', btn: 'Tiếp ➜' }, next);
+              }
+            },
+            {
+              run(next) {
+                env.refit('panel', true); env.say('Từ cả bài, em rút ra kết luận'); env.hint('Trả lời câu hỏi kết luận ở khung bên phải');
+                env.ask({
+                  q: 'Từ cả bài, tế bào 3T3 ngừng phân chia khi nào?', a: 0,
+                  o: ['Khi đã chạm vào các tế bào khác ở mọi phía', 'Khi đã phân chia đủ một số lần nhất định', 'Khi môi trường nuôi đã hết chất dinh dưỡng', 'Khi đã ở trong tủ ấm đủ hai ngày'],
+                  whys: ['', 'Sau khi vạch, chính những tế bào đã dừng ấy lại phân chia tiếp ở mép vệt trống: chúng chưa hề «hết lượt» phân chia.', 'Sau khi vạch, tế bào ở mép vệt trống vẫn phân chia trong cùng đĩa, cùng môi trường ấy, còn tế bào ở xa vệt thì không.', 'Ở ngày 4 và ngày 5, tế bào ở mép vệt trống vẫn phân chia: thời gian trong tủ ấm không phải là thứ làm chúng dừng.'],
+                  e: 'Tế bào 3T3 phân chia khi bên cạnh còn chỗ trống và dừng khi đã bị các tế bào khác vây kín. Vệt trống cho thấy điều đó: chỉ tế bào ở mép vệt mới chia trở lại, và chúng lại dừng khi vệt đã kín.'
+                }, '🧠 Kết luận', () => { env.concl('Tế bào 3T3 ngừng phân chia khi đã chạm vào các tế bào khác ở mọi phía, và chia trở lại khi bên cạnh có chỗ trống'); next(); });
+              }
+            },
+            { run(next) { env.card({ kicker: '🔬 Ức chế tiếp xúc', text: 'Tế bào bình thường ngừng phân chia khi đã phủ kín bề mặt và chạm vào nhau ở mọi phía: hiện tượng này gọi là ức chế tiếp xúc. Khi có chỗ trống, như ở một vết xước, tế bào ở mép lại di chuyển và phân chia cho tới khi kín rồi dừng.', sub: 'Dòng 3T12 đã mất ức chế tiếp xúc nên cứ phân chia và chồng thành nhiều lớp. Nhiều loại tế bào ung thư cũng mất khả năng dừng lại này.', btn: 'Đã hiểu ➜' }, next); } }
+          ], () => env.finish('Em đã tìm ra lúc tế bào dừng và lúc chúng chia trở lại'));
+        }
+      }
+    ]
+  });
+  // =====================================================================================================
   // CÂU HỎI ÔN (mỗi bài 10 câu, web rút 4 câu mỗi lần)
   // =====================================================================================================
   NL.QUIZ = NL.QUIZ || {};
@@ -1281,5 +1715,17 @@
     { q: 'Một tế bào của châu chấu đực Oxya chinensis ở kì giữa I có 11 cặp nhiễm sắc thể bắt đôi và 1 chiếc đứng lẻ. Tế bào đó có bao nhiêu nhiễm sắc thể?', o: ['23', '11', '12', '24'], a: 0, e: '11 cặp gồm 11 × 2 = 22 chiếc, cộng 1 chiếc đứng lẻ là 23 nhiễm sắc thể.', h: 'Mỗi cặp bắt đôi gồm 2 nhiễm sắc thể.' },
     { q: 'Trong giảm phân, số nhiễm sắc thể của tế bào giảm đi một nửa sau lần phân bào nào?', o: ['Sau lần phân bào I, khi các cặp tương đồng tách nhau về hai cực', 'Sau lần phân bào II, khi hai bản của mỗi nhiễm sắc thể tách nhau', 'Sau mỗi lần phân bào, số nhiễm sắc thể lại giảm đi một nửa', 'Không lần nào: số nhiễm sắc thể giữ nguyên tới khi thành tinh trùng'], a: 0, e: 'Ở kì sau I, hai chiếc của mỗi cặp tương đồng tách nhau về hai cực, nên mỗi tế bào con chỉ nhận một chiếc của mỗi cặp: số nhiễm sắc thể giảm một nửa ngay sau lần phân bào I. Lần phân bào II chỉ tách hai bản của mỗi nhiễm sắc thể kép.', h: 'Em nhớ lại hai lần đếm: 23 chiếc ở kì giữa I, 12 hoặc 11 chiếc ở kì giữa II.' },
     { q: 'Vì sao ở châu chấu đực Oxya chinensis, hai tế bào sinh ra sau lần phân bào I có 12 và 11 nhiễm sắc thể?', o: ['Vì nhiễm sắc thể X không có chiếc bắt cặp nên đi nguyên về một cực', 'Vì một nhiễm sắc thể đã bị mất đi trong lúc làm tiêu bản', 'Vì một cặp tương đồng không tách nhau mà đi cùng về một cực', 'Vì tế bào có 12 chiếc đã nhân đôi thêm một nhiễm sắc thể'], a: 0, e: 'Con đực có 23 nhiễm sắc thể: 11 cặp tương đồng và một nhiễm sắc thể X không có chiếc bắt cặp. Ở lần phân bào I, mỗi cặp tách đôi về hai cực, còn X đi nguyên về một cực: một tế bào nhận 11 + 1 = 12 chiếc, tế bào kia nhận 11 chiếc.', h: 'Con đực của loài này có 11 cặp nhiễm sắc thể và một chiếc X đứng lẻ.' }
+  ];
+  NL.QUIZ.TB34 = [
+    { q: 'Ức chế tiếp xúc ở tế bào là hiện tượng gì?', o: ['Tế bào ngừng phân chia khi đã chạm nhau ở mọi phía', 'Tế bào ngừng phân chia khi môi trường hết chất dinh dưỡng', 'Tế bào chết dần khi bị các tế bào xung quanh chèn ép', 'Tế bào phân chia nhanh hơn khi chạm vào tế bào bên cạnh'], a: 0, e: 'Tế bào bình thường phân chia tới khi phủ kín bề mặt thành một lớp. Khi đã bị các tế bào khác vây kín ở mọi phía, chúng ngừng phân chia: đó là ức chế tiếp xúc.', h: 'Đĩa 3T3 dừng lại đúng lúc tế bào đã phủ kín đáy đĩa.' },
+    { q: 'Vì sao hai đĩa nuôi phải được gieo cùng một số tế bào?', o: ['Để sự khác nhau về sau chỉ do dòng tế bào gây ra', 'Để hai đĩa dùng hết môi trường nuôi cùng một lúc', 'Để tế bào ở hai đĩa bám vào đáy đĩa nhanh như nhau', 'Để đếm tế bào ở hai đĩa cho nhanh và đỡ nhầm hơn'], a: 0, e: 'Muốn biết dòng tế bào có ảnh hưởng hay không thì hai đĩa chỉ được khác nhau ở dòng tế bào. Số tế bào gieo, môi trường nuôi và tủ ấm đều phải giống nhau.', h: 'Trong một thí nghiệm so sánh, hai đĩa chỉ được khác nhau ở một yếu tố.' },
+    { q: 'Mỗi tế bào đếm được trong ô ứng với 10⁵ tế bào trên cả đĩa. Đếm được 6 tế bào trong ô thì cả đĩa có khoảng bao nhiêu tế bào?', o: ['6 × 10⁵ tế bào', '6 × 10⁴ tế bào', '6 × 10⁶ tế bào', '1 × 10⁵ tế bào'], a: 0, e: 'Mỗi tế bào trong ô ứng với 10⁵ tế bào trên cả đĩa, nên 6 tế bào trong ô ứng với 6 × 10⁵ tế bào.', h: 'Lấy số tế bào đếm được trong ô nhân với 10⁵.' },
+    { q: 'Gieo 3 × 10⁵ tế bào vào đĩa; số tế bào tăng gấp đôi sau mỗi 24 giờ và chưa dừng. Sau 2 ngày, đĩa có bao nhiêu tế bào?', o: ['12 × 10⁵ tế bào', '6 × 10⁵ tế bào', '9 × 10⁵ tế bào', '24 × 10⁵ tế bào'], a: 0, e: 'Sau ngày thứ nhất: 3 × 2 = 6 (× 10⁵ tế bào). Sau ngày thứ hai: 6 × 2 = 12 (× 10⁵ tế bào).', h: 'Mỗi ngày số tế bào tăng gấp đôi: nhân với 2 hai lần.' },
+    { q: 'Số tế bào của đĩa 3T3 ở ngày 2 và ở ngày 3 bằng nhau. Điều đó cho biết gì?', o: ['Tế bào 3T3 đã ngừng phân chia khi kín đáy đĩa', 'Tế bào 3T3 vẫn phân chia nhưng chậm hơn trước', 'Một nửa số tế bào 3T3 đã chết trong ngày thứ ba', 'Tế bào 3T3 chia nhanh gấp đôi so với ngày đầu'], a: 0, e: 'Số tế bào không đổi nghĩa là không có thêm tế bào mới: tế bào 3T3 đã ngừng phân chia. Lúc đó chúng đã phủ kín đáy đĩa thành một lớp.', h: 'Nếu tế bào còn phân chia thì số tế bào phải tăng.' },
+    { q: 'Khi đã kín đáy đĩa, tế bào dòng 3T12 khác tế bào dòng 3T3 ở điểm nào?', o: ['Vẫn tiếp tục phân chia và chồng lên nhau thành nhiều lớp', 'Ngừng phân chia sớm hơn và chỉ phủ được một nửa đáy đĩa', 'Ngừng phân chia cùng lúc nhưng có kích thước lớn hơn hẳn', 'Tách khỏi đáy đĩa rồi trôi lơ lửng trong môi trường nuôi'], a: 0, e: 'Dòng 3T12 đã mất ức chế tiếp xúc: kín đáy rồi chúng vẫn phân chia, nên số tế bào tiếp tục tăng và tế bào chồng lên nhau. Dòng 3T3 thì dừng lại ở một lớp.', h: 'Từ ngày 2 sang ngày 3, số tế bào của đĩa 3T12 còn tăng hay đã đứng yên?' },
+    { q: 'Vạch một vệt trống qua lớp tế bào 3T3 đã kín đáy. Sau 24 giờ, tế bào đang phân chia nằm ở đâu?', o: ['Ở hai mép vệt trống', 'Ở khắp nơi trong đĩa', 'Ở xa vệt trống nhất', 'Không ở nơi nào cả'], a: 0, e: 'Chỉ những tế bào ở mép vệt trống mới có chỗ trống bên cạnh, nên chỉ chúng di chuyển và phân chia trở lại.', h: 'Tìm nơi tế bào không còn bị vây kín ở mọi phía.' },
+    { q: 'Vì sao tế bào 3T3 ở xa vệt trống không phân chia trở lại?', o: ['Vì chúng vẫn bị các tế bào khác vây kín ở mọi phía', 'Vì ở xa vệt trống thì môi trường nuôi nghèo dinh dưỡng hơn', 'Vì chúng đã già và không còn khả năng phân chia nữa', 'Vì chúng nằm xa đầu tip nên không bị kích thích'], a: 0, e: 'Tế bào ở xa vệt trống vẫn chạm vào các tế bào khác ở mọi phía nên vẫn bị ức chế tiếp xúc. Chúng ở cùng đĩa, cùng môi trường với tế bào ở mép vệt; cũng loại tế bào ấy, khi nằm ở mép vệt thì vẫn phân chia được.', h: 'Quanh tế bào ở mép vệt có chỗ trống. Quanh tế bào ở xa vệt thì sao?' },
+    { q: 'Khi vệt trống đã được lấp kín, các tế bào 3T3 ở đó làm gì?', o: ['Ngừng phân chia trở lại vì đã chạm nhau ở mọi phía', 'Tiếp tục phân chia và chồng lên nhau thành nhiều lớp', 'Di chuyển sang nơi khác để tìm một chỗ trống mới', 'Tách khỏi đáy đĩa vì không còn đủ chỗ để bám nữa'], a: 0, e: 'Khi vệt trống đã kín, tế bào lại bị vây kín ở mọi phía nên lại ngừng phân chia. Lớp tế bào 3T3 vẫn chỉ có một lớp.', h: 'Tế bào 3T3 còn ức chế tiếp xúc. Khi hết chỗ trống thì điều gì lặp lại?' },
+    { q: 'Nhiều loại tế bào ung thư giống dòng 3T12 ở điểm nào?', o: ['Mất ức chế tiếp xúc nên vẫn phân chia khi đã chạm nhau', 'Ngừng phân chia ngay khi vừa chạm vào một tế bào khác', 'Chỉ phân chia được khi có một vệt trống ở bên cạnh', 'Luôn giữ nguyên một lớp tế bào dù được nuôi rất lâu'], a: 0, e: 'Nhiều loại tế bào ung thư không còn dừng lại khi đã chạm vào các tế bào khác: chúng tiếp tục phân chia và chồng lên nhau, giống dòng 3T12.', h: 'Dòng 3T12 có dừng lại khi đã kín đáy đĩa không?' }
   ];
 })();

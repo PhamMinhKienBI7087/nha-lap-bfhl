@@ -29,7 +29,9 @@
     const el = api.overlay('', 'hs-ov');
     Object.assign(el.style, { left: '14px', bottom: small(api) ? '62px' : '74px', background: 'rgba(15,23,42,.86)', color: '#F8FAFC', borderRadius: '12px', padding: '7px 12px', fontWeight: '800', fontSize: small(api) ? '13px' : '15px', lineHeight: '1.35', pointerEvents: 'none', maxWidth: '62%' }, o.style || {});
     api.keepOut(el, true); if (!(o.style && (o.style.bottom || o.style.top))) dock(api, el, 'bottom', small(api) ? 62 : 74);
-    return { el, set(h) { if (el._h !== h) { el._h = h; el.innerHTML = h; } } };
+    const t0 = performance.now();
+    // khi dòng thông báo đổi (học sinh đã bắt đầu thao tác) thì tắt bong bóng hướng dẫn của khung, để hai ô không đè nhau
+    return { el, set(h) { if (el._h !== h) { if (el._h && performance.now() - t0 > 1200) { const hn = document.querySelector('#m3d .m3d-hint'); if (hn) hn.classList.add('gone'); } el._h = h; el.innerHTML = h; } } };
   }
   // thanh ngang nhỏ trong bảng bên: tên, giá trị, độ dài theo tỉ lệ k (0–1)
   const barRow = (name, val, k, color) => `<div style="margin:5px 0 2px;display:flex;justify-content:space-between;gap:8px"><span>${name}</span><b>${val}</b></div><div style="height:9px;border-radius:6px;background:#E2E8F0;overflow:hidden"><i style="display:block;height:100%;width:${(clamp(k) * 100).toFixed(1)}%;background:${color};border-radius:6px"></i></div>`;
@@ -1018,6 +1020,643 @@
     build(api, tab) { if (tab === 'mol') tbm42mol(api); else if (tab === 'tumor') tbm42tumor(api); else tbm42cycle(api); } });
 
   // =====================================================================================================
+  // TBM43 · 4.3 Nguyên phân
+  // Vật thật: (1) một tế bào ở mô phân sinh đầu rễ hành (Allium cepa, 2n = 16) đi qua các kì của nguyên phân; (2) một tế bào động vật rút gọn 2n = 4 để học sinh tự tay xếp và tách nhiễm sắc thể;
+  //   (3) chia tế bào chất ở tế bào thực vật và ở tế bào động vật, đặt cạnh nhau.
+  // Nguồn đã đọc (ghi trong sổ nguồn Khu 4): OpenStax Biology 2e, mục 10.1 và 10.2 (các kì, condensin, thể động ở tâm động, cohesin, vi ống cực, «mỗi chromatid tách ra nay gọi là một nhiễm sắc thể»,
+  //   vòng co thắt actin và rãnh phân cắt, túi Golgi, phragmoplast, tấm tế bào lớn từ giữa ra, thực vật không có trung tử); Cooper 2000, NBK9876 (lượng DNA 2n → 4n sau pha S, trở lại 2n sau khi chia tế bào chất);
+  //   Vu và cs. 2012, doi:10.1007/s00122-011-1783-5 (Allium cepa 2n = 2x = 16; đọc tóm tắt theo PubMed); trang V-Lab @ ANDC (hành có 16 nhiễm sắc thể; mô phân sinh đỉnh rễ).
+  // Minh hoạ (có ghi rõ trong mô hình): hình dạng, kích thước tế bào và nhiễm sắc thể (không theo tỉ lệ); độ dài, vị trí tâm động của từng nhiễm sắc thể; chỗ đứng của từng chiếc trên mặt phẳng xích đạo;
+  //   số sợi thoi, số túi; thời gian của từng kì (chia đều); ở tab «Tự tay chia»: bộ rút gọn 2n = 4.
+  // =====================================================================================================
+  const C43 = { wall: 0x4D7C0F, inn: 0xF7FEE7, nuc: 0xC4B5FD, nol: 0x6D28D9, chr: 0x86467A, mom: 0xE11D48, dad: 0x2563EB, mom2: 0xFB7185, dad2: 0x60A5FA, spin: 0x64748B, kin: 0xFACC15, ves: 0xF59E0B, plate: 0xFCD34D, mem: 0x7DD3FC, cyto: 0xE0F2FE, cen: 0xEAB308, ring: 0xF97316 };
+  const STG43 = ['Kì trung gian (G2)', 'Kì đầu', 'Kì giữa', 'Kì sau', 'Kì cuối', 'Chia tế bào chất'];
+
+  // một nhiễm sắc thể kép: 2 chromatid chị em; mỗi chromatid là 2 cánh (khối trụ đầu tròn) gắn ở tâm động. Cánh quay quanh tâm động nên nhiễm sắc thể đổi dáng mà không phải dựng lại hình.
+  function chromo43(api, parent, o) {
+    const T = api.T, mat = api.mat(o.col, { roughness: 0.45 }), g = api.group(parent), YA = new T.Vector3(0, 1, 0);
+    const sis = [0, 1].map(k => { const sg = api.group(g), arms = [0, 1].map(() => api.mesh(o.geo, mat, null, sg)); let kin = null; if (o.kinGeo) { kin = api.mesh(o.kinGeo, o.kinMat, null, sg); kin.userData.noPick = true; } return { g: sg, arms, kin, s: k ? 1 : -1 }; });
+    return { g, mat, sis, o,
+      // đặt chromatid k: tâm động ở p, hai cánh theo hướng a và b (vector đơn vị), độ co xoắn cond từ 0 tới 1
+      put(k, p, a, b, cond) { const s = sis[k], r = lerp(0.03, o.r, cond), ls = lerp(1.55, 1, cond); s.g.position.copy(p);
+        s.arms[0].quaternion.setFromUnitVectors(YA, a); s.arms[0].scale.set(r, o.len * o.cf * ls / 6, r); s.arms[1].quaternion.setFromUnitVectors(YA, b); s.arms[1].scale.set(r, o.len * (1 - o.cf) * ls / 6, r);
+        if (s.kin) { s.kin.position.set(s.s * (r + 0.02), 0, 0.02); s.kin.scale.setScalar(cond > 0.6 ? 1 : 0.001); } },
+      fade(x) { mat.opacity = clamp(x); g.visible = x > 0.02; } };
+  }
+  // bó sợi thoi: mọi sợi nằm trong MỘT hình (mỗi sợi là hai dải mảnh bắt chéo), đổi đầu mút từng khung hình
+  function fibers43(api, parent, n, material) {
+    const T = api.T, pos = new Float32Array(n * 8 * 3), idx = []; for (let i = 0; i < n; i++) { const a = i * 8; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2, a + 4, a + 5, a + 6, a + 5, a + 7, a + 6); }
+    const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setIndex(idx); const m = new T.Mesh(geo, material); m.frustumCulled = false; m.userData.noPick = true; (parent || api.root).add(m);
+    const d = new T.Vector3(), p1 = new T.Vector3(), p2 = new T.Vector3(), UY = new T.Vector3(0, 1, 0), UZ = new T.Vector3(0, 0, 1); let k = 0;
+    const w4 = (o, A, B, p, w) => { pos[o] = A.x + p.x * w; pos[o + 1] = A.y + p.y * w; pos[o + 2] = A.z + p.z * w; pos[o + 3] = A.x - p.x * w; pos[o + 4] = A.y - p.y * w; pos[o + 5] = A.z - p.z * w; pos[o + 6] = B.x + p.x * w; pos[o + 7] = B.y + p.y * w; pos[o + 8] = B.z + p.z * w; pos[o + 9] = B.x - p.x * w; pos[o + 10] = B.y - p.y * w; pos[o + 11] = B.z - p.z * w; };
+    return { mesh: m, begin() { k = 0; }, add(A, B, w) { if (k >= n) return; d.subVectors(B, A); if (d.lengthSq() < 1e-8) return; p1.crossVectors(d, Math.abs(d.y) > 0.95 * d.length() ? UZ : UY).normalize(); p2.crossVectors(d, p1).normalize(); w4(k * 24, A, B, p1, w || 0.022); w4(k * 24 + 12, A, B, p2, w || 0.022); k++; },
+      end() { geo.setDrawRange(0, k * 12); geo.attributes.position.needsUpdate = true; m.visible = k > 0; } };
+  }
+  // tế bào thực vật hình hộp: vách (chỉ vẽ mặt trong nên nhìn từ phía nào cũng thấy bên trong), viền, tấm tế bào lớn từ giữa ra, các túi Golgi
+  function plant43(api, parent, HX, HY, HZ, rnd, onCard) {
+    const T = api.T, np = m => { m.userData.noPick = true; return m; }, g = api.group(parent);
+    const wall = api.mesh(new T.BoxGeometry(HX * 2, HY * 2, HZ * 2), api.mat(C43.inn, { roughness: 0.9, side: T.BackSide }), null, g); wall.renderOrder = -6;
+    const edge = np(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(HX * 2 + 0.16, HY * 2 + 0.16, HZ * 2 + 0.16)), new T.LineBasicMaterial({ color: C43.wall }))); g.add(edge);
+    np(api.mesh(new T.BoxGeometry(HX * 2 + 0.16, HY * 2 + 0.16, HZ * 2 + 0.16), api.mat(C43.wall, { roughness: 0.8, side: T.BackSide, opacity: 0.55 }), null, g)).renderOrder = -7;   // vách vẽ trước: vật trong suốt bên trong (nhân, sợi thoi) không ghi độ sâu nên phải vẽ sau vách
+    api.part(wall, { name: 'Vách tế bào', sci: 'Tế bào thực vật', focus: false, onSelect: onCard, text: 'Lớp vách cứng bằng cellulose bao ngoài màng sinh chất. Vì có vách cứng, tế bào thực vật không tạo được rãnh phân cắt: nó chia tế bào chất bằng cách xây một vách mới từ giữa ra (OpenStax Concepts of Biology, mục 6.\u20602). Mô hình chỉ vẽ mặt trong của vách để em nhìn được vào trong từ mọi phía.' });
+    const plateMat = api.mat(C43.plate, { roughness: 0.7 }), plate = api.mesh(new T.BoxGeometry(0.13, HY * 2, HZ * 2), plateMat, null, g); plate.visible = false;
+    api.part(plate, { name: 'Tấm tế bào', sci: 'Vách ngăn mới đang hình thành', focus: false, onSelect: onCard, rows: [['Lớn theo hướng', 'từ giữa ra ngoài, tới khi chạm vách cũ'], ['Làm từ', 'các túi Golgi hoà vào nhau']],
+      text: 'Ở kì cuối, các túi Golgi chở enzyme, protein cấu trúc và glucose đi dọc vi ống tới mặt phẳng xích đạo cũ, tạo thành phragmoplast. Các túi hoà vào nhau thành tấm tế bào; tấm lớn dần từ giữa ra tới khi chạm vách. Enzyme dùng glucose xây vách mới; màng của các túi thành màng sinh chất ở hai phía của vách mới (OpenStax Biology 2e, mục 10.\u20602).' });
+    const NV = 34, ves = cloud(api, g, NV, new T.SphereGeometry(0.13, 10, 8), api.mat(C43.ves, { roughness: 0.5 })), V0 = [], V1 = [];
+    for (let i = 0; i < NV; i++) { const a = rnd() * Math.PI * 2, rr = Math.sqrt((i + 0.5) / NV), y = Math.sin(a) * rr * (HY - 0.25), z = Math.cos(a) * rr * (HZ - 0.25), sx = i % 2 ? 1 : -1; V1.push([0, y, z, rr]); V0.push([sx * (0.7 + rnd() * 0.9), y * 0.8 + (rnd() - 0.5) * 0.5, z * 0.8 + (rnd() - 0.5) * 0.4]); }
+    const vhit = api.hitbox(2.6, HY * 1.7, 0.1, [0, 0, -HZ + 0.35], g, null); vhit.visible = false; const vesO = new T.Object3D(); g.add(vesO); vhit.userData.proxy = vesO;
+    api.part(vesO, { name: 'Túi Golgi', sci: 'Phragmoplast: vùng các túi tụ lại ở giữa tế bào', focus: false, onSelect: onCard, text: 'Các túi nhỏ tách ra từ bộ máy Golgi, mang vật liệu xây vách. Chúng theo vi ống tới giữa tế bào rồi hoà vào nhau thành tấm tế bào (OpenStax Biology 2e, mục 10.\u20602). Số túi và đường đi vẽ ở đây là minh hoạ.' });
+    return { g, wall, plate, ves,
+      // gather 0–1: túi kéo về mặt phẳng giữa; grow 0–1: tấm tế bào lớn từ giữa ra (túi ở đâu bị tấm lan tới thì hoà vào tấm)
+      set(gather, grow) { const on = gather > 0.01 && grow < 0.995; vhit.visible = on;
+        for (let i = 0; i < NV; i++) { const a = V0[i], b = V1[i], t = clamp((gather - b[3] * 0.45) / 0.55), e = t * t * (3 - 2 * t); ves.pos[i].set(lerp(a[0], b[0], e), lerp(a[1], b[1], e), lerp(a[2], b[2], e)); ves.sc[i] = !on ? 0.0001 : grow * 1.04 > b[3] ? 0.0001 : clamp(gather * 4); }
+        ves.sync(); plate.visible = grow > 0.01; if (grow > 0.01) { plate.scale.set(1, grow, grow); plateMat.color.setHex(grow > 0.98 ? 0x8DB04A : C43.plate); } } };
+  }
+  // tế bào động vật: nửa vỏ cầu và mặt cắt, thắt eo được (d: nửa khoảng cách giữa hai tâm, rad: bán kính mỗi nửa)
+  function animal43(api, parent, onCard) {
+    const T = api.T, NPF = 61, sg = api.group(parent); sg.rotation.z = -Math.PI / 2;
+    const memMat = api.mat(C43.mem, { roughness: 0.55, side: T.DoubleSide }), cytoMat = api.mat(C43.cyto, { opacity: 0.6, roughness: 0.9, depthWrite: false, side: T.DoubleSide }), edgeMat = api.mat(0x0284C7, { roughness: 0.6, side: T.DoubleSide });
+    const shell = dynLathe(api, sg, NPF, 30, memMat, Math.PI), face = cutFace(api, sg, NPF, cytoMat), rib = cutRibbon(api, sg, NPF, edgeMat); let key = '';
+    api.part(shell.mesh, { name: 'Màng sinh chất', sci: 'Tế bào động vật', focus: false, onSelect: onCard, text: 'Tế bào động vật không có vách cứng. Khi chia tế bào chất, một vòng sợi actin nằm ngay dưới màng, ở vị trí mặt phẳng xích đạo cũ, co lại và kéo màng lõm vào thành rãnh phân cắt; rãnh sâu dần tới khi tế bào tách làm hai (OpenStax Biology 2e, mục 10.\u20602).' });
+    return { shell, set(rad, d) { const k = rad.toFixed(3) + '|' + d.toFixed(3); if (k === key) return; key = k; const D = [], a = d + rad, n = 240;
+        for (let i = 0; i <= n; i++) { const u = -a + 2 * a * i / n, du = Math.abs(u) - d; D.push([u, Math.sqrt(Math.max(0, rad * rad - du * du))]); }
+        if (d > 0.03) smoothAt(D, n / 2, 7, 3); D[0][1] = 0; D[n][1] = 0; const P = resample(D, NPF); shell.set(P); face.set(P, 0); rib.set(P, 0.07, 0.015); },
+      // bán kính tại mặt phẳng giữa (chỗ thắt eo) ứng với rad, d
+      waist(rad, d) { return Math.sqrt(Math.max(0, rad * rad - d * d)); } };
+  }
+  const nuc43 = (api, parent, R, onCard, name) => { const T = api.T, g = api.group(parent), m1 = api.mat(C43.nuc, { opacity: 0.34, roughness: 0.6, depthWrite: false }), m2 = api.mat(0x7C3AED, { opacity: 0.5, roughness: 0.6, side: T.BackSide, depthWrite: false });
+    const a = api.mesh(new T.SphereGeometry(R, 28, 20), m1, null, g), b = api.mesh(new T.SphereGeometry(R, 28, 20), m2, null, g); b.userData.noPick = true;
+    const m3 = api.mat(C43.nol, { roughness: 0.6 }), nol = api.mesh(new T.SphereGeometry(R * 0.26, 16, 12), m3, [R * 0.28, -R * 0.2, 0], g); nol.userData.noPick = true;
+    api.part(a, { name: 'Nhân tế bào', sci: name, focus: false, onSelect: onCard, text: 'Trong kì trung gian, nhiễm sắc thể ở dạng sợi mảnh nằm trong nhân nên không thấy rõ từng chiếc. Vào kì đầu, màng nhân vỡ thành các túi nhỏ và nhân con tan đi; tới kì cuối, màng nhân hình thành lại quanh mỗi bộ nhiễm sắc thể (OpenStax Biology 2e, mục 10.\u20602). Khối tím sẫm trong nhân là nhân con.' });
+    api.hitbox(R * 1.5, R * 1.5, 0.1, [0, 0, -R * 0.5], g, a); a.renderOrder = 2; b.renderOrder = 2;
+    return { g, set(o, nolO) { m1.opacity = 0.34 * o; m2.opacity = 0.5 * o; g.visible = o > 0.03; m3.opacity = clamp(nolO == null ? o : nolO); nol.visible = m3.opacity > 0.03; } }; };
+
+  // ---------------------------------------------------------------------------------------------------
+  // tab 1: tế bào rễ hành, 2n = 16
+  // ---------------------------------------------------------------------------------------------------
+  function tbm43onion(api) {
+    const T = api.T, sm = small(api), tx = (a, b) => sm ? b : a, rnd = api.rand(4301), root = api.root, V = (x, y, z) => new T.Vector3(x, y, z), np = m => { m.userData.noPick = true; return m; };
+    const HX = 4.6, HY = 3.3, HZ = 2.3, XP = 3.05, XN = 2.3, RNU = 1.95;
+    const VSIDE = [[2.6, (sm ? 0 : 0.4) + 2.2, 16.6], [0, sm ? 0 : 0.4, 0]], VPOLE = [[15.5, 1.6, 6.5], [0, sm ? 0 : 0.3, 0]];
+    api.view({ pos: VSIDE[0], target: VSIDE[1], min: 5, max: 70 }); api.homeView(true);
+    const onL = cardAt(api, true), onR = cardAt(api, false), pill = pillBox(api), YA = V(0, 1, 0), XA = V(1, 0, 0);
+    const cell = plant43(api, root, HX, HY, HZ, rnd, onR);
+    const nucM = nuc43(api, root, RNU, onR, 'Nhân của tế bào mẹ'), nucA = nuc43(api, root, 1.38, onR, 'Nhân của tế bào con'), nucB = nuc43(api, root, 1.38, onL, 'Nhân của tế bào con'); nucA.g.position.x = -XN; nucB.g.position.x = XN;
+    // ---- 16 nhiễm sắc thể (8 cặp); một cặp tương đồng tô đỏ (từ mẹ) và xanh (từ bố) để dễ theo ----
+    const armGeo = new T.CapsuleGeometry(1, 4, 5, 10); armGeo.translate(0, 3, 0);
+    const rotX = (v, a) => v.clone().applyAxisAngle(XA, a), unit = () => { const v = V(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5); return v.lengthSq() < 1e-4 ? V(0, 1, 0) : v.normalize(); };
+    const CH = []; for (let i = 0; i < 16; i++) { const pair = Math.floor(i / 2), len = 1.5 - pair * 0.06, cf = [0.5, 0.42, 0.5, 0.36, 0.46, 0.5, 0.4, 0.33][pair], col = i === 0 ? C43.mom : i === 1 ? C43.dad : C43.chr;
+      const c = chromo43(api, root, { geo: armGeo, len, cf, col, r: 0.105 });
+      // chỗ trên mặt phẳng xích đạo: 5 chiếc vòng trong, 11 chiếc vòng ngoài; tâm động quay vào trục thoi, hai cánh xoè ra ngoài
+      const ring = i < 5 ? 0 : 1, n = ring ? 11 : 5, j = ring ? i - 5 : i, ang = (j + (ring ? 0.3 : 0)) / n * Math.PI * 2, rr = ring ? 1.62 : 0.68, slot = V(0, Math.sin(ang) * rr, Math.cos(ang) * rr * 0.86), rad = V(0, Math.sin(ang), Math.cos(ang));
+      let home; do { home = V((rnd() - 0.5) * 2.7, (rnd() - 0.5) * 2.7, (rnd() - 0.5) * 2.3); } while (home.length() > 1.38);
+      const spr = 0.42 + rnd() * 0.25;
+      Object.assign(c, { slot, home, aPro: unit(), bPro: unit(), aMet: rotX(rad, spr), bMet: rotX(rad, -spr), rad, spr });
+      api.part(c.g, { name: i === 0 ? 'Nhiễm sắc thể (tô đỏ: nguồn gốc từ mẹ)' : i === 1 ? 'Nhiễm sắc thể (tô xanh: nguồn gốc từ bố)' : 'Nhiễm sắc thể', sci: 'Hành tây Allium cepa có 2n = 16', focus: false, onSelect: onL,
+        rows: [['Trước kì sau', 'nhiễm sắc thể kép: 2 chromatid chị em dính nhau ở tâm động'], ['Từ kì sau', 'mỗi chromatid tách ra được gọi là một nhiễm sắc thể (đơn)']],
+        text: 'Vào kì đầu, mỗi nhiễm sắc thể co xoắn dần nhờ protein condensin và thấy được dưới kính hiển vi quang học; ở kì giữa nó co đặc nhất. Hai chromatid chị em dính nhau nhờ protein cohesin cho tới kì sau (OpenStax Biology 2e, mục 10.\u20602). Hai chiếc tô đỏ và xanh là một cặp tương đồng; 14 chiếc còn lại tô cùng một màu cho đỡ rối. Độ dài và vị trí tâm động của từng chiếc ở đây là minh hoạ.' });
+      CH.push(c); }
+    CH.forEach(c => c.sis.forEach(s => api.hitbox(0.55, 0.9, 0.55, [0, 0, 0], s.g, c.g)));
+    // ---- thoi phân bào: không có trung tử; sợi tới thể động (16 sợi mỗi cực) và sợi cực gối nhau ở giữa ----
+    const spinMat = api.mat(C43.spin, { opacity: 0, roughness: 0.7, side: T.DoubleSide, depthWrite: false }), fib = fibers43(api, root, 52, spinMat), POL = [V(-3.75, 0, 0), V(3.75, 0, 0)];
+    const PF = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; PF.push(V(0, Math.sin(a) * 2.35, Math.cos(a) * 1.75)); }
+    const spO = new T.Object3D(); root.add(spO); const spHit = [api.hitbox(1.6, 3.6, 0.1, [-2.3, 0, -1.5], root, spO), api.hitbox(1.6, 3.6, 0.1, [2.3, 0, -1.5], root, spO)];
+    api.part(spO, { name: 'Thoi phân bào', sci: 'Bó vi ống nối hai cực của tế bào', focus: false, onSelect: onR, rows: [['Sợi tới thể động', 'bám vào thể động ở tâm động của từng chromatid, kéo chromatid về cực'], ['Sợi cực', 'không bám nhiễm sắc thể; gối lên nhau ở giữa hai cực']],
+      text: 'Mỗi chromatid chị em có một thể động (cấu trúc protein ở vùng tâm động); thể động của hai chromatid chị em quay về hai cực đối diện và được vi ống của thoi bám vào. Tế bào thực vật và phần lớn nấm không có trung tử, nhưng vẫn tạo được thoi (OpenStax Biology 2e, mục 10.\u20602). Số sợi vẽ ở đây là minh hoạ.' });
+    const eqM = np(api.mesh(new T.RingGeometry(2.5, 2.56, 48), api.mat(0x0EA5E9, { opacity: 0.55, side: T.DoubleSide, depthWrite: false }), null, root)); eqM.rotation.y = Math.PI / 2; eqM.scale.set(0.82, 1, 1);
+
+    // ---- thời gian: u từ 0 tới 6 (6 giai đoạn, mỗi giai đoạn dài bằng nhau trên mô hình) ----
+    let u = 0, run = false, lastLed = '', lastMsg = '', fr = 0, pairOn = true, firstMsg = true;
+    const SEC = 5.5, tmp = V(0, 0, 0), a1 = V(0, 0, 0), b1 = V(0, 0, 0), P = V(0, 0, 0), mixDir = (out, p, q, t) => out.copy(p).lerp(q, t).normalize();
+    const MSG = ['Kì trung gian: nhiễm sắc thể là sợi mảnh trong nhân, chưa thấy rõ', 'Kì đầu: nhiễm sắc thể co xoắn, màng nhân vỡ, thoi phân bào hiện ra', 'Kì giữa: 16 nhiễm sắc thể kép xếp trên mặt phẳng xích đạo',
+      'Kì sau: chromatid chị em tách ở tâm động, đi về hai cực', 'Kì cuối: nhiễm sắc thể dãn xoắn, màng nhân trở lại, thoi tan', 'Chia tế bào chất: tấm tế bào lớn từ giữa ra, chạm vách cũ'];
+    function pose() { const st = Math.min(5, Math.floor(u)), q = u >= 6 ? 1 : u - st;
+      const cond = st === 0 ? 0 : st === 1 ? sstep(0.05, 0.85, q) : st < 4 ? 1 : st === 4 ? 1 - 0.8 * sstep(0.25, 0.9, q) : 0.2 * (1 - sstep(0, 0.45, q));
+      const env = st === 0 ? 1 : st === 1 ? 1 - sstep(0.72, 1, q) : 0, nol = st === 0 ? 1 : st === 1 ? 1 - sstep(0.3, 0.62, q) : 0, toPlate = st < 2 ? 0 : st === 2 ? sstep(0, 0.55, q) : 1;
+      const sep = st < 3 ? 0 : st === 3 ? sstep(0.03, 0.92, q) : 1, vsh = st < 3 ? 0 : st === 3 ? sstep(0.03, 0.4, q) : 1, relax = st < 4 ? 0 : st === 4 ? sstep(0.1, 0.8, q) : 1, env2 = st < 4 ? 0 : st === 4 ? sstep(0.4, 0.9, q) : 1;
+      const spin = st === 1 ? sstep(0.5, 1, q) : st === 2 || st === 3 ? 1 : st === 4 ? 1 - sstep(0.1, 0.7, q) : 0, gather = st < 4 ? 0 : st === 4 ? sstep(0.45, 1, q) : 1, grow = st < 5 ? 0 : sstep(0, 0.82, q);
+      nucM.set(env, nol); nucA.set(env2, st === 5 ? sstep(0.45, 0.9, q) : 0); nucB.set(env2, st === 5 ? sstep(0.45, 0.9, q) : 0); cell.set(gather, grow);
+      eqM.visible = st === 2 || (st === 3 && q < 0.5); eqM.material.opacity = 0.55 * (st === 2 ? sstep(0, 0.3, q) : 1 - sstep(0, 0.5, q));
+      fib.begin();
+      CH.forEach((c, i) => { c.fade(cond * 7); c.mat.color.setHex(pairOn && i < 2 ? (i ? C43.dad : C43.mom) : C43.chr); if (cond < 0.03) return;
+        P.copy(c.home).lerp(c.slot, toPlate);
+        c.sis.forEach((s, k) => { const sg = s.s; mixDir(a1, c.aPro, c.aMet, toPlate); mixDir(b1, c.bPro, c.bMet, toPlate);
+          if (vsh > 0) { tmp.copy(rotX(c.rad, c.spr * 0.7)).multiplyScalar(0.5).addScaledVector(XA, -sg * 0.87).normalize(); mixDir(a1, a1, tmp, vsh); tmp.copy(rotX(c.rad, -c.spr * 0.7)).multiplyScalar(0.5).addScaledVector(XA, -sg * 0.87).normalize(); mixDir(b1, b1, tmp, vsh); }
+          if (relax > 0) { mixDir(a1, a1, k ? c.bPro : c.aPro, relax * 0.8); mixDir(b1, b1, k ? c.aPro : c.bPro, relax * 0.8); }
+          tmp.set(P.x * (1 - sep) + sg * lerp(0.075 + 0.045 * cond, XP, sep), P.y * lerp(1, 0.52, sep), P.z * lerp(1, 0.52, sep));
+          if (relax > 0) tmp.lerp(a1.clone().set(sg * XN + c.home.x * 0.6, c.home.y * 0.62, c.home.z * 0.62), relax);
+          c.put(k, tmp, a1, b1, cond);
+          if (spin > 0.02 && toPlate > 0.3 && relax < 0.5) fib.add(POL[k], tmp, 0.02); }); });
+      if (spin > 0.02) PF.forEach((p, j) => { const o = 0.5 + (j % 3) * 0.12; fib.add(POL[0], tmp.set(o, p.y, p.z), 0.018); fib.add(POL[1], tmp.set(-o, p.y, p.z), 0.018); });
+      fib.end(); spinMat.opacity = 0.6 * spin; spHit.forEach(h => { h.visible = spin > 0.3; });
+      return { st, q, sep, grow, cond }; }
+    const say = h => { if (h !== lastMsg) { lastMsg = h; pill.set(h); } };
+
+    // ---- bảng bên ----
+    api.section('Xem từng kì');
+    const btnRun = api.button('▶ Chạy nguyên phân', b => { if (u >= 6) u = 0; run = !run; b.textContent = run ? '⏸ Tạm dừng' : '▶ Chạy nguyên phân'; });
+    const sl = api.slider({ label: 'Tua', min: 0, max: 100, step: 0.5, value: 0, unit: '%', lazy: true, onInput: v => { u = v / 100 * 6; run = false; btnRun.textContent = '▶ Chạy nguyên phân'; firstMsg = false; } });
+    const chS = api.choices({ label: 'Nhảy tới', items: [{ t: 'Kì trung gian', v: 0 }, { t: 'Kì đầu', v: 1 }, { t: 'Kì giữa', v: 2 }, { t: 'Kì sau', v: 3 }, { t: 'Kì cuối', v: 4 }, { t: tx('Chia tế bào chất', 'Chia TBC'), v: 5 }], value: 0, onPick: v => { u = v === 0 ? 0 : v + (v === 2 ? 0.75 : v === 3 ? 0.55 : 0.6); run = false; btnRun.textContent = '▶ Chạy nguyên phân'; firstMsg = false; } });
+    api.choices({ label: 'Góc nhìn', items: [{ t: 'Nhìn ngang', v: 's' }, { t: 'Nhìn từ cực', v: 'p' }], value: 's', onPick: v => { const q = v === 'p' ? VPOLE : VSIDE; api.flyTo(V(...q[0]), V(...q[1]), 0.9); } });
+    api.toggle({ label: 'Tô màu một cặp tương đồng', value: true, onChange: v => { pairOn = v; } });
+    const led = api.note('');
+    api.note(tx('<b>Cách dùng.</b> Bấm «Chạy nguyên phân» hoặc kéo thanh «Tua». Ở kì giữa, chọn «Nhìn từ cực» để thấy các nhiễm sắc thể xếp thành một vòng quanh trục của thoi. Chạm vào nhiễm sắc thể, thoi, nhân, vách, tấm tế bào để đọc chú thích.', '<b>Cách dùng.</b> Bấm «Chạy nguyên phân» hoặc kéo thanh «Tua». Ở kì giữa, thử «Nhìn từ cực».'));
+    api.note('<b>Đếm thế nào?</b> Số nhiễm sắc thể đếm theo số tâm động. Trước kì sau, tế bào có 16 nhiễm sắc thể kép (32 chromatid). Sang kì sau, mỗi chromatid tách ra được gọi là một nhiễm sắc thể, nên trong tế bào lúc đó có 32 nhiễm sắc thể đơn, 16 chiếc đi về mỗi cực (cách gọi theo OpenStax Biology 2e, mục 10.\u20602). Lượng DNA đã gấp đôi từ pha S và chỉ trở lại mức ban đầu ở mỗi tế bào con (Cooper 2000).');
+    api.note('<b>Quy ước về số kì.</b> Mô hình chia 4 kì như ở trường. OpenStax Biology 2e chia 5 giai đoạn, thêm «kì trước giữa» (màng nhân vỡ hẳn, vi ống bám vào thể động, nhiễm sắc thể được kéo về giữa); ở đây phần đó nằm ở cuối kì đầu và đầu kì giữa.');
+    api.note('⚠️ <b>Phần minh hoạ.</b> Đây là hình dựng, không theo tỉ lệ. Hình dạng tế bào, độ dài và chỗ đứng của từng nhiễm sắc thể, hình dạng thoi và số sợi thoi, số túi Golgi là minh hoạ. Trên mô hình mỗi kì dài bằng nhau; nguồn đã đọc không cho độ dài từng kì ở rễ hành. Tế bào thực vật không có trung tử nên hai cực của thoi không vẽ trung thể.');
+    K.legend(api, [[C43.chr, 'nhiễm sắc thể'], [C43.mom, 'một chiếc từ mẹ'], [C43.dad, 'chiếc tương đồng từ bố'], [C43.spin, 'sợi thoi'], [C43.nuc, 'nhân'], [C43.ves, 'túi Golgi'], [C43.plate, 'tấm tế bào'], [C43.wall, 'vách tế bào']]);
+    K.source(api, 'Diễn biến các kì, condensin, cohesin, thể động, vi ống cực, phragmoplast, tấm tế bào lớn từ giữa ra, thực vật không có trung tử: OpenStax Biology 2e, mục 10.\u20602 (đọc qua bản tóm tắt tự động của cả trang). Vách cứng nên không tạo được rãnh phân cắt, vách mới bằng cellulose: OpenStax Concepts of Biology, mục 6.\u20602 (bản tóm tắt tự động). Lượng DNA qua chu kì: Cooper GM (2000), The Cell, 2nd ed., NCBI Bookshelf NBK9876 (đoạn trích). Hành tây 2n = 16: Vu và cs. 2012, Theor Appl Genet 124:1241–1257, doi:10.1007/s00122-011-1783-5 (theo PubMed, đọc tóm tắt); trang V-Lab @ ANDC (Đại học Delhi).');
+    api.data(() => ({ title: 'Nguyên phân ở tế bào rễ hành (2n = 16)', sub: 'Số đếm theo tâm động · tên gọi theo OpenStax Biology 2e, mục 10.\u20602 · lượng DNA so với một tế bào con vừa sinh ra', table: { head: ['Giai đoạn', 'Nhiễm sắc thể trong tế bào', 'Chromatid', 'Lượng DNA', 'Điều thấy được'],
+      rows: [['Kì trung gian (G2)', '16 (kép)', '32', '× 2', 'nhân còn nguyên, nhiễm sắc thể là sợi mảnh'], ['Kì đầu', '16 (kép)', '32', '× 2', 'nhiễm sắc thể co xoắn; nhân con tan; màng nhân vỡ; thoi hình thành'], ['Kì giữa', '16 (kép)', '32', '× 2', 'xếp trên mặt phẳng xích đạo, co đặc nhất'],
+        ['Kì sau', '32 (đơn), 16 về mỗi cực', '0', '× 2', 'chromatid chị em tách ở tâm động'], ['Kì cuối', '32 (đơn), 16 trong mỗi nhân', '0', '× 2', 'dãn xoắn; màng nhân trở lại; thoi tan'], ['Sau khi chia tế bào chất', '16 (đơn) ở mỗi tế bào con', '0', '× 1 ở mỗi tế bào con', 'tấm tế bào thành vách ngăn; 2 tế bào con']] } }));
+    // ---- nhãn ----
+    api.label('Vách tế bào', [-HX, HY - 0.3, -HZ], { parent: root, off: [-1.3, 1.1, 0], color: '#3F6212', lead: true });
+    const lNu = api.label('Nhân', [-1.0, 1.55, 0.6], { parent: nucM.g, off: [-2.4, 1.5, 0], color: '#6D28D9', lead: true }), lNol = api.label('Nhân con', [RNU * 0.28, -RNU * 0.2, 0.4], { parent: nucM.g, off: [2.6, -2.2, 0], color: '#581C87', lead: true });
+    const lCh = api.label('Nhiễm sắc thể', CH[0].sis[0].g, { off: [tx(2.9, 2.4), 2.5, 0], color: '#6B2D5E', lead: true }), lSp = api.label('Thoi phân bào', [-2.5, -0.75, 0.4], { parent: root, off: [-1.7, -1.9, 0], color: '#334155', lead: true });
+    const lEq = api.label(tx('Mặt phẳng xích đạo', 'MP xích đạo'), [0, -2.5, 0], { parent: root, off: [1.8, -1.2, 0], color: '#0369A1', lead: true }), lPl = api.label('Tấm tế bào', [0, 0.9, 0.6], { parent: root, off: [1.9, 3.0, 0], color: '#A16207', lead: true }), lVe = api.label('Túi Golgi', [0.5, -1.2, 0.8], { parent: root, off: [2.3, -2.4, 0], color: '#B45309', lead: true });
+    const lN2 = api.label('Nhân của tế bào con', [0.5, -1.0, 0.7], { parent: nucB.g, off: [1.6, -2.3, 0], color: '#6D28D9', lead: true });
+
+    api.onFrame(dt => { dt = Math.min(dt, 0.05); fr++;
+      if (run) { u += dt / SEC; if (u >= 6) { u = 6; run = false; btnRun.textContent = '▶ Chạy lại từ đầu'; NL.audio.play('success'); } }
+      const s = pose(), st = s.st, q = s.q;
+      say(firstMsg && u === 0 ? 'Bấm «Chạy nguyên phân»' : u >= 6 ? 'Xong: 2 tế bào con, mỗi tế bào có 16 nhiễm sắc thể như tế bào mẹ' : st === 2 && q < 0.5 ? 'Đầu kì giữa: thoi bám vào thể động, kéo nhiễm sắc thể về giữa tế bào' : MSG[st]); if (run) firstMsg = false;
+      lNu.show(st === 0 || (st === 1 && q < 0.7)); lNol.show(st === 0 || (st === 1 && q < 0.3)); lCh.show(s.cond > 0.5 && st < 4); lSp.show(st === 2 || st === 3 || (st === 1 && q > 0.75)); lEq.show(st === 2 && q > 0.3); lPl.show(s.grow > 0.12); lVe.show(st === 4 && q > 0.7 || (st === 5 && s.grow < 0.5)); lN2.show(st === 5 || (st === 4 && q > 0.85));
+      if (fr % 3 === 0) sl.set(Math.round(u / 6 * 200) / 2, true);
+      if (fr % 10 === 0 && chS.value !== st) chS.set(st, true);
+      if (fr % 6 === 0) { const ana = s.sep > 0.02, done = st === 5 && s.grow > 0.99;
+        const h = `<b>${u >= 6 ? 'Đã xong' : STG43[st]}</b>` + `<div style="margin-top:5px">Nhiễm sắc thể trong tế bào: <b>${done ? '16 ở mỗi tế bào con' : ana ? '32 (đơn), 16 về mỗi cực' : '16 (kép)'}</b></div><div>Chromatid: <b>${ana ? '0' : '32'}</b></div>` + barRow('Lượng DNA (so với một tế bào con vừa sinh ra)', done ? '× 1 ở mỗi tế bào con' : '× 2', done ? 0.5 : 1, '#6366F1') + '<div style="margin-top:6px">' + stepList('Sáu giai đoạn', STG43, u >= 6 ? 5 : st, '#FCE7F3', '#831843') + '</div>';
+        if (h !== lastLed) { lastLed = h; led.set(h); } }
+    });
+    pose();
+  }
+
+  // ---------------------------------------------------------------------------------------------------
+  // tab 2: tự tay chia một tế bào động vật rút gọn 2n = 4
+  // ---------------------------------------------------------------------------------------------------
+  function tbm43hand(api) {
+    const T = api.T, sm = small(api), tx = (a, b) => sm ? b : a, root = api.root, V = (x, y, z) => new T.Vector3(x, y, z), np = m => { m.userData.noPick = true; return m; };
+    const R0 = 3.7, RD = 2.95, XP = 2.45, ZC = 0.32, SLOT = [1.7, 0.58, -0.58, -1.7], VW = [[0, sm ? 0.05 : 0.45, 17], [0, sm ? 0.05 : 0.45, 0]];
+    api.view({ pos: VW[0], target: VW[1], min: 5, max: 60 }); api.homeView(true);
+    const onL = cardAt(api, true), onR = cardAt(api, false), pill = pillBox(api), XA = V(1, 0, 0), ZA = V(0, 0, 1);
+    const cell = animal43(api, root, onR); cell.set(R0, 0);
+    const nucA = nuc43(api, root, 1.15, onR, 'Nhân của tế bào con'), nucB = nuc43(api, root, 1.15, onL, 'Nhân của tế bào con'); nucA.set(0); nucB.set(0);
+    // mặt phẳng xích đạo: vạch đứt
+    const eq = api.group(root); for (let i = 0; i < 11; i++) np(api.mesh(new T.BoxGeometry(0.05, 0.34, 0.05), api.mat(0x0EA5E9, { emissive: 0x0EA5E9, emissiveIntensity: 0.4 }), [0, -3.1 + i * 0.62, ZC], eq));
+    // trung thể ở hai cực (mỗi trung thể gồm 2 trung tử vuông góc)
+    const mkCen = x => { const g = api.group(root, [x, 0, ZC]), mt = api.mat(C43.cen, { emissive: C43.cen, emissiveIntensity: 0.35, roughness: 0.4 }), a = api.mesh(new T.CylinderGeometry(0.07, 0.07, 0.28, 10), mt, null, g), b = api.mesh(new T.CylinderGeometry(0.07, 0.07, 0.28, 10), mt, [0.15, 0.02, 0], g); b.rotation.z = Math.PI / 2; a.rotation.x = 0.5;
+      api.part(g, { name: 'Trung thể', sci: 'Gồm 2 trung tử xếp vuông góc', focus: false, onSelect: x < 0 ? onL : onR, text: 'Trung thể nhân đôi trong pha S. Vào kì đầu, hai trung thể đi về hai cực và vi ống của thoi mọc ra giữa chúng. Tế bào động vật có trung tử trong trung thể; tế bào thực vật và phần lớn nấm không có trung tử (OpenStax Biology 2e, mục 10.\u20602).' }); api.hitbox(0.8, 0.8, 0.6, null, g, g); return g; };
+    const POL = [V(-XP - 0.45, 0, ZC), V(XP + 0.45, 0, ZC)], cen = [mkCen(POL[0].x), mkCen(POL[1].x)];
+    const spinMat = api.mat(C43.spin, { opacity: 0.85, roughness: 0.7, side: T.DoubleSide, depthWrite: false }), fib = fibers43(api, root, 20, spinMat);
+    const armGeo = new T.CapsuleGeometry(1, 4, 5, 10); armGeo.translate(0, 3, 0); const kinGeo = new T.SphereGeometry(0.075, 12, 10), kinMat = api.mat(C43.kin, { emissive: C43.kin, emissiveIntensity: 0.5 });
+    const DEF = [{ len: 1.5, cf: 0.45, col: C43.mom, nm: 'Nhiễm sắc thể dài, nguồn gốc từ mẹ', p: [-1.75, 1.55], tilt: 0.7 }, { len: 1.5, cf: 0.45, col: C43.dad, nm: 'Nhiễm sắc thể dài, nguồn gốc từ bố', p: [1.55, 1.25], tilt: -0.9 },
+      { len: 0.95, cf: 0.4, col: C43.mom2, nm: 'Nhiễm sắc thể ngắn, nguồn gốc từ mẹ', p: [1.9, -1.2], tilt: 0.5 }, { len: 0.95, cf: 0.4, col: C43.dad2, nm: 'Nhiễm sắc thể ngắn, nguồn gốc từ bố', p: [-1.35, -1.55], tilt: -0.6 }];
+    const CH = DEF.map((d, i) => { const c = chromo43(api, root, { geo: armGeo, kinGeo, kinMat, len: d.len, cf: d.cf, col: d.col, r: 0.115 });
+      api.part(c.g, { name: d.nm, sci: 'Bộ rút gọn 2n = 4 (2 cặp tương đồng)', focus: false, onSelect: onL, rows: [['Đang là', 'nhiễm sắc thể kép: 2 chromatid chị em dính nhau ở tâm động'], ['Chấm vàng', 'thể động, nơi sợi thoi bám vào']],
+        text: 'Mỗi chromatid chị em có một thể động ở vùng tâm động; hai thể động quay về hai cực đối diện. Nhờ vậy, khi cohesin bị phân giải ở kì sau, hai chromatid chị em được kéo về hai cực khác nhau và mỗi tế bào con nhận đúng một bản (OpenStax Biology 2e, mục 10.\u20602).' });
+      c.sis.forEach(s => api.hitbox(0.62, d.len + 0.3, 0.5, [0, (0.5 - d.cf) * d.len, 0], s.g, c.g));
+      return Object.assign(c, { d, i, pos: V(d.p[0], d.p[1], ZC), on: false, slot: -1, sx: 0, done: false, ang: d.tilt, tAng: d.tilt }); });
+    // ---- trạng thái ----
+    let ph = 0, tph = 0, furrow = 0, lastLed = '', lastMsg = '', auto = false, autoT = 0, told = 0, fr = 0; const used = [false, false, false, false];
+    const say = h => { if (h !== lastMsg) { lastMsg = h; pill.set(h); } }, a1 = V(0, 0, 0), b1 = V(0, 0, 0), P = V(0, 0, 0), up = V(0, 1, 0), dn = V(0, -1, 0);
+    const nOn = () => CH.filter(c => c.on).length, nDone = () => CH.filter(c => c.done).length;
+    function snap(c) { let best = -1, bd = 99; SLOT.forEach((y, j) => { if (used[j]) return; const dd = Math.abs(y - c.pos.y); if (dd < bd) { bd = dd; best = j; } }); if (best < 0) return; used[best] = true; c.slot = best; c.on = true; c.tAng = 0; NL.audio.play('ting');
+      if (nOn() === 4) { ph = 1; say('Kì giữa: đủ 4 chiếc ở mặt phẳng xích đạo. Kéo 1 chromatid về cực.'); NL.audio.play('success'); } else say('Sợi thoi từ hai cực đã bám vào hai thể động. Còn ' + (4 - nOn()) + ' chiếc nữa.'); }
+    function arrive(c) { if (c.done) return; c.done = true; c.sx = XP; NL.audio.play('ting'); if (nDone() === 4) { ph = 3; tph = 0; say('Kì cuối: nhiễm sắc thể dãn xoắn, màng nhân hình thành quanh mỗi bộ'); } else say('Hai chromatid chị em đã về hai cực. Còn ' + (4 - nDone()) + ' chiếc nữa.'); }
+    CH.forEach(c => api.draggable(c.g, { normal: ZA, anchor: V(0, 0, ZC), tapSelect: true,
+      move(p) { if (auto) return;
+        if (ph === 0) { if (c.on) { if (!told) { told = 1; api.toast('Chưa tách được: còn nhiễm sắc thể chưa vào mặt phẳng xích đạo'); } return; } const l = Math.hypot(p.x, p.y), m = R0 - 0.9; c.pos.set(l > m ? p.x * m / l : p.x, l > m ? p.y * m / l : p.y, ZC); }
+        else if (ph === 1 || ph === 2) { if (c.done) return; ph = 2; c.sx = clamp(Math.abs(p.x), 0, XP); } },
+      end() { if (auto) return; if (ph === 0 && !c.on) { if (Math.abs(c.pos.x) < 0.8) snap(c); else say('Kéo nhiễm sắc thể vào vạch đứt ở giữa tế bào (mặt phẳng xích đạo)'); } else if (ph === 2 && !c.done) { if (c.sx > XP * 0.45) arrive(c); else { c.sx = 0; say('Kéo chromatid xa hơn về phía cực rồi thả'); } } } }));
+    function reset() { ph = 0; tph = 0; furrow = 0; auto = false; told = 0; used.fill(false); CH.forEach(c => { c.pos.set(c.d.p[0], c.d.p[1], ZC); c.on = false; c.slot = -1; c.sx = 0; c.done = false; c.ang = c.d.tilt; c.tAng = c.d.tilt; }); cell.set(R0, 0); nucA.set(0); nucB.set(0); lastLed = ''; say('Kéo từng nhiễm sắc thể kép vào vạch đứt ở giữa tế bào'); }
+    // ---- bảng bên ----
+    api.section('Em tự chia tế bào');
+    api.button('▶ Xem máy làm mẫu', () => { reset(); auto = true; autoT = 0; say('Máy làm mẫu: xếp từng nhiễm sắc thể vào mặt phẳng xích đạo'); });
+    api.button('↺ Làm lại từ đầu', () => reset());
+    const led = api.note('');
+    api.note(tx('<b>Cách làm.</b> 1) Kéo từng nhiễm sắc thể kép vào vạch đứt ở giữa tế bào: sợi thoi từ hai cực sẽ bám vào hai thể động (chấm vàng). 2) Khi đủ 4 chiếc, kéo một chromatid về phía cực: chromatid chị em của nó đi về cực bên kia. 3) Tách xong cả 4 chiếc, tế bào tự làm kì cuối và chia tế bào chất.', '<b>Cách làm.</b> 1) Kéo từng nhiễm sắc thể vào vạch đứt. 2) Đủ 4 chiếc thì kéo chromatid về cực. 3) Xem kì cuối và chia tế bào chất.'));
+    api.note('<b>Vì sao phải xếp hàng trước?</b> Chỉ khi thể động của hai chromatid chị em đã gắn sợi thoi từ hai cực đối diện thì tế bào mới cho tách: đó là điểm kiểm soát M (xem mô hình 4.\u20602). Nhờ vậy mỗi tế bào con nhận đủ một bản của mỗi nhiễm sắc thể.');
+    api.note('⚠️ <b>Phần minh hoạ.</b> Bộ nhiễm sắc thể rút gọn 2n = 4 (người thật 2n = 46). Ở tế bào thật, cả bộ nhiễm sắc thể cùng trải qua từng kì; ở đây em làm lần lượt từng chiếc để thấy rõ. Hình dạng, kích thước không theo tỉ lệ.');
+    K.legend(api, [[C43.mom, 'từ mẹ (dài)'], [C43.dad, 'từ bố (dài)'], [C43.mom2, 'từ mẹ (ngắn)'], [C43.dad2, 'từ bố (ngắn)'], [C43.kin, 'thể động'], [C43.cen, 'trung thể'], [C43.spin, 'sợi thoi']]);
+    K.source(api, 'Thể động, cohesin, kì sau, kì cuối, vòng co thắt actin và rãnh phân cắt: OpenStax Biology 2e, mục 10.\u20602 (đọc qua bản tóm tắt tự động của cả trang). Điểm kiểm soát M: OpenStax Biology 2e, mục 10.\u20603.');
+    api.data(() => ({ title: 'Tế bào mẹ và hai tế bào con (2n = 4)', sub: 'Đếm trên mô hình sau khi em chia xong', table: { head: ['', 'Dài, từ mẹ', 'Dài, từ bố', 'Ngắn, từ mẹ', 'Ngắn, từ bố', 'Tổng'], rows: [['Tế bào mẹ (trước khi nhân đôi)', '1', '1', '1', '1', '4'], ['Tế bào mẹ ở kì giữa', '1 kép', '1 kép', '1 kép', '1 kép', '4 kép = 8 chromatid'], ['Tế bào con bên trái', ph >= 5 ? '1' : '…', ph >= 5 ? '1' : '…', ph >= 5 ? '1' : '…', ph >= 5 ? '1' : '…', ph >= 5 ? '4' : '…'], ['Tế bào con bên phải', ph >= 5 ? '1' : '…', ph >= 5 ? '1' : '…', ph >= 5 ? '1' : '…', ph >= 5 ? '1' : '…', ph >= 5 ? '4' : '…']] } }));
+    const lEq = api.label(tx('Mặt phẳng xích đạo', 'MP xích đạo'), [0, 3.0, ZC], { parent: root, off: [1.7, 1.4, 0], color: '#0369A1', lead: true }); api.label('Trung thể', cen[0], { off: [-1.5, 1.7, 0], color: '#A16207', lead: true });
+    const lDb = api.label(tx('Nhiễm sắc thể kép', 'NST kép'), CH[0].sis[0].g, { off: [-1.3, 1.9, 0], color: '#BE123C', lead: true }); const lKi = api.label('Thể động', CH[1].sis[1].g, { off: [2.2, 1.5, 0], color: '#854D0E', lead: true });
+    const lFu = api.label('Rãnh phân cắt', [0, -2.2, ZC], { parent: root, off: [1.9, -1.5, 0], color: '#0369A1', lead: true }); lFu.show(false);
+    const lFi = api.label('Sợi thoi', [1.5, 1.3, ZC - 0.5], { parent: root, off: [1.5, 2.3, 0], color: '#334155', lead: true }); api.label('Màng sinh chất', [-2.62, -2.62, 0], { parent: root, off: [-1.1, -0.9, 0], color: '#0369A1', lead: true });
+
+    api.onFrame(dt => { dt = Math.min(dt, 0.05); fr++;
+      // máy làm mẫu: lần lượt xếp 4 chiếc, rồi tách 4 chiếc
+      if (auto) { autoT += dt; if (ph === 0) { const c = CH.find(x => !x.on); if (c) { P.set(0, SLOT[used.indexOf(false)], ZC); c.pos.lerp(P, Math.min(1, dt * 3.2)); if (c.pos.distanceTo(P) < 0.12) { c.pos.y = P.y; snap(c); } } }
+        else if (ph === 1 || ph === 2) { if (autoT > 0.5) { ph = 2; const c = CH.find(x => !x.done); if (c) { c.sx = Math.min(XP, c.sx + dt * 1.9); if (c.sx >= XP) arrive(c); } } } }
+      if (ph === 1 && auto) autoT = Math.min(autoT, 99);
+      if (ph === 3) { tph += dt / 3; if (tph >= 1) { ph = 4; tph = 0; say('Chia tế bào chất: vòng actin co lại, màng thắt eo từ ngoài vào'); } }
+      else if (ph === 4) { tph += dt / 3.4; furrow = sstep(0, 1, tph); if (tph >= 1) { ph = 5; auto = false; say('Xong: 2 tế bào con, mỗi tế bào có đủ 4 nhiễm sắc thể như tế bào mẹ'); NL.audio.play('success'); } }
+      const telo = ph === 3 ? tph : ph >= 4 ? 1 : 0, dcen = furrow * RD, rad = lerp(R0, RD, furrow); cell.set(rad, dcen);
+      cen[0].position.x = POL[0].x - dcen * 0.4; cen[1].position.x = POL[1].x + dcen * 0.4; cen.forEach(g => { g.visible = telo < 0.6; }); eq.visible = ph < 3;
+      nucA.g.position.set(-XP + 0.35 - dcen * 0.42, 0, ZC); nucB.g.position.set(XP - 0.35 + dcen * 0.42, 0, ZC); nucA.set(sstep(0.35, 0.9, telo), 0); nucB.set(sstep(0.35, 0.9, telo), 0);
+      fib.begin();
+      CH.forEach(c => { c.ang += (c.tAng - c.ang) * Math.min(1, dt * 6); const cond = 1 - 0.75 * sstep(0.2, 0.9, telo), y0 = c.on ? SLOT[c.slot] : c.pos.y; if (c.on) c.pos.lerp(P.set(0, y0, ZC), Math.min(1, dt * 10));
+        const k = c.sx / XP, vsh = sstep(0.05, 0.5, k);
+        c.sis.forEach((s, j) => { const sg = s.s; a1.copy(up).applyAxisAngle(ZA, c.ang); b1.copy(dn).applyAxisAngle(ZA, c.ang);
+          if (vsh > 0) { P.set(-sg * 0.8, 0.6, 0).normalize(); a1.lerp(P, vsh).normalize(); P.set(-sg * 0.8, -0.6, 0).normalize(); b1.lerp(P, vsh).normalize(); }
+          P.set(c.pos.x + sg * (0.125 + c.sx) + sg * dcen * 0.42 * (c.done ? 1 : 0), c.pos.y * lerp(1, 0.45, k), ZC); if (telo > 0) { P.x += sg * 0.25 * telo; P.y = lerp(P.y, c.pos.y * 0.3, telo); }
+          c.put(j, P, a1, b1, cond); if (c.on && telo < 0.5) fib.add(POL[j], P, 0.024); }); c.fade(1); });
+      if (telo < 0.5) [[0, 2.5], [0, -2.5], [0.4, 1.2], [0.4, -1.2]].forEach(q => { fib.add(POL[0], P.set(q[0], q[1], ZC - 0.5), 0.02); fib.add(POL[1], P.set(-q[0], q[1], ZC - 0.5), 0.02); });
+      fib.end(); spinMat.opacity = 0.85 * (1 - sstep(0.1, 0.5, telo)); lKi.show(ph < 3); lEq.show(ph < 3); lDb.show(ph < 3 && CH[0].sx < 0.05); lFi.show(telo < 0.3); lFu.show(ph === 4 && furrow > 0.2);
+      if (fr % 6 === 0) { const st = ph === 0 ? 0 : ph <= 2 ? (nDone() ? 2 : 1) : ph === 3 ? 3 : ph === 4 ? 4 : 5, nd = nDone();
+        const h = `<b>${['Đưa nhiễm sắc thể vào mặt phẳng xích đạo', 'Kì giữa: sẵn sàng tách', 'Kì sau: đang tách chromatid', 'Kì cuối', 'Chia tế bào chất', 'Đã xong'][st]}</b><div style="margin-top:5px">Đã vào mặt phẳng xích đạo: <b>${nOn()}</b>/4</div><div>Đã tách về hai cực: <b>${nd}</b>/4</div><div>Nhiễm sắc thể trong tế bào (đếm tâm động): <b>${ph >= 5 ? '4 ở mỗi tế bào con' : 4 + nd}</b></div><div>Chromatid: <b>${8 - 2 * nd}</b></div>`;
+        if (h !== lastLed) { lastLed = h; led.set(h); } }
+    });
+    reset(); say('Kéo nhiễm sắc thể vào vạch đứt');
+  }
+
+  // ---------------------------------------------------------------------------------------------------
+  // tab 3: chia tế bào chất ở tế bào thực vật và tế bào động vật
+  // ---------------------------------------------------------------------------------------------------
+  function tbm43cyto(api) {
+    const T = api.T, sm = small(api), tx = (a, b) => sm ? b : a, rnd = api.rand(4303), root = api.root, V = (x, y, z) => new T.Vector3(x, y, z), np = m => { m.userData.noPick = true; return m; };
+    const XPL = -5.1, XAN = 5.0, HX = 3.5, HY = 2.8, HZ = 2.0, R0 = 3.0, RD = 2.4;
+    api.view({ pos: [0.6, (sm ? 0.1 : 0.5) + 1.6, 21.5], target: [0.6, sm ? 0.1 : 0.5, 0], min: 6, max: 70 }); api.homeView(true);
+    const onL = cardAt(api, true), onR = cardAt(api, false), pill = pillBox(api);
+    const gP = api.group(root, [XPL, 0, 0]), gA = api.group(root, [XAN, 0, 0]);
+    const plant = plant43(api, gP, HX, HY, HZ, rnd, onL), animal = animal43(api, gA, onR); animal.set(R0, 0);
+    const nP = [nuc43(api, gP, 1.05, onL, 'Nhân của tế bào con'), nuc43(api, gP, 1.05, onL, 'Nhân của tế bào con')], nA = [nuc43(api, gA, 0.95, onR, 'Nhân của tế bào con'), nuc43(api, gA, 0.95, onR, 'Nhân của tế bào con')];
+    nP[0].g.position.x = -1.75; nP[1].g.position.x = 1.75; [nP, nA].forEach(a => a.forEach(n => n.set(1, 1)));
+    // vòng co thắt (actin, myosin) của tế bào động vật: vòng nằm trong mặt phẳng giữa, nhỏ dần
+    const ringG = new T.TorusGeometry(1, 0.055, 10, 64), ring = api.mesh(ringG, api.mat(C43.ring, { emissive: C43.ring, emissiveIntensity: 0.35, roughness: 0.5 }), [0, 0, 0], gA); ring.rotation.y = Math.PI / 2;
+    api.part(ring, { name: 'Vòng co thắt', sci: 'Sợi actin (co nhờ myosin), nằm ngay dưới màng sinh chất', focus: false, onSelect: onR, rows: [['Vị trí', 'mặt phẳng xích đạo cũ'], ['Hướng thắt', 'từ ngoài vào trong']], text: 'Thường bắt đầu từ cuối kì sau. Vòng sợi actin co lại, kéo màng ở «xích đạo» của tế bào lõm vào thành rãnh phân cắt; rãnh sâu dần cho tới khi màng thắt làm hai (OpenStax Biology 2e, mục 10.\u20602).' }); api.hitbox(0.5, R0 * 2, 0.5, [0, 0, 0.3], gA, ring);
+    // mũi tên chỉ hướng: thực vật từ giữa ra, động vật từ ngoài vào
+    const arrow = (parent, from, to, col) => { const g = api.group(parent), d = to.clone().sub(from), l = d.length(), m = api.mat(col, { emissive: col, emissiveIntensity: 0.4 }); const sh = np(api.mesh(new T.CylinderGeometry(0.05, 0.05, l - 0.3, 8), m, null, g)), hd = np(api.mesh(new T.ConeGeometry(0.15, 0.32, 12), m, null, g));
+      const q = new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize()); sh.quaternion.copy(q); hd.quaternion.copy(q); sh.position.copy(from).addScaledVector(d, (l - 0.3) / 2 / l); hd.position.copy(from).addScaledVector(d, (l - 0.16) / l); return g; };
+    const arP = [arrow(gP, V(0, 0.35, HZ + 0.25), V(0, 2.0, HZ + 0.25), 0xB45309), arrow(gP, V(0, -0.35, HZ + 0.25), V(0, -2.0, HZ + 0.25), 0xB45309)], arA = [arrow(gA, V(0, R0 + 1.25, 0.4), V(0, R0 - 0.35, 0.4), 0xC2410C), arrow(gA, V(0, -R0 - 1.25, 0.4), V(0, -R0 + 0.35, 0.4), 0xC2410C)];
+    let f = 0, run = false, lastMsg = '', lastLed = '', fr = 0, first = true; const say = h => { if (h !== lastMsg) { lastMsg = h; pill.set(h); } };
+    api.section('So sánh hai cách chia');
+    const btn = api.button('▶ Chạy', b => { if (f >= 1) f = 0; run = !run; first = false; b.textContent = run ? '⏸ Tạm dừng' : '▶ Chạy'; });
+    const sl = api.slider({ label: 'Tiến trình', min: 0, max: 100, step: 1, value: 0, unit: '%', lazy: true, onInput: v => { f = v / 100; run = false; first = false; btn.textContent = '▶ Chạy'; } });
+    const led = api.note('');
+    api.note('<b>Thực vật.</b> Có vách cứng nên không thắt eo được. Các túi Golgi mang vật liệu xây vách theo vi ống tới giữa tế bào, hoà vào nhau thành tấm tế bào; tấm lớn từ giữa ra ngoài cho tới khi chạm vách cũ, rồi thành vách ngăn của hai tế bào con.');
+    api.note('<b>Động vật.</b> Không có vách. Một vòng sợi actin nằm ngay dưới màng, ở mặt phẳng xích đạo cũ, co lại (nhờ myosin) làm màng lõm vào thành rãnh phân cắt; rãnh sâu dần từ ngoài vào cho tới khi tế bào tách làm hai.');
+    api.note('⚠️ <b>Phần minh hoạ.</b> Hai tế bào vẽ không cùng tỉ lệ và không theo kích thước thật. Số túi Golgi, độ dày của vòng co thắt và nhịp chạy là minh hoạ; hai quá trình được cho chạy cùng nhịp để dễ so sánh.');
+    K.legend(api, [[C43.ves, 'túi Golgi'], [C43.plate, 'tấm tế bào'], [C43.wall, 'vách tế bào'], [C43.ring, 'vòng co thắt (actin)'], [C43.mem, 'màng sinh chất'], [C43.nuc, 'nhân']]);
+    K.source(api, 'Chia tế bào chất ở tế bào động vật (vòng co thắt actin, rãnh phân cắt; myosin làm actin co) và ở tế bào thực vật (túi Golgi, phragmoplast, tấm tế bào lớn từ giữa ra): OpenStax Biology 2e, mục 10.\u20602 và chú thích hình 10.\u20609 (đọc qua bản tóm tắt tự động của cả trang). Tế bào thực vật có vách cứng bao quanh màng sinh chất nên không tạo được rãnh phân cắt: OpenStax Concepts of Biology, mục 6.\u20602 (bản tóm tắt tự động).');
+    api.data(() => ({ title: 'Chia tế bào chất: thực vật và động vật', sub: 'Theo OpenStax Biology 2e, mục 10.\u20602 · hàng «Vì sao khác nhau» theo OpenStax Concepts of Biology, mục 6.\u20602', table: { head: ['', 'Tế bào thực vật', 'Tế bào động vật'], rows: [['Cấu trúc thực hiện', 'tấm tế bào (từ các túi Golgi, phragmoplast)', 'vòng co thắt bằng sợi actin, co nhờ myosin'], ['Hướng', 'từ giữa ra ngoài', 'từ ngoài vào trong'], ['Dấu hiệu nhìn thấy', 'vách ngăn mới lớn dần ở giữa tế bào', 'rãnh phân cắt sâu dần, tế bào thắt eo'], ['Vì sao khác nhau', 'có vách cứng nên không thắt được', 'không có vách, màng co lại được'], ['Kết quả', '2 tế bào con, mỗi tế bào 1 nhân', '2 tế bào con, mỗi tế bào 1 nhân']] } }));
+    api.label(tx('Tế bào thực vật', 'Thực vật'), [0, HY + 0.1, 0], { parent: gP, off: [0, 1.0, 0], color: '#3F6212' }); api.label(tx('Tế bào động vật', 'Động vật'), [0, R0 + 0.1, 0], { parent: gA, off: [0, 1.5, 0], color: '#0369A1' });
+    const lPl = api.label('Tấm tế bào', [0, -0.6, 0.6], { parent: gP, off: [-2.4, -3.1, 0], color: '#A16207', lead: true }), lVe = api.label('Túi Golgi', [0.7, 1.3, 0.8], { parent: gP, off: [2.3, 2.4, 0], color: '#B45309', lead: true });
+    api.label('Vách tế bào', [-HX, -HY + 0.4, -HZ], { parent: gP, off: [-1.1, -1.3, 0], color: '#3F6212', lead: true });
+    const lRi = api.label(tx('Vòng co thắt (actin)', 'Vòng actin'), ring, { off: [tx(2.6, 2.0), -3.4, 0], color: '#C2410C', lead: true }), lFu = api.label('Rãnh phân cắt', [0, R0, 0.3], { parent: gA, off: [-2.5, 1.2, 0], color: '#0369A1', lead: true });
+    api.onFrame(dt => { dt = Math.min(dt, 0.05); fr++; if (run) { f += dt / 9; if (f >= 1) { f = 1; run = false; btn.textContent = '▶ Chạy lại'; NL.audio.play('success'); } if (fr % 3 === 0) sl.set(Math.round(f * 100), true); }
+      const gather = sstep(0, 0.3, f), grow = sstep(0.22, 0.92, f), fur = sstep(0.08, 0.95, f), dcen = fur * RD, rad = lerp(R0, RD, fur);
+      plant.set(gather, grow); animal.set(rad, dcen); const w = animal.waist(rad, dcen); ring.scale.set(Math.max(0.05, w + 0.03), Math.max(0.05, w + 0.03), 1); ring.visible = f > 0.02 && w > 0.12;
+      nA[0].g.position.x = -1.2 - dcen * 0.52; nA[1].g.position.x = 1.2 + dcen * 0.52;
+      arP.forEach(a => { a.visible = grow > 0.03 && grow < 0.97; }); arA.forEach((a, i) => { a.visible = fur > 0.03 && fur < 0.97; a.position.y = (i ? 1 : -1) * (R0 - w) * 0.8; });
+      lPl.show(grow > 0.1); lVe.show(gather > 0.3 && grow < 0.55); lRi.show(ring.visible); lFu.show(fur > 0.25 && fur < 0.98);
+      say(first ? 'Bấm «Chạy» để so sánh' : f >= 1 ? 'Xong: cả hai cách đều cho 2 tế bào con, mỗi tế bào 1 nhân' : f < 0.25 ? 'Trái: túi Golgi tụ về giữa. Phải: vòng actin bắt đầu co' : 'Trái: vách mới lớn từ giữa ra. Phải: màng thắt từ ngoài vào');
+      if (fr % 6 === 0) { const h = '<b>Cùng một việc, hai cách làm</b>' + barRow('Thực vật: tấm tế bào đã lan ra', Math.round(grow * 100) + '%', grow, '#D97706') + barRow('Động vật: rãnh phân cắt đã sâu', Math.round(fur * 100) + '%', fur, '#0284C7'); if (h !== lastLed) { lastLed = h; led.set(h); } }
+    });
+  }
+  reg('TBM43', { title: 'Nguyên phân', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng',
+    tabs: [{ t: 'Tế bào rễ hành', v: 'onion' }, { t: 'Tự tay chia', v: 'hand' }, { t: 'Chia tế bào chất', v: 'cyto' }],
+    build(api, tab) { if (tab === 'hand') tbm43hand(api); else if (tab === 'cyto') tbm43cyto(api); else tbm43onion(api); } });
+
+  // =====================================================================================================
+  // TBM44 · 4.4 Giảm phân
+  // Vật thật: một tế bào mẹ hạt phấn (tế bào mẹ tiểu bào tử) trong túi phấn đi qua hai lần phân bào của giảm phân, cho 4 tiểu bào tử đơn bội; vẽ bằng bộ rút gọn 2n = 4
+  //   (một cặp dài, một cặp ngắn; đỏ, hồng: nguồn gốc từ mẹ; xanh: nguồn gốc từ bố).
+  // Nguồn đã đọc (ghi trong sổ nguồn Khu 4): OpenStax Biology 2e, mục 11.1 (nhân đôi một lần, chia hai lần; tiếp hợp, phức hệ tiếp hợp, trao đổi chéo giữa chromatid không chị em, điểm bắt chéo, bộ bốn;
+  //   mỗi nhiễm sắc thể cần ít nhất một điểm bắt chéo; xếp ngẫu nhiên ở kì giữa I, 2 mũ n cách; kì sau I tách cặp tương đồng, chromatid chị em vẫn dính; kì chuyển tiếp không có pha S;
+  //   giảm phân II tách chromatid chị em; 4 tế bào đơn bội khác nhau; so với nguyên phân; tế bào thực vật chia tế bào chất bằng tấm tế bào), mục 13.2 (không phân li ở giảm phân I: 2 giao tử n + 1,
+  //   2 giao tử n − 1; ở giảm phân II: 1 giao tử n + 1, 1 giao tử n − 1, 2 giao tử n), mục 32.1 (bao phấn non có 4 túi phấn; tế bào mẹ tiểu bào tử giảm phân cho 4 tiểu bào tử, mỗi tiểu bào tử thành một hạt phấn),
+  //   mục 13.1 (gene liên kết đi cùng nhau; trao đổi đoạn ở cánh tạo kiểu tái tổ hợp Ab, aB; hai allele càng xa nhau càng dễ bị tách), mục 10.2 (nguyên phân, dùng ở tab so sánh).
+  // Minh hoạ (có ghi rõ trong mô hình): bộ rút gọn 2n = 4; hình dạng, kích thước tế bào và nhiễm sắc thể; mỗi cặp vẽ đúng một điểm bắt chéo ở giữa cánh dài; cách 4 tế bào con xếp cạnh nhau;
+  //   thời gian từng kì (chia đều); chromatid nào quay về cực nào ở giảm phân II; hai gene A, B và vị trí của chúng ở tab «Tự tay trao đổi chéo».
+  // Suy ra từ cơ chế (không có nguyên văn ở trang đã đọc): trao đổi chéo nằm ngoài cả hai gene thì A, B vẫn đi cùng nhau; một lần trao đổi chéo cho 2 chromatid tái tổ hợp, 2 chromatid giữ nguyên.
+  // =====================================================================================================
+  const C44 = { LM: 0xE11D48, LP: 0x2563EB, SM: 0xFB7185, SP: 0x60A5FA, wall: 0x4D7C0F, inn: 0xF7FEE7, chi: 0xFACC15, plate: 0xA3E635 };
+  const STG44 = ['Kì trung gian', 'Kì đầu I', 'Kì giữa I', 'Kì sau I', 'Kì cuối I', 'Kì đầu II', 'Kì giữa II', 'Kì sau II', 'Kì cuối II', 'Bốn tế bào con'];
+  const DEF44 = [{ id: 'LM', pair: 0, mom: 1, len: 1.7, cf: 0.3, cx: 0.5, col: C44.LM, hex: '#E11D48', nm: 'Nhiễm sắc thể dài, nguồn gốc từ mẹ' }, { id: 'LP', pair: 0, mom: 0, len: 1.7, cf: 0.3, cx: 0.5, col: C44.LP, hex: '#2563EB', nm: 'Nhiễm sắc thể dài, nguồn gốc từ bố' },
+    { id: 'SM', pair: 1, mom: 1, len: 1.15, cf: 0.35, cx: 0.5, col: C44.SM, hex: '#FB7185', nm: 'Nhiễm sắc thể ngắn, nguồn gốc từ mẹ' }, { id: 'SP', pair: 1, mom: 0, len: 1.15, cf: 0.35, cx: 0.5, col: C44.SP, hex: '#60A5FA', nm: 'Nhiễm sắc thể ngắn, nguồn gốc từ bố' }];
+  const HOME44 = [[-1.25, 0.55, 0.5, 0.55], [0.35, 0.35, -0.3, -0.4], [-0.35, -0.55, -0.5, -0.7], [1.3, -0.15, 0.4, 0.5]];   // kì trung gian: chỗ của tâm động (x, y, z) và góc nghiêng của từng sợi
+  const CARD44 = d => ({ name: d.nm, sci: 'Bộ rút gọn 2n = 4: một cặp dài, một cặp ngắn', focus: false, rows: [['Sau pha S', '2 chromatid chị em dính nhau ở tâm động'], ['Giảm phân I', 'cả nhiễm sắc thể kép đi về một cực'], ['Giảm phân II', 'hai chromatid chị em tách về hai cực']],
+    text: 'Hai nhiễm sắc thể tương đồng (một có nguồn gốc từ mẹ, một từ bố) mang cùng các gene, có thể khác allele. Ở kì đầu I chúng bắt cặp; hai chromatid không chị em trao đổi đoạn cho nhau. Nửa ngoài của cánh dài đổi màu là đoạn đã trao đổi (OpenStax Biology 2e, mục 11.\u20601).' });
+
+  // nhiễm sắc thể kép dùng cho giảm phân: mỗi chromatid có cánh ngắn và cánh dài; cánh dài gồm 2 đoạn (gần tâm động, xa tâm động). Đoạn xa tâm động đổi màu được khi có trao đổi chéo.
+  function chromo44(api, parent, o) {
+    const T = api.T, g = api.group(parent), YA = new T.Vector3(0, 1, 0), q = new T.Vector3();
+    const sis = [0, 1].map(k => { const sg = api.group(g), mA = api.mat(o.col, { roughness: 0.45 }), mD = api.mat(o.col, { roughness: 0.45 }), sh = api.mesh(o.geo, mA, null, sg), pr = api.mesh(o.geo, mA, null, sg), di = api.mesh(o.geo, mD, null, sg), hb = api.hitbox(0.52, o.len + 0.2, 0.42, null, sg, g);
+      return { g: sg, mA, mD, sh, pr, di, hb, s: k ? 1 : -1 }; });
+    return { g, sis, o,
+      // chromatid k: tâm động ở p; cánh ngắn theo hướng a, cánh dài theo hướng b (vector đơn vị); cond: độ co xoắn 0–1
+      put(k, p, a, b, cond) { const s = sis[k], r = lerp(0.03, o.r, cond), ls = lerp(1.5, 1, cond), La = o.len * o.cf * ls, Lb = o.len * (1 - o.cf) * ls, Lp = Lb * o.cx; s.g.position.copy(p);
+        s.sh.quaternion.setFromUnitVectors(YA, a); s.sh.scale.set(r, La / 6, r); s.pr.quaternion.setFromUnitVectors(YA, b); s.pr.scale.set(r, (Lp + r * 0.5) / 6, r);
+        s.di.position.copy(q.copy(b).multiplyScalar(Lp)); s.di.quaternion.setFromUnitVectors(YA, b); s.di.scale.set(r, (Lb - Lp) / 6, r);
+        s.hb.quaternion.setFromUnitVectors(YA, a); s.hb.position.copy(q.copy(a).multiplyScalar(-(0.5 - o.cf) * o.len * ls)); },
+      tint(k, col) { sis[k].mD.color.setHex(col); }, fade(k, x) { const s = sis[k]; s.mA.opacity = clamp(x); s.mD.opacity = clamp(x); s.g.visible = x > 0.02; } };
+  }
+  // vách tế bào hình cầu (chỉ vẽ mặt trong nên nhìn từ phía nào cũng thấy bên trong) và một tấm tế bào lớn từ giữa ra
+  function shell44(api, g, RC, info) {
+    const T = api.T, wall = api.mesh(new T.SphereGeometry(RC, 48, 32), api.mat(C44.inn, { roughness: 0.9, side: T.BackSide }), null, g), rim = api.mesh(new T.SphereGeometry(RC + 0.1, 48, 32), api.mat(C44.wall, { roughness: 0.8, side: T.BackSide, opacity: 0.6 }), null, g);
+    wall.renderOrder = -5; rim.renderOrder = -6; rim.userData.noPick = true; api.part(wall, info); return wall;
+  }
+  function plate44(api, g, RC, rotZ, info) {
+    const T = api.T, m = api.mesh(new T.CylinderGeometry(RC - 0.03, RC - 0.03, 0.12, 48), api.mat(C44.plate, { roughness: 0.7, opacity: 0.62, side: T.DoubleSide, depthWrite: false }), null, g); m.rotation.z = rotZ; m.visible = false; api.part(m, info);
+    return { m, set(x) { m.visible = x > 0.01; const e = Math.max(0.01, x); m.scale.set(e, 1, e); } };
+  }
+
+  // một tế bào mẹ hạt phấn 2n = 4 đi hết giảm phân; dùng ở tab 1 (cỡ thật) và tab 3 (thu nhỏ, đặt cạnh tế bào nguyên phân)
+  function meio44(api, parent, cfg) {
+    const T = api.T, g = api.group(parent), V = (x, y, z) => new T.Vector3(x, y, z), onA = cfg.onA, onB = cfg.onB;
+    const RC = 4.1, XS = 2.0, YS2 = 1.95, ZC = 0.25, HT = 0.23, HM = 0.36, PAIR = [[-0.6, 0.5], [0.85, -0.3]], YPL = [1.35, -1.25];
+    // chỗ đứng ở mặt phẳng xích đạo của giảm phân II theo số chiếc có trong nửa tế bào: [x của tâm chiếc đó, góc quay quanh trục đứng, độ lệch x và độ lệch z khi đã về cực]
+    const SLOT = { 1: [[2.0, 0, 0, 0]], 2: [[1.1, 0, -0.2, 0], [3.1, 0, 0.55, 0]], 3: [[0.95, 0.87, -0.35, 0.35], [2.15, 0.87, 0, -0.35], [3.25, -0.61, 0.75, 0]] };
+    shell44(api, g, RC, { name: 'Tế bào mẹ hạt phấn', sci: 'Tế bào mẹ tiểu bào tử, trong túi phấn của bao phấn', focus: false, onSelect: onB, rows: [['Bộ nhiễm sắc thể', 'lưỡng bội (2n); mô hình vẽ 2n = 4'], ['Sau giảm phân', '4 tiểu bào tử đơn bội (n)']],
+      text: 'Bao phấn non có 4 túi phấn, mỗi túi chứa hàng trăm tế bào mẹ tiểu bào tử. Mỗi tế bào mẹ giảm phân cho 4 tiểu bào tử; mỗi tiểu bào tử phát triển thành một hạt phấn (OpenStax Biology 2e, mục 32.\u20601). Mô hình chỉ vẽ mặt trong của vách để em nhìn được vào trong từ mọi phía; dáng hình cầu là minh hoạ.' });
+    const PTXT = 'Ở tế bào thực vật, tế bào chất được chia bằng một tấm tế bào do các túi Golgi hoà vào nhau tạo thành (OpenStax Biology 2e, mục 11.\u20601). Tấm thứ nhất chia tế bào mẹ làm hai sau giảm phân I; tấm thứ hai chia tiếp sau giảm phân II. Cách 4 tế bào con xếp cạnh nhau là minh hoạ.';
+    const plate1 = plate44(api, g, RC, Math.PI / 2, { name: 'Tấm tế bào thứ nhất', sci: 'Vách ngăn mới sau giảm phân I', focus: false, onSelect: onB, text: PTXT }), plate2 = plate44(api, g, RC, 0, { name: 'Tấm tế bào thứ hai', sci: 'Vách ngăn mới sau giảm phân II', focus: false, onSelect: onB, text: PTXT });
+    const nucM = nuc43(api, g, 2.3, onB, 'Nhân của tế bào mẹ (2n)'), NUC = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(p => { const n = nuc43(api, g, 1.15, p[0] < 0 ? onA : onB, 'Nhân của một tế bào con (n)'); n.g.position.set(p[0] * XS, p[1] * YS2, 0); n.set(0); return n; });
+    [nucM].concat(NUC).forEach(n => n.g.traverse(o => { if (o.isMesh && !o.userData.hitbox) o.renderOrder = 2; }));
+    const armGeo = new T.CapsuleGeometry(1, 4, 5, 10); armGeo.translate(0, 3, 0);
+    const CH = DEF44.map((d, i) => { const c = chromo44(api, g, { geo: armGeo, len: d.len, cf: d.cf, cx: d.cx, col: d.col, r: 0.11 }); api.part(c.g, Object.assign(CARD44(d), { onSelect: onA })); return Object.assign(c, { d, i, P: V(0, 0, 0), tl: 0, yx: 0 }); });
+    const chiM = [0, 1].map(() => { const m = api.mesh(new T.TorusGeometry(0.2, 0.04, 8, 24), api.mat(C44.chi, { emissive: C44.chi, emissiveIntensity: 0.6 }), null, g); m.userData.noPick = true; m.visible = false; return m; });
+    const spinMat = api.mat(C43.spin, { opacity: 0, roughness: 0.7, side: T.DoubleSide, depthWrite: false }), fib = fibers43(api, g, 48, spinMat), spO = new T.Object3D(); g.add(spO);
+    const spHit = api.hitbox(6.6, 6.2, 0.1, [0, 0, -1.7], g, spO); spHit.visible = false;
+    api.part(spO, { name: 'Thoi phân bào', sci: 'Giảm phân có hai lần tạo thoi', focus: false, onSelect: onB, rows: [['Giảm phân I', 'cả nhiễm sắc thể kép gắn sợi thoi từ MỘT cực'], ['Giảm phân II', 'hai chromatid chị em gắn sợi thoi từ HAI cực đối diện']],
+      text: 'Ở giảm phân I, vi ống từ hai cực bám vào cặp tương đồng sao cho mỗi chiếc của cặp quay về một cực; vì thế kì sau I tách hai chiếc tương đồng, còn hai chromatid chị em vẫn đi cùng nhau. Sang giảm phân II, mỗi chromatid chị em có thể động riêng, bám sợi thoi từ hai cực đối diện, nên kì sau II tách chromatid chị em (OpenStax Biology 2e, mục 11.\u20601). Số sợi vẽ ở đây là minh hoạ.' });
+
+    // S = { ori: [±1, ±1], cross: true|false, ndj: 0|1|2 } do tab đưa vào
+    const base = (c, S) => (c.d.mom ? -1 : 1) * S.ori[c.d.pair];                        // phía của chiếc này trong cặp tương đồng (−1 trái, +1 phải)
+    const side = (c, S) => S.ndj === 1 && c.d.pair === 0 ? -1 : base(c, S);               // phía nó đi về ở kì sau I (lỗi không phân li I: cả cặp dài về bên trái)
+    const rho = (c, S) => (c.d.pair ? 1 : -1) * side(c, S);                               // chiều quay 90° khi sang giảm phân II
+    const innerK = (c, S) => base(c, S) < 0 ? 1 : 0;                                      // chromatid nằm sát chiếc tương đồng (chromatid tham gia trao đổi chéo)
+    const vert = (c, k, S) => S.ndj === 2 && c.d.pair === 0 && side(c, S) === -1 ? 1 : rho(c, S) * (k ? 1 : -1);   // chromatid k đi lên (+1) hay xuống (−1) ở kì sau II
+    const slot = (c, S) => { const sd = side(c, S), here = CH.filter(x => side(x, S) === sd); return SLOT[here.length][here.indexOf(c)]; };
+    const vP = V(0, 0, 0), vQ = V(0, 0, 0), vR = V(0, 0, 0), vA = V(0, 1, 0), va = V(0, 0, 0), vb = V(0, 0, 0), vPole = V(0, 0, 0);
+
+    // u: 0–10 (mỗi đơn vị một giai đoạn của STG44)
+    function pose(u, S) {
+      const st = Math.min(9, Math.floor(u)), q = u >= 10 ? 1 : u - st;
+      const dup = st === 0 ? sstep(0.35, 0.8, q) : 1, cond = st === 0 ? 0.28 : st === 1 ? lerp(0.28, 1, sstep(0, 0.55, q)) : 1;
+      const env = st === 0 ? 1 : st === 1 ? 1 - sstep(0.78, 1, q) : 0, nol = st === 0 ? 1 : st === 1 ? 1 - sstep(0.25, 0.55, q) : 0;
+      const pairT = st === 0 ? 0 : st === 1 ? sstep(0.05, 0.45, q) : 1, h = lerp(HT, HM, st === 0 ? 0 : st === 1 ? sstep(0.62, 0.95, q) : 1), xoOn = S.cross && (st > 1 || (st === 1 && q >= 0.55));
+      const toPl = st < 2 ? 0 : st === 2 ? sstep(0, 0.6, q) : 1, ana1 = st < 3 ? 0 : st === 3 ? sstep(0.03, 0.95, q) : 1, tq = st < 5 ? 0 : st === 5 ? q : 1, ana2 = st < 7 ? 0 : st === 7 ? sstep(0.03, 0.95, q) : 1;
+      const sp1 = st === 1 ? sstep(0.85, 1, q) : st === 2 || st === 3 ? 1 : st === 4 ? 1 - sstep(0, 0.5, q) : 0, sp2 = st === 5 ? sstep(0.6, 1, q) : st === 6 || st === 7 ? 1 : st === 8 ? 1 - sstep(0, 0.5, q) : 0;
+      const g1 = st < 4 ? 0 : st === 4 ? sstep(0.3, 1, q) : 1, g2 = st < 8 ? 0 : st === 8 ? sstep(0.35, 1, q) : 1, env2 = st < 8 ? 0 : st === 8 ? sstep(0.3, 0.9, q) : 1;
+      const kf1 = (st === 2 && toPl > 0.6) || st === 3 || (st === 4 && sp1 > 0.02), kf2 = (st === 6 && q > 0.1) || st === 7 || (st === 8 && sp2 > 0.02);
+      nucM.set(env, nol); NUC.forEach(n => n.set(env2, st >= 9 ? sstep(0, 0.5, q) : 0)); plate1.set(g1); plate2.set(g2);
+      fib.begin();
+      CH.forEach(c => { const d = c.d, pr = d.pair, m = base(c, S), sd = side(c, S), rh = rho(c, S), ik = innerK(c, S), sl = slot(c, S), nd = S.ndj === 1 && pr === 0, nd2 = S.ndj === 2 && pr === 0 && sd === -1, H = HOME44[c.i];
+        // sang giảm phân II: cặp dài quay và vào chỗ trước, cặp ngắn theo sau (để hai chiếc không quệt vào nhau)
+        const turn = pr === 0 ? sstep(0.05, 0.7, tq) : sstep(0.3, 0.95, tq), th = sl[1] * turn, ph = turn * Math.PI / 2, sph = Math.sin(ph), cph = Math.cos(ph);
+        // hướng cánh ngắn: nghiêng tự do trong nhân ở kì trung gian; đứng dọc ở giảm phân I; quay 90° (và xoay trong mặt phẳng xích đạo) khi sang giảm phân II
+        if (st <= 1) { const w = H[3] * (1 - pairT); vA.set(-Math.sin(w), Math.cos(w), 0); } else vA.set(-rh * sph * Math.cos(th), cph, sph * Math.sin(th));
+        // tâm của nhiễm sắc thể kép (điểm giữa hai tâm động chị em)
+        vP.set(H[0], H[1], H[2]); vP.lerp(vQ.set(PAIR[pr][0] + m * h, PAIR[pr][1], ZC), pairT);
+        if (toPl > 0) vP.lerp(vQ.set(m * HM, YPL[pr], ZC), toPl);
+        if (ana1 > 0) vP.lerp(vQ.set(sd * XS + (nd ? m * 0.32 : 0), YPL[pr] * 0.75, ZC), ana1);
+        if (turn > 0) { const e = d.len * (0.5 - d.cf); vP.lerp(vQ.set(sd * sl[0] - rh * Math.cos(sl[1]) * e, 0, ZC + Math.sin(sl[1]) * e), turn); }
+        c.P.copy(vP);
+        // điểm bắt chéo: cánh dài của chromatid phía trong nghiêng sang chiếc tương đồng và đổi màu từ điểm bắt chéo ra đầu mút; gỡ ra khi hai chiếc tách nhau
+        const tl = !xoOn ? 0 : st <= 2 ? 1 : nd ? (st <= 4 ? 1 : 1 - sstep(0, 0.4, turn)) : st === 3 ? 1 - sstep(0, 0.35, ana1) : 0;
+        const Lp = d.len * (1 - d.cf) * d.cx * lerp(1.5, 1, cond), phi = Math.atan2((st === 1 ? h : HM) - 0.12, Lp) * tl, bz = -m * phi, cs = Math.cos(bz), sn = Math.sin(bz);
+        c.tl = tl; c.yx = vP.y - Lp * Math.cos(phi);
+        c.sis.forEach((s, k) => { const sk = k ? 1 : -1, vt = vert(c, k, S), inner = k === ik;
+          c.fade(k, k === 0 ? 1 : dup); c.tint(k, xoOn && inner ? DEF44[c.i ^ 1].col : d.col);
+          va.copy(vA); vb.copy(vA).multiplyScalar(-1);
+          if (inner && tl > 0.001) { const bx = vb.x * cs - vb.y * sn, by = vb.x * sn + vb.y * cs; vb.x = bx; vb.y = by; }
+          // hai chromatid chị em: cạnh nhau theo chiều ngang ở giảm phân I, theo chiều dọc ở giảm phân II (cùng một phép quay với hai cánh)
+          vQ.set(vP.x + 0.12 * sk * cph, vP.y + 0.12 * sk * rh * sph, vP.z);
+          if (ana2 > 0) { const e = sstep(0, 0.45, ana2); va.lerp(vR.set(-rh * 0.4, -vt * 0.92, 0), e).normalize(); vb.lerp(vR.set(rh * 0.4, -vt * 0.92, 0), e).normalize(); vQ.lerp(vR.set(sd * (XS + sl[2]) + (nd2 ? sk * 0.09 : 0), vt * (YS2 + 0.45), ZC + sl[3] + (nd2 ? sk * 0.12 : 0)), ana2); }
+          c.put(k, vQ, va, vb, cond);
+          if (kf1) fib.add(vPole.set(sd * (XS + 1.2), 0, ZC), vQ, 0.022);
+          if (kf2) fib.add(vPole.set(sd * XS, vt * (YS2 + 1.1), ZC), vQ, 0.022); }); });
+      chiM.forEach((mk, pr) => { const c0 = CH[pr * 2], c1 = CH[pr * 2 + 1], on = c0.tl > 0.5; mk.visible = on; if (on) mk.position.set((c0.P.x + c1.P.x) / 2, c0.yx, ZC + 0.17); });
+      if (sp1 > 0.02) [0.05, 2.65, -2.55].forEach(y => { fib.add(vPole.set(-XS - 1.2, 0, ZC), vQ.set(0.5, y, ZC - 0.4), 0.018); fib.add(vPole.set(XS + 1.2, 0, ZC), vQ.set(-0.5, y, ZC - 0.4), 0.018); });
+      if (sp2 > 0.02) [-1, 1].forEach(sx => [-0.9, 0.9].forEach(dx => { fib.add(vPole.set(sx * XS, YS2 + 1.1, ZC), vQ.set(sx * XS + dx, -0.35, ZC - 0.5), 0.018); fib.add(vPole.set(sx * XS, -YS2 - 1.1, ZC), vQ.set(sx * XS + dx, 0.35, ZC - 0.5), 0.018); }));
+      fib.end(); spinMat.opacity = 0.85 * Math.max(sp1, sp2); spHit.visible = Math.max(sp1, sp2) > 0.3;
+      return { st, q, dup, g1, g2, xoOn, sp: Math.max(sp1, sp2), env, env2 };
+    }
+    // 4 tế bào con (trên trái, trên phải, dưới trái, dưới phải) nhận những chromatid nào
+    const cells = S => [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(p => { const it = []; CH.forEach(c => c.sis.forEach((s, k) => { if (side(c, S) === p[0] && vert(c, k, S) === p[1]) it.push({ L: c.d.pair === 0, mom: c.d.mom, rec: S.cross && k === innerK(c, S) }); })); return it; });
+    return { g, pose, cells, CH, chiM, nucM, NUC, plate1, plate2, RC, XS, YS2, ZC };
+  }
+
+  // một tế bào 2n = 4 nguyên phân (đặt cạnh tế bào giảm phân ở tab «So với nguyên phân»); v: 0–5 (kì trung gian, kì đầu, kì giữa, kì sau, kì cuối, xong)
+  function mito44(api, parent, cfg) {
+    const T = api.T, g = api.group(parent), V = (x, y, z) => new T.Vector3(x, y, z), on = cfg.on, RC = 4.1, XN = 2.05, ZC = 0.25, YM = [2.69, -0.66, 0.85, -2.5];   // YM: tâm động của 4 chiếc khi xếp một hàng
+    shell44(api, g, RC, { name: 'Tế bào mẹ đang nguyên phân', sci: 'Cùng bộ rút gọn 2n = 4 như tế bào bên cạnh', focus: false, onSelect: on, rows: [['Nhân đôi DNA', '1 lần'], ['Số lần chia', '1'], ['Kết quả', '2 tế bào con 2n, giống nhau']],
+      text: 'Nguyên phân chia một lần và cho 2 nhân giống hệt nhau, số bộ nhiễm sắc thể không đổi (OpenStax Biology 2e, mục 11.\u20601). Tế bào này vẽ với vách và tấm tế bào như một tế bào thực vật để dễ so với tế bào mẹ hạt phấn bên cạnh; dáng hình cầu là minh hoạ.' });
+    const plate = plate44(api, g, RC, Math.PI / 2, { name: 'Tấm tế bào', sci: 'Vách ngăn mới giữa hai tế bào con', focus: false, onSelect: on, text: 'Ở tế bào thực vật, các túi Golgi hoà vào nhau thành tấm tế bào; tấm lớn từ giữa ra tới khi chạm vách cũ (OpenStax Biology 2e, mục 10.\u20602).' });
+    const nucM = nuc43(api, g, 2.3, on, 'Nhân của tế bào mẹ (2n)'), nucA = nuc43(api, g, 1.8, on, 'Nhân của một tế bào con (2n)'), nucB = nuc43(api, g, 1.8, on, 'Nhân của một tế bào con (2n)'); nucA.g.position.x = -XN; nucB.g.position.x = XN; nucA.set(0); nucB.set(0);
+    [nucM, nucA, nucB].forEach(n => n.g.traverse(o => { if (o.isMesh && !o.userData.hitbox) o.renderOrder = 2; }));
+    const armGeo = new T.CapsuleGeometry(1, 4, 5, 10); armGeo.translate(0, 3, 0);
+    const CH = DEF44.map((d, i) => { const c = chromo44(api, g, { geo: armGeo, len: d.len, cf: d.cf, cx: d.cx, col: d.col, r: 0.11 });
+      api.part(c.g, { name: d.nm, sci: 'Trong nguyên phân', focus: false, onSelect: on, rows: [['Kì giữa', 'từng nhiễm sắc thể kép xếp riêng, thành một hàng'], ['Kì sau', 'hai chromatid chị em tách về hai cực']], text: 'Trong nguyên phân, hai chiếc tương đồng không bắt cặp và không trao đổi chéo. Mỗi tế bào con nhận một chromatid của MỌI nhiễm sắc thể nên có đủ 4 chiếc như tế bào mẹ (OpenStax Biology 2e, mục 10.\u20602 và 11.\u20601).' }); return Object.assign(c, { d, i }); });
+    const spinMat = api.mat(C43.spin, { opacity: 0, roughness: 0.7, side: T.DoubleSide, depthWrite: false }), fib = fibers43(api, g, 24, spinMat);
+    const vP = V(0, 0, 0), vQ = V(0, 0, 0), vR = V(0, 0, 0), vA = V(0, 1, 0), va = V(0, 0, 0), vb = V(0, 0, 0), vPole = V(0, 0, 0);
+    function pose(v) {
+      const st = Math.min(5, Math.floor(v)), q = v >= 5 ? 1 : v - st;
+      const dup = st === 0 ? sstep(0.35, 0.8, q) : 1, cond = st === 0 ? 0.28 : st === 1 ? lerp(0.28, 1, sstep(0, 0.6, q)) : 1, env = st === 0 ? 1 : st === 1 ? 1 - sstep(0.78, 1, q) : 0, nol = st === 0 ? 1 : st === 1 ? 1 - sstep(0.25, 0.55, q) : 0;
+      const up = st === 0 ? 0 : st === 1 ? sstep(0.1, 0.8, q) : 1, toPl = st < 2 ? 0 : st === 2 ? sstep(0, 0.6, q) : 1, ana = st < 3 ? 0 : st === 3 ? sstep(0.03, 0.95, q) : 1, sp = st === 1 ? sstep(0.85, 1, q) : st === 2 || st === 3 ? 1 : st === 4 ? 1 - sstep(0, 0.5, q) : 0;
+      const gr = st < 4 ? 0 : st === 4 ? sstep(0.3, 1, q) : 1, env2 = st < 4 ? 0 : st === 4 ? sstep(0.3, 0.9, q) : 1, kf = (st === 2 && toPl > 0.6) || st === 3 || (st === 4 && sp > 0.02);
+      nucM.set(env, nol); nucA.set(env2, st >= 5 ? 1 : 0); nucB.set(env2, st >= 5 ? 1 : 0); plate.set(gr);
+      fib.begin();
+      CH.forEach(c => { const H = HOME44[c.i], w = H[3] * (1 - up); vA.set(-Math.sin(w), Math.cos(w), 0);
+        vP.set(H[0], H[1], H[2]); if (up > 0) vP.lerp(vQ.set(H[0] * 0.85, H[1], ZC), up); if (toPl > 0) vP.lerp(vQ.set(0, YM[c.i], ZC), toPl);
+        c.sis.forEach((s, k) => { const sk = k ? 1 : -1; c.fade(k, k === 0 ? 1 : dup); va.copy(vA); vb.copy(vA).multiplyScalar(-1); vQ.set(vP.x + 0.12 * sk, vP.y, vP.z);
+          if (ana > 0) { const e = sstep(0, 0.45, ana); va.lerp(vR.set(-sk * 0.8, 0.6, 0), e).normalize(); vb.lerp(vR.set(-sk * 0.8, -0.6, 0), e).normalize(); vQ.lerp(vR.set(sk * (XN + 0.4), YM[c.i] * 0.5, ZC), ana); }
+          c.put(k, vQ, va, vb, cond); if (kf) fib.add(vPole.set(sk * (XN + 1.15), 0, ZC), vQ, 0.022); }); });
+      if (sp > 0.02) [0.1, 1.95, -1.55, 3.45, -3.4].forEach(y => { fib.add(vPole.set(-XN - 1.15, 0, ZC), vQ.set(0.45, y * 0.9, ZC - 0.4), 0.018); fib.add(vPole.set(XN + 1.15, 0, ZC), vQ.set(-0.45, y * 0.9, ZC - 0.4), 0.018); });
+      fib.end(); spinMat.opacity = 0.85 * sp;
+      return { st, q, dup, gr };
+    }
+    return { g, pose, CH, nucA, nucB };
+  }
+
+  // ---------------------------------------------------------------------------------------------------
+  // tab 1: hai lần phân bào của một tế bào mẹ hạt phấn (2n = 4)
+  // ---------------------------------------------------------------------------------------------------
+  function tbm44run(api) {
+    const sm = small(api), tx = (a, b) => sm ? b : a, rnd = api.rand(4401), root = api.root;
+    api.view({ pos: [0.6, (sm ? 0 : 0.4) + 1.2, 18.5], target: [0, sm ? 0 : 0.4, 0], min: 5, max: 70 }); api.homeView(true);
+    const onL = cardAt(api, true), onR = cardAt(api, false), pill = pillBox(api);
+    const mc = meio44(api, root, { onA: onL, onB: onR }), S = { ori: [1, 1], cross: true, ndj: 0 }, CH = mc.CH, RC = mc.RC;
+    let u = 0, run = false, first = true, lastLed = '', lastMsg = '', holdT = 0, fr = 0; const SEC = 4.4, seen = {};
+    const say = h => { if (h !== lastMsg) { lastMsg = h; pill.set(h); } }, sayHold = (h, t) => { lastMsg = h; pill.set(h); holdT = t; };
+    const go = v => { u = v; run = false; first = false; holdT = 0; btnRun.textContent = '▶ Chạy giảm phân'; };
+    const MSG = ['Kì trung gian: DNA nhân đôi một lần, trước khi giảm phân bắt đầu', 'Kì đầu I: hai chiếc tương đồng tìm nhau và bắt cặp (tiếp hợp)', 'Kì giữa I: các cặp tương đồng xếp HAI hàng ở mặt phẳng xích đạo', 'Kì sau I: hai chiếc tương đồng tách nhau; chromatid chị em vẫn dính',
+      'Kì cuối I: nhiễm sắc thể kép đã ở hai cực, tấm tế bào ngăn đôi', 'Kì đầu II: không nhân đôi DNA lần nữa; thoi mới hình thành', 'Kì giữa II: nhiễm sắc thể kép xếp MỘT hàng trong mỗi tế bào', 'Kì sau II: hai chromatid chị em tách nhau, đi về hai cực', 'Kì cuối II: màng nhân trở lại, tấm tế bào thứ hai hình thành', ''];
+    const msgOf = (st, q, two) => st === 4 && two ? 'Hết giảm phân I: 2 tế bào đơn bội, nhiễm sắc thể vẫn là kép' : S.ndj === 1 && st === 2 ? 'Lỗi: cả hai chiếc của cặp dài cùng gắn sợi thoi từ một cực' : S.ndj === 1 && st === 3 ? 'Lỗi: cặp dài không tách, cả hai chiếc cùng đi về một cực' : S.ndj === 2 && st === 7 ? 'Lỗi: hai chromatid chị em của một chiếc dài không tách nhau'
+      : st === 1 && S.cross && q >= 0.55 ? (q < 0.66 ? 'Trao đổi chéo: hai chromatid không chị em đổi đoạn cho nhau' : 'Cuối kì đầu I: cặp tương đồng chỉ còn dính nhau ở điểm bắt chéo')
+      : st === 9 ? (S.ndj ? 'Xong: có tế bào con thừa, có tế bào con thiếu nhiễm sắc thể' : S.cross ? 'Xong: 4 tế bào con đơn bội, không tế bào nào giống tế bào nào' : 'Xong: 4 tế bào con đơn bội, giống nhau từng đôi một') : MSG[st];
+
+    // ---- bảng bên ----
+    api.section('Xem hai lần phân bào');
+    const btnRun = api.button('▶ Chạy giảm phân', b => { if (u >= 10) u = 0; run = !run; first = false; holdT = 0; jp.set(-1, true); b.textContent = run ? '⏸ Tạm dừng' : '▶ Chạy giảm phân'; });
+    const sl = api.slider({ label: 'Tua', min: 0, max: 100, step: 0.5, value: 0, unit: '%', lazy: true, onInput: v => { go(v / 10); jp.set(-1, true); } });
+    const jp = api.choices({ label: 'Nhảy tới', items: [{ t: 'Kì đầu I', v: 1.8 }, { t: 'Kì giữa I', v: 2.8 }, { t: 'Kì sau I', v: 3.6 }, { t: 'Kì giữa II', v: 6.8 }, { t: 'Kì sau II', v: 7.6 }, { t: tx('Bốn tế bào con', 'Kết quả'), v: 10 }], value: -1, onPick: v => go(v) });
+    api.section('Thử thay đổi');
+    api.button('🔀 Xếp lại ở kì giữa I', () => { let o; do { o = [rnd() < 0.5 ? 1 : -1, rnd() < 0.5 ? 1 : -1]; } while (o[0] === S.ori[0] && o[1] === S.ori[1]); S.ori = o; go(2.8); jp.set(-1, true); lastLed = ''; NL.audio.play('pop'); sayHold('Đã xếp lại: mỗi cặp quay ngẫu nhiên, độc lập với cặp kia', 4); });
+    api.toggle({ label: 'Có trao đổi chéo ở kì đầu I', value: true, onChange: v => { S.cross = v; lastLed = ''; } });
+    api.choices({ label: 'Lỗi không phân li (ở cặp dài)', items: [{ t: 'Không có', v: 0 }, { t: 'Ở giảm phân I', v: 1 }, { t: 'Ở giảm phân II', v: 2 }], value: 0, onPick: v => { S.ndj = v; lastLed = ''; if (v) { go(v === 2 ? 6.8 : 2.8); jp.set(-1, true); } } });
+    const led = api.note(''), res = api.note('');
+    api.note(tx('<b>Cách dùng.</b> Bấm «Chạy giảm phân» hoặc kéo thanh «Tua». Bấm «Xếp lại ở kì giữa I» vài lần rồi xem 4 tế bào con nhận những nhiễm sắc thể nào. Tắt trao đổi chéo để so sánh. Chọn một kiểu lỗi không phân li để thấy tế bào con thừa, thiếu nhiễm sắc thể. Bấm vào từng bộ phận để đọc chú thích.', '<b>Cách dùng.</b> Bấm «Chạy giảm phân». Thử «Xếp lại ở kì giữa I» vài lần rồi xem 4 tế bào con.'));
+    api.note('<b>Hai nguồn tạo ra sự khác nhau.</b> 1) Trao đổi chéo giữa hai chromatid không chị em ở kì đầu I. 2) Ở kì giữa I, mỗi cặp tương đồng quay ngẫu nhiên, độc lập với cặp khác: có 2<sup>n</sup> cách xếp, n là số nhiễm sắc thể của bộ đơn bội. Mô hình có n = 2 nên có 4 cách; ở người n = 23 nên có hơn 8 triệu cách (OpenStax Biology 2e, mục 11.\u20601).');
+    api.note('<b>Không phân li</b> (OpenStax Biology 2e, mục 13.\u20602). Nếu cặp tương đồng không tách ở giảm phân I: 2 tế bào con thừa một chiếc (n + 1), 2 tế bào con thiếu một chiếc (n − 1), không tế bào nào bình thường. Nếu hai chromatid chị em không tách ở giảm phân II: 1 tế bào n + 1, 1 tế bào n − 1, 2 tế bào bình thường.');
+    api.note('⚠️ <b>Phần minh hoạ.</b> Bộ nhiễm sắc thể rút gọn 2n = 4. Mỗi cặp chỉ vẽ một điểm bắt chéo ở giữa cánh dài (ở tế bào thật, số điểm và vị trí thay đổi; mỗi nhiễm sắc thể cần ít nhất một điểm để phân li đúng, nên nút tắt trao đổi chéo chỉ để so sánh). Dáng tế bào, cách 4 tế bào con xếp cạnh nhau, thời gian từng kì (chia đều) và việc chromatid nào đi về cực nào ở giảm phân II là minh hoạ. Cách xảy ra lỗi không phân li vẽ ở đây (cả cặp dài gắn về một cực; hai chromatid chị em cùng về một cực) cũng là minh hoạ: lỗi thật có thể do tiếp hợp lệch, không trọn hoặc do thoi hỏng (OpenStax Biology 2e, mục 13.\u20602). Sau kì cuối I, màng nhân có hình thành lại hay không tuỳ loài; mô hình không vẽ.');
+    K.legend(api, [[C44.LM, 'dài, từ mẹ'], [C44.LP, 'dài, từ bố'], [C44.SM, 'ngắn, từ mẹ'], [C44.SP, 'ngắn, từ bố'], [C44.chi, 'điểm bắt chéo'], [C43.spin, 'sợi thoi'], [C44.plate, 'tấm tế bào']]);
+    K.source(api, 'Các kì của giảm phân, tiếp hợp, trao đổi chéo, xếp ngẫu nhiên ở kì giữa I, 2 mũ n cách, kì chuyển tiếp không có pha S, kết quả 4 tế bào đơn bội khác nhau: OpenStax Biology 2e, mục 11.\u20601. Không phân li: OpenStax Biology 2e, mục 13.\u20602. Tế bào mẹ tiểu bào tử, 4 tiểu bào tử, hạt phấn: OpenStax Biology 2e, mục 32.\u20601. Các trang đọc qua bản tóm tắt tự động.');
+    api.data(() => ({ title: 'Giảm phân của một tế bào 2n = 4', sub: 'Số đếm theo tâm động trong MỖI tế bào · lượng DNA so với một tế bào con cuối cùng', table: { head: ['Giai đoạn', 'Số tế bào', 'Nhiễm sắc thể mỗi tế bào', 'Chromatid mỗi tế bào', 'Bộ', 'Lượng DNA mỗi tế bào'],
+      rows: [['Kì trung gian, trước pha S', '1', '4 (đơn)', '4', '2n', '× 2'], ['Sau pha S → kì giữa I', '1', '4 (kép)', '8', '2n', '× 4'], ['Kì sau I', '1', '4 (kép), 2 về mỗi cực', '8', '2n', '× 4'], ['Sau giảm phân I', '2', '2 (kép)', '4', 'n', '× 2'], ['Kì sau II', '2', '4 (đơn), 2 về mỗi cực', '4', 'n', '× 2'], ['Sau giảm phân II', '4', '2 (đơn)', '2', 'n', '× 1']] } }));
+    // ---- nhãn ----
+    api.label(tx('Tế bào mẹ hạt phấn', 'Tế bào mẹ'), [-RC * 0.7, RC * 0.7, 0], { parent: root, off: [-1.5, 1.2, 0], color: '#3F6212', lead: true });
+    const lNu = api.label('Nhân', [1.4, 1.7, 0.5], { parent: mc.nucM.g, off: [2.6, 1.5, 0], color: '#6D28D9', lead: true }), lBi = api.label(tx('Cặp tương đồng (bộ bốn)', 'Cặp tương đồng'), CH[0].sis[0].g, { off: [-3.1, 2.1, 0], color: '#9D174D', lead: true });
+    const lChi = api.label('Điểm bắt chéo', mc.chiM[0], { off: [5.2, 1.0, 0], color: '#854D0E', lead: true }), lSp = api.label('Thoi phân bào', [-2.4, 0.5, mc.ZC], { parent: root, off: [-2.6, -2.9, 0], color: '#334155', lead: true });
+    const lP1 = api.label('Tấm tế bào', [0, -1.0, 0.6], { parent: root, off: [5.4, -1.6, 0], color: '#3F6212', lead: true }), lN4 = api.label(tx('Nhân của tế bào con (n)', 'Nhân (n)'), [0.7, 0.8, 0.5], { parent: mc.NUC[1].g, off: [2.3, 1.2, 0], color: '#6D28D9', lead: true });
+
+    const icon = x => { const d = DEF44[(x.L ? 0 : 2) + (x.mom ? 0 : 1)], o = DEF44[(x.L ? 0 : 2) + (x.mom ? 1 : 0)]; return `<span style="display:inline-block;vertical-align:middle;margin:0 3px 1px 0;width:${x.L ? 30 : 20}px;height:9px;border-radius:5px;background:${x.rec ? `linear-gradient(90deg,${d.hex} 65%,${o.hex} 65%)` : d.hex}"></span>`; };
+    const NMC = ['trên trái', 'trên phải', 'dưới trái', 'dưới phải'];
+    api.onFrame(dt => { dt = Math.min(dt, 0.05); fr++;
+      if (run) { u += dt / SEC; if (u >= 10) { u = 10; run = false; btnRun.textContent = '▶ Chạy lại từ đầu'; NL.audio.play('success'); } }
+      const s = mc.pose(u, S), st = s.st, q = s.q;
+      if (holdT > 0) holdT -= dt; else say(first ? 'Bấm «Chạy giảm phân» để xem' : msgOf(st, q, s.g1 >= 0.99));
+      lNu.show(st === 0 || (st === 1 && q < 0.7)); lBi.show(st === 1 && q > 0.45); lChi.show(mc.chiM[0].visible && st <= 3); lSp.show(st === 2 || st === 3); lP1.show(s.g1 > 0.2 && st < 8); lN4.show(st >= 9 || (st === 8 && q > 0.85));
+      if (fr % 3 === 0) sl.set(Math.round(u * 20) / 2, true);
+      if (fr % 6 === 1) { const nC = st < 4 || (st === 4 && s.g1 < 0.99) ? 1 : st < 8 || (st === 8 && s.g2 < 0.99) ? 2 : 4, dbl = s.dup > 0.5, dna = nC === 1 ? (dbl ? 4 : 2) : nC === 2 ? 2 : 1;
+        const perC = nC === 1 ? (dbl ? '4 (kép) · 8 chromatid' : '4 (đơn)') : nC === 2 ? (st < 7 ? '2 (kép) · 4 chromatid' : '4 (đơn), 2 về mỗi cực') : '2 (đơn)';
+        const h = `<b>${STG44[st]}</b><div style="margin-top:5px">Số tế bào: <b>${nC}</b> · bộ nhiễm sắc thể: <b>${nC === 1 ? '2n' : 'n'}</b></div><div>Nhiễm sắc thể mỗi tế bào${S.ndj ? ' (khi không có lỗi)' : ''}: <b>${perC}</b></div>` + barRow('Lượng DNA mỗi tế bào (so với một tế bào con cuối cùng)', '× ' + dna, dna / 4, '#6366F1');
+        const C4 = mc.cells(S); if (!S.ndj) C4.forEach(it => { const a = it.find(x => x.L), b = it.find(x => !x.L); if (a && b) seen[(a.mom ? 'mẹ' : 'bố') + ' · ' + (b.mom ? 'mẹ' : 'bố')] = 1; });
+        const r = '<b>Bốn tế bào con sẽ nhận</b> <span style="color:#64748B">(theo cách xếp đang có)</span>' + C4.map((it, i) => `<div style="margin-top:4px;padding:3px 7px;border-radius:8px;background:${it.length === 2 ? '#F1F5F9' : '#FEE2E2'}"><b>${NMC[i]}</b>: ${it.map(icon).join('')} <span style="color:#475569">${it.length === 2 ? 'n = 2' : it.length > 2 ? 'n + 1 (thừa)' : 'n − 1 (thiếu)'}</span></div>`).join('')
+          + `<div style="margin-top:6px;color:#475569">Tổ hợp nguồn gốc (dài · ngắn) em đã gặp: <b>${Object.keys(seen).length}/4</b>${Object.keys(seen).length ? ' (' + Object.keys(seen).join('; ') + ')' : ''}</div>`;
+        if (h + r !== lastLed) { lastLed = h + r; led.set(h); res.set(r); } }
+    });
+    mc.pose(0, S);
+  }
+
+  // ---------------------------------------------------------------------------------------------------
+  // tab 2: học sinh tự tay tạo trao đổi chéo trên một cặp tương đồng phóng to, rồi tách thành 4 giao tử
+  // ---------------------------------------------------------------------------------------------------
+  function tbm44cross(api) {
+    const T = api.T, sm = small(api), root = api.root, V = (x, y, z) => new T.Vector3(x, y, z);
+    api.view({ pos: [0.5, (sm ? 0.05 : 0.4) + 0.9, sm ? 15 : 14.5], target: [0, sm ? 0.05 : 0.4, 0], min: 4, max: 60 }); api.homeView(true);
+    const onL = cardAt(api, true), onR = cardAt(api, false), pill = pillBox(api);
+    const RR = 0.3, LEN = 5.2, CF = 0.3, La = LEN * CF, Lb = LEN * (1 - CF), YC = 1.05, X0 = [-0.96, -0.33, 0.33, 0.96], XG = [-4.05, -1.35, 1.35, 4.05], DA = 0.95, DB = 2.25, BRK = { mid: 1.6, out: 2.95 }, SCG = 0.45, YG = 0.47;
+    const geo = new T.CapsuleGeometry(1, 4, 6, 12); geo.translate(0, 3, 0);
+    const COL = [C44.LM, C44.LM, C44.LP, C44.LP], hom = [api.group(root), api.group(root)], G = [0, 1, 2, 3].map(j => api.group(hom[j < 2 ? 0 : 1], [X0[j], YC, 0])), mats = COL.map(c => api.mat(c, { roughness: 0.45 }));
+    const SH = G.map((g, j) => { const m = api.mesh(geo, mats[j], null, g); m.scale.set(RR, La / 6, RR); return m; });
+    const PX = G.map((g, j) => { const m = api.mesh(geo, mats[j], null, g); m.rotation.z = Math.PI; return m; });                       // cánh dài, đoạn từ tâm động tới điểm trao đổi
+    const DO = [0, 3].map(j => { const m = api.mesh(geo, mats[j], null, G[j]); m.rotation.z = Math.PI; return m; });                    // đoạn ngoài của hai chromatid phía ngoài (không tham gia)
+    const DG = [1, 2].map(j => { const g = api.group(root), m = api.mesh(geo, api.mat(COL[j], { roughness: 0.45 }), null, g); m.rotation.z = Math.PI; const hb = api.hitbox(1.0, 1, 0.9, null, g, g); return { g, m, hb, j, on: false, p0: 0, t0: 0 }; });   // đoạn ngoài của hai chromatid phía trong: kéo được
+    const CEN = G.map((g, j) => api.mesh(new T.SphereGeometry(0.37, 20, 14), api.mat(j < 2 ? 0x881337 : 0x1E3A8A, { roughness: 0.5 }), null, g));
+    // thẻ gene: hình tròn nhỏ mang kí hiệu allele (chữ nghiêng)
+    const tag = (txt, bg, parent) => { const cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = 96; cv.height = 96; x.fillStyle = bg; x.beginPath(); x.arc(48, 48, 46, 0, Math.PI * 2); x.fill(); x.font = "italic 800 64px 'Baloo 2', sans-serif"; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff'; x.fillText(txt, 46, 52);
+      const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const sp = new T.Sprite(new T.SpriteMaterial({ map: tex, transparent: true })); sp.scale.set(0.62, 0.62, 1); sp.userData.noPick = true; sp.renderOrder = 4; parent.add(sp); return sp; };
+    const tagA = G.map((g, j) => { const s = tag(j < 2 ? 'A' : 'a', j < 2 ? '#9A3412' : '#F97316', g); s.position.set(0, -DA, RR + 0.12); return s; });
+    const tagB = G.map((g, j) => { const s = tag(j < 2 ? 'B' : 'b', j < 2 ? '#166534' : '#22C55E', j === 0 || j === 3 ? g : root); if (j === 0 || j === 3) s.position.set(0, -DB, RR + 0.12); return s; });
+    const ring = api.mesh(new T.TorusGeometry(0.5, 0.07, 10, 32), api.mat(C44.chi, { emissive: C44.chi, emissiveIntensity: 0.7 }), null, root); ring.userData.noPick = true; ring.visible = false;
+    const gam = XG.map(x => { const g = api.group(root, [x, 0, -0.1]), a = api.mesh(new T.SphereGeometry(1.3, 32, 20), api.mat(C44.inn, { opacity: 0, roughness: 0.9, side: T.BackSide, depthWrite: false }), null, g), b = api.mesh(new T.SphereGeometry(1.37, 32, 20), api.mat(C44.wall, { opacity: 0, roughness: 0.8, side: T.BackSide, depthWrite: false }), null, g);
+      a.userData.noPick = true; b.userData.noPick = true; a.renderOrder = -5; b.renderOrder = -6; g.visible = false; return { g, a, b }; });   // vỏ giao tử: chỉ vẽ mặt trong, vẽ trước nhiễm sắc thể
+    // ---- thẻ chú thích ----
+    const HTXT = 'Hai nhiễm sắc thể tương đồng mang cùng các gene ở cùng vị trí, nhưng có thể mang allele khác nhau. Ở kì đầu I chúng bắt cặp sát nhau thành một bộ bốn chromatid (OpenStax Biology 2e, mục 11.\u20601). Hai gene <i>A</i>, <i>B</i> và chỗ của chúng trên cánh dài là ví dụ minh hoạ.';
+    api.part(hom[0], { name: 'Nhiễm sắc thể kép có nguồn gốc từ mẹ', sci: 'Một chiếc của cặp tương đồng', focus: false, onSelect: onL, rows: [['Gồm', '2 chromatid chị em dính nhau ở tâm động'], ['Mang allele', '<i>A</i> và <i>B</i>']], text: HTXT });
+    api.part(hom[1], { name: 'Nhiễm sắc thể kép có nguồn gốc từ bố', sci: 'Chiếc còn lại của cặp tương đồng', focus: false, onSelect: onR, rows: [['Gồm', '2 chromatid chị em dính nhau ở tâm động'], ['Mang allele', '<i>a</i> và <i>b</i>']], text: HTXT });
+    CEN.forEach((m, j) => api.part(m, { name: 'Tâm động', sci: 'Chỗ hai chromatid chị em dính nhau', focus: false, onSelect: j < 2 ? onL : onR, text: 'Hai chromatid chị em là hai bản sao của cùng một nhiễm sắc thể, tạo ra khi DNA nhân đôi ở pha S; chúng dính nhau ở tâm động. Trong giảm phân I, hai chromatid chị em vẫn dính nhau; tới kì sau II chúng mới tách ra (OpenStax Biology 2e, mục 11.\u20601).' }));
+    DG.forEach((d, i) => api.part(d.g, { name: 'Đoạn ngoài điểm trao đổi', sci: i ? 'Thuộc chromatid phía trong, nguồn gốc từ bố' : 'Thuộc chromatid phía trong, nguồn gốc từ mẹ', focus: false, onSelect: i ? onR : onL, rows: [['Kéo được', 'kéo ngang sang chromatid không chị em ở chiếc tương đồng']],
+      text: 'Trao đổi chéo là sự trao đổi các đoạn tương ứng giữa hai chromatid KHÔNG chị em của cặp tương đồng; chỗ hai chromatid bắt chéo nhau thấy được dưới kính hiển vi gọi là điểm bắt chéo (OpenStax Biology 2e, mục 11.\u20601). Ở đây em làm việc đó bằng tay: kéo đoạn này sang chiếc tương đồng, đoạn tương ứng bên kia sẽ đổi chỗ với nó.' }));
+
+    let t = 0, t2 = 0, brk = 'mid', busy = false, first = true, lastLed = '', said = '';
+    const say = h => { if (h !== said) { said = h; pill.set(h); } };
+    const alle = () => { const sw = t > 0.5 && brk === 'mid'; return ['AB', sw ? 'Ab' : 'AB', sw ? 'aB' : 'ab', 'ab']; }, isRec = () => t > 0.5 && brk === 'mid';
+    function lay() { const Lp = BRK[brk], Ld = Lb - Lp, e2 = t2 * t2 * (3 - 2 * t2), sc = lerp(1, SCG, e2), tb = sstep(0.35, 1, t), tt = sstep(0, 0.65, t), zz = 0.14 * Math.sin(Math.PI * t);
+      G.forEach((g, j) => { g.position.set(lerp(X0[j], XG[j], e2), lerp(YC, YG, e2), 0); g.scale.setScalar(sc); PX[j].scale.set(RR, (Lp + 0.15) / 6, RR); });
+      DO.forEach(m => { m.position.set(0, -Lp, 0); m.scale.set(RR, Ld / 6, RR); });
+      DG.forEach((d, i) => { const jo = i ? 2 : 1, jt = i ? 1 : 2, xo = G[jo].position.x, xn = G[jt].position.x, xb = lerp(xo, xn, tb), xt = lerp(xo, xn, tt), yb = G[jo].position.y - Lp * sc, yt = yb - Ld * sc, dx = xt - xb, dy = yt - yb, L = Math.hypot(dx, dy), z = i ? -zz : zz;
+        d.g.position.set(xb, yb, z); d.g.rotation.z = Math.atan2(dx, -dy); d.m.scale.set(RR * sc, L / 6, RR * sc); d.hb.scale.set(1, L + 0.3, 1); d.hb.position.set(0, -L / 2, 0);
+        const sB = tagB[jo]; if (DB > Lp) { const f = (DB - Lp) / Ld; sB.position.set(lerp(xb, xt, f), lerp(yb, yt, f), z + RR * sc + 0.12); } else sB.position.set(xo, G[jo].position.y - DB * sc, RR * sc + 0.12); sB.scale.set(0.62 * sc * lerp(1, 1.6, e2), 0.62 * sc * lerp(1, 1.6, e2), 1); });
+      const mid = t > 0.06 && t < 0.94 && t2 === 0; ring.visible = mid; if (mid) ring.position.set(0, YC - Lp - Ld * 0.5, 0.5);
+      gam.forEach(m => { m.g.visible = e2 > 0.02; m.a.material.opacity = e2; m.b.material.opacity = 0.9 * e2; });
+      const ks = lerp(1, 1.6, e2); tagA.forEach(sp => sp.scale.set(0.62 * ks, 0.62 * ks, 1)); [0, 3].forEach(j => tagB[j].scale.set(0.62 * ks, 0.62 * ks, 1));   // trong giao tử nhiễm sắc thể vẽ nhỏ lại, thẻ allele giữ cỡ đọc được
+    }
+    const settle = to => { busy = true; const t0 = t; K.tween(api, 0.28, e => { t = lerp(t0, to, e); lay(); }, () => { t = to; busy = false; lay(); lastLed = ''; if (to === 1) { NL.audio.play('success'); say(brk === 'mid' ? 'Đã trao đổi chéo: 2 chromatid mang tổ hợp allele mới' : 'Đã đổi đoạn, nhưng A và B vẫn đi cùng nhau như cũ'); } else say('Chưa đổi đoạn. Kéo đoạn ngoài sang hẳn chiếc tương đồng'); }); };
+    DG.forEach((d, i) => api.draggable(d.g, { normal: V(0, 0, 1), start(p) { d.on = !busy && t2 === 0; d.p0 = p.x; d.t0 = t; first = false; }, move(p) { if (!d.on) return; t = clamp(d.t0 + (i ? -1 : 1) * (p.x - d.p0) / 0.9); lay(); say('Hai chromatid không chị em đang bắt chéo nhau: điểm bắt chéo'); },
+      end() { if (!d.on) return; d.on = false; if (Math.abs(t - d.t0) < 0.02) { t = d.t0; lay(); return; } settle(t > 0.5 ? 1 : 0); }, tapSelect: () => Math.abs(t - d.t0) < 0.02 }));
+
+    // ---- bảng bên ----
+    api.section('Tự tay trao đổi chéo');
+    api.choices({ label: 'Điểm trao đổi nằm ở', items: [{ t: 'Giữa gene <i>A</i> và <i>B</i>', v: 'mid' }, { t: 'Phía ngoài gene <i>B</i>', v: 'out' }], value: 'mid', onPick: v => { if (busy) return; brk = v; t = 0; t2 = 0; lastLed = ''; first = false; lay(); say(v === 'mid' ? 'Điểm trao đổi nằm giữa hai gene. Kéo đoạn ngoài sang bên kia' : 'Điểm trao đổi nằm ngoài cả hai gene. Kéo thử rồi xem kết quả'); } });
+    api.button('↔ Máy làm mẫu', () => { if (busy || t2 > 0) return; first = false; busy = true; const t0 = t, to = t > 0.5 ? 0 : 1; say('Hai chromatid không chị em đang bắt chéo nhau: điểm bắt chéo'); K.tween(api, 1.6, e => { t = lerp(t0, to, e); lay(); }, () => { busy = false; settle(to); }); });
+    const btnG = api.button('▶ Tách thành 4 giao tử', b => { if (busy) return; first = false; busy = true; const a0 = t2, a1 = t2 > 0.5 ? 0 : 1; t = t > 0.5 ? 1 : 0; K.tween(api, 1.8, e => { t2 = lerp(a0, a1, e); lay(); }, () => { t2 = a1; busy = false; lay(); lastLed = ''; b.textContent = a1 ? '◀ Ghép lại thành cặp' : '▶ Tách thành 4 giao tử'; if (a1) { NL.audio.play('pop'); say(isRec() ? 'Bốn giao tử: 2 kiểu bố mẹ (AB, ab) và 2 kiểu tái tổ hợp (Ab, aB)' : 'Bốn giao tử chỉ có 2 kiểu như bố mẹ: AB và ab'); } else say('Kéo đoạn ngoài của một chromatid phía trong sang bên kia'); }); });
+    api.button('↺ Làm lại từ đầu', () => { if (busy) return; t = 0; t2 = 0; lastLed = ''; btnG.textContent = '▶ Tách thành 4 giao tử'; lay(); say('Kéo đoạn ngoài của một chromatid phía trong sang bên kia'); });
+    const led = api.note('');
+    api.note(sm ? '<b>Cách dùng.</b> Kéo ngang đoạn ngoài của một chromatid phía trong sang chiếc tương đồng. Rồi bấm «Tách thành 4 giao tử».' : '<b>Cách dùng.</b> Đặt ngón tay (hoặc chuột) vào đoạn ngoài của một trong hai chromatid phía trong rồi kéo ngang sang chiếc tương đồng: hai đoạn sẽ bắt chéo rồi đổi chỗ cho nhau. Kéo ngược lại để trả về. Sau đó bấm «Tách thành 4 giao tử». Đổi «Điểm trao đổi» sang phía ngoài gene <i>B</i> rồi làm lại để so sánh.');
+    api.note('<b>Vì sao có tổ hợp mới?</b> Các allele nằm trên cùng một nhiễm sắc thể có xu hướng đi cùng nhau. Khi hai chiếc tương đồng trao đổi đoạn ở cánh, giao tử có thể mang tổ hợp mới như <i>Ab</i>, <i>aB</i> (kiểu tái tổ hợp); hai allele càng xa nhau thì càng dễ bị tách (OpenStax Biology 2e, mục 13.\u20601).');
+    api.note('⚠️ <b>Phần minh hoạ và phần suy ra.</b> Hai gene <i>A</i>, <i>B</i>, vị trí của chúng và hai vị trí điểm trao đổi là ví dụ. Ở tế bào thật, hai chromatid không tự «xoay» sang nhau: việc trao đổi đoạn do các khối protein lớn (nốt tái tổ hợp) thực hiện khi cặp tương đồng đang bắt cặp sát nhau (OpenStax Biology 2e, mục 11.\u20601). Hai ý «điểm trao đổi nằm ngoài cả hai gene thì <i>A</i>, <i>B</i> vẫn đi cùng nhau» và «một lần trao đổi chéo cho 2 chromatid mới, 2 chromatid giữ nguyên» là suy ra từ cơ chế trao đổi đoạn giữa hai chromatid không chị em; mô hình cho thấy trực tiếp.');
+    K.legend(api, [[C44.LM, 'chromatid có nguồn gốc từ mẹ'], [C44.LP, 'chromatid có nguồn gốc từ bố'], [0x9A3412, 'allele A'], [0xF97316, 'allele a'], [0x166534, 'allele B'], [0x22C55E, 'allele b'], [C44.chi, 'điểm bắt chéo']]);
+    K.source(api, 'Trao đổi chéo giữa hai chromatid không chị em, điểm bắt chéo, bộ bốn: OpenStax Biology 2e, mục 11.\u20601. Gene liên kết, kiểu bố mẹ và kiểu tái tổ hợp: OpenStax Biology 2e, mục 13.\u20601. Các trang đọc qua bản tóm tắt tự động.');
+    api.data(() => { const a = alle(), rec = isRec(); return { title: 'Bốn chromatid của một cặp tương đồng', sub: (t > 0.5 ? 'Đã trao đổi chéo' : 'Chưa trao đổi chéo') + ' · điểm trao đổi ' + (brk === 'mid' ? 'nằm giữa gene A và gene B' : 'nằm phía ngoài gene B'),
+      table: { head: ['Chromatid', 'Tâm động có nguồn gốc từ', 'Allele mang theo', 'Kiểu'], rows: a.map((x, j) => [String(j + 1), j < 2 ? 'mẹ' : 'bố', x, rec && (j === 1 || j === 2) ? 'tái tổ hợp' : 'như bố mẹ']) } }; });
+    // ---- nhãn ----
+    const lMo = api.label('Nhiễm sắc thể từ mẹ', SH[0], { off: [-2.5, 1.0, 0], color: '#9F1239', lead: true }), lFa = api.label('Nhiễm sắc thể từ bố', SH[3], { off: [2.5, 1.0, 0], color: '#1E40AF', lead: true });
+    const lCe = api.label('Tâm động', CEN[0], { off: [-2.3, -0.15, 0], color: '#881337', lead: true }), lSi = api.label('Chromatid chị em', [(X0[2] + X0[3]) / 2, YC + La * 0.55, 0.3], { parent: root, off: [2.6, -0.5, 0], color: '#1E40AF', lead: true });
+    const lNs = api.label('Chromatid không chị em', [0, YC + La * 0.8, 0.3], { parent: root, off: [0.1, 1.5, 0], color: '#475569', lead: true });
+    const lGa = api.label('Gene <i>A</i>', tagA[0], { off: [-2.2, 0, 0], color: '#9A3412', lead: true }), lGb = api.label('Gene <i>B</i>', tagB[0], { off: [-2.2, -0.2, 0], color: '#166534', lead: true });
+    const lDr = api.label('Đoạn kéo được', DG[1].m, { off: [2.9, -0.9, 0], color: '#854D0E', lead: true }), lX = api.label('Điểm bắt chéo', ring, { off: [3.0, 0.5, 0], color: '#854D0E', lead: true });
+    const lG = gam.map((m, j) => api.label('', m.g, { off: [0, -1.8, 0], color: '#3F6212' }));
+    const chip = (j, a, rec) => `<div style="margin-top:4px;padding:3px 7px;border-radius:8px;background:${rec ? '#FCE7F3' : '#F1F5F9'}"><span style="display:inline-block;vertical-align:middle;margin:0 5px 1px 0;width:34px;height:9px;border-radius:5px;background:${(j === 1 || j === 2) && t > 0.5 ? `linear-gradient(90deg,${j < 2 ? '#E11D48' : '#2563EB'} ${brk === 'mid' ? 61 : 87}%,${j < 2 ? '#2563EB' : '#E11D48'} ${brk === 'mid' ? 61 : 87}%)` : (j < 2 ? '#E11D48' : '#2563EB')}"></span>Chromatid ${j + 1}: <b><i>${a}</i></b> <span style="color:#64748B">${rec ? '· tái tổ hợp' : '· như bố mẹ'}</span></div>`;
+    api.onFrame(() => { const vis = t2 < 0.05; lNs.show(vis); lGa.show(vis); lGb.show(vis); lMo.show(vis); lFa.show(vis); lCe.show(vis); lSi.show(vis); lDr.show(vis && t < 0.05); lX.show(ring.visible);
+      const a = alle(), rec = isRec(); lG.forEach((l, j) => { l.show(t2 > 0.9); if (t2 > 0.9 && l.txt !== a[j]) { l.txt = a[j]; l.set(`<i>${a[j]}</i>`); } });
+      if (first) say('Kéo đoạn ngoài sang bên kia');
+      const key = a.join() + (t > 0.5) + brk + (t2 > 0.9); if (key !== lastLed) { lastLed = key; const nRec = rec ? 2 : 0;
+        led.set(`<b>${t2 > 0.9 ? 'Bốn giao tử nhận' : 'Bốn chromatid đang mang'}</b>` + a.map((x, j) => chip(j, x, rec && (j === 1 || j === 2))).join('') + `<div style="margin-top:6px">Kiểu như bố mẹ: <b>${4 - nRec}</b> · kiểu tái tổ hợp: <b>${nRec}</b></div>` + (t > 0.5 && brk === 'out' ? '<div style="margin-top:4px;color:#475569">Đoạn đã đổi không mang gene nào trong hai gene này, nên <i>A</i> vẫn đi với <i>B</i>, <i>a</i> vẫn đi với <i>b</i>.</div>' : '')); } });
+    lay();
+  }
+
+  // ---------------------------------------------------------------------------------------------------
+  // tab 3: đặt nguyên phân và giảm phân của cùng một bộ 2n = 4 cạnh nhau, so từng kì
+  // ---------------------------------------------------------------------------------------------------
+  function tbm44cmp(api) {
+    const sm = small(api), tx = (a, b) => sm ? b : a, root = api.root, SC = 0.8, DX = 3.8;
+    api.view({ pos: [0.5, (sm ? -0.15 : 0.3) + 1.0, 18.5], target: [0, sm ? -0.15 : 0.3, 0], min: 5, max: 70 }); api.homeView(true);
+    const onL = cardAt(api, true), onR = cardAt(api, false), pill = pillBox(api);
+    const gA = api.group(root, [-DX, 0, 0]), gB = api.group(root, [DX, 0, 0]); gA.scale.setScalar(SC); gB.scale.setScalar(SC); gA.rotation.y = Math.atan2(0.5 + DX, 18.5); gB.rotation.y = Math.atan2(0.5 - DX, 18.5);   // mỗi tế bào quay mặt về phía máy quay lúc mở: tấm tế bào được nhìn đúng cạnh, không che nhân
+    const mt = mito44(api, gA, { on: onL }), mc = meio44(api, gB, { onA: onR, onB: onR }), S = { ori: [1, 1], cross: true, ndj: 0 };
+    let u = 0, run = false, first = true, lastK = -1, said = '', fr = 0; const SEC = 4.4;
+    const say = h => { if (h !== said) { said = h; pill.set(h); } }, go = v => { u = v; run = false; first = false; btnRun.textContent = '▶ Chạy cả hai'; };
+    // hàng so sánh theo giai đoạn: [tên, nguyên phân, giảm phân, nhãn dưới tế bào nguyên phân, nhãn dưới tế bào giảm phân, thông điệp]
+    const CMP = [['Kì trung gian', 'DNA nhân đôi một lần: mỗi nhiễm sắc thể thành 2 chromatid chị em.', 'DNA nhân đôi một lần: mỗi nhiễm sắc thể thành 2 chromatid chị em.', 'DNA nhân đôi', 'DNA nhân đôi', 'Cả hai đều bắt đầu bằng MỘT lần nhân đôi DNA'],
+      ['Kì đầu · Kì đầu I', 'Nhiễm sắc thể kép co xoắn; hai chiếc tương đồng KHÔNG bắt cặp.', 'Hai chiếc tương đồng bắt cặp (tiếp hợp) thành bộ bốn và trao đổi chéo.', 'Không bắt cặp', 'Bắt cặp, trao đổi chéo', 'Kì đầu: chỉ ở giảm phân I, hai chiếc tương đồng mới bắt cặp'],
+      ['Kì giữa · Kì giữa I', '4 nhiễm sắc thể kép xếp MỘT hàng ở mặt phẳng xích đạo.', '2 cặp tương đồng xếp HAI hàng ở mặt phẳng xích đạo.', 'Xếp MỘT hàng', 'Xếp HAI hàng', 'Kì giữa: nguyên phân xếp một hàng, giảm phân I xếp hai hàng'],
+      ['Kì sau · Kì sau I', 'Hai chromatid chị em tách nhau, đi về hai cực.', 'Hai chiếc tương đồng tách nhau; hai chromatid chị em vẫn dính nhau.', 'Tách chromatid chị em', 'Tách cặp tương đồng', 'Kì sau: nguyên phân tách chromatid, giảm phân I tách cặp tương đồng'],
+      ['Kì cuối · Kì cuối I', '2 tế bào con, mỗi tế bào 2n = 4 (nhiễm sắc thể đơn).', '2 tế bào, mỗi tế bào n = 2, mỗi nhiễm sắc thể còn 2 chromatid.', '2 tế bào 2n', '2 tế bào n (kép)', 'Kì cuối: nguyên phân giữ 2n; giảm phân I đã giảm còn n'],
+      ['Giảm phân II', 'Nguyên phân đã xong.', 'Không nhân đôi DNA lần nữa; hai chromatid chị em tách nhau như ở nguyên phân.', 'Đã xong: 2 tế bào 2n', 'Giảm phân II: tách chromatid', 'Giảm phân còn lần chia thứ hai: tách chromatid chị em'],
+      ['Kết quả', '2 tế bào 2n, giống nhau và giống tế bào mẹ.', '4 tế bào n, khác nhau về di truyền.', '2 tế bào 2n, giống nhau', '4 tế bào n, khác nhau', 'Kết quả: 2 tế bào 2n giống nhau · 4 tế bào n khác nhau']];
+    api.section('So từng kì');
+    const btnRun = api.button('▶ Chạy cả hai', b => { if (u >= 10) u = 0; run = !run; first = false; jp.set(-1, true); b.textContent = run ? '⏸ Tạm dừng' : '▶ Chạy cả hai'; });
+    const sl = api.slider({ label: 'Tua', min: 0, max: 100, step: 0.5, value: 0, unit: '%', lazy: true, onInput: v => { go(v / 10); jp.set(-1, true); } });
+    const jp = api.choices({ label: 'Nhảy tới', items: [{ t: 'Kì đầu', v: 1.8 }, { t: 'Kì giữa', v: 2.8 }, { t: 'Kì sau', v: 3.6 }, { t: 'Kì cuối', v: 4.9 }, { t: tx('Giảm phân II', 'Lần II'), v: 7.5 }, { t: 'Kết quả', v: 10 }], value: -1, onPick: v => go(v) });
+    const cmp = api.note('');
+    api.note(tx('<b>Cách dùng.</b> Bấm «Chạy cả hai» hoặc «Nhảy tới» từng kì: hai tế bào có cùng bộ 2n = 4 chạy song song. Tế bào bên trái nguyên phân, tế bào bên phải giảm phân. Bấm «Số liệu» ở hàng nút dưới để xem cả bảng so sánh.', '<b>Cách dùng.</b> Bấm «Chạy cả hai» hoặc «Nhảy tới» từng kì để so hai tế bào.'));
+    api.note('<b>Điểm khác gốc.</b> Nguyên phân: một lần chia, 2 nhân giống hệt nhau, số bộ nhiễm sắc thể không đổi. Giảm phân: hai lần chia, 4 nhân đơn bội khác nhau. Tiếp hợp, trao đổi chéo và bộ bốn chỉ có ở giảm phân I; giảm phân I là lần chia làm giảm số bộ nhiễm sắc thể, còn giảm phân II giống nguyên phân (OpenStax Biology 2e, mục 11.\u20601).');
+    api.note('⚠️ <b>Phần minh hoạ.</b> Bộ rút gọn 2n = 4; dáng tế bào, chỗ đứng của từng chiếc và thời gian từng kì (chia đều, để hai bên chạy song song) là minh hoạ. Ở tế bào thật, hai quá trình dài ngắn khác nhau.');
+    K.legend(api, [[C44.LM, 'dài, từ mẹ'], [C44.LP, 'dài, từ bố'], [C44.SM, 'ngắn, từ mẹ'], [C44.SP, 'ngắn, từ bố'], [C43.spin, 'sợi thoi'], [C44.plate, 'tấm tế bào']]);
+    K.source(api, 'So sánh nguyên phân và giảm phân: OpenStax Biology 2e, mục 11.\u20601; các kì của nguyên phân: mục 10.\u20602. Các trang đọc qua bản tóm tắt tự động.');
+    api.data(() => ({ title: 'Nguyên phân và giảm phân của cùng một bộ 2n = 4', sub: 'So từng giai đoạn', table: { head: ['Giai đoạn', 'Nguyên phân', 'Giảm phân'], rows: CMP.map(r => [r[0], r[1], r[2]]) } }));
+    api.label('Nguyên phân', [-DX, mc.RC * SC, 0], { parent: root, off: [0, 0.75, 0], color: '#1D4ED8' }); api.label('Giảm phân', [DX, mc.RC * SC, 0], { parent: root, off: [0, 0.75, 0], color: '#3F6212' });
+    const lA = api.label('', [-DX, -mc.RC * SC, 0], { parent: root, off: [0, -0.75, 0], color: '#1D4ED8' }), lB = api.label('', [DX, -mc.RC * SC, 0], { parent: root, off: [0, -0.75, 0], color: '#3F6212' });
+    api.onFrame(dt => { dt = Math.min(dt, 0.05); fr++;
+      if (run) { u += dt / SEC; if (u >= 10) { u = 10; run = false; btnRun.textContent = '▶ Chạy lại từ đầu'; NL.audio.play('success'); } }
+      const s = mc.pose(u, S); mt.pose(Math.min(u, 5));
+      const k = s.st <= 4 ? s.st : s.st < 9 ? 5 : 6;
+      if (fr % 3 === 0) sl.set(Math.round(u * 20) / 2, true);
+      say(first ? 'Bấm «Chạy cả hai» để so' : CMP[k][5]);
+      if (k !== lastK) { lastK = k; lA.set(CMP[k][3]); lB.set(CMP[k][4]);
+        cmp.set(`<b>${CMP[k][0]}</b><div style="margin-top:5px;padding:5px 8px;border-radius:9px;background:#DBEAFE"><b style="color:#1D4ED8">Nguyên phân</b><br>${CMP[k][1]}</div><div style="margin-top:5px;padding:5px 8px;border-radius:9px;background:#ECFCCB"><b style="color:#3F6212">Giảm phân</b><br>${CMP[k][2]}</div>`); } });
+    mc.pose(0, S); mt.pose(0);
+  }
+
+  reg('TBM44', { title: 'Giảm phân', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng',
+    tabs: [{ t: 'Hai lần phân bào', v: 'run' }, { t: 'Tự tay trao đổi chéo', v: 'cross' }, { t: 'So với nguyên phân', v: 'cmp' }],
+    build(api, tab) { if (tab === 'cross') tbm44cross(api); else if (tab === 'cmp') tbm44cmp(api); else tbm44run(api); } });
+
+  // =====================================================================================================
   // «ẢNH THẬT», «THỬ TÀI» và 10 CÂU ÔN TẬP của các mô hình Khu 4 (Phòng mô hình Lab Tế bào học).
   // ẢNH: lấy từ Wikimedia Commons, giấy phép mở, nhúng bằng link (không lưu trên máy chủ của Nhà Láp).
   //   - «PancreaticisletsDAPI.jpg»: tác giả Masur (Commons), 24/11/2006, nguồn «Own work»; giấy phép GFDL 1.2 trở lên và CC BY-SA 3.0. Trang mô tả ghi: đảo tuỵ tách từ tuỵ chuột cống, kính hiển vi đồng tiêu quét laser, vật kính 63x;
@@ -1117,6 +1756,102 @@
         e: 'U lành nằm yên tại chỗ. U ác xâm lấn mô xung quanh và có thể theo máu, bạch huyết tới nơi khác (di căn). Với khối u của biểu bì, mốc là lúc tế bào u vượt qua màng đáy xuống chân bì.', h: 'Ở tab «Khối u trong mô», em bật «tiết enzyme phá màng đáy» khi khối u đã lớn.' },
       { q: 'Trong một mảnh biểu bì da, dòng tế bào khối u khác các tế bào thường ở điểm nào?', o: ['Ngừng phân chia khi xung quanh đã đông tế bào', 'Xếp thành từng lớp trật tự rồi dẹt dần, chết và bong đi', 'Chỉ phân chia khi có tế bào bên cạnh chết đi', 'Vẫn phân chia khi đã đông và chồng lên nhau lộn xộn'], a: 3,
         e: 'Tế bào thường ngừng tăng sinh khi đã đủ đông và xếp thành lớp trật tự; ở biểu bì, chúng đi dần lên, dẹt lại rồi bong đi. Tế bào khối u mất các kiểu kìm hãm đó: vẫn phân chia, bò lên nhau thành nhiều lớp lộn xộn và không biệt hoá thành tế bào sừng.', h: 'Ở tab «Khối u trong mô», em so cột tế bào tím với các cột bên cạnh.' }
+    ]
+  });
+
+  // ---------------- mô hình 4.3 «Nguyên phân» ----------------
+  // ẢNH (đã mở trang mô tả của từng tệp trên Wikimedia Commons và xem ảnh bằng mắt ngày 02/01/2027; ghi trong sổ nguồn Khu 4):
+  const CC0K = ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/deed.vi'], BY2K = ['CC BY 2.\u20600', 'https://creativecommons.org/licenses/by/2.0/deed.vi'];
+  Object.assign(NL.PHOTOS, {
+    TBM43: [
+      P4('Mitotic Stages in Apical Meristem of Allium Root Tip (23581048618).jpg', 'Lát cắt dọc đầu rễ hành dưới kính hiển vi (phóng đại 400 lần): mô phân sinh đang phân chia', 'Berkshire Community College Bioscience Image Library', CC0K,
+        'Vách tế bào bắt màu xanh; nhân và nhiễm sắc thể bắt màu đỏ tím. Phần lớn tế bào đang ở kì trung gian: nhân tròn, màu đều. Em tìm tế bào có nhân lấm tấm sợi (kì đầu), tế bào có hai nhóm nhiễm sắc thể đang rời nhau về hai phía (kì sau) và những cặp tế bào nhỏ vừa tách đôi. Mô hình chỉ vẽ một tế bào; ở rễ thật, các tế bào xếp thành dãy dọc và mỗi tế bào đang ở một thời điểm khác nhau của chu kì.', { tab: 'onion' }),
+      P4('Mitotic Stages in Apical Meristem of Allium Root Tip (36762516673).jpg', 'Một vùng khác của tiêu bản đầu rễ hành (phóng đại 400 lần)', 'Berkshire Community College Bioscience Image Library', CC0K,
+        'Ở nửa trái của ảnh, ngang tầm giữa, có một tế bào đang ở kì sau: hai nhóm nhiễm sắc thể hình chữ V đang rời nhau về hai cực. Quanh đó có các tế bào ở kì đầu (nhiễm sắc thể đã co thành sợi thấy rõ) và rất nhiều tế bào ở kì trung gian. Em thử đếm số tế bào đang phân chia so với tổng số tế bào trong ảnh.', { tab: 'onion' }),
+      P4('Mitotic LLC-PK1 cells, fluorescence microscopy (23700644352).jpg', 'Tế bào động vật nuôi cấy (dòng LLC-PK1) dưới kính hiển vi huỳnh quang: tế bào ở giữa đang nguyên phân', 'ZEISS Microscopy', BY2K,
+        'Ở tế bào giữa ảnh, khối sợi xanh lá hình thoi là thoi phân bào; các vệt đỏ tập trung ở giữa thoi là nhiễm sắc thể. Các tế bào xung quanh đang ở kì trung gian: nhân đỏ còn nguyên, các sợi xanh lá toả khắp tế bào chất. Trang ảnh gốc không ghi tên chất nhuộm, nên cách gọi tên hai màu ở đây là theo hình dạng. Thanh tỉ lệ trên ảnh: 20 µm.', { tab: 'hand' })
+    ]
+  });
+  Object.assign(NL.CHALLENGE, {
+    TBM43: {
+      spots: { tab: 'hand', items: [['xích đạo', 'Nơi các nhiễm sắc thể kép xếp hàng ở kì giữa'], ['Trung thể', 'Bào quan ở cực tế bào, nơi các sợi thoi mọc ra'], ['kép', 'Cấu trúc gồm 2 chromatid chị em dính nhau ở tâm động'], ['Thể động', 'Chỗ sợi thoi bám vào trên mỗi chromatid'],
+        ['Sợi thoi', 'Vi ống kéo các chromatid về hai cực'], ['Màng sinh chất', 'Lớp bao ngoài tế bào động vật, thắt eo khi chia tế bào chất']] },
+      steps: { t: 'Xếp sáu việc theo đúng thứ tự, từ trước tới sau nguyên phân', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ việc xảy ra trước khi tế bào vào nguyên phân.', items: ['DNA nhân đôi trong pha S: mỗi nhiễm sắc thể thành 2 chromatid chị em', 'Kì đầu: nhiễm sắc thể co xoắn, màng nhân vỡ, thoi phân bào hình thành', 'Kì giữa: nhiễm sắc thể kép xếp trên mặt phẳng xích đạo', 'Kì sau: hai chromatid chị em tách ở tâm động, đi về hai cực', 'Kì cuối: nhiễm sắc thể dãn xoắn, màng nhân hình thành lại', 'Chia tế bào chất: thành 2 tế bào con'],
+        done: 'Nhân đôi một lần, chia một lần: vì thế hai tế bào con có bộ nhiễm sắc thể giống hệt tế bào mẹ.' }
+    }
+  });
+  Object.assign(NL.QUIZ, {
+    TBM43: [
+      { q: 'Các kì của nguyên phân diễn ra theo thứ tự nào?', o: ['Kì đầu → kì sau → kì giữa → kì cuối', 'Kì đầu → kì giữa → kì sau → kì cuối', 'Kì giữa → kì đầu → kì sau → kì cuối', 'Kì đầu → kì giữa → kì cuối → kì sau'], a: 1,
+        e: 'Nhiễm sắc thể co xoắn (kì đầu), xếp trên mặt phẳng xích đạo (kì giữa), hai chromatid chị em tách về hai cực (kì sau), rồi màng nhân hình thành lại quanh mỗi bộ nhiễm sắc thể (kì cuối).', h: 'Ở tab «Tế bào rễ hành», em bấm «Chạy nguyên phân» và đọc tên từng kì.' },
+      { q: 'Ở kì giữa của nguyên phân, các nhiễm sắc thể kép nằm ở đâu trong tế bào?', o: ['Nằm rải rác trong nhân còn nguyên màng', 'Tập trung thành hai nhóm ở hai cực tế bào', 'Xếp trên mặt phẳng xích đạo của thoi', 'Bám sát vào mặt trong của màng sinh chất'], a: 2,
+        e: 'Ở kì giữa, thoi phân bào đã bám vào thể động của mọi chromatid và giữ các nhiễm sắc thể kép trên một mặt phẳng nằm khoảng giữa hai cực, gọi là mặt phẳng xích đạo. Lúc này nhiễm sắc thể co đặc nhất.', h: 'Em chọn «Nhảy tới: Kì giữa» rồi thử «Nhìn từ cực».' },
+      { q: 'Ở kì sau của nguyên phân, điều gì xảy ra với hai chromatid chị em của mỗi nhiễm sắc thể?', o: ['Tách nhau ở tâm động, đi về hai cực', 'Dính chặt vào nhau hơn và co xoắn thêm', 'Cùng đi về một cực của tế bào', 'Dãn xoắn ra thành sợi mảnh trong nhân'], a: 0,
+        e: 'Protein cohesin giữ hai chromatid chị em bị phân giải; hai chromatid tách nhau ở tâm động và mỗi chiếc được sợi thoi kéo về một cực. Từ lúc này mỗi chromatid được gọi là một nhiễm sắc thể đơn.', h: 'Em xem kì sau ở tab «Tế bào rễ hành», hoặc tự kéo ở tab «Tự tay chia».' },
+      { q: 'Sợi thoi phân bào bám vào đâu trên nhiễm sắc thể?', o: ['Vào hai đầu mút của mỗi chromatid', 'Vào bất kì chỗ nào dọc theo chromatid', 'Vào màng nhân bao quanh nhiễm sắc thể', 'Vào thể động ở vùng tâm động'], a: 3,
+        e: 'Mỗi chromatid chị em có một thể động, là cấu trúc protein ở vùng tâm động. Vi ống của thoi bám vào thể động; thể động của hai chromatid chị em quay về hai cực đối diện.', h: 'Ở tab «Tự tay chia», em tìm chấm vàng trên mỗi chromatid.' },
+      { q: 'Tế bào rễ hành có 2n = 16. Ở kì sau của nguyên phân, trong tế bào có bao nhiêu nhiễm sắc thể đơn?', o: ['8', '16', '32', '64'], a: 2,
+        e: 'Trước kì sau có 16 nhiễm sắc thể kép, tức 32 chromatid. Khi các chromatid chị em tách nhau, mỗi chromatid được gọi là một nhiễm sắc thể đơn: trong tế bào có 32 chiếc, 16 chiếc đi về mỗi cực.', h: 'Em xem ô «Nhiễm sắc thể trong tế bào» ở bảng bên khi tới kì sau.' },
+      { q: 'Tế bào rễ hành có 2n = 16. Sau nguyên phân, mỗi tế bào con có bao nhiêu nhiễm sắc thể?', o: ['8', '16', '32', '4'], a: 1,
+        e: 'Mỗi cực nhận 16 nhiễm sắc thể đơn, mỗi chiếc là một bản của một nhiễm sắc thể ở tế bào mẹ. Vì vậy mỗi tế bào con có 2n = 16, giống tế bào mẹ.', h: 'Em chạy tới hết «Chia tế bào chất» và đọc bảng bên.' },
+      { q: 'Tế bào thực vật chia tế bào chất bằng cách nào?', o: ['Màng sinh chất thắt eo dần từ ngoài vào', 'Vách cũ mọc dần từ ngoài vào giữa tế bào', 'Hai nhân con đẩy nhau làm tế bào tự tách', 'Tạo tấm tế bào lớn dần từ giữa ra'], a: 3,
+        e: 'Các túi Golgi mang vật liệu xây vách tới giữa tế bào và hoà vào nhau thành tấm tế bào. Tấm lớn dần từ giữa ra ngoài cho tới khi chạm vách cũ, rồi thành vách ngăn giữa hai tế bào con.', h: 'Em mở tab «Chia tế bào chất» và nhìn tế bào bên trái.' },
+      { q: 'Vì sao tế bào động vật thắt eo được khi chia tế bào chất, còn tế bào thực vật thì không?', o: ['Vì tế bào thực vật có vách cứng', 'Vì tế bào thực vật không có màng sinh chất', 'Vì tế bào động vật không có nhân con', 'Vì tế bào động vật nhỏ hơn rất nhiều'], a: 0,
+        e: 'Tế bào thực vật có vách cứng bao ngoài màng sinh chất nên không lõm vào được; nó phải xây vách mới từ bên trong. Tế bào động vật không có vách, nên màng co lại được.', h: 'Em so hai tế bào ở tab «Chia tế bào chất».' },
+      { q: 'Ở tế bào động vật, cấu trúc nào co lại tạo ra rãnh phân cắt?', o: ['Thoi phân bào nối hai cực', 'Vòng sợi actin nằm dưới màng', 'Hai trung thể ở hai cực tế bào', 'Màng nhân của hai nhân con'], a: 1,
+        e: 'Một vòng sợi actin nằm ngay dưới màng sinh chất, ở vị trí mặt phẳng xích đạo cũ, co lại nhờ myosin. Nó kéo màng lõm vào thành rãnh phân cắt, sâu dần cho tới khi tế bào tách làm hai.', h: 'Ở tab «Chia tế bào chất», em chạm vào vòng màu cam.' },
+      { q: 'So với tế bào mẹ, bộ nhiễm sắc thể của mỗi tế bào con sau nguyên phân như thế nào?', o: ['Chỉ còn một nửa số nhiễm sắc thể của tế bào mẹ', 'Có gấp đôi số nhiễm sắc thể của tế bào mẹ', 'Giống hệt về số lượng và từng chiếc', 'Chỉ gồm các nhiễm sắc thể có nguồn gốc từ mẹ'], a: 2,
+        e: 'DNA nhân đôi một lần rồi tế bào chia một lần; mỗi tế bào con nhận một chromatid của từng nhiễm sắc thể. Vì thế hai tế bào con có bộ nhiễm sắc thể giống hệt nhau và giống tế bào mẹ.', h: 'Em chia xong ở tab «Tự tay chia» rồi bấm «Số liệu».' }
+    ]
+  });
+
+  // ---------------- mô hình 4.4 «Giảm phân» ----------------
+  // ẢNH (đã mở trang mô tả của từng tệp trên Wikimedia Commons và xem ảnh bằng mắt ngày 02/01/2027; ghi trong sổ nguồn Khu 4):
+  Object.assign(NL.PHOTOS, {
+    TBM44: [
+      P4('Meiosis (261 27).jpg', 'Một tế bào mẹ hạt phấn hoa ly (chi <i>Lilium</i>) ở cuối kì đầu I', 'Doc. RNDr. Josef Reischig, CSc.', SA4K,
+        'Mỗi thể màu xanh đậm là một CẶP nhiễm sắc thể tương đồng đã co ngắn (một bộ bốn chromatid), chưa phải một nhiễm sắc thể riêng lẻ. Mô hình chỉ vẽ 2 cặp cho dễ theo dõi; tế bào thật trong ảnh có nhiều cặp hơn. Theo trang ảnh gốc, giai đoạn này có tên là diakinesis, phần cuối của kì đầu I. Ảnh chụp trường sáng; thanh tỉ lệ trên ảnh: 10 µm.', { tab: 'run' }),
+      P4('Meiosis (261 36)- Dividing pollen mother cells M I, A I, T I (metaphase I, anaphase I, telophase I) - Lilium plant.jpg', 'Bốn tế bào mẹ hạt phấn hoa ly ở kì giữa I, kì sau I và kì cuối I', 'Doc. RNDr. Josef Reischig, CSc.', SA4K,
+        'Hai tế bào (trên trái và dưới phải) có các cặp nhiễm sắc thể xếp ở mặt phẳng xích đạo: kì giữa I. Tế bào trên phải có hai nhóm nhiễm sắc thể đang rời nhau: kì sau I. Tế bào dưới trái có hai nhóm đã về hai cực: kì cuối I. Mỗi nhóm đi về một cực gồm các nhiễm sắc thể KÉP. Ảnh chụp tương phản pha; thanh tỉ lệ: 10 µm.', { tab: 'run' }),
+      P4('Meiosis (261 34).jpg', 'Hoa ly: kì giữa II (bên trái) và kì cuối II (bên phải)', 'Doc. RNDr. Josef Reischig, CSc.', SA4K,
+        'Bên trái: sau lần chia thứ nhất đã có vách ngăn, tế bào mẹ thành hai tế bào nằm sát nhau; trong mỗi tế bào, nhiễm sắc thể lại xếp ở giữa (kì giữa II). Bên phải: bốn nhóm nhiễm sắc thể đã về bốn góc, mỗi tế bào hai nhóm (kì cuối II). Em so với mô hình: tấm tế bào thứ nhất, rồi hai thoi của lần chia thứ hai. Thanh tỉ lệ: 10 µm.', { tab: 'run' }),
+      P4('Meiosis (261 33).jpg', 'Hoa ly: bốn tế bào con lúc giảm phân vừa xong', 'Doc. RNDr. Josef Reischig, CSc.', SA4K,
+        'Bốn tế bào, mỗi tế bào một nhân, còn nằm chung trong một lớp bao mỏng (thấy mờ quanh cả bốn tế bào). Mỗi tế bào này là một tiểu bào tử đơn bội; về sau mỗi tiểu bào tử phát triển thành một hạt phấn. Ảnh chụp trường sáng; thanh tỉ lệ: 10 µm.', { tab: 'run' }),
+      P4('Meiosis (263 03).jpg', 'Nhiễm sắc thể của châu chấu ở kì đầu I (giai đoạn diplotene): thấy rõ các điểm bắt chéo', 'Doc. RNDr. Josef Reischig, CSc.', SA4K,
+        'Mỗi hình trong ảnh là một cặp nhiễm sắc thể tương đồng. Hai chiếc của mỗi cặp đã rời nhau gần hết nhưng còn dính ở một vài điểm, nên cả cặp có hình chữ X, hình vòng hoặc hình số 8. Những điểm còn dính đó là điểm bắt chéo: dấu vết nhìn thấy được của trao đổi chéo. Ảnh chụp tế bào trong tinh hoàn châu chấu bằng kính tương phản giao thoa; thanh tỉ lệ: 10 µm.', { tab: 'cross' })
+    ]
+  });
+  Object.assign(NL.CHALLENGE, {
+    TBM44: {
+      spots: { tab: 'cross', items: [['từ mẹ', 'Chiếc nhiễm sắc thể kép có nguồn gốc từ mẹ'], ['từ bố', 'Chiếc nhiễm sắc thể kép có nguồn gốc từ bố'], ['Tâm động', 'Chỗ hai chromatid chị em dính nhau'], ['=Chromatid chị em', 'Hai bản sao của cùng một nhiễm sắc thể, dính nhau ở tâm động'],
+        ['=Chromatid không chị em', 'Hai chromatid thuộc hai chiếc tương đồng khác nhau, nằm sát nhau'], ['Gene A', 'Gene nằm gần tâm động hơn trong hai gene được đánh dấu'], ['Gene B', 'Gene nằm xa tâm động hơn trong hai gene được đánh dấu'], ['Đoạn kéo được', 'Đoạn chromatid em có thể kéo sang chiếc tương đồng']] },
+      steps: { t: 'Xếp tám việc theo đúng thứ tự của giảm phân', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ việc xảy ra trước khi tế bào vào giảm phân.', items: ['Kì trung gian: DNA nhân đôi một lần, mỗi nhiễm sắc thể thành 2 chromatid chị em', 'Kì đầu I: hai chiếc tương đồng bắt cặp (tiếp hợp) và trao đổi chéo', 'Kì giữa I: các cặp tương đồng xếp hai hàng ở mặt phẳng xích đạo', 'Kì sau I: hai chiếc tương đồng tách nhau, đi về hai cực',
+        'Kì cuối I: thành 2 tế bào đơn bội, nhiễm sắc thể còn ở dạng kép', 'Kì giữa II: nhiễm sắc thể kép xếp một hàng trong mỗi tế bào', 'Kì sau II: hai chromatid chị em tách nhau, đi về hai cực', 'Kì cuối II: thành 4 tế bào con đơn bội'],
+        done: 'Nhân đôi một lần nhưng chia hai lần: vì thế mỗi tế bào con chỉ còn một nửa số nhiễm sắc thể của tế bào mẹ.' }
+    }
+  });
+  Object.assign(NL.QUIZ, {
+    TBM44: [
+      { q: 'Trong giảm phân, DNA nhân đôi mấy lần và tế bào phân chia mấy lần?', o: ['Nhân đôi 1 lần, phân chia 1 lần', 'Nhân đôi 1 lần, phân chia 2 lần', 'Nhân đôi 2 lần, phân chia 2 lần', 'Nhân đôi 2 lần, phân chia 1 lần'], a: 1,
+        e: 'Trước giảm phân có một kì trung gian với pha S, ở đó DNA nhân đôi. Sau đó tế bào chia hai lần liên tiếp (giảm phân I và giảm phân II); giữa hai lần chia không có pha S nên DNA không nhân đôi lần nữa.', h: 'Ở tab «Hai lần phân bào», em xem thanh «Lượng DNA mỗi tế bào» thay đổi qua từng kì.' },
+      { q: 'Ở kì đầu I của giảm phân, hai nhiễm sắc thể tương đồng làm gì với nhau?', o: ['Bắt cặp và trao đổi chéo', 'Tách nhau đi về hai cực tế bào', 'Xếp một hàng ở mặt phẳng xích đạo', 'Dãn xoắn rồi tan vào tế bào chất'], a: 0,
+        e: 'Ở kì đầu I, hai chiếc tương đồng bắt cặp sát nhau (tiếp hợp) thành một bộ bốn chromatid. Hai chromatid không chị em trao đổi các đoạn tương ứng cho nhau; chỗ chúng bắt chéo nhau gọi là điểm bắt chéo.', h: 'Ở tab «Hai lần phân bào», em bấm «Nhảy tới» → «Kì đầu I» và nhìn hai chiếc cùng cỡ.' },
+      { q: 'Trao đổi chéo xảy ra giữa hai chromatid nào?', o: ['Hai chromatid chị em của cùng một nhiễm sắc thể kép', 'Hai chromatid của hai cặp tương đồng khác nhau', 'Hai chromatid không chị em của cặp tương đồng', 'Hai chromatid bất kì trong tế bào'], a: 2,
+        e: 'Trao đổi chéo là sự trao đổi đoạn giữa hai chromatid không chị em: mỗi chromatid thuộc một chiếc của cùng một cặp tương đồng. Hai chromatid chị em thì là hai bản sao của cùng một nhiễm sắc thể.', h: 'Ở tab «Tự tay trao đổi chéo», em xem đoạn nào kéo được và nó sang chiếc nào.' },
+      { q: 'Ở kì giữa I, các nhiễm sắc thể xếp ở mặt phẳng xích đạo như thế nào?', o: ['Từng chiếc kép xếp riêng thành một hàng', 'Các chromatid đơn xếp thành bốn hàng', 'Tất cả dồn về một cực của tế bào', 'Từng cặp tương đồng xếp thành hai hàng'], a: 3,
+        e: 'Ở kì giữa I, hai chiếc của mỗi cặp tương đồng đứng đối diện nhau qua mặt phẳng xích đạo, mỗi chiếc quay về một cực, nên cả tế bào có hai hàng. Ở nguyên phân và ở kì giữa II, từng nhiễm sắc thể kép xếp riêng thành một hàng.', h: 'Ở tab «So với nguyên phân», em bấm «Nhảy tới» → «Kì giữa».' },
+      { q: 'Vì sao bấm «Xếp lại ở kì giữa I» nhiều lần thì 4 tế bào con nhận các tổ hợp nhiễm sắc thể khác nhau?', o: ['Vì mỗi lần bấm, DNA lại nhân đôi thêm một lần nữa', 'Vì mỗi cặp tương đồng quay ngẫu nhiên, độc lập nhau', 'Vì các nhiễm sắc thể đổi chiều dài sau mỗi lần xếp lại', 'Vì số nhiễm sắc thể của tế bào mẹ thay đổi sau mỗi lần'], a: 1,
+        e: 'Ở kì giữa I, chiếc có nguồn gốc từ mẹ của mỗi cặp có thể quay về cực này hoặc cực kia, và hướng của cặp này không phụ thuộc cặp khác. Với n cặp, tế bào con có thể nhận 2 mũ n tổ hợp khác nhau: mô hình có n = 2 nên có 4 tổ hợp, ở người n = 23 nên có hơn 8 triệu tổ hợp.', h: 'Em bấm «Xếp lại ở kì giữa I» vài lần và xem ô «Bốn tế bào con sẽ nhận».' },
+      { q: 'Ở kì sau I của giảm phân, cái gì tách nhau đi về hai cực?', o: ['Hai chiếc của mỗi cặp tương đồng', 'Hai chromatid chị em của mỗi nhiễm sắc thể', 'Hai nửa của mỗi tâm động', 'Hai tế bào con vừa hình thành'], a: 0,
+        e: 'Ở kì sau I, hai chiếc của mỗi cặp tương đồng bị kéo về hai cực; hai chromatid chị em của mỗi chiếc vẫn dính nhau ở tâm động. Phải tới kì sau II, hai chromatid chị em mới tách nhau.', h: 'Em bấm «Nhảy tới» → «Kì sau I» rồi «Kì sau II» để so.' },
+      { q: 'Sau giảm phân I, mỗi tế bào có bộ nhiễm sắc thể như thế nào (tế bào mẹ có 2n = 4)?', o: ['2n = 4, mỗi nhiễm sắc thể gồm 1 chromatid', 'n = 2, mỗi nhiễm sắc thể gồm 1 chromatid', 'n = 2, mỗi nhiễm sắc thể còn 2 chromatid', '2n = 4, mỗi nhiễm sắc thể còn 2 chromatid'], a: 2,
+        e: 'Giảm phân I tách hai chiếc của mỗi cặp tương đồng nên mỗi tế bào chỉ nhận một chiếc của mỗi cặp: bộ đơn bội n = 2. Nhưng mỗi chiếc vẫn là nhiễm sắc thể kép gồm 2 chromatid chị em, vì chromatid chưa tách.', h: 'Ở tab «Hai lần phân bào», em xem ô đếm ở bảng bên khi tới «Kì cuối I».' },
+      { q: 'Kết quả của giảm phân từ một tế bào mẹ 2n là gì?', o: ['2 tế bào 2n, giống hệt nhau', '4 tế bào 2n, giống hệt nhau', '4 tế bào n, khác nhau về di truyền', '2 tế bào n, khác nhau về di truyền'], a: 2,
+        e: 'Hai lần phân chia liên tiếp cho 4 tế bào; vì DNA chỉ nhân đôi một lần nên mỗi tế bào là đơn bội (n). Trao đổi chéo ở kì đầu I và cách xếp ngẫu nhiên ở kì giữa I làm 4 tế bào này khác nhau về di truyền.', h: 'Em chạy hết tab «Hai lần phân bào» rồi xem 4 tế bào con.' },
+      { q: 'Nếu một cặp tương đồng không phân li ở giảm phân I, bốn tế bào con sẽ như thế nào?', o: ['Cả 4 tế bào đều bình thường (n)', '2 tế bào thừa một chiếc, 2 tế bào thiếu một chiếc', '2 tế bào bình thường, 1 tế bào thừa, 1 tế bào thiếu một chiếc', 'Cả 4 tế bào đều thừa một chiếc (n + 1)'], a: 1,
+        e: 'Khi cả hai chiếc của một cặp cùng đi về một cực ở giảm phân I, một tế bào nhận cả hai chiếc, tế bào kia không nhận chiếc nào của cặp đó. Sau giảm phân II có 2 tế bào con n + 1 và 2 tế bào con n − 1, không tế bào nào bình thường.', h: 'Em chọn «Lỗi không phân li» → «Ở giảm phân I» rồi chạy tới hết.' },
+      { q: 'Điểm nào sau đây chỉ có ở giảm phân, không có ở nguyên phân?', o: ['Nhiễm sắc thể co xoắn ở kì đầu', 'Thoi phân bào kéo các nhiễm sắc thể về hai cực tế bào', 'DNA nhân đôi trước khi phân chia', 'Hai chiếc tương đồng bắt cặp và trao đổi chéo'], a: 3,
+        e: 'Tiếp hợp, trao đổi chéo và bộ bốn chỉ có ở giảm phân I. Co xoắn nhiễm sắc thể, thoi phân bào và một lần nhân đôi DNA trước khi chia thì cả nguyên phân và giảm phân đều có.', h: 'Ở tab «So với nguyên phân», em bấm «Nhảy tới» → «Kì đầu».' }
     ]
   });
 })();

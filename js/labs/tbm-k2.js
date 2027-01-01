@@ -12,6 +12,8 @@
   const clamp = (x, a, b) => Math.max(a == null ? 0 : a, Math.min(b == null ? 1 : b, x));
   const vn = (v, d) => M.vn(v, d);   // số viết kiểu Việt: dấu phẩy thập phân
   const small = api => (api.el.clientHeight || 600) < 500;
+  // đăng kí mô hình của Khu 2: nhãn không được đè lên hàng tab (tên mô hình dài thì hàng tab rơi xuống dòng thứ hai, nằm trên khung 3D)
+  const reg = (id, def) => { const b = def.build; def.build = function (api, tab) { const tb = api.el.querySelector('.m3d-tabs'); if (tb) api.keepOut(tb); return b.call(def, api, tab); }; M.register(id, def); };
   // ô chữ nổi trên khung 3D (đồng hồ tua nhanh, trạng thái): nằm góc dưới bên trái, nhãn tự tránh
   function pillBox(api, o = {}) {
     const el = api.overlay('', 'hs-ov');
@@ -274,7 +276,7 @@
     api.data(() => ({ title: 'Cắt khối thạch 2 cm thành các khối nhỏ', sub: 'S, V, S/V tính từ công thức. Thời gian ngấm tới tâm là số minh hoạ.', table: { head: ['Số khối', 'Cạnh mỗi khối (cm)', 'Tổng S (cm²)', 'Tổng V (cm³)', 'S/V', 'Acid tới tâm sau (phút, minh hoạ)'], rows: [1, 2, 4].map(v => { const c = ST(v); return [c.N, cm(c.s), cm(c.S), 8, cm(c.r), vn(c.t, 0)]; }) } }));
   }
 
-  M.register('TBM21', { title: 'Kích thước tế bào và tỉ lệ S/V', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Kích thước thật', v: 'size' }, { t: 'S/V', v: 'cube' }, { t: 'Ngấm', v: 'soak' }, { t: 'Cắt nhỏ', v: 'dice' }],
+  reg('TBM21', { title: 'Kích thước tế bào và tỉ lệ S/V', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Kích thước thật', v: 'size' }, { t: 'S/V', v: 'cube' }, { t: 'Ngấm', v: 'soak' }, { t: 'Cắt nhỏ', v: 'dice' }],
     build(api, tab) { if (tab === 'cube') tbm21cube(api); else if (tab === 'soak') tbm21soak(api); else if (tab === 'dice') tbm21dice(api); else tbm21size(api); } });
 
   // ====================================================================================================
@@ -417,11 +419,11 @@
     const note = api.note('');
     api.note('Hai hình dùng <b>cùng một tỉ lệ</b> (thước bên phải: mỗi vạch 10 nm), nên em so được ngay: lớp peptidoglycan của vi khuẩn Gram dương dày gấp khoảng 10 lần của vi khuẩn Gram âm trong hình. Em sẽ tự nhuộm Gram ở bàn thí nghiệm của Lab Vi sinh vật học.');
     api.note('⚠️ Hình <b>minh hoạ</b>: bề rộng của khoang chu chất, chiều dài chuỗi O và teichoic acid, số lượng và hình dạng protein, cách đan của lưới peptidoglycan. Bề dày màng và peptidoglycan theo số đo trong nguồn.');
-    K.source(api, 'OpenStax Microbiology, mục 3.3: thành Gram dương gồm nhiều lớp peptidoglycan dày 30–100 nm, có teichoic acid; thành Gram âm có peptidoglycan không quá khoảng 4 nm, khoang chu chất, màng ngoài nối với peptidoglycan bằng lipoprotein murein, lá ngoài có LPS (lipid A, lõi, chuỗi O). Bề dày màng 5–10 nm: OpenStax Biology 2e, mục 5.1. Màu nhuộm Gram của <i>E. coli</i> (hồng) và <i>B. subtilis</i> (tím): kết quả thực hành của thầy Kiên.');
+    K.source(api, 'OpenStax Microbiology, mục 3.3: thành Gram dương gồm nhiều lớp peptidoglycan dày 30–100 nm, có teichoic acid; thành Gram âm có peptidoglycan không quá khoảng 4 nm, khoang chu chất, màng ngoài nối với peptidoglycan bằng lipoprotein murein, lá ngoài có LPS (lipid A, lõi, chuỗi O). Bề dày màng 5–10 nm: OpenStax Biology 2e, mục 5.1. Màu nhuộm Gram của <i>E. coli</i> (hồng) và <i>B. subtilis</i> (tím): báo cáo thực hành nhuộm Gram lưu trong sổ nguồn của Nhà Láp.');
     K.legend(api, [[0xE8A33D, 'đầu phospholipid'], [0xC2410C, 'lipid A của LPS'], [0x4FA35A, 'sợi peptidoglycan'], [0xEC4899, 'teichoic acid'], [0x8B5CF6, 'lipoprotein'], [0x38BDF8, 'protein kênh']]);
     function upd() { gN.visible = kind === 'neg'; gP.visible = kind === 'pos'; LN.forEach(l => l.show(kind === 'neg')); LP.forEach(l => l.show(kind === 'pos')); note.set(info[kind]); }
     upd();
-    api.data(() => ({ title: 'Thành tế bào Gram âm và Gram dương', sub: 'Theo OpenStax Microbiology, mục 3.3. Màu nhuộm Gram theo kết quả thực hành của thầy Kiên.', table: { head: ['Đặc điểm', 'Gram âm (E. coli)', 'Gram dương (Bacillus subtilis)'], rows: [['Lớp peptidoglycan', 'mỏng, không quá khoảng 4 nm', 'nhiều lớp, 30–100 nm'], ['Màng ngoài', 'có; lá ngoài chứa lipopolysaccharide', 'không có'], ['Khoang chu chất', 'có, giữa hai màng', 'không nêu'], ['Teichoic acid', 'không có', 'có, cài trong peptidoglycan'], ['Màu sau khi nhuộm Gram', 'hồng', 'tím']] } }));
+    api.data(() => ({ title: 'Thành tế bào Gram âm và Gram dương', sub: 'Theo OpenStax Microbiology, mục 3.3. Màu nhuộm Gram theo một báo cáo thực hành nhuộm Gram.', table: { head: ['Đặc điểm', 'Gram âm (E. coli)', 'Gram dương (Bacillus subtilis)'], rows: [['Lớp peptidoglycan', 'mỏng, không quá khoảng 4 nm', 'nhiều lớp, 30–100 nm'], ['Màng ngoài', 'có; lá ngoài chứa lipopolysaccharide', 'không có'], ['Khoang chu chất', 'có, giữa hai màng', 'không nêu'], ['Teichoic acid', 'không có', 'có, cài trong peptidoglycan'], ['Màu sau khi nhuộm Gram', 'hồng', 'tím']] } }));
   }
 
   // ---------- phân đôi: 1 đơn vị dựng = 0,1 µm ----------
@@ -489,7 +491,7 @@
       chart: { type: 'line', title: 'Một tế bào E. coli sau 200 phút', xMin: 0, xMax: 200, yMin: 0, yMax: 1100, xLabel: 'Thời gian (phút)', yLabel: 'Số tế bào', series: [{ name: 'N = 2ⁿ', color: '#16A34A', points: pts }] } }; });
   }
 
-  M.register('TBM22', { title: 'Tế bào nhân sơ (vi khuẩn)', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Cấu tạo', v: 'cell' }, { t: 'Thành tế bào', v: 'wall' }, { t: 'Phân đôi', v: 'fission' }],
+  reg('TBM22', { title: 'Tế bào nhân sơ (vi khuẩn)', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Cấu tạo', v: 'cell' }, { t: 'Thành tế bào', v: 'wall' }, { t: 'Phân đôi', v: 'fission' }],
     build(api, tab) { if (tab === 'wall') tbm22wall(api); else if (tab === 'fission') tbm22fission(api); else tbm22cell(api); } });
 
   // =====================================================================================================

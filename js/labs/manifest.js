@@ -25,7 +25,7 @@ window.NL = window.NL || {};
   // lab → { 'mã bục': 'tên gói' }; gói js/labs/<tên gói>.js chỉ nạp khi học sinh mở mô hình lần đầu.
   // Thêm mô hình mới: ghi mã bục và tên gói vào NL.MBUILT[lab]; mã mô hình = mã lab + 'M' + mã bục bỏ dấu chấm (TBM11).
   NL.MBUILT = {
-    tb: { '1.1': 'tbm-k1', '1.2': 'tbm-k1', '2.1': 'tbm-k2', '2.2': 'tbm-k2', '2.3': 'tbm-k2', '2.4': 'tbm-k2' },
+    tb: { '1.1': 'tbm-k1', '1.2': 'tbm-k1', '2.1': 'tbm-k2', '2.2': 'tbm-k2', '2.3': 'tbm-k2', '2.4': 'tbm-k2', '3.1': 'tbm-k3', '3.2': 'tbm-k3' },
     vsv: {},
     sltv: {},
     sldv: {},
@@ -33,7 +33,7 @@ window.NL = window.NL || {};
     sth: {}
   };
   const MKIT = ['js/models/mh-kit.js'];   // bộ dựng hình dùng chung của các phòng mô hình mới
-  Object.assign(NL.BUNDLES, { 'tbm-k1': MKIT, 'tbm-k2': MKIT });   // gói mô hình → tệp dùng chung phải có trước
+  Object.assign(NL.BUNDLES, { 'tbm-k1': MKIT, 'tbm-k2': MKIT, 'tbm-k3': MKIT });   // gói mô hình → tệp dùng chung phải có trước
   const MRX = /^(TB|VS|TV|DV|DT|ST)M(\d)(\d)$/;
   NL.modelId = (lab, code) => NL.LABCODE[lab] + 'M' + String(code).replace('.', '');
   // mã mô hình → { lab, code, bundle }; null nếu không phải mô hình nạp trễ hoặc mô hình chưa dựng

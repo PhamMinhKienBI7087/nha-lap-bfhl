@@ -289,6 +289,8 @@ body.film #hud,body.film #teacher,body.film .t-alert{display:none!important}
 .slider-card input.num-in{width:84px;height:auto;font-size:24px;padding:0 4px}
 .slider-card .big-num{display:flex;align-items:baseline;gap:6px}
 .lab-side .slider-card{padding:6px 12px;gap:2px;max-width:min(420px,46vw)}
+/* bảng chọn hẹp của các bài dựng theo khung mới (K.steps có focus): chừa chỗ cho cảnh bên trái */
+.lab-side.bk-slim .slider-card{max-width:min(336px,40vw)}
 .lab-side .slider-card .seg{max-width:100%}
 
 /* ---------- Phòng mô hình 3D ---------- */

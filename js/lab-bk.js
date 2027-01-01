@@ -1,5 +1,6 @@
 // Bộ đồ nghề dùng chung cho các bài «tự dựng» (custom) của 6 lab tầng 4′ ngoài Lab Hóa sinh. Dựng 29/12/2026.
 // - NL.bk.steps(api, env, list, done) : chạy một chuỗi bước trên cảnh tự vẽ (kéo dụng cụ, chạm, câu chọn cách làm, thẻ giải thích, chờ có tua nhanh)
+//   bước { ask, focus: { hide, box } }: lúc hỏi chỉ giữ phần cần nhìn (ẩn tạm các nhóm trong hide; box là vùng khung, không bắt buộc), hỏi xong trả cảnh về như cũ
 // - NL.bk.clock(api, g, x, y)         : đồng hồ tua nhanh, ghi thời gian thật của quy trình
 // - NL.bk.form(api, env, spec, done)  : bảng ghi ở cột bên phải, học sinh tự điền số hoặc tự chọn rồi bấm «Kiểm tra»
 // - NL.bk.art.*                       : hình dụng cụ làm tiêu bản (lam kính nhìn chếch, lamen, lọ nhỏ giọt, kim mũi mác, kẹp, kéo, giấy thấm, tăm bông…)
@@ -27,6 +28,7 @@ NL.bk = (function () {
   //   { run(next) }                                                        việc tự viết
   function steps(api, env, list, done) {
     let i = 0;
+    { const sd = document.getElementById('labSide'); if (sd) sd.classList.remove('bk-slim'); }   // phần trước có thể bị đóng giữa lúc đang hỏi
     const next = () => {
       if (i >= list.length) { if (done) done(); return; }
       const s = list[i++];
@@ -35,7 +37,18 @@ NL.bk = (function () {
       if (s.hint || s.say) env.hint(s.hint || (typeof s.say === 'function' ? s.say() : s.say));
       if (s.drag) { const d = typeof s.drag === 'function' ? s.drag() : s.drag; if (s.before) s.before(d); env.drag(d, s.to, s.r, s.snap, () => { env.hint('Em quan sát điều vừa xảy ra trên bàn'); s.run ? s.run(next, d) : next(); }); }
       else if (s.tap) { const d = typeof s.tap === 'function' ? s.tap() : s.tap; env.tap(d, () => (s.run ? s.run(next, d) : next())); }
-      else if (s.ask) env.decide(s.ask, next);
+      else if (s.ask) {
+        // focus: { hide: () => [nút], box: [x0, y0, x1, y1] (không bắt buộc) } — lúc hỏi, tạm ẩn những phần không liên quan và thu khung cảnh về phần còn lại
+        // (hoặc về đúng vùng box), để vật đang được hỏi tới vẫn to và rõ bên cạnh bảng chọn; cảnh rộng mà giữ nguyên thì bị thu nhỏ tới mức khó đọc nhãn.
+        const f = s.focus && env.F && env.F.box ? s.focus : null, B = f && env.F.box, AT = ['x', 'y', 'width', 'height'];
+        const keep = f && AT.map(k => B.getAttribute(k)), hid = f ? (f.hide ? f.hide() : []).concat(f.box ? [] : [B]).filter(Boolean) : [];
+        const side = f && document.getElementById('labSide');
+        // bảng chọn hẹp lại (chữ xuống dòng) để cảnh bên trái được rộng hơn
+        if (f) { if (side) side.classList.add('bk-slim'); hid.forEach(n => { n._fd = n.style.display; n.style.display = 'none'; }); if (f.box) AT.forEach((k, j) => B.setAttribute(k, [f.box[0], f.box[1], f.box[2] - f.box[0], f.box[3] - f.box[1]][j])); }
+        env.decide(s.ask, () => { if (f) { if (side) side.classList.remove('bk-slim'); hid.forEach(n => { n.style.display = n._fd || ''; }); AT.forEach((k, j) => B.setAttribute(k, keep[j])); env.refit('full', true); } next(); });
+        // bảng chọn đã hiện: căn phần còn lại của cảnh vào đúng khoảng trống bên trái bảng (đo theo bề rộng thật của bảng)
+        if (f) env.refit('panel', true);
+      }
       else if (s.info) env.card({ kicker: '🔎 ' + s.info.k, text: s.info.t, sub: s.info.sub || '', pic: typeof s.info.pic === 'function' ? s.info.pic() : s.info.pic, btn: 'Đã hiểu ➜' }, next);
       else if (s.wait) wait(api, env, s.wait, next);
       else if (s.run) s.run(next);
@@ -46,7 +59,7 @@ NL.bk = (function () {
 
   // ---------- đồng hồ tua nhanh ----------
   // total: thời gian thật của quy trình tính bằng giây; unit: 'giây' | 'phút' | 'giờ' | 'ngày' (đơn vị hiện trên đồng hồ)
-  const UNIT = { 'giây': 1, 'phút': 60, 'giờ': 3600, 'ngày': 86400 };
+  const UNIT = { 'giây': 1, 'phút': 60, 'giờ': 3600, 'ngày': 86400, 'tuần': 604800 };
   function clock(api, g, x, y) {
     // khung đồng hồ cao theo cỡ chữ (điện thoại chữ lớn hơn) và tự rộng ra cho vừa dòng chữ; chỉ rộng thêm chứ không co lại, để khung không giật khi số đổi
     const c = api.g(g, x, y), f1 = fs(15), f2 = fs(12.5), h = f1 + f2 + 20; let w = 236;

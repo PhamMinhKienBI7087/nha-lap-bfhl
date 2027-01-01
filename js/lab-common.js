@@ -311,7 +311,7 @@ NL.lab = (function () {
     const mod = modules[id]; if (!mod) return false;
     cur = { id, steps: mod.steps, mod, quiz: [], predict: null, lessons: [] };
     $('lab').classList.remove('hidden');
-    const stage = $('labStage'); stage.innerHTML = ''; $('labSide').innerHTML = '';
+    const stage = $('labStage'); stage.innerHTML = ''; $('labSide').innerHTML = ''; $('labSide').classList.remove('bk-slim');
     svg = el('svg', { viewBox: '0 0 1000 560', preserveAspectRatio: 'xMidYMid meet' }, stage);
     svg.addEventListener('pointerdown', tapPlace); unpick();
     $('lab').addEventListener('pointerdown', poke, true); poke(); ghostHinted = false; ghost = null;

@@ -173,7 +173,7 @@
   //   Sách ghi: giảm phân II giống nguyên phân nhưng tế bào nhỏ hơn.
   // Bộ nhiễm sắc thể: Phimphan và cs. 2017, Nucleus 60(1): 9–15, doi 10.1007/s13237-016-0188-x (tóm tắt): con đực 2n = 23 (XO), gồm 4 cặp dài, 4 cặp vừa, 3 cặp ngắn và X.
   //   Yoshimura và cs. 2005, Cytologia 70(1): 109–117 (tóm tắt): các loài Oxya đều 2n = 22 + XX (cái) / XO (đực); nhiễm sắc thể của O. chinensis hầu hết thuộc kiểu tâm mút.
-  // X ở con đực: là thể đơn (không có chiếc bắt cặp) suốt giảm phân; kì đầu I có 11 cặp nhiễm sắc thể thường tiếp hợp (Viera và cs. 2007, PLoS Genetics 3: e28, đọc toàn văn, hai loài châu chấu Acrididae khác).
+  // X ở con đực: là thể đơn (không có chiếc bắt cặp) suốt giảm phân; kì đầu I có 11 cặp nhiễm sắc thể thường tiếp hợp (Valdeolmillos và cs. 2007, PLoS Genetics 3: e28, đọc toàn văn, hai loài châu chấu Acrididae khác).
   //   X co đặc, bắt màu đậm ở kì đầu I và kì giữa I (Nur 1981, Chromosoma 82: 353–365, tóm tắt). X đi nguyên về một cực ở lần phân bào I (J Cell Sci 116: 1235, đoạn trích, dẫn Nicklas 1961).
   //   Kì giữa I: 11 cặp tương đồng bắt đôi và một nhiễm sắc thể giới tính đứng lẻ; kì giữa II: số nhiễm sắc thể còn một nửa (Phimphan và cs. 2018, KKU Sci. J. 46(3): 469–477, loài Cyrtacanthacris tatarica, 2n = 23, X0).
   // SỐ SUY RA từ cơ chế XO (không đọc được ở một bài về châu chấu): tế bào của lần phân bào II và tinh tử có 12 nhiễm sắc thể (nhận X) hoặc 11 (không nhận X).

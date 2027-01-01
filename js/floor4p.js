@@ -271,6 +271,16 @@ window.NL = window.NL || {};
       ['4.1', 'Các kiểu hệ sinh thái', '🌍'], ['4.2', 'Chuỗi và lưới thức ăn', '🕸️'], ['4.3', 'Dòng năng lượng và tháp sinh thái', '🔺', 'M8'], ['4.4', 'Sản lượng sơ cấp của các hệ sinh thái trên Trái Đất', '🌿'], ['4.5', 'Chu trình nước, carbon và nitrogen', '♻️'], ['4.6', 'Diễn thế nguyên sinh và thứ sinh', '🌋'], ['4.7', 'Hệ sinh thái nông nghiệp và mô hình VAC', '🐟'], ['4.8', 'Ấm lên toàn cầu, phì dưỡng và sa mạc hoá', '🌡️'],
       ['5.1', 'Các khu sinh học trên Trái Đất', '🗺️'], ['5.2', 'Đa dạng sinh học Việt Nam và các loài nguy cấp', '🐅'], ['5.3', 'Thiết kế khu bảo tồn', '🏕️'], ['5.4', 'Phục hồi hệ sinh thái', '🌱'], ['5.5', 'Đô thị hoá và sinh thái nhân văn', '🏘️'], ['5.6', 'Phát triển bền vững và dấu chân sinh thái', '👣']] }
   };
+  // Mô hình nạp trễ (NL.MBUILT ở js/labs/manifest.js): ghi mã mô hình vào ô thứ tư của bục và thêm vào NL.MODELS ngay tại đây,
+  // nhờ đó bục mở, bảng «Đi nhanh» và đường dẫn ?mh= dùng được mà chưa phải tải mã của mô hình.
+  Object.keys(NL.MBUILT || {}).forEach(lab => {
+    const R = NL.MODEL_ROOMS[lab]; if (!R) return;
+    R.items.forEach(q => {
+      if (!NL.MBUILT[lab][q[0]]) return;
+      const id = NL.modelId(lab, q[0]); q[3] = id;
+      if (!NL.MODELS.find(m => m.id === id)) NL.MODELS.push({ id, no: q[0], floor: '4p', lab, short: q[1], name: q[1], icon: q[2] });
+    });
+  });
 
   const sceneId = L => 'lab7-' + L.id, modelSceneId = L => 'lab7-' + L.id + '-mh';
   const modelsOf = L => (L.models || []).map(id => NL.MODELS && NL.MODELS.find(m => m.id === id)).filter(Boolean);
@@ -482,7 +492,7 @@ window.NL = window.NL || {};
       s.objects.push({ kind: 'zsign', mode: 'mat', no: zn.no, name: zn.name, short: zn.short, color: zn.color, left: zn.left, h: 0, x: zn.left ? aisleX - 3.4 : aisleX + AISLE + 0.2, y: fy + 2.55, w: 3.2, d: 1.1, solid: false, flat: true });
       items.filter(it => it.zone === zn.no).forEach((it, k) => {
         const col = k % zn.per, x = zn.left ? aisleX - 1 - 1 - col * MPX : aisleX + AISLE + 1 + col * MPX, y = fy - Math.floor(k / zn.per) * MRI + 0.5;
-        const m = /^(M|HSM)\d+$/.test(it.ref) ? (NL.MODELS || []).find(q => q.id === it.ref) : null, exp = /^exp:/.test(it.ref) ? it.ref.slice(4) : '', open = !!(m || exp), key = L.id + '-' + it.code;
+        const m = /^(M|HSM|[A-Z]{2}M)\d+$/.test(it.ref) ? (NL.MODELS || []).find(q => q.id === it.ref) : null, exp = /^exp:/.test(it.ref) ? it.ref.slice(4) : '', open = !!(m || exp), key = L.id + '-' + it.code;
         s.objects.push({ kind: 'stand', x, y, w: 1, d: 1, h: 26, icon: it.icon, no: CODE(it.code), short: it.name, mcode: CODE(it.code), key, lines: wrapLines(CODE(it.code) + ' · ' + tagName(it.name), 24), zoneColor: zn.color, open, model: m ? m.id : undefined, solid: true });
         const tr = { x1: x - 0.35, y1: y + 1, x2: x + 1.35, y2: y + 1.8, stand: key };
         if (m) Object.assign(tr, { type: 'model', model: m.id });

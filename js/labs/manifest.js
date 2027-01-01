@@ -21,6 +21,28 @@ window.NL = window.NL || {};
     'tb-k3': SCOPE.concat(['js/lab-spec-k3.js']),   // Khu 3 có tệp mẫu vật riêng (đầu rễ hành, …), các khu khác không phải tải
     'tb-k4': SCOPE
   };
+  // ----- mô hình 3D ở phòng mô hình của các lab tầng 4′ (ngoài Lab Hóa sinh, vốn nạp sẵn) -----
+  // lab → { 'mã bục': 'tên gói' }; gói js/labs/<tên gói>.js chỉ nạp khi học sinh mở mô hình lần đầu.
+  // Thêm mô hình mới: ghi mã bục và tên gói vào NL.MBUILT[lab]; mã mô hình = mã lab + 'M' + mã bục bỏ dấu chấm (TBM11).
+  NL.MBUILT = {
+    tb: { '1.1': 'tbm-k1', '1.2': 'tbm-k1' },
+    vsv: {},
+    sltv: {},
+    sldv: {},
+    dtth: {},
+    sth: {}
+  };
+  const MKIT = ['js/models/mh-kit.js'];   // bộ dựng hình dùng chung của các phòng mô hình mới
+  Object.assign(NL.BUNDLES, { 'tbm-k1': MKIT });   // gói mô hình → tệp dùng chung phải có trước
+  const MRX = /^(TB|VS|TV|DV|DT|ST)M(\d)(\d)$/;
+  NL.modelId = (lab, code) => NL.LABCODE[lab] + 'M' + String(code).replace('.', '');
+  // mã mô hình → { lab, code, bundle }; null nếu không phải mô hình nạp trễ hoặc mô hình chưa dựng
+  NL.modelInfo = id => {
+    const m = MRX.exec(String(id || '').toUpperCase()); if (!m) return null;
+    const lab = Object.keys(NL.LABCODE).find(k => NL.LABCODE[k] === m[1]), code = m[2] + '.' + m[3];
+    const b = (NL.MBUILT[lab] || {})[code];
+    return b ? { lab, code, bundle: b } : null;
+  };
   const RX = /^(HS|TB|VS|TV|DV|DT|ST)(\d)(\d)$/;
   NL.expId = (lab, code) => NL.LABCODE[lab] + String(code).replace('.', '');
   // mã bài → { lab, code, bundle }; null nếu không phải mã bài tầng 4′ hoặc bài chưa dựng. Lab Hóa sinh nạp sẵn nên bundle = null.

@@ -199,7 +199,21 @@ NL.m3d = (function () {
   // ---------- mở / đóng ----------
   let opening = false;
   function open(id) {
-    const def = DEFS[id]; if (!def || opening) return;
+    const def = DEFS[id]; if (opening) return;
+    if (!def) {
+      // mô hình của phòng mô hình tầng 4′: gói mã chỉ nạp khi học sinh mở mô hình lần đầu (danh mục ở js/labs/manifest.js)
+      const mi = NL.modelInfo && NL.modelInfo(id); if (!mi || !NL.loadBundle) return;
+      if (!root) buildUI();
+      opening = true; root.classList.remove('hidden'); ui.load.style.display = 'grid'; ui.load.textContent = 'Đang tải mô hình…';
+      NL.loadBundle(mi.bundle, ok => {
+        opening = false; ui.load.textContent = 'Đang dựng mô hình…';
+        if (ok && DEFS[id]) { open(id); return; }
+        // không tải được (mất mạng): báo ngay trên màn chờ rồi tự đóng, học sinh chạm lại vào bục để thử lần nữa
+        ui.load.textContent = 'Chưa tải được mô hình này. Em kiểm tra mạng rồi thử lại nhé';
+        setTimeout(() => { if (st || opening) return; ui.load.style.display = 'none'; ui.load.textContent = 'Đang dựng mô hình…'; root.classList.add('hidden'); }, 2600);
+      });
+      return;
+    }
     if (!root) buildUI();
     root.classList.remove('hidden'); ui.load.style.display = 'grid';
     opening = true;
@@ -221,7 +235,7 @@ NL.m3d = (function () {
     scene.add(new T.HemisphereLight(0xFFFFFF, 0x3A4A66, 0.9));
     const sun = new T.DirectionalLight(0xFFFFFF, 1.6); sun.position.set(6, 10, 8); scene.add(sun);
     const fill = new T.DirectionalLight(0xBFDFFF, 0.6); fill.position.set(-8, -2, -6); scene.add(fill);
-    st = { id, def, meta, scene, camera, controls, frames: [], parts: [], drags: [], labels: [], warned: {}, sel: null, tab: null, home: null, clip: null };
+    st = { id, def, meta, scene, camera, controls, frames: [], parts: [], drags: [], labels: [], keep: [], warned: {}, sel: null, tab: null, home: null, clip: null };
     ui.title.textContent = def.title || meta.name; ui.no.textContent = 'Mô hình ' + String(meta.no || '').replace('.', '.\u2060');   // mã 4.1 giữ dấu chấm (vn.js đổi «số.số» thành dấu phẩy)
     root.classList.toggle('dark', true); root.classList.toggle('light', false);
     root.classList.remove('side-off'); root.classList.toggle('info-bottom', !!def.infoBottom);
@@ -233,6 +247,7 @@ NL.m3d = (function () {
     root.querySelector('.m3d-tools [data-k="game"]').classList.toggle('hidden', !(NL.CHALLENGE || {})[id]);
     def.init && def.init(api);
     setTab(tabs[0].v);
+    if (!ui.hint0) ui.hint0 = ui.hint.textContent; ui.hint.textContent = def.hint || ui.hint0;   // mô hình có cách điều khiển riêng thì tự đặt dòng gợi ý (def.hint)
     ui.hint.classList.remove('gone'); clearTimeout(st.hintT); st.hintT = setTimeout(() => ui.hint.classList.add('gone'), 6000);
     st.quizT = setTimeout(() => invite('timer'), 120000);
     lastT = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
@@ -315,7 +330,7 @@ NL.m3d = (function () {
   function loop(now) {
     raf = requestAnimationFrame(loop);
     if (!st) return;
-    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000)); lastT = now;   // khung hình đầu tiên có thể mang mốc giờ sớm hơn lúc mở mô hình: không để bước thời gian âm
     st.time = (st.time || 0) + dt;
     if (st.fly) {
       const f = st.fly; f.k = Math.min(1, f.k + dt / f.dur); const e = 1 - Math.pow(1 - f.k, 3);
@@ -355,6 +370,8 @@ NL.m3d = (function () {
   function updateLabels(w, h) {
     const split = !!st.split, placed = [], L = leads();
     let dLine = '', dDot = '';
+    // vùng nhãn phải tránh (ô chữ nổi do mô hình đặt qua api.keepOut): nhãn đè lên thì bị đẩy xuống dưới, hoặc đẩy lên trên nếu ô nằm ở mép dưới
+    if (st.keep.length) { const b = ui.labels.getBoundingClientRect(); st.keep.forEach(k => { if (!k.el.isConnected || !k.el.offsetWidth) return; const r = k.el.getBoundingClientRect(); placed.push({ x: r.left - b.left + r.width / 2, y: r.top - b.top + r.height / 2, w: r.width, h: r.height, up: k.up }); }); }
     st.labels.forEach(l => {
       let vis = l.on;
       if (vis && l.obj) { let o = l.obj; while (o) { if (!o.visible) { vis = false; break; } o = o.parent; } }
@@ -377,14 +394,14 @@ NL.m3d = (function () {
       // tránh chồng nhãn: đẩy xuống dưới nhãn đã đặt
       for (let k = 0; k < 4; k++) {
         const hit = placed.find(r => Math.abs(r.x - x) < (r.w + bw) / 2 + 2 && Math.abs(r.y - y) < (r.h + bh) / 2 + 2);
-        if (!hit) break; y = hit.y + (hit.h + bh) / 2 + 3;
+        if (!hit) break; y = hit.up ? hit.y - (hit.h + bh) / 2 - 3 : hit.y + (hit.h + bh) / 2 + 3;
       }
       placed.push({ x, y, w: bw, h: bh });
       l.el.style.display = '';
       l.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       if (a && a.z <= 1) {
         const ax = x0 + (a.x * 0.5 + 0.5) * W, ay = (-a.y * 0.5 + 0.5) * h, dx = ax - x, dy = ay - y;
-        if (Math.hypot(dx, dy) > Math.max(bw, bh) * 0.6) {
+        if (Math.hypot(dx, dy) > Math.max(bw, bh) * 0.6 || (l.lead && (Math.abs(dx) > bw / 2 + 8 || Math.abs(dy) > bh / 2 + 8))) {
           // bắt đầu từ mép hộp nhãn
           const t = Math.min(dx ? (bw / 2 + 1) / Math.abs(dx) : 9, dy ? (bh / 2 + 1) / Math.abs(dy) : 9);
           dLine += `M${(x + dx * t).toFixed(1)} ${(y + dy * t).toFixed(1)}L${ax.toFixed(1)} ${ay.toFixed(1)}`;
@@ -394,11 +411,12 @@ NL.m3d = (function () {
     });
     L.line.setAttribute('d', dLine); L.dot.setAttribute('d', dDot);
   }
+  function keepOut(el, up) { if (st && el) st.keep.push({ el, up: !!up }); }
   function label(text, target, o = {}) {
     const el = document.createElement('div'); el.className = 'm3d-lab ' + (o.cls || ''); el.innerHTML = text;
     if (o.color) el.style.setProperty('--c', o.color);
     ui.labels.appendChild(el);
-    const l = { el, on: true, right: o.right };
+    const l = { el, on: true, right: o.right, lead: !!o.lead };   // lead: luôn vẽ đường dẫn khi điểm neo nằm ngoài ô nhãn (mặc định chỉ vẽ khi nhãn nằm đủ xa điểm neo)
     if (Array.isArray(target) && o.parent) { const d0 = new T.Object3D(); d0.position.set(...target); o.parent.add(d0); target = d0; }
     if (target && target.isObject3D) { l.obj = target; if (o.off) l.off = new T.Vector3(...o.off); } else l.pos = new T.Vector3(...(target || [0, 0, 0]));
     l.set = t => { el.innerHTML = t; return l; };
@@ -825,7 +843,7 @@ NL.m3d = (function () {
         return;
       }
       const q = list[k]; q.parent = root; q.kicker = `📝 Câu ${k + 1}/${list.length}`;
-      if (/^HSM/.test(st.id)) { q.low = false; q.cls = 'wide'; }   // mô hình Lab Hóa sinh: 4 phương án và lời giải thích dài, dùng thẻ rộng đặt giữa màn hình
+      if (/^(HSM|[A-Z]{2}M\d)/.test(st.id)) { q.low = false; q.cls = 'wide'; }   // mô hình Lab Hóa sinh: 4 phương án và lời giải thích dài, dùng thẻ rộng đặt giữa màn hình
       NL.learn.ask(q, r => { if (r.firstTry) right++; k++; next(); });
     };
     next();
@@ -836,7 +854,7 @@ NL.m3d = (function () {
     get root() { return st.root; }, get tab() { return st.tab; }, get time() { return st.time; }, get sel() { return st.sel; },
     get renderer() { return R; }, get el() { return root; },
     mat, mesh, part, tag, groupVis, setOpacity, select, deselect, focusObj, flyTo, view, homeView,
-    label, section, note, slider, toggle, choices, button, checklist, warn, toast, strip, stripOff, clip, levels, hitbox, hitboxOf,
+    label, keepOut, section, note, slider, toggle, choices, button, checklist, warn, toast, strip, stripOff, clip, levels, hitbox, hitboxOf,
     splitScene, unsplit, draggable,
     onFrame(fn) { st.frames.push(fn); return fn; },
     // khung HTML riêng của từng chế độ (tự xóa khi đổi tab)
@@ -882,5 +900,5 @@ NL.m3d = (function () {
     rand(seed) { let s = seed || 1; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
   };
 
-  return { register, open, close, debugProject: (x, y, z) => { const v = new T.Vector3(x, y, z).project(st.camera), r = cv.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; }, debugPick: (x, y) => { const h = pick({ clientX: x, clientY: y }); if (!h) return null; if (h.object.userData.proxy) { const o = h.object.userData.proxy; return { hit: (o.userData.part || {}).name || o.type, proxy: true }; } const rc = ray(); rc.setFromCamera(ndc({ clientX: x, clientY: y }), st.camera); return { hit: (h.object.userData.part || {}).name || h.object.type, all: rc.intersectObjects([st.root], true).slice(0, 8).map(q => [(q.object.userData.part || (q.object.parent && q.object.parent.userData.part) || {}).name || q.object.type, q.object.material && q.object.material.opacity, +q.distance.toFixed(2)]) }; }, get isOpen() { return !!st || opening; }, api, DEFS };
+  return { register, has: id => !!DEFS[id], open, close, debugInfo: () => (R ? [R.info.render.calls, R.info.render.triangles] : null), debugProject: (x, y, z) => { const v = new T.Vector3(x, y, z).project(st.camera), r = cv.getBoundingClientRect(); return [r.left + (v.x * 0.5 + 0.5) * r.width, r.top + (-v.y * 0.5 + 0.5) * r.height]; }, debugPick: (x, y) => { const h = pick({ clientX: x, clientY: y }); if (!h) return null; if (h.object.userData.proxy) { const o = h.object.userData.proxy; return { hit: (o.userData.part || {}).name || o.type, proxy: true }; } const rc = ray(); rc.setFromCamera(ndc({ clientX: x, clientY: y }), st.camera); return { hit: (h.object.userData.part || {}).name || h.object.type, all: rc.intersectObjects([st.root], true).slice(0, 8).map(q => [(q.object.userData.part || (q.object.parent && q.object.parent.userData.part) || {}).name || q.object.type, q.object.material && q.object.material.opacity, +q.distance.toFixed(2)]) }; }, get isOpen() { return !!st || opening; }, api, DEFS };
 })();

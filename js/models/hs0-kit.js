@@ -106,7 +106,7 @@
     const cAt = i => (o.color ? o.color(i) : 0xCBD5E1);
     for (let q = 0; q + 1 < cuts.length; q++) {
       const a = cuts[q], seg = pts.slice(a, cuts[q + 1]); if (seg.length < 2) continue;
-      const tub = Math.max(4, (seg.length - 1) * (o.sub || 3));
+      const tub = Math.max(4, Math.round((seg.length - 1) * (o.sub || 3)));   // o.sub có thể là số lẻ (1,5 đoạn cho mỗi amino acid)
       const geo = new T.TubeGeometry(new T.CatmullRomCurve3(seg, false, 'centripetal'), tub, r, rs, false);
       const cnt = geo.attributes.position.count, cols = new Float32Array(cnt * 3);
       for (let v = 0; v < cnt; v++) {

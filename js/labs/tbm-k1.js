@@ -797,7 +797,7 @@
         table: { head: ['Nhiệt độ môi trường (°C)', 'Thân nhiệt hươu đỏ (°C)', 'Máu tới da', 'Run cơ', 'Bay hơi nước'], rows: xs.map(x => [deg(x), '38,6–39,1', fWord(f(x)), s(x) <= 0 ? 'không' : word(s(x), 'nhẹ', 'vừa', 'mạnh'), e(x) <= 0 ? 'ít' : word(e(x), 'tăng', 'nhiều', 'rất nhiều')]) } };
     });
   }
-  M.register('TBM12', { title: 'Đặc điểm chung của các cấp độ tổ chức sống: hệ mở, tự điều chỉnh', tabs: [{ t: 'Hệ mở', v: 'open' }, { t: 'Tự điều chỉnh', v: 'homeo' }], build(api, tab) { tbm12(api, tab); } });
+  M.register('TBM12', { title: 'Đặc điểm chung của các cấp độ tổ chức sống: hệ mở, tự điều chỉnh', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng to', tabs: [{ t: 'Hệ mở', v: 'open' }, { t: 'Tự điều chỉnh', v: 'homeo' }], build(api, tab) { tbm12(api, tab); } });
 
   // =====================================================================================================
   // «ẢNH THẬT», «THỬ TÀI» và 10 CÂU ÔN TẬP của các mô hình Khu 1 (Phòng mô hình Lab Tế bào học).

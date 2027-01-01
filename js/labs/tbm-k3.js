@@ -15,7 +15,7 @@
   const vn = (v, d) => M.vn(v, d);   // số viết kiểu Việt: dấu phẩy thập phân
   const small = api => (api.el.clientHeight || 600) < 500;
   // đăng kí mô hình của Khu 3: nhãn không được đè lên thanh tiêu đề và hàng tab
-  const reg = (id, def) => { const b = def.build; def.build = function (api, tab) { ['.m3d-title', '.m3d-tabs'].forEach(q => { const e = api.el.querySelector(q); if (e) api.keepOut(e); }); return b.call(def, api, tab); }; M.register(id, def); };
+  const reg = (id, def) => { const b = def.build; def.build = function (api, tab) { ['.m3d-title', '.m3d-tabs'].forEach(q => { const e = api.el.querySelector(q); if (e) api.keepOut(e); }); const tl = api.el.querySelector('.m3d-tools'); if (tl) api.keepOut(tl, true); /* nhãn tránh cả hàng nút ở mép dưới (đẩy lên) */ return b.call(def, api, tab); }; M.register(id, def); };
   // ô chữ nổi trên khung 3D (đồng hồ, trạng thái): nằm góc dưới bên trái, nhãn tự tránh
   // giữ một ô nổi khỏi đè lên hàng tab (side 'top') hoặc hàng nút phía dưới (side 'bottom') khi các hàng đó xuống dòng, ví dụ lúc mở «Ảnh thật» làm khung mô hình hẹp lại
   function dock(api, el, side, base) {

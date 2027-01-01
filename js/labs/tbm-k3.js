@@ -137,8 +137,9 @@
   function liveBar(api, unit) {
     const bar = api.overlay('<div style="display:flex;align-items:flex-end;gap:8px"><i style="display:block;height:9px;border:2px solid #F8FAFC;border-top:0;box-sizing:border-box;width:100px"></i><b></b></div>', 'hs-ov');
     Object.assign(bar.style, { left: '14px', top: small(api) ? '54px' : '66px', background: 'rgba(15,23,42,.86)', color: '#F8FAFC', borderRadius: '10px', padding: '5px 10px 6px', fontWeight: '800', fontSize: '14px', pointerEvents: 'none' });
-    const bi = bar.querySelector('i'), bb = bar.querySelector('b'); api.keepOut(bar); dock(api, bar, 'top', small(api) ? 54 : 66); let last = 0;
-    api.onFrame(() => { const cv = api.renderer.domElement, d = api.camera.position.distanceTo(api.controls.target), mpp = 2 * d * Math.tan((api.camera.fov || 45) * Math.PI / 360) / Math.max(1, cv.clientHeight || 600) / (api.camera.zoom || 1) * unit;
+    const bi = bar.querySelector('i'), bb = bar.querySelector('b'); api.keepOut(bar); dock(api, bar, 'top', small(api) ? 54 : 66); let last = 0, fr = 0, card = null;
+    api.onFrame(() => { if (fr++ % 8 === 0) { card = card || api.el.querySelector('.m3d-info'); bar.style.visibility = card && !card.classList.contains('hidden') ? 'hidden' : ''; }   // thẻ chú thích mở ra đúng chỗ của thước: tạm ẩn thước
+      const cv = api.renderer.domElement, d = api.camera.position.distanceTo(api.controls.target), mpp = 2 * d * Math.tan((api.camera.fov || 45) * Math.PI / 360) / Math.max(1, cv.clientHeight || 600) / (api.camera.zoom || 1) * unit;
       if (Math.abs(mpp - last) < last * 0.02) return; last = mpp; const px = Math.max(60, Math.min(160, (api.el.clientWidth || 900) * 0.14)), len = niceLen3(px * mpp); bi.style.width = (len / mpp).toFixed(1) + 'px'; bb.textContent = lenText3(len); });
     return bar;
   }
@@ -760,6 +761,320 @@
     build(api, tab) { if (tab === 'rme') tbm32rme(api); else if (tab === 'pino') tbm32pino(api, 'pino'); else if (tab === 'exo') tbm32pino(api, 'exo'); else tbm32phago(api); } });
 
   // =====================================================================================================
+  // TBM33 · 3.3 «Chuỗi truyền electron trên màng thylakoid (pha sáng quang hợp)»
+  // NGUỒN NỘI DUNG (đọc ngày 01/01/2027; chi tiết trong sổ nguồn Khu 3):
+  //   OpenStax Biology 2e, mục 8.1 và 8.2: lá, lục lạp, thylakoid, granum, chất nền, xoang; P680, P700; anten 300–400 diệp lục; thứ tự quang hệ II → plastoquinone → phức hệ cytochrome → plastocyanin → quang hệ I → NADPH;
+  //     2 H₂O cho 1 O₂; H⁺ tích trong xoang, ra qua ATP synthase về chất nền (hoá thẩm); khoảng 10% O₂ được ti thể của lá dùng.
+  //   Cooper 2000, The Cell 2nd ed., mục «Photosynthesis» (NCBI Bookshelf NBK9861): ferredoxin ở phía chất nền, NADP reductase; quang hệ I không bơm H⁺; 4 H⁺ cho 1 ATP; chênh hơn 3 đơn vị pH; dòng electron vòng.
+  //   Hahn và cs. 2018, Science 360:eaat4318, doi:10.1126/science.aat4318 (toàn văn PMC7116070): ATP synthase lục lạp rau chân vịt, vòng c 14 tiểu phần, trung bình 4,67 H⁺ cho 1 ATP; H⁺ vào từ xoang, ra ở chất nền; enzyme nằm ở phiến chất nền và màng đầu grana.
+  //   PDB-101 Molecule of the Month «Photosystem II» (Goodsell 2004, doi:10.2210/rcsb_pdb/mom_2004_11) và «Photosystem I» (Goodsell 2001, doi:10.2210/rcsb_pdb/mom_2001_10): đường đi của electron trong hai quang hệ; cụm Mn giữ 2 H₂O, lấy 4 electron, tạo O₂ và 4 H⁺.
+  //   Rhea (CC BY 4.0): RHEA:30247, RHEA:22148, RHEA:30407, RHEA:20125, RHEA:57720 (hệ số của năm phản ứng).
+  //   Toạ độ (RCSB PDB, CC0): 3JCU quang hệ II–LHCII rau chân vịt (Wei và cs. 2016); 6RQF cytochrome b6f rau chân vịt (Malone và cs. 2019); 5L8R quang hệ I–LHCI đậu Hà Lan (Mazor và cs. 2017); 6FKF ATP synthase rau chân vịt (Hahn và cs. 2018);
+  //     1AG6 plastocyanin, 1A70 ferredoxin, 1FNB enzyme khử ferredoxin–NADP⁺ (đều của rau chân vịt). Các bài báo gốc của những cấu trúc này CHƯA đọc, trừ Hahn 2018 (toàn văn) và Malone 2019 (tóm tắt theo PubMed, PMID 31723268:
+  //     phức hệ b6f nối dòng electron giữa hai quang hệ, tạo chênh lệch H⁺; electron trong phức hệ đi theo chu trình Q, rẽ hai ngả tới plastocyanin và tới plastoquinone ở vị trí thứ hai; cấu trúc rau chân vịt là dimer, 3,6 Å).
+  // HÌNH MINH HOẠ (không theo số đo): tốc độ, số hạt, đường đi của plastoquinone, plastocyanin, ferredoxin; lúc nhả từng H⁺; chiều quay của rotor; chỗ đứng của FNR; bốn phức hệ xếp trên một dải màng (trong lục lạp chúng nằm xa nhau hơn).
+  // =====================================================================================================
+  const C33 = { rc: 0xFB923C, ia: 0x2DD4BF, lhc: 0xA3E635, oec: 0xF472B6, sm: 0x94A3B8, chl: 0x16A34A, b6: 0xA78BFA, f: 0xF87171, isp: 0xFBBF24, core: 0x60A5FA, ridge: 0xF59E0B, pc: 0x3B82F6, fd: 0xB45309, fnr: 0xEAB308,
+    c: 0x0EA5E9, ge: 0x38BDF8, al: 0xF97316, be: 0xFDBA74, a: 0xE879F9, bb: 0x94A3B8, d: 0xCBD5E1, e: 0x67E8F9, h: 0xFB7185, pq: 0xFDE68A, pqh: 0xF59E0B, ph: 0xFDE047 };
+  // ống dẫn theo các đoạn toạ độ thô (Å, số nguyên; mỗi điểm là tâm của vài Cα): gộp mọi đoạn của một nhóm chuỗi thành một lưới, một lượt vẽ
+  function segMesh(api, parent, segs, color, r, o = {}) {
+    const T = api.T, geos = [];
+    segs.forEach(a => { const pts = []; for (let i = 0; i < a.length; i += 3) pts.push(new T.Vector3(a[i] * 0.1, a[i + 1] * 0.1, a[i + 2] * 0.1)); if (pts.length < 2) return;
+      geos.push(new T.TubeGeometry(new T.CatmullRomCurve3(pts, false, 'centripetal'), Math.max(2, Math.round((pts.length - 1) * (o.sub || 1.4))), r, o.rad || 5, false)); });
+    if (!geos.length) return null;
+    const m = api.mesh(M.mergeGeos(api, geos), api.mat(color, Object.assign({ roughness: 0.6 }, o.mat || {})), [0, 0, 0], parent); m.userData.noPick = !o.pick; return m;
+  }
+  const P33 = (T, a, i = 0) => new T.Vector3(a[i] * 0.1, a[i + 1] * 0.1, a[i + 2] * 0.1);
+
+  function tbm33chain(api) {
+    if (!K.ready(api, ['thy'])) return;
+    const T = api.T, D = K.data.thy, sm = small(api), tx = (a, b) => sm ? b : a, rnd = api.rand(33), root = api.root;
+    // bố trí: mỗi phức hệ xoay quanh trục vuông góc với màng sao cho chiếm ít bề ngang nhất mà trung tâm phản ứng quay về phía người xem (bề ngang tính từ toạ độ: 14,2 · 7,6 · 12,9 · 12,4 nm); các phức hệ cách nhau 5 nm
+    const X2 = -23.9, XB = -8.0, X1 = 7.2, XA = 23.7, HY = MEM.HY, ZB = 14.5, ZF = 14.5, ZC = 0, XL = -34, XR = 34.2;
+    const PL = { ps2: [X2, -Math.PI / 2], b6f: [XB, -Math.PI / 2], ps1: [X1, -2 * Math.PI / 3], atp: [XA, 0] };
+    const W = (a, k, i = 0) => { const p = P33(T, a, i), q = PL[k], c = Math.cos(q[1]), sn = Math.sin(q[1]), x = p.x * c + p.z * sn, z = -p.x * sn + p.z * c; p.x = x + q[0]; p.z = z; return p; };
+    const VALL = [[0, sm ? 14.5 : 12.5, sm ? 65 : 70], [0, sm ? 5.8 : 3.6, 0]];
+    api.view({ pos: VALL[0], target: VALL[1], min: 10, max: 260 }); api.homeView(true); liveBar(api, 1e-9);
+    const glow = (color, r, seg) => { const m = api.mesh(new T.SphereGeometry(r, seg || 14, seg ? Math.max(6, seg - 4) : 10), api.mat(color, { emissive: color, emissiveIntensity: 0.9, roughness: 0.4 }), [0, 0, 0], root); m.material.depthTest = false; m.material.depthWrite = false; m.renderOrder = 30; m.userData.noPick = true; m.visible = false; return m; };
+    // ---------- màng thylakoid: từng phân tử lipid. Nửa phía trước (z > ZC) cắt bớt để nhìn vào trong, bật lại được bằng công tắc. Lipid không nằm trong vùng protein chiếm chỗ. ----------
+    const memb = api.group(root), membF = api.group(root); membF.visible = false; {
+      const GC = 0.5, gx = Math.ceil((XR - XL) / GC), gz = Math.ceil((ZB + ZF) / GC), occ = new Uint8Array(gx * gz), out = new Uint8Array(gx * gz), st = [];
+      Object.keys(PL).forEach(k => Object.keys(D[k].g).forEach(g => D[k].g[g].forEach(a => { for (let i = 0; i < a.length; i += 3) { if (Math.abs(a[i + 1]) > 26) continue; const p = W(a, k, i), cx = Math.floor((p.x - XL) / GC), cz = Math.floor((p.z + ZB) / GC);
+        for (let u = -2; u <= 2; u++) for (let v = -2; v <= 2; v++) { if (u * u + v * v > 5) continue; const X = cx + u, Z = cz + v; if (X >= 0 && Z >= 0 && X < gx && Z < gz) occ[Z * gx + X] = 1; } } })));
+      for (let i = 0; i < gx; i++) st.push(i, (gz - 1) * gx + i); for (let j = 0; j < gz; j++) st.push(j * gx, j * gx + gx - 1);
+      while (st.length) { const c = st.pop(); if (out[c] || occ[c]) continue; out[c] = 1; const X = c % gx, Z = (c - X) / gx; if (X > 0) st.push(c - 1); if (X < gx - 1) st.push(c + 1); if (Z > 0) st.push(c - gx); if (Z < gz - 1) st.push(c + gx); }
+      const free = (x, z) => { if (x < XL || x > XR || z < -ZB || z > ZF) return false; return !!out[Math.min(gz - 1, Math.floor((z + ZB) / GC)) * gx + Math.min(gx - 1, Math.floor((x - XL) / GC))]; };
+      const DX = MEM.DX, DZ = DX * 0.866, back = [], front = [];
+      for (let j = 0; -ZB + (j + 0.5) * DZ < ZF; j++) for (let i = 0; XL + (i + 0.75) * DX < XR; i++) { const x = XL + (i + 0.5 + (j % 2 ? 0.25 : -0.25)) * DX, z = -ZB + (j + 0.5) * DZ; if (!free(x, z)) continue;
+        const isB = z <= ZC, rim = !free(x - DX, z) || !free(x + DX, z) || !free(x, z - DZ) || !free(x, z + DZ) || (isB && z + DZ > ZC); (isB ? back : front).push([x, z, rim]); }
+      const cyl = (len, r) => { const c = new T.CylinderGeometry(r, r, len, 4, 1, true); c.translate(0, -len / 2, 0); return c; };
+      const tailG = (() => { const a1 = cyl(1.7, 0.085); a1.translate(-0.15, -0.3, 0); const b1 = cyl(0.9, 0.085); b1.translate(0.15, -0.3, 0); const b2 = cyl(0.85, 0.085); b2.rotateZ(Math.PI / 6); b2.translate(0.15, -1.2, 0); return M.mergeGeos(api, [a1, b1, b2]); })();
+      const headG = new T.IcosahedronGeometry(0.4, 0), o3 = new T.Object3D();
+      const lay = (sites, parent) => [1, -1].forEach(sd => { const nT = sites.filter(q => q[2]).length, heads = new T.InstancedMesh(headG, api.mat(sd > 0 ? 0x3B82F6 : 0x60A5FA, { roughness: 0.45 }), Math.max(1, sites.length)), tails = new T.InstancedMesh(tailG, api.mat(0xFDE9A8, { roughness: 0.7 }), Math.max(1, nT)); let kt = 0;
+        sites.forEach((q, k) => { o3.position.set(q[0], sd * HY, q[1]); o3.rotation.set(sd > 0 ? 0 : Math.PI, rnd() * 6.283, 0); o3.updateMatrix(); heads.setMatrixAt(k, o3.matrix); if (q[2]) tails.setMatrixAt(kt++, o3.matrix); });
+        heads.count = sites.length; tails.count = nT; [heads, tails].forEach(m => { m.instanceMatrix.needsUpdate = true; m.userData.noPick = true; m.frustumCulled = false; parent.add(m); }); });
+      lay(back, memb); lay(front, membF);
+    }
+    // ---------- bốn phức hệ và ba protein tan, theo toạ độ thật ----------
+    const grp = k => { const g = api.group(root, [PL[k][0], 0, 0]); g.rotation.y = PL[k][1]; return g; };
+    const gPS2 = grp('ps2'), gB6 = grp('b6f'), gPS1 = grp('ps1'), gATP = grp('atp'), RB = 0.34;
+    const PK = { pick: true };
+    ['lhc', 'ia', 'sm', 'oec', 'rc'].forEach(k => segMesh(api, gPS2, D.ps2.g[k], C33[k], RB, PK));
+    [['b6', C33.b6], ['sm', C33.sm], ['isp', C33.isp], ['f', C33.f]].forEach(q => segMesh(api, gB6, D.b6f.g[q[0]], q[1], RB, PK));
+    [['lhc', C33.lhc], ['sm', C33.sm], ['core', C33.core], ['ridge', C33.ridge]].forEach(q => segMesh(api, gPS1, D.ps1.g[q[0]], q[1], RB, PK));
+    const gRot = api.group(gATP); segMesh(api, gRot, D.atp.g.c, C33.c, RB, PK); segMesh(api, gRot, D.atp.g.ge, C33.ge, RB, PK);
+    ['al', 'be', 'a', 'bb', 'd'].forEach(k => segMesh(api, gATP, D.atp.g[k], C33[k], RB, PK));
+    // chạm vào một protein thì hiện thẻ chú thích; vật nằm ở nửa trái thì thẻ dời sang phải để không che chính vật đó (tự trả về chỗ cũ khi thẻ đóng)
+    const cardAt = right => () => { const c = api.el.querySelector('.m3d-info'), sd = api.el.querySelector('.m3d-side'); if (!c) return; c.style.left = ''; c.style.maxHeight = sm ? 'calc(100% - 162px)' : '';
+      if (right) { const r0 = api.el.getBoundingClientRect(), edge = sd && !api.el.classList.contains('side-off') ? sd.getBoundingClientRect().left - r0.left : r0.width; c.style.left = Math.max(12, edge - c.offsetWidth - 12) + 'px'; }
+      if (!right && !sm) return; const mo = new MutationObserver(() => { if (c.classList.contains('hidden')) { c.style.left = ''; c.style.maxHeight = ''; mo.disconnect(); } }); mo.observe(c, { attributes: true, attributeFilter: ['class'] }); };
+    const onL = cardAt(true), onR = cardAt(false);
+    api.part(gPS2, { name: 'Quang hệ II (PSII)', sci: 'Rau chân vịt · cấu trúc PDB 3JCU', focus: false, onSelect: onL, rows: [['Diệp lục', D.ps2.meta.nChl + ' phân tử'], ['Cỡ', vn((D.ps2.meta.ext[1] - D.ps2.meta.ext[0]) / 10, 0) + ' × ' + vn((D.ps2.meta.ext[5] - D.ps2.meta.ext[4]) / 10, 1) + ' nm (số tính)']], text: 'Dùng ánh sáng tách nước: cụm mangan phía xoang lấy 4 electron của 2 H₂O, nhả 1 O₂ và 4 H⁺. Electron rời cặp diệp lục P680, sang plastoquinone. Phức hệ gồm hai nửa giống nhau, kèm anten LHCII.' });
+    api.part(gB6, { name: 'Phức hệ cytochrome b6f', sci: 'Rau chân vịt · cấu trúc PDB 6RQF', focus: false, onSelect: onL, rows: [['H⁺ vào xoang', '4 cho mỗi plastoquinone']], text: 'Nhận electron của plastoquinone, chuyển cho plastocyanin và đưa H⁺ vào xoang. Chấm đỏ là nhóm heme, chấm vàng cam là cụm sắt–lưu huỳnh (theo toạ độ thật). Phức hệ gồm hai nửa giống nhau.' });
+    api.part(gPS1, { name: 'Quang hệ I (PSI)', sci: 'Đậu Hà Lan · cấu trúc PDB 5L8R', focus: false, onSelect: onR, rows: [['Diệp lục', D.ps1.meta.nChl + ' phân tử']], text: 'Dùng ánh sáng đẩy electron từ cặp diệp lục P700 qua ba cụm sắt–lưu huỳnh (chấm vàng cam) sang ferredoxin ở phía chất nền. Plastocyanin bù electron cho P700. Quang hệ I không bơm H⁺; đi kèm là anten LHCI.' });
+    api.part(gATP, { name: 'ATP synthase', sci: 'Rau chân vịt · cấu trúc PDB 6FKF', focus: false, onSelect: onR, rows: [['Vòng c', '14 tiểu phần'], ['Cao', vn((D.atp.meta.ext[3] - D.atp.meta.ext[2]) / 10, 1) + ' nm (số tính)']], text: 'H⁺ chảy từ xoang về chất nền làm vòng c quay, kéo trục giữa quay theo; phần đầu phía chất nền gắn phosphate vào ADP thành ATP. Cần trung bình 4,67 H⁺ cho 1 ATP (Hahn 2018); Cooper (2000) ghi 4.' });
+    // diệp lục: mỗi chấm xanh là một nguyên tử Mg ở tâm một phân tử diệp lục
+    const chlW = [], chlOf = { ps2: [], ps1: [] };
+    [['ps2', D.ps2.chla.concat(D.ps2.chlb)], ['ps1', D.ps1.chl], ['b6f', D.b6f.chl]].forEach(q => { for (let i = 0; i < q[1].length; i += 3) { if (chlOf[q[0]]) chlOf[q[0]].push(chlW.length); chlW.push(W(q[1], q[0], i)); } });
+    const chl = cloud(api, root, chlW.length, new T.IcosahedronGeometry(0.42, 1), api.mat(C33.chl, { emissive: 0x15803D, emissiveIntensity: 0.55, roughness: 0.5 })); chlW.forEach((p, i) => chl.pos[i].copy(p)); chl.sync();
+    const chlFlash = new Map();
+    // các điểm trên đường đi của electron (toạ độ thật, đã xoay và cộng vị trí đặt phức hệ); quang hệ II có hai nửa giống nhau, mô hình cho chạy nửa quay về phía người xem
+    const S2 = {}; ['oec', 'p680', 'pheo', 'qa', 'qb'].forEach(k => { S2[k] = W(D.ps2.pts[k][0], 'ps2'); });
+    const SB = { bl: W(D.b6f.pts.bl, 'b6f'), fes: W(D.b6f.pts.fes, 'b6f'), f: W(D.b6f.pts.f, 'b6f') };
+    const S1 = { lumY: D.ps1.pts.lumY * 0.1, strY: D.ps1.pts.strY * 0.1 }; ['p700', 'a1', 'fx', 'fa', 'fb'].forEach(k => { S1[k] = W(D.ps1.pts[k], 'ps1'); });
+    // cofactor kim loại: cụm Mn tách nước, heme, cụm Fe-S
+    const dot = (p, color, r) => { const m = api.mesh(new T.SphereGeometry(r, 12, 9), api.mat(color, { emissive: color, emissiveIntensity: 0.35, roughness: 0.45 }), [p.x, p.y, p.z], root); m.userData.noPick = true; return m; };
+    [0, 1].forEach(i => dot(W(D.ps2.pts.oec[i], 'ps2'), 0xC026D3, 0.62));
+    for (let i = 0; i < D.b6f.hemes.length; i += 3) dot(W(D.b6f.hemes, 'b6f', i), 0xDC2626, 0.5);
+    for (let i = 0; i < D.b6f.fes.length; i += 3) dot(W(D.b6f.fes, 'b6f', i), 0xF59E0B, 0.5);
+    [S1.fx, S1.fa, S1.fb].forEach(p => dot(p, 0xF59E0B, 0.5));
+    // plastocyanin ×2 (trong xoang), ferredoxin ×2 và FNR (phía chất nền)
+    const carrier = (d, color, mColor) => { const g = api.group(root); segMesh(api, g, d.c, color, 0.3, { sub: 1.2, pick: true }); const m = api.mesh(new T.SphereGeometry(0.5, 12, 9), api.mat(mColor, { emissive: mColor, emissiveIntensity: 0.4 }), [d.m[0] * 0.1, d.m[1] * 0.1, d.m[2] * 0.1], g); m.userData.noPick = true;
+      const e = api.mesh(new T.SphereGeometry(0.46, 12, 9), api.mat(C33.e, { emissive: C33.e, emissiveIntensity: 0.9 }), [d.m[0] * 0.1, d.m[1] * 0.1, d.m[2] * 0.1], g); e.material.depthTest = false; e.renderOrder = 28; e.userData.noPick = true; e.visible = false; return { g, e, red: false, st: '', site: new T.Vector3(d.m[0] * 0.1, d.m[1] * 0.1, d.m[2] * 0.1) }; };
+    const I_PC = { name: 'Plastocyanin', sci: 'Rau chân vịt · cấu trúc PDB 1AG6', focus: false, onSelect: onL, rows: [['Cỡ', D.pc.meta.nRes + ' amino acid']], text: 'Protein nhỏ có một nguyên tử đồng (chấm vàng cam), chở từng electron trong xoang từ cytochrome b6f tới quang hệ I. Chấm xanh lơ sáng lên khi nó đang mang electron.' };
+    const I_FD = { name: 'Ferredoxin', sci: 'Rau chân vịt · cấu trúc PDB 1A70', focus: false, onSelect: onR, rows: [['Cỡ', D.fd.meta.nRes + ' amino acid']], text: 'Protein nhỏ có cụm sắt–lưu huỳnh (chấm vàng cam), nhận electron của quang hệ I ở phía chất nền rồi mang tới enzyme FNR.' };
+    const pcB = [new T.Vector3(SB.f.x + 2.6, -6.2, SB.f.z + 1.2), new T.Vector3(SB.f.x + 5.2, -8.8, SB.f.z - 2.5)], pcP = [new T.Vector3(X1 - 2.0, -7.2, 3.5), new T.Vector3(X1 - 4.6, -9.4, -1.0)], pcDock = new T.Vector3(S1.p700.x, S1.lumY - 1.9, S1.p700.z), pcMid = (XB + X1) / 2;
+    const fdDock = new T.Vector3(S1.fb.x, S1.strY + 1.7, S1.fb.z), fdWait = new T.Vector3(X1 + 5.0, S1.strY + 4.0, 3.5), fnrPos = new T.Vector3(X1 + 8.9, 5.2, 4.5), fdAtF = new T.Vector3(fnrPos.x - 1.2, fnrPos.y + 3.4, fnrPos.z);
+    const PC = [0, 1].map(i => { const c = carrier(D.pc, C33.pc, 0xF59E0B); c.g.position.copy(pcB[i]); c.st = 'atB'; c.slot = i; api.part(c.g, I_PC); return c; });
+    const FD = [0, 1].map(i => { const c = carrier(D.fd, C33.fd, 0xF59E0B); c.g.position.copy(i ? fdWait : fdDock); c.st = i ? 'wait' : 'dock'; api.part(c.g, I_FD); return c; });
+    const gFNR = api.group(root, [fnrPos.x, fnrPos.y, fnrPos.z]); segMesh(api, gFNR, D.fnr.c, C33.fnr, 0.3, { sub: 1.2, pick: true }); api.part(gFNR, { name: 'Enzyme FNR', sci: 'Rau chân vịt · cấu trúc PDB 1FNB', focus: false, onSelect: onR, rows: [['Cỡ', D.fnr.meta.nRes + ' amino acid']], text: 'Enzyme khử ferredoxin–NADP⁺: dùng 2 electron của 2 ferredoxin để biến NADP⁺ thành NADPH. Chấm vàng là nhóm FAD. Chỗ đứng trên mặt màng là hình minh hoạ.' }); api.mesh(new T.SphereGeometry(0.55, 12, 9), api.mat(0xFACC15, { emissive: 0xEAB308, emissiveIntensity: 0.5 }), [D.fnr.m[0] * 0.1, D.fnr.m[1] * 0.1, D.fnr.m[2] * 0.1], gFNR).userData.noPick = true;
+    // plastoquinone: bốn phân tử trong màng; Q rỗng màu nhạt, QH₂ (đang mang 2 electron và 2 H⁺) màu đậm
+    const pqHome = i => new T.Vector3(X2 + 8.5 + (i % 2) * 2.2, 0, -1.2 - Math.floor(i / 2) * 2.2), pqQo = new T.Vector3(SB.bl.x - 1.6, -0.5, SB.bl.z + 1.6);
+    const I_PQ = { name: 'Plastoquinone', focus: false, onSelect: onL, text: 'Phân tử nhỏ tan trong màng. Nhận 2 electron và 2 H⁺ ở quang hệ II (khi đó tô màu đậm) rồi mang tới cytochrome b6f. Hình cầu là hình minh hoạ, không theo toạ độ.' };
+    const PQ = [0, 1, 2, 3].map(i => { const m = api.mesh(new T.SphereGeometry(0.62, 14, 10), api.mat(C33.pq, { emissive: 0x92400E, emissiveIntensity: 0.15, roughness: 0.5 }), [0, 0, 0], root); m.position.copy(pqHome(i)); m.material.depthTest = false; m.renderOrder = 12; api.part(m, I_PQ); return { m, st: 'idle', i }; });
+    // hạt đánh dấu: photon, năng lượng đang chuyền trong anten, electron
+    const MK = { 2: { ph: glow(C33.ph, 0.5), ex: glow(0xFEF08A, 0.55) }, 1: { ph: glow(C33.ph, 0.5), ex: glow(0xFEF08A, 0.55) } }, el = [glow(C33.e, 0.5), glow(C33.e, 0.5), glow(C33.e, 0.5), glow(C33.e, 0.42), glow(C33.e, 0.5)]; MK[2].ph.scale.set(0.55, 2.4, 0.55); MK[1].ph.scale.set(0.55, 2.4, 0.55);
+    // H⁺ trong xoang thylakoid
+    const NH = 96, hDot = cloud(api, root, NH, new T.SphereGeometry(0.42, 10, 8), api.mat(C33.h, { emissive: 0xE11D48, emissiveIntensity: 0.85 })), hSlot = [], hFly = new Array(NH).fill(null);
+    for (let i = 0; i < NH; i++) { hSlot.push(new T.Vector3(XL + 4 + rnd() * (XR - XL - 8), -3.6 - rnd() * 6.2, -6 + rnd() * 14)); hDot.sc[i] = 0.0001; hDot.pos[i].copy(hSlot[i]); }
+    const o2 = api.group(root); [-0.38, 0.38].forEach(dx => { api.mesh(new T.SphereGeometry(0.52, 12, 9), api.mat(0xEF4444, { emissive: 0xB91C1C, emissiveIntensity: 0.3 }), [dx, 0, 0], o2).userData.noPick = true; }); o2.visible = false;
+    const atpFlash = glow(0xFDE047, 1.0); const nuc = []; for (let i = 0; i < D.atp.nuc.length; i += 3) nuc.push(W(D.atp.nuc, 'atp', i));
+    // ---------- nhãn ----------
+    const LB = [], lb = (t, p, off, color, tag) => { const l = Array.isArray(p) ? api.label(t, p, { parent: root, off, lead: true, color }) : api.label(t, p, { off, lead: true, color }); LB.push({ l, tag: tag || '', base: l.off.clone() }); return l; };
+    const showFor = v => LB.forEach(q => { q.l.show(v === 'all' || q.tag.indexOf(v) >= 0); q.l.off.copy(q.base).multiplyScalar(v === 'all' ? 1 : 0.5); });
+    // chỗ đặt nhãn: bảng riêng cho màn hình nhỏ (ít chỗ theo chiều dọc, nhãn xếp thành nhiều tầng phía trên màng)
+    lb(tx('Chất nền của lục lạp (stroma)', 'Chất nền'), sm ? [XL + 12, 15.3, 0] : [XL + 13.5, 13.2, 0], [0, 1.25, 0], '#0369A1'); lb('Xoang thylakoid', sm ? [XA - 3.7, -7.4, 0] : [XA - 1.5, -8.4, 0], [0, -1.15, 0], '#0369A1');
+    lb(tx('Quang hệ II (PSII)', 'Quang hệ II'), [X2, 3.2, 2], sm ? [-3.1, 4.3, 0] : [0, 4.8, 0], '#C2410C', 'ps2'); if (!sm) lb('Nơi tách nước (cụm Mn)', [S2.oec.x, S2.oec.y, S2.oec.z], [1.2, -5.7, 0], '#A21CAF', 'ps2');
+    lb('Cytochrome b6f', [XB, 4.0, 1], sm ? [3.5, 4.8, 0] : [1.5, 5.2, 0], '#6D28D9', 'b6f'); lb('Plastocyanin', PC[0].g, sm ? [-5.3, -3.4, 0] : [-4.0, -5.0, 0], '#1D4ED8', 'b6f');
+    lb('Quang hệ I (PSI)', [X1 - 1.5, 5.2, 1], sm ? [-1.7, 8.0, 0] : [-4.7, 7.0, 0], '#1D4ED8', 'ps1'); lb('Ferredoxin', FD[0].g, sm ? [4.2, 10.0, 0] : [4.2, 5.4, 0], '#92400E', 'ps1');
+    lb('Enzyme FNR', gFNR, sm ? [-2.6, 16.1, 0] : [0.9, 12.3, 0], '#A16207', 'ps1'); lb('ATP synthase', [XA + 0.6, 18.6, 1.4], sm ? [2.7, 2.9, 0] : [0.7, 2.7, 0], '#C2410C', 'atp'); lb('Plastoquinone', PQ[1].m, sm ? [-3.3, 11.5, 0] : [1.3, -5.6, 0], '#B45309', 'ps2 b6f');
+    if (!sm) lb('Màng thylakoid', [(X1 + 6.5 + XA - 5) / 2, -0.4, ZC], [-2.7, -12.2, 0], '#1E3A8A');
+    K.legend(api, [[C33.lhc, 'protein anten'], [C33.chl, 'diệp lục (chấm)'], [C33.rc, 'trung tâm phản ứng'], [C33.e, 'electron'], [C33.h, 'H⁺']]);
+    // ---------- trạng thái ----------
+    const clock = pillBox(api), stat = { set() {} }, list = { set() {} };
+    let light = false, ps2Busy = false, ps1Busy = false, sOEC = 0, qb = 0, qbWait = false, lum = 0, p700 = true, fbHold = false, fnr = 0, eQ = 0, b6Busy = false, b6Wait = [], pcGive = false, b6Giving = false, synOn = false;
+    let nPh2 = 0, nPh1 = 0, nH2O = 0, nO2 = 0, nNADPH = 0, nATP = 0, nPass = 0, rotTarget = 0, tL2 = 0.3, tL1 = 0, tSyn = 0, cur = -1, wasted = 0, o2T = -1, atpT = -1, nucI = 0;
+    const jobs = [], timers = [];
+    const move = (obj, pts, dur, done) => { const L = [0]; for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + pts[i].distanceTo(pts[i - 1])); obj.visible = true; obj.position.copy(pts[0]); jobs.push({ obj, pts, L, dur, t: 0, done }); };
+    const after = (t, fn) => timers.push({ t, fn });
+    const say = (i, t) => { cur = i; clock.set(t); refresh(); };
+    const STEPS = ['Anten bắt photon rồi chuyền năng lượng tới trung tâm phản ứng của quang hệ II (P680).', 'P680 mất một electron; electron lấy từ nước bù vào. Cứ 2 H₂O cho 4 electron, 4 H⁺ và 1 O₂.', 'Plastoquinone nhận 2 electron cùng 2 H⁺ của chất nền rồi đi trong màng tới phức hệ cytochrome b6f.', 'Cytochrome b6f chuyển electron cho plastocyanin và đưa H⁺ vào xoang thylakoid.', 'Plastocyanin mang electron trong xoang tới quang hệ I (P700).', 'Quang hệ I bắt photon thứ hai, đẩy electron sang ferredoxin ở phía chất nền.', 'Enzyme FNR dùng 2 electron của ferredoxin để biến NADP⁺ thành NADPH.', 'H⁺ từ xoang chảy qua ATP synthase về chất nền, làm rotor quay và tạo ATP.'];
+    let lastStat = '';
+    function refresh() {
+      const h = `Photon đã dùng: quang hệ II <b>${nPh2}</b> · quang hệ I <b>${nPh1}</b>${wasted ? ` (bỏ phí ${wasted})` : ''}<br>Nước đã tách: <b>${nH2O}</b> phân tử · O₂: <b>${nO2}</b>` + barRow('H⁺ đang tích trong xoang', String(lum), lum / 30, '#FB7185') + `<div style="margin-top:6px">NADPH: <b>${nNADPH}</b> · ATP: <b>${nATP}</b> · H⁺ đã qua ATP synthase: <b>${nPass}</b></div>`;
+      if (h !== lastStat) { lastStat = h; stat.set(h); }
+      list.set(stepList('Tám chặng của pha sáng', STEPS, cur, '#FEF9C3', '#713F12'));
+    }
+    // H⁺: thêm vào xoang (bay từ nơi sinh ra tới một chỗ trống), hoặc rút ra qua ATP synthase
+    function addH(n, from) { for (let k = 0; k < n; k++) { lum++; const i = hDot.sc.findIndex((s, j) => s < 0.01 && !hFly[j]); if (i >= 0) { hFly[i] = { a: from.clone().add(new T.Vector3((rnd() - 0.5) * 1.2, -0.6, (rnd() - 0.5) * 1.2)), b: hSlot[i], t: -k * 0.12, out: false }; } } refresh(); }
+    function passH() { if (lum <= 0) return; lum--; nPass++; rotTarget += Math.PI * 2 / 14; let i = -1; for (let j = NH - 1; j >= 0; j--) if (hDot.sc[j] > 0.5 && !hFly[j]) { i = j; break; }
+      if (i >= 0) hFly[i] = { a: hDot.pos[i].clone(), b: new T.Vector3(XA + 3.5, -2.6, 0.4), c: new T.Vector3(XA + 3.7, 4.6, 0.4), t: 0, out: true };
+      if (nPass * 3 >= 14 * (nATP + 1)) { nATP++; atpT = 0; atpFlash.position.copy(nuc[nucI++ % 3]); atpFlash.visible = true; NL.audio.play('pop'); say(7, `ATP synthase: thêm 1 ATP (đã có ${nATP})`); } else refresh(); }
+    // ----- quang hệ II -----
+    function hop(idxs, start, target) { const path = [start]; let c = start; for (let k = 0; k < 6; k++) { const dc = chlW[c].distanceTo(target); if (dc < 1.7) break; let best = -1, bd = dc - 0.25; idxs.forEach(j => { if (j === c) return; const d = chlW[j].distanceTo(chlW[c]); if (d > 2.4) return; const dt = chlW[j].distanceTo(target) + rnd() * 0.5; if (dt < bd) { bd = dt; best = j; } }); if (best < 0) break; path.push(best); c = best; } return path; }
+    function absorb(which, idxs, target, then) {
+      const pool = which === 2 ? idxs.filter(j => Math.hypot(chlW[j].x - S2.p680.x, chlW[j].z - S2.p680.z) < 9) : idxs, i0 = pool[Math.floor(rnd() * pool.length)], p0 = chlW[i0], path = hop(pool, i0, target);
+      const mk = MK[which]; move(mk.ph, [new T.Vector3(p0.x - 5, 27, p0.z + 3), p0], 0.28, () => { mk.ph.visible = false; NL.audio.play('click'); const pts = path.map(j => chlW[j]).concat([target]); path.forEach((j, k) => after(k * 0.11, () => chlFlash.set(j, 0))); move(mk.ex, pts, 0.11 * pts.length + 0.05, () => { mk.ex.visible = false; then(); }); });
+    }
+    function shoot2(manual) {
+      if (ps2Busy) { if (manual) clock.set('Quang hệ II đang bận với photon trước'); return false; }
+      if (qbWait) { if (manual) clock.set('Quang hệ II đang chờ một plastoquinone rỗng quay về'); return false; }
+      ps2Busy = true; nPh2++; say(0, 'Quang hệ II: anten bắt photon, chuyền năng lượng tới P680');
+      absorb(2, chlOf.ps2, S2.p680, () => {
+        say(1, 'P680 mất electron; nước bù electron, nhả 1 H⁺ vào xoang'); move(el[0], [S2.p680, S2.pheo, S2.qa, S2.qb], 0.85, () => { el[0].visible = false; qb++; ps2Busy = false; if (qb >= 2) leavePQ(); else say(2, 'Plastoquinone ở quang hệ II đã nhận 1 trong 2 electron'); });
+        move(el[3], [S2.oec, S2.p680], 0.45, () => { el[3].visible = false; }); sOEC++; addH(1, S2.oec);
+        if (sOEC >= 4) { sOEC = 0; nH2O += 2; nO2++; o2.position.copy(S2.oec); o2.visible = true; o2.scale.setScalar(1); o2T = 0; after(0.5, () => say(1, `Đã rút đủ 4 electron từ 2 H₂O: nhả 1 O₂ (đã có ${nO2})`)); NL.audio.play('ting'); }
+      }); return true;
+    }
+    function leavePQ() { const q = PQ.find(x => x.st === 'idle'); if (!q) { qbWait = true; return; } qbWait = false; qb = 0; q.st = 'go'; q.m.material.color.setHex(C33.pqh); say(2, 'Plastoquinone đã đủ 2 electron và 2 H⁺: rời quang hệ II, đi tới cytochrome b6f');
+      move(q.m, [new T.Vector3(S2.qb.x + 0.8, 0.5, S2.qb.z + 0.6), new T.Vector3(X2 + 7.4, 0, 2.0), new T.Vector3(XB - 5.2, 0, 2.4), pqQo], 1.7, () => { b6Wait.push(q); pumpB6(); }); }
+    // ----- cytochrome b6f -----
+    function pumpB6() { if (b6Busy || !b6Wait.length) return; const q = b6Wait.shift(); b6Busy = true; addH(4, new T.Vector3(SB.bl.x + 0.5, -2.8, SB.bl.z)); eQ += 2; say(3, 'Cytochrome b6f: plastoquinone trả 2 electron, 4 H⁺ vào xoang');
+      q.m.material.color.setHex(C33.pq); q.st = 'back'; move(q.m, [pqQo, new T.Vector3(XB - 5.0, 0, 0.5), pqHome(q.i)], 1.5, () => { q.st = 'idle'; if (qbWait && qb >= 2) leavePQ(); }); giveB6(); }
+    function giveB6() { if (b6Giving) return; if (eQ <= 0) { if (b6Busy) { b6Busy = false; pumpB6(); } return; } const c = PC.find(x => x.st === 'atB'); if (!c) return;
+      b6Giving = true; c.st = 'load'; move(el[1], [pqQo, SB.fes, SB.f, c.g.position.clone().add(c.site)], 0.55, () => { el[1].visible = false; b6Giving = false; eQ--; c.red = true; c.e.visible = true; c.st = 'toP'; say(4, 'Plastocyanin nhận electron, bơi trong xoang tới quang hệ I');
+        move(c.g, [c.g.position.clone(), new T.Vector3(pcMid, -8.4 - c.slot * 1.2, 3 - c.slot * 3), pcP[c.slot]], 1.25, () => { c.st = 'atP'; feedP700(); }); after(0.25, giveB6); }); }
+    // ----- quang hệ I -----
+    function feedP700() { if (p700 || pcGive) return; const c = PC.find(x => x.st === 'atP'); if (!c) return; pcGive = true; c.st = 'give';
+      move(c.g, [c.g.position.clone(), pcDock], 0.3, () => { c.e.visible = false; c.red = false; move(el[4], [pcDock.clone().add(c.site), S1.p700], 0.3, () => { el[4].visible = false; p700 = true; pcGive = false; c.st = 'toB';
+        move(c.g, [pcDock.clone(), new T.Vector3(pcMid, -10.4 - c.slot, 0 + c.slot * 3), pcB[c.slot]], 1.25, () => { c.st = 'atB'; if (eQ > 0) giveB6(); }); }); }); }
+    function shoot1(manual) {
+      if (ps1Busy) { if (manual) clock.set('Quang hệ I đang bận với photon trước'); return false; }
+      if (fbHold) { if (manual) clock.set('Quang hệ I đang chờ một ferredoxin rỗng'); return false; }
+      if (!p700) { if (manual) { nPh1++; wasted++; absorb(1, chlOf.ps1, S1.p700, () => say(5, 'Quang hệ I chưa có electron mới từ plastocyanin: photon này bỏ phí')); } return false; }
+      ps1Busy = true; nPh1++; say(5, 'Quang hệ I: anten bắt photon, chuyền năng lượng tới P700');
+      absorb(1, chlOf.ps1, S1.p700, () => { p700 = false; move(el[2], [S1.p700, S1.a1, S1.fx, S1.fa, S1.fb], 0.8, () => { fbHold = true; ps1Busy = false; toFd(); feedP700(); }); }); return true;
+    }
+    function toFd() { if (!fbHold) return; const c = FD.find(x => x.st === 'dock'); if (!c) return; c.st = 'load';
+      move(el[2], [S1.fb, fdDock.clone().add(c.site)], 0.25, () => { el[2].visible = false; fbHold = false; c.red = true; c.e.visible = true; c.st = 'toF'; say(5, 'Ferredoxin nhận electron ở phía chất nền, mang tới FNR');
+        const w = FD.find(x => x.st === 'wait'); if (w) { w.st = 'in'; move(w.g, [w.g.position.clone(), fdDock], 0.55, () => { w.st = 'dock'; toFd(); }); }
+        move(c.g, [fdDock.clone(), new T.Vector3((fdDock.x + fdAtF.x) / 2, fdAtF.y + 2.6, 2.8), fdAtF], 1.05, () => { c.e.visible = false; c.red = false; fnr++;
+          if (fnr >= 2) { fnr = 0; nNADPH++; NL.audio.play('success'); say(6, `FNR: 2 electron + NADP⁺ + H⁺ → NADPH (đã có ${nNADPH})`); } else say(6, 'FNR đã nhận 1 trong 2 electron cần cho 1 NADPH');
+          c.st = 'ret'; move(c.g, [fdAtF.clone(), new T.Vector3(X1 + 6, S1.strY + 7.8, 4.5), fdWait], 0.95, () => { c.st = 'wait'; if (!FD.some(x => x.st === 'dock' || x.st === 'in')) { c.st = 'in'; move(c.g, [fdWait.clone(), fdDock], 0.55, () => { c.st = 'dock'; toFd(); }); } }); }); }); }
+    // ---------- bảng điều khiển ----------
+    api.section('☀️ Pha sáng: từ ánh sáng tới ATP và NADPH');
+    api.button('☀ Bắn 1 photon vào quang hệ II', () => shoot2(true)); api.button('☀ Bắn 1 photon vào quang hệ I', () => shoot1(true));
+    const tgLight = api.toggle({ label: 'Chiếu sáng liên tục', value: false, onChange: v => { light = v; if (!v) say(cur, 'Tắt sáng: không còn photon, chuỗi truyền electron dừng'); else clock.set('Đang chiếu sáng'); } });
+    api.toggle({ label: 'Hiện cả nửa màng phía trước', value: false, onChange: v => { membF.visible = v; } });
+    const VIEW = { all: VALL, ps2: [[S2.p680.x + 1.5, 4.5, 30], [S2.p680.x + 1.5, -1.6, 0]], b6f: [[XB + 1.2, 2, 25], [XB + 1.2, -2.4, 0]], ps1: [[X1 + 0.8, 7.5, 30], [X1 + 0.8, 1.6, 0]], atp: [[XA + 1, 12, 40], [XA + 1, 7.5, 0]] };
+    api.choices({ label: 'Nhìn gần', items: [{ t: 'Toàn cảnh', v: 'all' }, { t: 'Quang hệ II', v: 'ps2' }, { t: 'Cytochrome b6f', v: 'b6f' }, { t: 'Quang hệ I', v: 'ps1' }, { t: 'ATP synthase', v: 'atp' }], value: 'all', onPick: v => { const q = VIEW[v]; api.flyTo(new T.Vector3(q[0][0], q[0][1], q[0][2]), new T.Vector3(q[1][0], q[1][1], q[1][2]), 0.8); showFor(v); } });
+    api.button('↺ Làm lại từ đầu', () => reset());
+    const statN = api.note(''); stat.set = h => statN.set(h); const listN = api.note(''); list.set = h => { if (listN._h !== h) { listN._h = h; listN.set(h); } };
+    api.note('<b>Cách dùng:</b> em bắn 2 photon vào quang hệ II để tạo một plastoquinone mang đủ electron, rồi bắn photon vào quang hệ I. Quang hệ I chỉ chạy tiếp được khi plastocyanin mang electron mới tới: thiếu quang hệ II thì cả chuỗi tắc. Sau đó em bật «Chiếu sáng liên tục» và theo dõi các con số.');
+    api.note('<b>Vì sao cần hai quang hệ?</b> Thêm electron vào ferredoxin khó hơn thêm vào plastocyanin, nên electron không tự đi theo chiều đó. Mỗi quang hệ dùng năng lượng của một photon để nâng electron lên một bậc. H⁺ thì tích trong xoang (tách nước và cytochrome b6f đưa vào), chênh với chất nền hơn 3 đơn vị pH, rồi chảy về qua ATP synthase.<br><b>Mô hình chỉ vẽ dòng electron không vòng.</b> Theo giáo trình The Cell của Cooper (2000), lục lạp còn có dòng electron vòng: electron từ quang hệ I quay về phức hệ cytochrome, tạo ATP mà không tạo NADPH.');
+    api.note('<b>Vì sao cytochrome b6f đưa 4 H⁺ vào xoang cho mỗi plastoquinone?</b> Phương trình trong cơ sở dữ liệu Rhea ghi: 1 plastoquinol + 2 H⁺ phía chất nền → 1 plastoquinone + 4 H⁺ phía xoang, kèm 2 electron cho 2 plastocyanin. Hai H⁺ do plastoquinol mang tới, hai H⁺ còn lại phức hệ lấy từ chất nền. Giáo trình The Cell của Cooper (2000) ghi 2 đến 4 H⁺ cho mỗi cặp electron ở phức hệ này. Theo Malone và cộng sự (2019), electron trong phức hệ đi theo «chu trình Q»: plastoquinol bị oxi hoá ở một vị trí, electron của nó rẽ hai ngả, một ngả tới plastocyanin, ngả kia quay lại khử một plastoquinone ở vị trí thứ hai. Mô hình đếm 4 H⁺ cho mỗi plastoquinone theo phương trình tổng và chỉ vẽ ngả tới plastocyanin.');
+    api.note('<b>Hai nguồn nói khác nhau</b> về số H⁺ cần cho 1 ATP. Giáo trình The Cell của Cooper (2000) ghi 4 H⁺. Hahn và cộng sự (2018) xác định cấu trúc ATP synthase lục lạp rau chân vịt, thấy vòng c có 14 tiểu phần: một vòng quay cần 14 H⁺ và tạo 3 ATP, tức trung bình 4,67 H⁺ cho 1 ATP. Mô hình đếm theo con số 14 H⁺ cho 3 ATP.');
+    api.note('<b>Số tính từ toạ độ thật</b> (Nhà Láp tính): quang hệ II cùng anten LHCII dài ' + vn((D.ps2.meta.ext[1] - D.ps2.meta.ext[0]) / 10, 0) + ' nm, rộng ' + vn((D.ps2.meta.ext[5] - D.ps2.meta.ext[4]) / 10, 1) + ' nm, mô hình cấu trúc có ' + D.ps2.meta.nChl + ' phân tử diệp lục; quang hệ I cùng anten LHCI có ' + D.ps1.meta.nChl + ' phân tử diệp lục; ATP synthase cao ' + vn((D.atp.meta.ext[3] - D.atp.meta.ext[2]) / 10, 1) + ' nm, vòng c rộng ' + vn(D.atp.meta.ringR * 2 / 10, 1) + ' nm.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: tốc độ; số hạt; đường đi của plastoquinone, plastocyanin, ferredoxin; đường electron bên trong cytochrome b6f; lúc nhả từng H⁺; chiều quay của rotor; chỗ đứng của FNR. Quang hệ II có hai nửa giống nhau, mô hình chỉ cho chạy một nửa. Trong lục lạp, quang hệ II tập trung ở các chồng grana còn ATP synthase ở phần màng tiếp xúc với chất nền; mô hình xếp chúng trên một dải màng cho dễ theo dõi, và xoay từng phức hệ trong mặt phẳng màng cho gọn. Nửa màng phía trước được cắt bớt để em nhìn vào trong; bật công tắc «Hiện cả nửa màng phía trước» để thấy màng đầy đủ. <b>Theo toạ độ thật:</b> hình dạng bảy protein và vị trí từng phân tử diệp lục, heme, cụm sắt–lưu huỳnh, cụm mangan. Cấu trúc lấy từ Ngân hàng dữ liệu protein (PDB): quang hệ II của rau chân vịt (mã 3JCU), cytochrome b6f của rau chân vịt (6RQF), quang hệ I của đậu Hà Lan (5L8R), ATP synthase của rau chân vịt (6FKF), plastocyanin (1AG6), ferredoxin (1A70) và enzyme FNR (1FNB) của rau chân vịt. Em chạm vào từng protein để xem thẻ chú thích.');
+    K.source(api, 'Thứ tự chuỗi, P680, P700, tách nước, hoá thẩm: OpenStax Biology 2e, mục 8.1 và 8.2. Ferredoxin, NADP reductase, 4 H⁺ cho 1 ATP, chênh lệch pH: Cooper 2000, The Cell 2nd ed. (NCBI Bookshelf NBK9861). Vòng c 14 tiểu phần, 4,67 H⁺ cho 1 ATP, vị trí ATP synthase: Hahn và cs. 2018, Science 360:eaat4318, doi:10.1126/science.aat4318. Cụm Mn và đường electron trong quang hệ: PDB-101 Molecule of the Month «Photosystem II» (doi:10.2210/rcsb_pdb/mom_2004_11), «Photosystem I» (doi:10.2210/rcsb_pdb/mom_2001_10). Chu trình Q ở cytochrome b6f: Malone và cs. 2019, Nature 575:535–539, doi:10.1038/s41586-019-1746-6 (đọc tóm tắt theo PubMed). Hệ số phản ứng: Rhea RHEA:30247, 22148, 30407, 20125. Toạ độ: RCSB PDB 3JCU, 6RQF, 5L8R, 6FKF, 1AG6, 1A70, 1FNB (CC0).');
+    function reset() {
+      jobs.length = 0; timers.length = 0; if (light) tgLight.set(false); light = false;
+      ps2Busy = ps1Busy = false; sOEC = 0; qb = 0; qbWait = false; lum = 0; p700 = true; fbHold = false; fnr = 0; eQ = 0; b6Busy = false; b6Wait.length = 0; pcGive = false; b6Giving = false; synOn = false;
+      nPh2 = nPh1 = nH2O = nO2 = nNADPH = nATP = nPass = 0; wasted = 0; rotTarget = 0; gRot.rotation.y = 0; tL2 = 0.3; tL1 = 0; tSyn = 0;
+      PQ.forEach(q => { q.st = 'idle'; q.m.position.copy(pqHome(q.i)); q.m.material.color.setHex(C33.pq); });
+      PC.forEach((c, i) => { c.st = 'atB'; c.red = false; c.e.visible = false; c.g.position.copy(pcB[i]); });
+      FD.forEach((c, i) => { c.st = i ? 'wait' : 'dock'; c.red = false; c.e.visible = false; c.g.position.copy(i ? fdWait : fdDock); });
+      [MK[1].ph, MK[1].ex, MK[2].ph, MK[2].ex, atpFlash].concat(el).forEach(m => { m.visible = false; }); o2.visible = false; o2T = -1; atpT = -1;
+      for (let i = 0; i < NH; i++) { hDot.sc[i] = 0.0001; hDot.pos[i].copy(hSlot[i]); hFly[i] = null; } hDot.sync(); chlFlash.clear(); chl.sc.fill(1); chl.sync();
+      say(-1, 'Chưa có photon nào');
+    }
+    say(-1, 'Chưa có photon nào');
+    // ---------- vòng lặp ----------
+    const v1 = new T.Vector3();
+    api.onFrame((dtRaw) => {
+      const dt = Math.min(0.05, dtRaw);
+      for (let i = timers.length - 1; i >= 0; i--) { const q = timers[i]; q.t -= dt; if (q.t <= 0) { timers.splice(i, 1); q.fn(); } }
+      for (let i = jobs.length - 1; i >= 0; i--) { const j = jobs[i]; j.t += dt; const u = clamp(j.t / j.dur), s = u * j.L[j.L.length - 1]; let k = 1; while (k < j.L.length - 1 && j.L[k] < s) k++; const a = j.L[k - 1], b = j.L[k], f = b > a ? (s - a) / (b - a) : 1; j.obj.position.lerpVectors(j.pts[k - 1], j.pts[k], f); if (u >= 1) { jobs.splice(i, 1); if (j.done) j.done(); } }
+      if (light) { tL2 += dt; tL1 += dt; if (tL2 > 0.75) { if (shoot2(false)) tL2 = 0; else tL2 = 0.5; } if (tL1 > 0.75) { if (p700 && shoot1(false)) tL1 = 0; else tL1 = 0.45; } }
+      // ATP synthase: H⁺ chỉ chảy khi trong xoang đã tích được một ít
+      if (!synOn && lum >= 5) synOn = true; if (synOn && lum <= 1) synOn = false; tSyn += dt; if (synOn && tSyn > 0.24) { tSyn = 0; passH(); }
+      gRot.rotation.y += (rotTarget - gRot.rotation.y) * Math.min(1, dt * 7);
+      // chấm H⁺
+      let dirty = false; for (let i = 0; i < NH; i++) { const f = hFly[i]; if (!f) continue; dirty = true; f.t += dt; if (f.t < 0) continue;
+        if (!f.out) { const u = clamp(f.t / 0.55); hDot.pos[i].lerpVectors(f.a, f.b, sstep(0, 1, u)); hDot.sc[i] = 0.3 + 0.7 * u; if (u >= 1) hFly[i] = null; }
+        else { const u = clamp(f.t / 0.9); if (u < 0.55) hDot.pos[i].lerpVectors(f.a, f.b, sstep(0, 0.55, u)); else hDot.pos[i].lerpVectors(f.b, f.c, sstep(0.55, 1, u)); hDot.sc[i] = u > 0.85 ? Math.max(0.0001, (1 - u) / 0.15) : 1; if (u >= 1) { hDot.sc[i] = 0.0001; hDot.pos[i].copy(hSlot[i]); hFly[i] = null; } } }
+      if (dirty) hDot.sync();
+      // diệp lục vừa nhận năng lượng thì loé lên
+      if (chlFlash.size) { chlFlash.forEach((t, j) => { t += dt; if (t > 0.3) { chl.sc[j] = 1; chlFlash.delete(j); } else { chl.sc[j] = 1 + 1.1 * Math.sin(Math.PI * t / 0.3); chlFlash.set(j, t); } }); chl.sync(); }
+      if (o2T >= 0) { o2T += dt; o2.position.y -= dt * 2.2; o2.position.x -= dt * 1.5; o2.rotation.z += dt * 2; if (o2T > 2.2) { o2.scale.setScalar(Math.max(0.001, 1 - (o2T - 2.2) / 0.5)); if (o2T > 2.7) { o2.visible = false; o2T = -1; } } }
+      if (atpT >= 0) { atpT += dt; atpFlash.scale.setScalar(0.4 + 1.2 * Math.sin(Math.PI * clamp(atpT / 0.5))); if (atpT > 0.5) { atpFlash.visible = false; atpT = -1; } }
+    });
+    api.data(() => ({ title: 'Pha sáng: sổ đếm cho mỗi phân tử O₂', sub: 'Hệ số lấy từ các phương trình trong cơ sở dữ liệu Rhea; cột «Mô hình đang đếm» là số của lần chạy này.', table: { head: ['Đại lượng', 'Cho mỗi O₂ (2 H₂O)', 'Nguồn', 'Mô hình đang đếm'], rows: [
+      ['Electron đi qua chuỗi', '4', 'Rhea 30247', String(nPh2)], ['Photon', '8 (4 ở quang hệ II, 4 ở quang hệ I)', 'Rhea 30247, 30407', `${nPh2} + ${nPh1}`],
+      ['H⁺ đưa vào xoang', '12 (4 do tách nước, 8 qua cytochrome b6f)', 'PDB-101; Rhea 22148', String(nPass + lum)], ['NADPH', '2', 'Rhea 20125', String(nNADPH)],
+      ['ATP', '12 × 3 ÷ 14 ≈ 2,57 (Hahn 2018) hoặc 12 ÷ 4 = 3 (Cooper 2000)', 'Nhà Láp tính', String(nATP)], ['O₂', '1', 'Rhea 30247', String(nO2)]] } }));
+  }
+
+  // ---------- tab «Trong lục lạp»: đoạn màng ở tab kia nằm ở đâu. Đơn vị của cảnh: 1 = 1 µm. ----------
+  function tbm33where(api) {
+    const T = api.T, sm = small(api), tx = (a, b) => sm ? b : a, rnd = api.rand(7), root = api.root;
+    // lục lạp vẽ kĩ: thấu kính tròn 5,8 × 5,8 × 2,2 µm (SỐ TÍNH như ở mô hình 2.3: 4,6 pL lục lạp của một tế bào thịt lá lúa mạch chia cho 121 lục lạp; độ dẹt do Nhà Láp chọn), cắt bỏ nửa phía trước
+    const AX = 3.1, AY = 1.18, AZ = 3.1, S = 2.9 / AX, gC = api.group(root); gC.scale.setScalar(S);
+    // tế bào thịt lá bao quanh: que hai đầu tròn, thể tích 31,3 pL (lúa mạch, Winter và cs. 1993); lục lạp vẽ kĩ nằm sát màng ở đáy tế bào
+    const R = 13, HC = (31300 - 4 / 3 * Math.PI * R ** 3) / (Math.PI * R * R), RC = R - 1.45, CX = -2.65, gCell = api.group(root, [CX, RC, 0]); gCell.visible = false;
+    const VW = { chl: [[0.3, 2.2, sm ? 7.3 : 8.2], [0, sm ? 0 : -0.15, -0.55]], cell: [[CX, RC + 14, sm ? 96 : 104], [CX, RC - 1.5, 0]] };
+    api.view({ pos: VW.chl[0], target: VW.chl[1], min: 1.2, max: 300 }); api.homeView(true); liveBar(api, 1e-6);
+    // vỏ lục lạp: hai lớp màng
+    const shell = (k, color) => { const m = api.mesh(new T.SphereGeometry(1, 56, 36, Math.PI, Math.PI), api.mat(color, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.7 }), [0, 0, 0], gC); m.scale.set(AX * k, AY * k, AZ * k); return m; };
+    api.part(shell(1, 0x4D7C0F), { name: 'Màng ngoài của lục lạp', focus: false, text: 'Lục lạp được bao bằng hai lớp màng: màng ngoài và màng trong. Ở mặt cắt, em thấy khe hẹp giữa hai lớp màng này.' });
+    { const inner = shell(0.955, 0xFFFFFF), g = inner.geometry, pos = g.attributes.position, col = new Float32Array(pos.count * 3), c = new T.Color();
+      for (let i = 0; i < pos.count; i++) { const d = Math.min(1, Math.abs(pos.getZ(i))), b = 1 - 0.5 * Math.pow(d, 1.3); c.setHex(0x84CC16).multiplyScalar(b); col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      g.setAttribute('color', new T.BufferAttribute(col, 3)); inner.material.vertexColors = true; inner.material.needsUpdate = true;
+      api.part(inner, { name: 'Màng trong và chất nền (stroma)', focus: false, text: 'Mặt em vừa chạm là mặt trong của màng trong. Khoảng chứa dịch bao quanh các grana là chất nền (stroma): nơi chu trình Calvin dùng ATP và NADPH để tạo đường từ CO₂.' }); }
+    { const sh = new T.Shape(); sh.absellipse(0, 0, AX, AY, 0, Math.PI * 2, false, 0); const ho = new T.Path(); ho.absellipse(0, 0, AX * 0.955, AY * 0.955, 0, Math.PI * 2, true, 0); sh.holes.push(ho);
+      api.mesh(new T.ShapeGeometry(sh, 64), api.mat(0xECFCCB, { side: T.DoubleSide, roughness: 0.85 }), [0, 0, 0.002], gC).userData.noPick = true; }
+    const rim = (k, color, r) => { const pts = []; for (let i = 0; i < 96; i++) { const a = i / 96 * Math.PI * 2; pts.push(new T.Vector3(Math.cos(a) * AX * k, Math.sin(a) * AY * k, 0)); } const m = api.mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 192, r, 8, true), api.mat(color, { roughness: 0.6 }), [0, 0, 0], gC); m.userData.noPick = true; };
+    rim(1, 0x365314, 0.032); rim(0.955, 0x3F6212, 0.026);
+    // các chồng grana (mỗi đĩa là một thylakoid) và các phiến màng nối giữa chúng
+    const grana = [], NG = sm ? 19 : 26, disc = new T.CylinderGeometry(1, 1, 1, 28), mDisc = api.mat(0x15803D, { roughness: 0.55 }), mTop = api.mat(0x22C55E, { roughness: 0.5 });
+    let tries = 0; while (grana.length < NG && tries++ < 9000) { const x = (rnd() * 2 - 1) * (AX - 0.5), z = -rnd() * (AZ - 0.45) - 0.05, lim = Math.sqrt(Math.max(0, 1 - (x / (AX * 0.9)) ** 2 - (z / (AZ * 0.9)) ** 2)) * AY * 0.9; const r = 0.2 + rnd() * 0.1, n = 6 + Math.floor(rnd() * 8), h = n * 0.062;
+      if (lim < h / 2 + 0.12) continue; if (grana.some(g => Math.hypot(g.x - x, g.z - z) < g.r + r + 0.15)) continue; const y0 = (rnd() * 2 - 1) * (lim - h / 2 - 0.08); grana.push({ x, z, r, n, y0: y0 - h / 2 }); }
+    const nD = grana.reduce((a, g) => a + g.n, 0), discs = cloud(api, gC, nD, disc, mDisc); let di = 0; const o3 = new T.Object3D();
+    grana.forEach(g => { for (let k = 0; k < g.n; k++) { o3.position.set(g.x, g.y0 + k * 0.062 + 0.023, g.z); o3.scale.set(g.r, 0.046, g.r); o3.updateMatrix(); discs.im.setMatrixAt(di++, o3.matrix); } }); discs.im.instanceMatrix.needsUpdate = true; discs.im.userData.noPick = false;
+    api.part(discs.im, { name: 'Granum (số nhiều: grana)', focus: false, rows: [['Cấu tạo', 'nhiều thylakoid hình đĩa xếp chồng']], text: 'Mỗi đĩa là một thylakoid: một túi dẹt, màng của túi bao lấy xoang thylakoid. Diệp lục và các protein của chuỗi truyền electron nằm trong màng này, nên pha sáng diễn ra ở đây.' });
+    const lam = []; grana.forEach((a, i) => grana.forEach((b, j) => { if (j <= i) return; const d = Math.hypot(a.x - b.x, a.z - b.z); if (d > 1.2) return; const lo = Math.max(a.y0, b.y0), hi = Math.min(a.y0 + a.n * 0.062, b.y0 + b.n * 0.062); if (hi - lo < 0.1) return; const nL = Math.min(3, Math.floor((hi - lo) / 0.14)); for (let k = 0; k < nL; k++) lam.push({ a, b, d, y: lo + (k + 0.5) * (hi - lo) / nL }); }));
+    const lams = cloud(api, gC, Math.max(1, lam.length), new T.BoxGeometry(1, 1, 1), api.mat(0x4ADE80, { roughness: 0.6 })); lam.forEach((l, i) => { o3.position.set((l.a.x + l.b.x) / 2, l.y, (l.a.z + l.b.z) / 2); o3.rotation.set(0, -Math.atan2(l.b.z - l.a.z, l.b.x - l.a.x), 0); o3.scale.set(Math.max(0.05, l.d - l.a.r * 0.6 - l.b.r * 0.6), 0.03, 0.17); o3.updateMatrix(); lams.im.setMatrixAt(i, o3.matrix); }); o3.rotation.set(0, 0, 0); lams.im.instanceMatrix.needsUpdate = true; if (!lam.length) lams.im.visible = false; lams.im.userData.noPick = false;
+    api.part(lams.im, { name: 'Phiến màng nối các grana', focus: false, text: 'Các phiến màng thylakoid không xếp chồng, nối grana này với grana khác và tiếp xúc trực tiếp với chất nền. ATP synthase nằm ở phần màng này và ở mặt đầu của chồng grana (Hahn và cộng sự, 2018).' });
+    // chồng grana gần người xem nhất: đánh dấu đĩa trên cùng
+    const g0 = grana.slice().sort((a, b) => (b.z - Math.abs(b.x) * 0.25) - (a.z - Math.abs(a.x) * 0.25))[0], yTop = g0.y0 + g0.n * 0.062;
+    const ring = api.mesh(new T.TorusGeometry(g0.r * 1.06, 0.022, 10, 48), api.mat(0xFACC15, { emissive: 0xEAB308, emissiveIntensity: 0.9 }), [g0.x, yTop - 0.012, g0.z], gC); ring.rotation.x = Math.PI / 2; ring.material.depthTest = false; ring.renderOrder = 20; ring.userData.noPick = true;
+    api.mesh(new T.CylinderGeometry(g0.r, g0.r, 0.012, 28), mTop, [g0.x, yTop, g0.z], gC).userData.noPick = true;
+    // ---------- tế bào thịt lá ----------
+    const capsule = (r, h, color, op) => { const m = api.mesh(new T.CapsuleGeometry(r, h, 12, 44), api.mat(color, { opacity: op, side: T.DoubleSide, forceSinglePass: true, roughness: 0.7 }), [0, 0, 0], gCell); m.rotation.z = Math.PI / 2; m.material.depthWrite = false; return m; };
+    const RV = 11.6, HV = (23000 - 4 / 3 * Math.PI * RV ** 3) / (Math.PI * RV * RV);
+    api.part(capsule(RV, HV, 0x7DD3FC, 0.2), { name: 'Không bào trung tâm', focus: false, rows: [['Phần thể tích tế bào', '73% (lúa mạch)']], text: 'Không bào lớn ép tế bào chất thành một lớp mỏng sát màng. Lục lạp nằm trong lớp mỏng đó. Em xem kĩ tế bào này ở mô hình 2.\u20603.' });
+    api.part(capsule(R + 0.5, HC, 0xA3D977, 0.2), { name: 'Thành tế bào', focus: false, text: 'Lớp ngoài cùng của tế bào thực vật, nằm ngoài màng sinh chất. Bề dày vẽ ở đây là hình minh hoạ.' });
+    const spots = [], nrm = (p, n) => spots.push({ p, n });
+    for (let k = 0; k < 8; k++) for (let j = 0; j < 11; j++) { const th = -Math.PI / 2 + (j + (k % 2 ? 0.5 : 0)) * Math.PI * 2 / 11, n = new T.Vector3(0, Math.sin(th), Math.cos(th)); nrm(new T.Vector3((k - 3.5) * 5.3, 0, 0).addScaledVector(n, RC), n); }
+    [1, -1].forEach(sd => [[17, 9], [47, 6], [76, 2]].forEach((q, qi) => { const al = q[0] * Math.PI / 180; for (let j = 0; j < q[1]; j++) { const th = (j + (qi % 2 ? 0.5 : 0) + (sd > 0 ? 0 : 0.25)) * Math.PI * 2 / q[1], n = new T.Vector3(sd * Math.sin(al), Math.cos(al) * Math.sin(th), Math.cos(al) * Math.cos(th)); nrm(new T.Vector3(sd * HC / 2, 0, 0).addScaledVector(n, RC), n); } }));
+    const nucN = new T.Vector3(0, Math.sin(0.75), Math.cos(0.75)), nucP = new T.Vector3(-13.25, 0, 0).addScaledVector(nucN, R - 3.5); let iNuc = 0, dN = 1e9, iMe = 0, dM = 1e9;
+    spots.forEach((q, i) => { const a = q.p.distanceTo(nucP); if (a < dN) { dN = a; iNuc = i; } const b = q.p.distanceTo(new T.Vector3(-CX, -RC, 0)); if (b < dM) { dM = b; iMe = i; } });
+    const lensAt = spots.filter((q, i) => i !== iNuc && i !== iMe), lens = new T.InstancedMesh(new T.SphereGeometry(1, 18, 12), api.mat(0x22A04B, { roughness: 0.6 }), lensAt.length), up = new T.Vector3(0, 1, 0);
+    lensAt.forEach((q, i) => { o3.position.copy(q.p); o3.quaternion.setFromUnitVectors(up, q.n); o3.scale.set(2.9, 1.1, 2.9); o3.updateMatrix(); lens.setMatrixAt(i, o3.matrix); }); o3.quaternion.identity(); o3.scale.setScalar(1); lens.instanceMatrix.needsUpdate = true; lens.frustumCulled = false; gCell.add(lens);
+    api.part(lens, { name: 'Lục lạp', focus: false, rows: [['Số lượng vẽ', (lensAt.length + 1) + ' cái'], ['Cỡ mỗi cái', '5,8 × 2,2 µm (số tính)']], text: 'Một tế bào thịt lá cây Arabidopsis có khoảng 121 lục lạp (Pyke & Leech, 1994). Lục lạp nằm trong lớp tế bào chất mỏng, sát màng sinh chất.' });
+    api.part(api.mesh(new T.SphereGeometry(2.95, 24, 16), api.mat(0x8B5CF6, { roughness: 0.5 }), [nucP.x, nucP.y, nucP.z], gCell), { name: 'Nhân', focus: false, rows: [['Đường kính', '5,9 µm (số tính)']], text: 'Đường kính tính từ thể tích nhân của tế bào thịt lá lúa mạch (107 fL; Winter và cộng sự, 1993).' });
+    const mark = api.mesh(new T.TorusGeometry(4.6, 0.32, 10, 56), api.mat(0xFACC15, { emissive: 0xEAB308, emissiveIntensity: 0.9 }), [0, 0, 0], root); mark.material.depthTest = false; mark.renderOrder = 20; mark.userData.noPick = true; mark.visible = false;
+    api.onFrame((dt, time) => { ring.scale.setScalar(1 + 0.06 * Math.sin(time * 3)); if (mark.visible) mark.scale.setScalar(1 + 0.08 * Math.sin(time * 3)); });
+    // ---------- nhãn: hai bộ, theo mức nhìn ----------
+    const LC = [], LT = [], lb = (t, p, off, color, parent, set) => { const l = api.label(t, p, { parent, off, lead: true, color }); set.push(l); return l; };
+    lb(tx('Màng thylakoid: nơi có chuỗi truyền electron (tab bên cạnh)', 'Màng thylakoid'), [g0.x, yTop, g0.z], [sm ? 0.5 : 0.1, 1.75, 0.3], '#A16207', gC, LC);
+    lb(tx('Granum: một chồng thylakoid', 'Granum'), [g0.x + g0.r, g0.y0 + g0.n * 0.031, g0.z], [1.15, -0.95, 0.3], '#166534', gC, LC);
+    lb('Màng ngoài', [-AX * 0.93, AY * 0.37, 0], [-0.15, 0.95, 0], '#365314', gC, LC); lb('Màng trong', [AX * 0.87, AY * 0.44, 0], [0.15, 0.85, 0], '#4D7C0F', gC, LC);
+    lb(tx('Chất nền (stroma): nơi chu trình Calvin dùng ATP và NADPH', 'Chất nền (stroma)'), [-AX * 0.5, -AY * 0.5, -0.3], [0.6, -1.05, 0.3], '#0369A1', gC, LC);
+    if (lam.length && !sm) { const l = lam.slice().sort((p, q) => (q.a.z + q.b.z) - (p.a.z + p.b.z))[0]; lb('Phiến màng nối các grana', [(l.a.x + l.b.x) / 2, l.y, (l.a.z + l.b.z) / 2], [1.0, 1.35, 0.3], '#15803D', gC, LC); }
+    lb(tx('Lục lạp em vừa xem (đã cắt mở)', 'Lục lạp vừa xem'), [0, -1.0, 0], [6, -9.5, 0], '#A16207', root, LT);
+    lb('Thành tế bào', [-14, R + 0.5, 0], [-6, 8, 0], '#3F6212', gCell, LT); lb('Không bào trung tâm', [8, 2, RV], [6, 15, 0], '#0369A1', gCell, LT);
+    lb('Nhân', [nucP.x, nucP.y, nucP.z], [-12, -3, 0], '#6D28D9', gCell, LT); { const q = lensAt.slice().sort((a, b) => (b.p.z + b.p.y * 0.6 - Math.abs(b.p.x - 12) * 0.5) - (a.p.z + a.p.y * 0.6 - Math.abs(a.p.x - 12) * 0.5))[0]; lb(tx('Lục lạp: ' + (lensAt.length + 1) + ' cái', 'Lục lạp'), [q.p.x, q.p.y, q.p.z], [14, 12, 0], '#166534', gCell, LT); }
+    const level = v => { const cell = v === 2; gCell.visible = cell; mark.visible = cell; LC.forEach(l => l.show(!cell)); LT.forEach(l => l.show(cell));
+      const q = cell ? VW.cell : v === 1 ? [[(g0.x + 0.25) * S, (yTop + 0.55) * S, (g0.z + 1.9) * S], [g0.x * S, (g0.y0 + g0.n * 0.031) * S, g0.z * S]] : VW.chl; api.flyTo(new T.Vector3(q[0][0], q[0][1], q[0][2]), new T.Vector3(q[1][0], q[1][1], q[1][2]), 0.9); };
+    LT.forEach(l => l.show(false));
+    api.section('🍃 Pha sáng diễn ra ở đâu?');
+    api.choices({ label: 'Nhìn ở mức nào?', items: [{ t: 'Tế bào thịt lá', v: 2 }, { t: 'Lục lạp', v: 0 }, { t: 'Một granum', v: 1 }], value: 0, onPick: level });
+    api.note('<b>Từ ngoài vào trong:</b><br>lá → lớp thịt lá → <b>tế bào thịt lá</b> → <b>lục lạp</b> → granum → <b>màng thylakoid</b>.<br>Vòng vàng đang nhấp nháy đánh dấu một thylakoid. Đoạn màng em xem ở tab «Chuỗi electron» là một mẩu rất nhỏ của lớp màng đó.');
+    api.note('<b>Lục lạp</b> có hai lớp màng bao ngoài. Bên trong là các <b>thylakoid</b>: những túi dẹt hình đĩa, màng của túi bao lấy <b>xoang thylakoid</b>. Nhiều thylakoid xếp chồng lên nhau thành <b>granum</b>. Phần dịch bao quanh các grana là <b>chất nền</b> (stroma). Diệp lục và các protein của chuỗi truyền electron nằm ngay trong màng thylakoid.');
+    api.note('<b>Ra xa hơn.</b> Em bấm «Tế bào thịt lá»: lục lạp vừa xem chỉ là một trong khoảng 121 lục lạp nằm sát màng của tế bào, quanh một không bào lớn. Tế bào này thuộc lớp thịt lá, nơi quang hợp diễn ra. Khí khổng phần lớn nằm ở mặt dưới lá, mỗi khí khổng có hai tế bào bảo vệ.');
+    api.note('<b>Hai giai đoạn, hai nơi.</b> Pha sáng diễn ra ở màng thylakoid: dùng ánh sáng và nước, tạo ATP, NADPH và nhả O₂. Chu trình Calvin diễn ra ở chất nền: dùng ATP và NADPH để tạo đường từ CO₂, rồi trả ADP, phosphate và NADP⁺ về cho pha sáng.');
+    api.note('<b>Các phức hệ không rải đều.</b> Quang hệ II tập trung ở các chồng grana, còn ATP synthase nằm ở các phiến màng tiếp xúc với chất nền và ở mặt đầu của chồng grana (Hahn và cộng sự, 2018).');
+    api.note('<b>Số đo và số tính.</b> Tế bào thịt lá vẽ theo số đo ở lá lúa mạch: thể tích 31,3 pL, không bào trung tâm chiếm 73% (Winter và cộng sự, 1993). Số lục lạp là số đếm ở cây Arabidopsis: khoảng 121 cái mỗi tế bào thịt lá (Pyke & Leech, 1994). Cỡ một lục lạp (5,8 × 2,2 µm) là <b>số tính</b>: thể tích lục lạp của tế bào lúa mạch (4,6 pL) chia cho 121. Thước tỉ lệ dựa trên các số này.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: hình thấu kính và độ dẹt của lục lạp; số grana, số thylakoid trong mỗi granum, vị trí các phiến nối; hình dạng tế bào (que hai đầu tròn có cùng thể tích với số đo), cách xếp các lục lạp, vị trí nhân, bề dày thành tế bào. Lục lạp được cắt bỏ nửa phía trước để nhìn vào trong.');
+    K.source(api, 'Cấu tạo lá và lục lạp, hai giai đoạn của quang hợp: OpenStax Biology 2e, mục 8.1. Vị trí quang hệ II và ATP synthase: Hahn và cs. 2018, Science 360:eaat4318, doi:10.1126/science.aat4318. Thể tích tế bào thịt lá lúa mạch và các khoang: Winter, Robinson & Heldt 1993, Planta 191:180–190, doi:10.1007/BF00199748 (chỉ đọc tóm tắt). Số lục lạp trong tế bào thịt lá Arabidopsis (121 ở kiểu dại): Pyke & Leech 1994, Plant Physiol 104:201–207, doi:10.1104/pp.104.1.201 (chỉ đọc tóm tắt).');
+    api.data(() => ({ title: 'Hai giai đoạn của quang hợp', sub: 'Theo OpenStax Biology 2e, mục 8.\u20601.', table: { head: ['', 'Pha sáng', 'Chu trình Calvin'], rows: [['Nơi diễn ra', 'màng thylakoid', 'chất nền (stroma)'], ['Dùng', 'ánh sáng, H₂O, ADP, phosphate, NADP⁺', 'CO₂, ATP, NADPH'], ['Tạo ra', 'O₂, ATP, NADPH', 'đường (G3P); trả lại ADP, phosphate, NADP⁺']] } }));
+  }
+
+  reg('TBM33', { title: 'Chuỗi truyền electron trên màng thylakoid', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Chuỗi electron', v: 'chain' }, { t: 'Trong lục lạp', v: 'where' }],
+    build(api, tab) { if (tab === 'where') tbm33where(api); else tbm33chain(api); } });
+
+  // =====================================================================================================
   // «ẢNH THẬT», «THỬ TÀI» và 10 CÂU ÔN TẬP của các mô hình Khu 3 (Phòng mô hình Lab Tế bào học).
   // ẢNH: lấy từ Wikimedia Commons, giấy phép mở, nhúng bằng link (không lưu trên máy chủ của Nhà Láp).
   //   - «Neutrophil with anthrax copy.jpg»: tác giả Volker Brinkmann; nguồn: ảnh bìa PLoS Pathogens 1(3), tháng 11/2005; giấy phép CC BY 2.5 (trang mô tả ghi «All PLoS content released under CC-BY license»);
@@ -767,11 +1082,12 @@
   //     Đã xem bằng mắt lúc 22:03 ngày 01/01/2027 (tải qua đúng đường link mà web dùng): một tế bào màu vàng, bề mặt nhiều nếp, trên nền xanh sẫm; bên trái là các que màu cam nối thành chuỗi; ở góc trên bên trái có một lớp màng mỏng
   //     của tế bào trùm lên đầu các que; vạch trắng (thước) ở góc dưới bên trái. Trang mô tả KHÔNG ghi ảnh được tô màu; câu «màu do tô thêm» trong lời chú là suy ra từ việc kính hiển vi điện tử quét không ghi màu.
   //   - «SEM blood cells.jpg»: Bruce Wetzel và Harry Schaefer (National Cancer Institute), tháng 2/1982; phạm vi công cộng; đã đọc trang mô tả và đã xem bằng mắt khi dùng cho mô hình 2.1 (19:22 ngày 01/01/2027).
+  //   - «Plagiomnium affine laminazellen.jpeg»: Kristian Peters (Fabelfroh), 01/11/2006; GFDL 1.2 trở lên và CC BY-SA 3.0; đã đọc trang mô tả và đã xem bằng mắt khi dùng cho mô hình 2.3 (20:05 và 20:14 ngày 01/01/2027). Dùng lại cho mô hình 3.3.
   //   CÒN THIẾU (chưa mở được trang mô tả của tệp nên chưa dùng): ảnh tế bào thực vật co nguyên sinh (trong hạng mục «Plasmolysis» của Commons có vài ảnh vảy hành tím và lá lẻ bạn), ảnh hồng cầu phồng và hồng cầu teo,
-  //   ảnh hiển vi điện tử của hố có áo clathrin, ảnh túi tiết đang xuất bào.
+  //   ảnh hiển vi điện tử của hố có áo clathrin, ảnh túi tiết đang xuất bào, ảnh hiển vi điện tử lát cắt lục lạp (chồng grana).
   // CÂU ÔN TẬP: q câu hỏi; o bốn phương án; a vị trí đáp án đúng (0 = A); e lời giải thích; h gợi ý khi chọn sai. Chỉ hỏi điều mô hình cho thấy; nguồn của nội dung ghi ở đầu mã từng mô hình.
   // =====================================================================================================
-  const PD3 = 'Phạm vi công cộng', BY25 = ['CC BY 2.\u20605', 'https://creativecommons.org/licenses/by/2.5/'];
+  const PD3 = 'Phạm vi công cộng', SA3K = ['CC BY-SA 3.\u20600', 'https://creativecommons.org/licenses/by-sa/3.0/deed.vi'], BY25 = ['CC BY 2.\u20605', 'https://creativecommons.org/licenses/by/2.5/'];
   const P3 = (f, t, by, lic, n, x) => Object.assign({ f, t, by, lic: Array.isArray(lic) ? lic[0] : lic, lu: Array.isArray(lic) ? lic[1] : '', n }, x || {});
 
   NL.PHOTOS = Object.assign(NL.PHOTOS || {}, {
@@ -782,6 +1098,10 @@
     TBM32: [
       P3('Neutrophil with anthrax copy.jpg', 'Bạch cầu trung tính (màu vàng) đang nuốt trực khuẩn than <i>Bacillus anthracis</i> (các que màu cam), chụp bằng kính hiển vi điện tử quét; vạch trắng ở góc dưới bên trái là thước 5 µm', 'Volker Brinkmann (ảnh bìa tạp chí PLoS Pathogens, tháng 11/2005)', BY25,
         'Mô hình đang dừng ở bước «Vươn chân giả». Ở góc trên bên trái của ảnh, một lớp màng mỏng của bạch cầu đang trùm lên đầu các que vi khuẩn: thực bào đang diễn ra ở đó. Vi khuẩn trong ảnh là trực khuẩn than, các que nối thành chuỗi dài, khác loài với mô hình. Màu vàng và cam là màu tô thêm: kính hiển vi điện tử quét không ghi được màu.', { tab: 'phago', sl: ['Tua tới', 45] })
+    ],
+    TBM33: [
+      P3('Plagiomnium affine laminazellen.jpeg', 'Tế bào phiến lá của rêu <i>Plagiomnium affine</i> dưới kính hiển vi quang học: mỗi hạt tròn màu xanh lục là một lục lạp', 'Kristian Peters', SA3K,
+        'Mô hình đang ở tab «Trong lục lạp». Trong ảnh, mỗi ô nhiều cạnh là một tế bào, mỗi hạt tròn xanh lục bên trong là một lục lạp. Mô hình phóng to một hạt như thế rồi cắt mở ra. Màu xanh của hạt là màu của diệp lục nằm trong màng thylakoid.', { tab: 'where' })
     ]
   });
 
@@ -795,6 +1115,12 @@
       spots: { tab: 'phago', items: [['Bạch cầu trung tính', 'Tế bào làm nhiệm vụ nuốt vi khuẩn'], ['Nhân', 'Bào quan chia thành nhiều thuỳ'], ['Hạt', 'Nơi chứa sẵn lysozyme và các chất diệt khuẩn'], ['Vi khuẩn', 'Vật sắp bị nuốt, dài khoảng 2 µm']] },
       steps: { t: 'Xếp năm bước của thực bào theo thứ tự', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ bước đầu tiên.', items: ['Thụ thể trên màng bạch cầu gắn vào vi khuẩn', 'Sợi actin đẩy màng vươn ra thành chân giả', 'Hai mép màng khép kín, tạo thành phagosome', 'Bơm proton đưa H⁺ vào, túi bị acid hoá', 'Túi hoà với lysosome, vi khuẩn bị phân giải'],
         done: 'Từ lúc nhận ra tới lúc phân giải, vi khuẩn luôn nằm ngoài tế bào chất: lúc đầu ở ngoài màng, sau đó ở trong một túi màng. Em xem lại ở tab «Thực bào».' }
+    },
+    TBM33: {
+      spots: { tab: 'chain', items: [['Quang hệ II', 'Phức hệ tách nước và nhả O₂'], ['Plastoquinone', 'Phân tử nhỏ chở electron đi trong màng'], ['Cytochrome b6f', 'Phức hệ đưa H⁺ từ chất nền vào xoang'], ['Plastocyanin', 'Protein nhỏ chở electron trong xoang thylakoid'], ['Quang hệ I ', 'Phức hệ đẩy electron sang ferredoxin'],
+        ['Ferredoxin', 'Protein nhỏ nhận electron ở phía chất nền'], ['Enzyme FNR', 'Enzyme biến NADP⁺ thành NADPH'], ['ATP synthase', 'Nơi H⁺ chảy về chất nền và ATP được tạo ra'], ['Xoang thylakoid', 'Khoang tích tụ H⁺'], ['Chất nền', 'Phía có ATP và NADPH được tạo ra']] },
+      steps: { t: 'Xếp sáu chặng trên đường đi của electron theo thứ tự', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ lúc ánh sáng chiếu tới.', items: ['Anten của quang hệ II bắt photon', 'Nước bị tách, electron bù cho P680', 'Plastoquinone chở electron tới cytochrome b6f', 'Plastocyanin chở electron tới quang hệ I', 'Quang hệ I bắt photon, đẩy electron sang ferredoxin', 'Enzyme FNR biến NADP⁺ thành NADPH'],
+        done: 'Trên đường electron đi, H⁺ được đưa vào xoang thylakoid. H⁺ chảy về chất nền qua ATP synthase thì tạo ra ATP. Em xem lại ở tab «Chuỗi electron».' }
     }
   });
 
@@ -818,15 +1144,15 @@
         e: 'Dung dịch nhược trương có nồng độ chất tan thấp hơn trong tế bào nên nước đi vào hồng cầu. Hồng cầu không có thành tế bào nên phồng lên và có thể vỡ.', h: 'Nước đi từ nơi ít chất tan sang nơi nhiều chất tan.' },
       { q: 'Vì sao tế bào thực vật đặt trong dung dịch nhược trương không vỡ như hồng cầu?', o: ['Vì nước không vào được tế bào thực vật', 'Vì thành tế bào cứng bao ngoài giữ lại', 'Vì tế bào thực vật không có màng sinh chất', 'Vì không bào đẩy hết nước ra ngoài'], a: 1,
         e: 'Nước vẫn đi vào tế bào thực vật và làm tế bào trương lên. Màng sinh chất ép vào thành tế bào cứng ở bên ngoài, thành tế bào giữ cho tế bào không vỡ.', h: 'Tế bào thực vật có một lớp bao ngoài mà hồng cầu không có.' },
-      { q: 'Trong dung dịch ưu trương, màng sinh chất của tế bào thực vật tách khỏi thành tế bào. Hiện tượng đó gọi là gì?', o: ['Trương nước', 'Thực bào', 'Co nguyên sinh', 'Bão hoà'], a: 2,
+      { q: 'Trong dung dịch ưu trương, màng sinh chất của tế bào thực vật tách khỏi thành tế bào. Hiện tượng đó gọi là gì?', o: ['Trương nước', 'Thực bào', 'Co nguyên sinh', 'Phản co nguyên sinh'], a: 2,
         e: 'Dung dịch ưu trương có nồng độ chất tan cao hơn trong tế bào nên nước đi ra. Phần bên trong co lại, màng sinh chất tách khỏi thành tế bào: đó là co nguyên sinh. Cây bị như vậy thì héo.', h: 'Em bấm «Ưu trương» ở tab «Thẩm thấu» và đọc nhãn phía trên tế bào thực vật.' }
     ],
     TBM32: [
-      { q: 'Thực bào là cách tế bào đưa vào trong những vật nào?', o: ['Các ion như Na⁺ và K⁺', 'Các phân tử O₂ và CO₂', 'Hạt lớn như vi khuẩn, mảnh tế bào', 'Từng phân tử nước riêng lẻ'], a: 2,
-        e: 'Thực bào là cách tế bào nuốt những hạt lớn hơn 0,5 µm như vi khuẩn hay mảnh tế bào chết. Ion, khí và nước qua màng bằng những lối khác (xem mô hình 3.\u20601).', h: 'Chữ «thực» nghĩa là ăn: tế bào «ăn» cái gì?' },
+      { q: 'Thực bào là cách tế bào đưa vào trong những vật nào?', o: ['Các ion như Na⁺ và K⁺', 'Các phân tử O₂ và CO₂', 'Hạt lớn như vi khuẩn, mảnh tế bào', 'Các phân tử nhỏ tan trong dịch ngoại bào'], a: 2,
+        e: 'Thực bào là cách tế bào nuốt những hạt lớn hơn 0,5 µm như vi khuẩn hay mảnh tế bào chết. Ion và khí qua màng bằng những lối khác (xem mô hình 3.\u20601); các phân tử nhỏ tan trong dịch ngoại bào vào tế bào bằng ẩm bào.', h: 'Chữ «thực» nghĩa là ăn: tế bào «ăn» cái gì?' },
       { q: 'Trong thực bào, cấu trúc nào đẩy màng bạch cầu nhô ra thành chân giả ôm lấy vi khuẩn?', o: ['Sợi actin', 'Ribosome', 'Lysosome', 'Nhân tế bào'], a: 0,
         e: 'Sợi actin trùng hợp ở ngay dưới màng, đẩy màng nhô ra thành chân giả bọc quanh vi khuẩn (theo bài tổng quan của Uribe-Querol & Rosales, 2020).', h: 'Em tua tới bước «Vươn chân giả» và đọc nhãn.' },
-      { q: 'Sau khi hai mép chân giả khép kín, túi màng chứa vi khuẩn ở trong tế bào có tên là gì?', o: ['Lysosome', 'Phagosome', 'Ribosome', 'Túi tiết'], a: 1,
+      { q: 'Sau khi hai mép chân giả khép kín, túi màng chứa vi khuẩn ở trong tế bào có tên là gì?', o: ['Lysosome', 'Phagosome', 'Ribosome', 'Peroxisome'], a: 1,
         e: 'Hai mép màng hoà vào nhau, vi khuẩn nằm gọn trong một túi màng gọi là phagosome. Sau đó phagosome mới hoà với lysosome.', h: 'Tên túi bắt đầu bằng «phago», nghĩa là ăn.' },
       { q: 'Sau khi phagosome hoà với lysosome, môi trường bên trong túi có độ pH thế nào?', o: ['Kiềm mạnh, pH khoảng 10', 'Trung tính, pH đúng bằng 7', 'Kiềm nhẹ, pH khoảng 8', 'Acid, pH thấp tới 4,5'], a: 3,
         e: 'Bơm proton đưa H⁺ vào túi làm pH giảm còn 5,5–6,0. Khi túi hoà với lysosome thành phagolysosome, pH thấp tới 4,5. Môi trường acid cùng enzyme và chất oxi hoá phân giải vi khuẩn.', h: 'Bơm proton đưa ion H⁺ vào trong túi.' },
@@ -834,7 +1160,7 @@
         e: 'Ẩm bào lấy cả giọt dịch ngoại bào, trong đó có gì thì lấy nấy. Nhập bào nhờ thụ thể chỉ gom đúng chất mà thụ thể trên màng gắn được, ví dụ hạt LDL.', h: 'So tab «Ẩm bào» với tab «Nhờ thụ thể».' },
       { q: 'Trong nhập bào nhờ thụ thể, lớp áo bọc quanh túi ở phía tế bào chất được ráp từ chất nào?', o: ['Actin', 'Hemoglobin', 'Cellulose', 'Clathrin'], a: 3,
         e: 'Các phân tử protein clathrin ba chân (triskelion) ráp lại thành một lớp áo dạng lồng ở mặt trong của màng. Lồng trong mô hình gồm 36 triskelion.', h: 'Em xem nhãn ở tab «Nhờ thụ thể» khi màng lõm xuống.' },
-      { q: 'Khi thụ thể LDL trên màng tế bào bị hỏng, các hạt LDL trong máu sẽ ra sao?', o: ['Vẫn vào tế bào như bình thường', 'Không vào được tế bào, tích lại trong máu', 'Tự khuếch tán qua lớp kép phospholipid', 'Được tế bào đẩy ra bằng xuất bào'], a: 1,
+      { q: 'Khi thụ thể LDL trên màng tế bào bị hỏng, các hạt LDL trong máu sẽ ra sao?', o: ['Vẫn vào tế bào như bình thường', 'Không vào được tế bào, tích lại trong máu', 'Tự khuếch tán thẳng qua lớp kép phospholipid', 'Được tế bào đẩy ra bằng xuất bào'], a: 1,
         e: 'Không có thụ thể giữ lại thì hạt LDL không được đưa vào tế bào và tích lại trong máu. Đó là nguyên nhân của bệnh tăng cholesterol máu gia đình.', h: 'Em bật công tắc «Thụ thể LDL bị hỏng» rồi bấm «Chạy».' },
       { q: 'Sau khi túi có áo clathrin tách khỏi màng sinh chất, lớp áo clathrin sẽ ra sao?', o: ['Tháo khỏi túi và được dùng lại', 'Theo túi hoà vào màng nhân', 'Được tiết ra ngoài tế bào', 'Biến thành màng của túi'], a: 0,
         e: 'Sau khi túi tách khỏi màng, áo clathrin tháo ra; các triskelion được dùng lại để ráp áo cho túi khác. Túi không còn áo đi tiếp vào trong tế bào.', h: 'Em tua tới bước 4 ở tab «Nhờ thụ thể».' },
@@ -842,6 +1168,28 @@
         e: 'Màng túi hoà vào màng sinh chất rồi dàn ra, trở thành một phần của màng sinh chất. Vì vậy mỗi túi xuất bào làm màng sinh chất thêm một mảnh.', h: 'Em xem dòng «Diện tích mảng màng này» ở tab «Xuất bào».' },
       { q: 'Nếu một tế bào nhập bào liên tục mà không có túi nào xuất bào trả màng lại, diện tích màng sinh chất thay đổi thế nào?', o: ['Tăng dần', 'Giảm dần', 'Không thay đổi', 'Tăng rồi giảm'], a: 1,
         e: 'Mỗi túi nhập bào tách ra mang theo một mảnh màng, nên màng sinh chất bớt dần. Tế bào giữ được diện tích màng là nhờ xuất bào trả màng lại.', h: 'Em bấm «Nhập bào một túi» vài lần và xem con số diện tích.' }
+    ],
+    TBM33: [
+      { q: 'Pha sáng của quang hợp diễn ra ở đâu trong lục lạp?', o: ['Ở màng ngoài của lục lạp', 'Ở chất nền (stroma)', 'Ở màng thylakoid', 'Ở khoảng giữa hai màng bao'], a: 2,
+        e: 'Diệp lục và các protein của chuỗi truyền electron nằm trong màng thylakoid, nên pha sáng diễn ra ở đó. Chất nền là nơi diễn ra chu trình Calvin.', h: 'Em mở tab «Trong lục lạp» và tìm vòng vàng nhấp nháy.' },
+      { q: 'Trong pha sáng, electron đi qua ba phức hệ lớn trên màng thylakoid theo thứ tự nào?', o: ['Quang hệ II → cytochrome b6f → quang hệ I', 'Quang hệ I → cytochrome b6f → quang hệ II', 'Cytochrome b6f → quang hệ II → quang hệ I', 'Quang hệ II → quang hệ I → cytochrome b6f'], a: 0,
+        e: 'Electron rời quang hệ II, được plastoquinone chở tới cytochrome b6f, rồi được plastocyanin chở tới quang hệ I. Tên gọi I và II không phải là thứ tự electron đi qua.', h: 'Em bắn photon vào quang hệ II và theo hạt electron.' },
+      { q: 'Ở quang hệ II, electron bù cho diệp lục P680 được lấy từ chất nào?', o: ['CO₂', 'H₂O', 'NADPH', 'Glucose'], a: 1,
+        e: 'Khi P680 mất electron, cụm mangan ở phía xoang lấy electron từ nước để bù vào. Nước bị tách thành O₂ và H⁺.', h: 'Em tìm nhãn «Nơi tách nước» ở quang hệ II.' },
+      { q: 'Tách 2 phân tử H₂O ở quang hệ II thì thu được những gì?', o: ['2 O₂, 2 H⁺ và 2 electron', '1 CO₂, 4 H⁺ và 4 electron', '1 O₂, 2 H⁺ và 2 electron', '1 O₂, 4 H⁺ và 4 electron'], a: 3,
+        e: 'Cụm mangan giữ 2 phân tử nước, lấy đi 4 electron, tạo ra 1 phân tử O₂ và 4 H⁺. Vì vậy cần 4 photon ở quang hệ II mới có 1 O₂.', h: 'Em bắn 4 photon vào quang hệ II rồi xem dòng «Nước đã tách».' },
+      { q: 'Phân tử nào chở electron đi trong màng từ quang hệ II tới cytochrome b6f?', o: ['Plastocyanin', 'Ferredoxin', 'Plastoquinone', 'NADPH'], a: 2,
+        e: 'Plastoquinone là phân tử nhỏ tan trong màng. Nó nhận 2 electron ở quang hệ II cùng 2 H⁺ của chất nền rồi đi trong màng tới cytochrome b6f.', h: 'Phân tử này đi ngay trong lớp màng, không ra xoang hay chất nền.' },
+      { q: 'Protein nào chở electron trong xoang thylakoid từ cytochrome b6f tới quang hệ I?', o: ['Plastocyanin', 'Plastoquinone', 'Ferredoxin', 'ATP synthase'], a: 0,
+        e: 'Plastocyanin là protein nhỏ có đồng, bơi trong xoang thylakoid. Nó nhận electron ở cytochrome b6f và trao cho P700 của quang hệ I.', h: 'Em tìm protein nhỏ màu xanh lam ở phía dưới màng.' },
+      { q: 'Trong pha sáng, ion H⁺ tích lại nhiều ở đâu?', o: ['Ở chất nền của lục lạp', 'Trong xoang thylakoid', 'Ở bên ngoài lục lạp', 'Trong nhân tế bào'], a: 1,
+        e: 'Nước bị tách ở phía xoang và cytochrome b6f đưa H⁺ từ chất nền vào xoang, nên H⁺ tích lại trong xoang thylakoid. Độ pH trong xoang thấp hơn ở chất nền hơn 3 đơn vị.', h: 'Em xem các chấm đỏ hồng hiện ra ở phía nào của màng.' },
+      { q: 'Enzyme FNR dùng electron do ferredoxin mang tới để tạo ra chất nào?', o: ['ATP', 'O₂', 'Glucose', 'NADPH'], a: 3,
+        e: 'FNR nhận 2 electron từ hai phân tử ferredoxin và biến NADP⁺ thành NADPH ở phía chất nền. NADPH sau đó được dùng trong chu trình Calvin.', h: 'Cần 2 electron cho mỗi phân tử chất này.' },
+      { q: 'ATP synthase của lục lạp lấy năng lượng trực tiếp từ đâu để tạo ATP?', o: ['Từ photon chiếu thẳng vào enzyme', 'Từ dòng H⁺ chảy từ xoang về chất nền', 'Từ electron chạy qua enzyme', 'Từ nhiệt toả ra ở quang hệ I'], a: 1,
+        e: 'H⁺ tích trong xoang chảy về chất nền qua ATP synthase, làm rotor quay và enzyme gắn phosphate vào ADP thành ATP. Ánh sáng chỉ gián tiếp tạo ra mức chênh lệch H⁺ đó.', h: 'Em nhìn gần ATP synthase khi các chấm H⁺ đi qua.' },
+      { q: 'Trong dòng electron không vòng, vì sao quang hệ I ngừng chạy khi quang hệ II ngừng hoạt động?', o: ['Vì quang hệ I không có diệp lục', 'Vì quang hệ I cần O₂ để hoạt động', 'Vì không còn electron mới bù cho P700', 'Vì quang hệ I nằm ngoài màng thylakoid'], a: 2,
+        e: 'Mỗi lần quang hệ I đẩy một electron sang ferredoxin, P700 cần một electron mới do plastocyanin mang tới. Electron đó bắt nguồn từ nước ở quang hệ II, nên quang hệ II ngừng thì cả chuỗi tắc. Lục lạp còn có dòng electron vòng quanh quang hệ I, chỉ tạo ATP; mô hình không vẽ dòng đó.', h: 'Em chỉ bắn photon vào quang hệ I vài lần và đọc dòng thông báo.' }
     ]
   });
 })();

@@ -91,7 +91,7 @@
     api.note(`<b>Vật thật:</b> năm amino acid đầu tiên của chuỗi β hemoglobin người: <b>Val – His – Leu – Thr – Pro</b> (trình tự đọc từ tệp PDB 4HHB), nối với nhau bằng <b>${m.pb.length} liên kết peptide</b>. Công thức của đoạn này: ${sub(m.f)}. Hình dạng 3D do máy tính dựng, không phải hình dạng trong phân tử hemoglobin.`);
     api.choices({ label: 'Tô màu', value: 'res', items: [{ t: 'Theo từng amino acid', v: 'res' }, { t: 'Làm nổi liên kết peptide', v: 'pb' }], onPick: v => { mode = v; draw(); } });
     api.choices({ label: 'Kiểu vẽ', value: 0, items: [{ t: 'Cầu – que', v: 0 }, { t: 'Đặc', v: 1 }], onPick: v => { fill = !!v; draw(); } });
-    api.note('Chuỗi có chiều: một đầu còn nhóm –NH₂ tự do (<b>đầu N</b>), đầu kia còn nhóm –COOH tự do (<b>đầu C</b>). Trình tự luôn đọc từ đầu N đến đầu C. Mạch khung lặp lại N – Cα – C; các nhóm R chĩa ra hai bên. Muốn xem cả 146 amino acid của chuỗi này cuộn gập ra sao, mở mô hình 5.2.');
+    api.note('Chuỗi có chiều: một đầu còn nhóm –NH₂ tự do (<b>đầu N</b>), đầu kia còn nhóm –COOH tự do (<b>đầu C</b>). Trình tự luôn đọc từ đầu N đến đầu C. Mạch khung lặp lại N – Cα – C; các nhóm R chĩa ra hai bên. Muốn xem cả 146 amino acid của chuỗi này cuộn gập ra sao, mở mô hình 5.\u20602.');
     SRC(api);
     draw();
   }

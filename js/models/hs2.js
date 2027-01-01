@@ -73,7 +73,7 @@
       sg.rings.forEach((r, k) => { const c = new THREE.Vector3(); r.ring.forEach(i => c.add(mol.pos[i])); c.multiplyScalar(1 / r.ring.length); st.label(`Gốc <b>${nameOf(key, r)}</b>`, A3(c.add(new THREE.Vector3(0, -1.9, 0))), { color: '#' + RC[k].toString(16) }); });
       st.label(`Liên kết glycosidic: C${gl.num[0]} – O – C${gl.num[1]}${gl.res[1] !== gl.res[0] ? '′' : ''}`, A3(mol.pos[gl.o].clone().add(new THREE.Vector3(0, 1.3, 0))), { color: '#F0ABFC' });
       const free = sg.rings.filter(r => r.free).length;
-      info.set(`<b>${SUG[key][0]}</b>, công thức ${m.f.replace(/(\d+)/g, '<sub>$1</sub>')}: một gốc ${nameOf(key, sg.rings[gl.res[0]])} nối với một gốc ${nameOf(key, sg.rings[gl.res[1]])} qua một nguyên tử O (màu tím hồng), giữa carbon số ${gl.num[0]} của gốc này và carbon số ${gl.num[1]} của gốc kia. Tên đầy đủ theo ChEBI: <i>${greek(m.iu)}</i>.<br>${free ? 'Một gốc vẫn còn nhóm –OH tự do ở carbon số 1 (carbon mang nhóm quyết định dạng α hay β).' : 'Cả hai carbon mang nhóm quyết định dạng α, β của hai gốc đều đã dùng để tạo liên kết glycosidic, không còn nhóm –OH tự do ở vị trí đó.'}${red ? '<br><b>Nhóm khử:</b> ' + (free ? 'nhờ còn nhóm –OH tự do này, ' + SUG[key][0].split(' (')[0].toLowerCase() + ' là <b>đường khử</b>: đun với thuốc thử Benedict cho kết tủa đỏ gạch (bàn 2.1 «Nhận biết đường khử và phản ứng thuỷ phân»).' : 'saccharose <b>không phải đường khử</b>: đun với thuốc thử Benedict không cho kết tủa đỏ gạch, trừ khi đã bị thuỷ phân thành glucose và fructose (bàn 2.1).') : ''}`);
+      info.set(`<b>${SUG[key][0]}</b>, công thức ${m.f.replace(/(\d+)/g, '<sub>$1</sub>')}: một gốc ${nameOf(key, sg.rings[gl.res[0]])} nối với một gốc ${nameOf(key, sg.rings[gl.res[1]])} qua một nguyên tử O (màu tím hồng), giữa carbon số ${gl.num[0]} của gốc này và carbon số ${gl.num[1]} của gốc kia. Tên đầy đủ theo ChEBI: <i>${greek(m.iu)}</i>.<br>${free ? 'Một gốc vẫn còn nhóm –OH tự do ở carbon số 1 (carbon mang nhóm quyết định dạng α hay β).' : 'Cả hai carbon mang nhóm quyết định dạng α, β của hai gốc đều đã dùng để tạo liên kết glycosidic, không còn nhóm –OH tự do ở vị trí đó.'}${red ? '<br><b>Nhóm khử:</b> ' + (free ? 'nhờ còn nhóm –OH tự do này, ' + SUG[key][0].split(' (')[0].toLowerCase() + ' là <b>đường khử</b>: đun với thuốc thử Benedict cho kết tủa đỏ gạch (bàn 2.\u20601 «Nhận biết đường khử và phản ứng thuỷ phân»).' : 'saccharose <b>không phải đường khử</b>: đun với thuốc thử Benedict không cho kết tủa đỏ gạch, trừ khi đã bị thuỷ phân thành glucose và fructose (bàn 2.\u20601).') : ''}`);
     }
     api.section('🍭 Đường đôi');
     api.note('<b>Vật thật:</b> ba đường đôi quen thuộc, mỗi phân tử gồm hai gốc đường đơn nối với nhau bằng liên kết glycosidic.');
@@ -211,7 +211,7 @@
     api.toggle({ label: 'Tô màu phần ưa nước / kị nước', value: true, onChange: v => { pol = v; draw(); } });
     styleCtl(api, v => { fill = v; draw(); });
     K.legend(api, [[POL[0], 'đầu phân cực, ưa nước'], [POL[1], 'đuôi không phân cực, kị nước']]);
-    api.note('Một phân tử vừa có đầu ưa nước vừa có đuôi kị nước nên khi vào nước, các phân tử tự quay đầu ra phía nước, giấu đuôi vào trong: xem mô hình 3.2 «Phospholipid tự xếp thành lớp kép».');
+    api.note('Một phân tử vừa có đầu ưa nước vừa có đuôi kị nước nên khi vào nước, các phân tử tự quay đầu ra phía nước, giấu đuôi vào trong: xem mô hình 3.\u20602 «Phospholipid tự xếp thành lớp kép».');
     CHEBI_SRC(api, ['CHEBI:73001'], 'Cấu tạo phospholipid, đầu ưa nước và đuôi kị nước: OpenStax Biology 2e, mục 3.3.');
     draw();
   }
@@ -364,7 +364,7 @@
     const TXT = [
       'Củ khoai tây là phần thân phình to để dự trữ. Chất dự trữ chính là <b>tinh bột</b>. Chọn mức phóng tiếp theo để đi vào bên trong.',
       'Tinh bột không tan trong nước lạnh nên nằm trong tế bào thành những <b>hạt tinh bột</b> rắn, màu trắng. Ở thực vật, hạt tinh bột được tạo ra trong một loại lạp thể gọi là lạp bột.',
-      'Hạt tinh bột khoai tây có đường kính khoảng <b>5–100 µm</b>, hình tròn hoặc bầu dục. Bổ đôi thấy các lớp đồng tâm quanh một điểm lệch về một đầu: các <b>vòng sinh trưởng</b>, lớp bán tinh thể xen kẽ lớp vô định hình. Bật «Nhỏ dung dịch iodine» để thấy màu của phép thử ở bàn 2.2.',
+      'Hạt tinh bột khoai tây có đường kính khoảng <b>5–100 µm</b>, hình tròn hoặc bầu dục. Bổ đôi thấy các lớp đồng tâm quanh một điểm lệch về một đầu: các <b>vòng sinh trưởng</b>, lớp bán tinh thể xen kẽ lớp vô định hình. Bật «Nhỏ dung dịch iodine» để thấy màu của phép thử ở bàn 2.\u20602.',
       'Mỗi hạt gồm vô số phân tử <b>amylose</b> và <b>amylopectin</b>. Amylose gần như không nhánh (dưới 1% liên kết là α-1,6); amylopectin có khoảng 5–6% liên kết α-1,6 ở các điểm nhánh. Bấm nút bên dưới để xem hai loại mạch này ở tab «Tinh bột».'
     ];
     const VIEW = [[0, 2, 13], [0, 1.5, 11.5], [0, 1, 9.5], [0, 1, 9.5]];
@@ -431,7 +431,7 @@
       chB.instanceMatrix.needsUpdate = true; chH.instanceMatrix.needsUpdate = true;
     });
     api.section('🫧 Phospholipid trong nước');
-    api.note(`<b>Điều mô hình mô tả:</b> ${N} phân tử phospholipid tự sắp xếp trong nước. Đây là sơ đồ 3D: mỗi hình gồm một <b>đầu tròn ưa nước</b> và <b>hai đuôi kị nước</b> là một phân tử; nước ở xung quanh không vẽ. Hình dạng thật của một phân tử xem ở mô hình 3.1.`);
+    api.note(`<b>Điều mô hình mô tả:</b> ${N} phân tử phospholipid tự sắp xếp trong nước. Đây là sơ đồ 3D: mỗi hình gồm một <b>đầu tròn ưa nước</b> và <b>hai đuôi kị nước</b> là một phân tử; nước ở xung quanh không vẽ. Hình dạng thật của một phân tử xem ở mô hình 3.\u20601.`);
     api.choices({ label: 'Cách xếp', value: 'free', items: [{ t: 'Rải lộn xộn', v: 'free' }, { t: 'Micelle', v: 'mic' }, { t: 'Lớp kép', v: 'bi' }, { t: 'Túi lớp kép', v: 'lipo' }], onPick: go });
     api.toggle({ label: 'Cắt đôi để nhìn bên trong (micelle, túi lớp kép)', value: false, onChange: x => { half = x; } });
     api.slider({ label: 'Nhiệt độ', min: 0, max: 60, value: 37, unit: '°C', onInput: x => { temp = x; } });

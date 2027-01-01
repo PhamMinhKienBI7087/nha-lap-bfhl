@@ -664,7 +664,7 @@ NL.m3d = (function () {
     img.src = p.src || cmFile(p.f);
     photoBox.querySelector('.m3d-photo-n').textContent = n > 1 ? `${photoIdx + 1}/${n}` : '';
     photoBox.querySelectorAll('[data-p="prev"],[data-p="next"]').forEach(b => b.classList.toggle('hidden', n < 2));
-    photoBox.querySelector('.m3d-photo-cap').innerHTML = `<b>${p.t}</b><span>Ảnh: ${p.by} · ${p.lu ? `<a href="${p.lu}" target="_blank" rel="noopener">${p.lic}</a>` : p.lic} · <a href="${page}" target="_blank" rel="noopener">Wikimedia Commons</a></span>${p.n ? `<i>${p.n}</i>` : ''}`;
+    photoBox.querySelector('.m3d-photo-cap').innerHTML = `<b>${p.t}</b><span data-nofmt>Ảnh: ${p.by} · ${p.lu ? `<a href="${p.lu}" target="_blank" rel="noopener">${p.lic}</a>` : p.lic} · <a href="${page}" target="_blank" rel="noopener">Wikimedia Commons</a></span>${p.n ? `<i>${p.n}</i>` : ''}`;
     if (p.tab && st.tab !== p.tab && (st.def.tabs || []).some(t => t.v === p.tab)) setTab(p.tab);
     const on = root.querySelector('.m3d-tab.on'); if (on && on.scrollIntoView) try { on.scrollIntoView({ inline: 'nearest', block: 'nearest' }); } catch (e) { /* trình duyệt cũ */ }
     photoState(p, 6);

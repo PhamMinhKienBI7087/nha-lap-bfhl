@@ -177,7 +177,7 @@
   // Thầy Kiên dặn 26/12/2026 (19:30): không hiện ô «Dữ liệu và nguồn» trong mô hình và thí nghiệm.
   // Nguồn vẫn ghi đủ trong mã và trong sổ nguồn của Project; thêm ?nguon=1 vào đường dẫn thì ô hiện lại, để người soát nội dung đối chiếu.
   const SHOW_SRC = /[?&]nguon=1(&|$)/.test(location.search);
-  function source(api, html) { if (!SHOW_SRC) return { el: null, set() {} }; return api.note(`<span style="font-size:12px;line-height:1.35;display:block;opacity:.92">📚 <b>Dữ liệu và nguồn:</b> ${html}</span>`); }
+  function source(api, html) { if (!SHOW_SRC) return { el: null, set() {} }; return api.note(`<span data-nofmt style="font-size:12px;line-height:1.35;display:block;opacity:.92">📚 <b>Dữ liệu và nguồn:</b> ${html}</span>`); }   // data-nofmt: giữ nguyên dấu chấm trong DOI, số mục sách, tên giấy phép (vn.js không đổi thành dấu phẩy)
   const vn = (v, d) => C3().fmtVN(v, d);
   const pdb = id => `<a href="https://www.rcsb.org/structure/${id}" target="_blank" rel="noopener">PDB ${id}</a>`;
   const chebi = id => `<a href="https://www.ebi.ac.uk/chebi/searchId.do?chebiId=${id}" target="_blank" rel="noopener">${id}</a>`;

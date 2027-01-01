@@ -75,7 +75,7 @@
     } });
     info = api.note('');
     api.section('📏 Số đo trên mô hình');
-    api.note(`Đo trực tiếp trên toạ độ của đoạn DNA này: hai cặp base kề nhau cách <b>${K.vn(m.rise)} Å</b> và xoay <b>${K.vn(m.twist, 1)}°</b>, nên một vòng xoắn có <b>${K.vn(m.bpturn)} cặp base</b>, dài <b>${K.vn(m.pitch, 1)} Å</b>; đường kính tính qua các nguyên tử P là <b>${K.vn(m.diam, 1)} Å</b>; chiều xoắn là <b>xoắn phải</b>; hai mạch chạy <b>ngược chiều</b> nhau. Sách OpenStax Biology 2e (mục 14.2) ghi số làm tròn: 10 cặp base mỗi vòng, mỗi vòng 3,4 nm, đường kính 2 nm.`);
+    api.note(`Đo trực tiếp trên toạ độ của đoạn DNA này: hai cặp base kề nhau cách <b>${K.vn(m.rise)} Å</b> và xoay <b>${K.vn(m.twist, 1)}°</b>, nên một vòng xoắn có <b>${K.vn(m.bpturn)} cặp base</b>, dài <b>${K.vn(m.pitch, 1)} Å</b>; đường kính tính qua các nguyên tử P là <b>${K.vn(m.diam, 1)} Å</b>; chiều xoắn là <b>xoắn phải</b>; hai mạch chạy <b>ngược chiều</b> nhau. Sách OpenStax Biology 2e (mục 14.\u20602) ghi số làm tròn: 10 cặp base mỗi vòng, mỗi vòng 3,4 nm, đường kính 2 nm.`);
     K.source(api, `Toạ độ: ${K.pdb('1BNA')}, Drew và cs. 1981 (PNAS, doi:10.1073/pnas.78.4.2179), dữ liệu RCSB PDB dùng tự do (CC0). Các số đo ở trên do Nhà Láp tính từ toạ độ.`);
     refresh();
   }

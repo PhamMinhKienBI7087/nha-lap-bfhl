@@ -13,7 +13,7 @@
   const vn = (v, d) => M.vn(v, d);   // số viết kiểu Việt: dấu phẩy thập phân
   const small = api => (api.el.clientHeight || 600) < 500;
   // đăng kí mô hình của Khu 2: nhãn không được đè lên hàng tab (tên mô hình dài thì hàng tab rơi xuống dòng thứ hai, nằm trên khung 3D)
-  const reg = (id, def) => { const b = def.build; def.build = function (api, tab) { const tb = api.el.querySelector('.m3d-tabs'); if (tb) api.keepOut(tb); return b.call(def, api, tab); }; M.register(id, def); };
+  const reg = (id, def) => { const b = def.build; def.build = function (api, tab) { ['.m3d-title', '.m3d-tabs'].forEach(q => { const e = api.el.querySelector(q); if (e) api.keepOut(e); }); return b.call(def, api, tab); }; M.register(id, def); };
   // ô chữ nổi trên khung 3D (đồng hồ tua nhanh, trạng thái): nằm góc dưới bên trái, nhãn tự tránh
   function pillBox(api, o = {}) {
     const el = api.overlay('', 'hs-ov');
@@ -134,7 +134,7 @@
     const card = (ic, n, rows) => `<b style="font-size:17px">${ic} ${n}</b>` + rows.map(r => `<div style="margin-top:4px"><b>${r[0]}:</b> ${r[1]}</div>`).join('');
     const names = [
       { ic: '🥚', n: 'Trứng ếch', html: card('🥚', 'Trứng ếch', [['Là gì', 'tế bào trứng của ếch châu Phi <i>Xenopus laevis</i>, một tế bào nhân thực rất lớn.'], ['Kích thước', 'hình cầu, đường kính khoảng <b>1,2 mm</b>. Mắt thường nhìn thấy được.'], ['So với vi khuẩn', `đường kính gấp khoảng ${rr(S21.egg, S21.coli[0])} lần chiều dài của một vi khuẩn <i>E. coli</i>.`], ['S/V', `khoảng ${x(sv.egg, 3)} µm²/µm³: nhỏ nhất trong bốn tế bào.`]]) },
-      { ic: '🧅', n: 'Tế bào biểu bì vảy hành', html: card('🧅', 'Tế bào biểu bì vảy hành', [['Là gì', 'một tế bào thực vật của lớp biểu bì mặt trong vảy hành, có thành tế bào, không bào trung tâm lớn, nhân nằm sát mép.'], ['Kích thước', 'trong mô hình dài 300 µm, rộng 70 µm (số minh hoạ; diện tích 21.000 µm², nằm trong khoảng 17.500–26.800 µm² đo được ở ba vảy ngoài).'], ['So với hồng cầu', `dài gấp ${rr(S21.onion[0], S21.rbc)} lần đường kính hồng cầu.`], ['S/V', `khoảng ${x(sv.onion, 3)} µm²/µm³.`]]) },
+      { ic: '🧅', n: 'Tế bào biểu bì vảy hành', html: card('🧅', 'Tế bào biểu bì vảy hành', [['Là gì', 'một tế bào thực vật của lớp biểu bì mặt trong vảy hành, có thành tế bào, không bào trung tâm lớn, nhân nằm sát mép.'], ['Kích thước', 'trong mô hình dài 300 µm, rộng 70 µm (số minh hoạ; diện tích 21.\u2060000 µm², nằm trong khoảng 17.\u2060500–26.\u2060800 µm² đo được ở ba vảy ngoài).'], ['So với hồng cầu', `dài gấp ${rr(S21.onion[0], S21.rbc)} lần đường kính hồng cầu.`], ['S/V', `khoảng ${x(sv.onion, 3)} µm²/µm³.`]]) },
       { ic: '🩸', n: 'Hồng cầu người', html: card('🩸', 'Hồng cầu người', [['Là gì', 'tế bào máu chở O₂ và CO₂. Hồng cầu trưởng thành không có nhân và không có ti thể.'], ['Kích thước', 'đĩa lõm hai mặt, đường kính trung bình khoảng <b>7–8 µm</b>; dày ở rìa, rất mỏng ở giữa.'], ['Vì sao lõm hai mặt', `hình này cho diện tích bề mặt so với thể tích lớn hơn một khối cầu cùng đường kính, nên trao đổi khí nhanh hơn. Trong mô hình: S/V khoảng ${x(sv.rbc, 1)} µm²/µm³, còn khối cầu đường kính 7,5 µm chỉ ${x(sv.rbcSphere, 1)}.`]]) },
       { ic: '🦠', n: 'Vi khuẩn E. coli', html: card('🦠', 'Vi khuẩn <i>E. coli</i>', [['Là gì', 'một tế bào nhân sơ hình que, sống trong ruột người và động vật.'], ['Kích thước', 'dài khoảng <b>2 µm</b>, đường kính 0,25–1,0 µm (mô hình vẽ 0,7 µm).'], ['S/V', `khoảng ${x(sv.coli, 1)} µm²/µm³: lớn nhất trong bốn tế bào, gấp khoảng ${rr(sv.coli, sv.egg)} lần quả trứng ếch.`], ['Ý nghĩa', 'tế bào càng nhỏ thì mỗi đơn vị thể tích càng có nhiều màng để trao đổi chất với môi trường.']]) }
     ];
@@ -148,7 +148,7 @@
     api.data(() => ({ title: 'Bốn tế bào: kích thước và tỉ lệ S/V', sub: 'S/V tính từ kích thước dựng hình (đơn vị µm² cho mỗi µm³). Cột cuối cho biết kích thước lấy từ đâu.', table: { head: ['Tế bào', 'Loại', 'Kích thước', 'S/V (µm²/µm³)', 'Kích thước lấy từ đâu'], rows: [
       ['Trứng ếch Xenopus laevis', 'nhân thực', 'đường kính 1,2 mm', x(sv.egg, 3), 'Tassan và cs. (chương sách về phôi X. laevis)'],
       ['Tế bào biểu bì vảy hành', 'nhân thực', '300 × 70 × 50 µm', x(sv.onion, 3), 'minh hoạ; diện tích theo Khoulali và cs. 2025'],
-      ['Hồng cầu người', 'nhân thực (mất nhân khi trưởng thành)', 'đường kính 7,5 µm', x(sv.rbc, 1), 'OpenStax A&P 18.3 (7–8 µm); hình lõm là minh hoạ'],
+      ['Hồng cầu người', 'nhân thực (mất nhân khi trưởng thành)', 'đường kính 7,5 µm', x(sv.rbc, 1), 'OpenStax A&P 18.\u20603 (7–8 µm); hình lõm là minh hoạ'],
       ['Vi khuẩn E. coli', 'nhân sơ', '2,0 × 0,7 µm', x(sv.coli, 1), 'Wikipedia tiếng Anh (dài 2,0 µm; đường kính 0,25–1,0 µm)']] } }));
   }
 
@@ -215,7 +215,7 @@
     });
     const lCore = api.label('Lõi còn hồng: acid chưa ngấm tới', [0, 0, 0], { parent: cubes[2].g, off: [1.9, 1.3, 0], lead: true, color: '#BE185D' });
     const lOut = api.label('Lớp ngoài đã mất màu: acid đã ngấm', [-0.95, -0.3, 0.95], { parent: cubes[2].g, off: [-1.6, -1.2, 0], lead: true, color: '#475569' });
-    const lAcid = api.label('Dung dịch HCl 0,1 M', [-3.0, 2.3, 1.4], { parent: tray, off: [-0.4, 1.0, 0], lead: true, color: '#0369A1' });
+    const lAcid = api.label('Dung dịch HCl 0,1 M', [-2.6, 2.3, 1.4], { parent: tray, off: [1.3, 1.1, 0], lead: true, color: '#0369A1' });
     const clock = pillBox(api);
     let t = 0, goal = 0, speed = 0, ready = false;
     api.section('🧪 Ngâm khối thạch vào acid');
@@ -356,13 +356,13 @@
     api.checklist([{ k: 'cap', label: 'Vỏ nhầy (chỉ một số vi khuẩn có)', on: false }, { k: 'env', label: 'Màng ngoài, thành, màng sinh chất' }, { k: 'rib', label: 'Ribosome' }, { k: 'nuc', label: 'Vùng nhân (DNA vòng)' }, { k: 'pla', label: 'Plasmid' }, { k: 'fla', label: 'Roi' }, { k: 'fim', label: 'Lông và pilus' }], (k, on) => { vis[k] = on; upd(); });
     api.note('<b>Vật thật:</b> một tế bào <i>Escherichia coli</i>, vi khuẩn Gram âm hình que, dài khoảng 2 µm. Tế bào nhân sơ <b>không có nhân và không có bào quan có màng</b>: DNA nằm trần trong tế bào chất, ở vùng nhân.');
     api.note('<b>Từ ngoài vào trong:</b> roi và lông → (vỏ nhầy, nếu có) → màng ngoài → thành peptidoglycan → màng sinh chất → tế bào chất dày đặc ribosome → vùng nhân và plasmid. Tab «Thành tế bào» phóng to ba lớp vỏ theo đúng bề dày.');
-    api.note('<b>Số đo:</b> bộ gene của <i>E. coli</i> K-12 là một phân tử DNA vòng dài 4.639.221 cặp base, mang 4.288 gene mã hoá protein. Plasmid là các vòng DNA nhỏ nằm ngoài nhiễm sắc thể, thường mang gene có lợi như gene kháng kháng sinh. Ribosome của vi khuẩn là loại 70S (gồm tiểu phần 30S và 50S).'.replace(/(\d)\.(\d{3})/g, '$1.\u2060$2'));
+    api.note('<b>Số đo:</b> bộ gene của <i>E. coli</i> K-12 là một phân tử DNA vòng dài 4.\u2060639.\u2060221 cặp base, mang 4.\u2060288 gene mã hoá protein. Plasmid là các vòng DNA nhỏ nằm ngoài nhiễm sắc thể, thường mang gene có lợi như gene kháng kháng sinh. Ribosome của vi khuẩn là loại 70S (gồm tiểu phần 30S và 50S).'.replace(/(\d)\.(\d{3})/g, '$1.\u2060$2'));
     api.note('⚠️ Hình <b>minh hoạ</b>: đường kính tế bào (vẽ 0,7 µm, trong khoảng 0,25–1,0 µm); số và chiều dài của roi, lông, pilus; số ribosome và số plasmid; kích thước plasmid; sợi DNA vẽ ngắn và to hơn thật rất nhiều; ba lớp vỏ vẽ dày và cách xa nhau hơn thật; màu sắc.');
     K.source(api, 'OpenStax Microbiology, mục 3.3: vùng nhân, nhiễm sắc thể vòng không màng bao, plasmid, ribosome 70S, thành tế bào Gram âm (peptidoglycan mỏng, khoang chu chất, màng ngoài), vỏ nhầy, lông, pilus, roi chu mao ở <i>E. coli</i>. Bộ gene: Blattner và cs. 1997, Science 277:1453–1462. Kích thước <i>E. coli</i>: Wikipedia tiếng Anh. Tế bào gan chuột: Weibel và cs. 1969, J Cell Biol 42:68–91 (thể tích 4.940 µm³ → khối cầu đường kính 21,1 µm; nhân 7,93 µm).');
     K.legend(api, [[0xD9893B, 'màng ngoài'], [0x5FA363, 'peptidoglycan'], [0xF4D35E, 'màng sinh chất'], [0xB5651D, 'ribosome'], [0x3B82F6, 'DNA vùng nhân'], [0xF43F8E, 'plasmid']]);
     upd();
-    api.data(() => ({ title: 'Vi khuẩn E. coli: các thành phần', sub: 'Cột «Có ở» theo OpenStax Microbiology, mục 3.3. Con số nào không ghi nguồn là minh hoạ.', table: { head: ['Thành phần', 'Đặc điểm', 'Có ở'], rows: [
-      ['Vùng nhân', 'một nhiễm sắc thể DNA vòng, không có màng bao; ở E. coli K-12 dài 4.639.221 cặp base (Blattner và cs. 1997)', 'mọi tế bào nhân sơ'], ['Plasmid', 'vòng DNA nhỏ, sợi kép, nằm ngoài nhiễm sắc thể', 'nhiều vi khuẩn'], ['Ribosome', 'loại 70S (30S + 50S), nằm trong tế bào chất', 'mọi tế bào nhân sơ'],
+    api.data(() => ({ title: 'Vi khuẩn E. coli: các thành phần', sub: 'Cột «Có ở» theo OpenStax Microbiology, mục 3.\u20603. Con số nào không ghi nguồn là minh hoạ.', table: { head: ['Thành phần', 'Đặc điểm', 'Có ở'], rows: [
+      ['Vùng nhân', 'một nhiễm sắc thể DNA vòng, không có màng bao; ở E. coli K-12 dài 4.\u2060639.\u2060221 cặp base (Blattner và cs. 1997)', 'mọi tế bào nhân sơ'], ['Plasmid', 'vòng DNA nhỏ, sợi kép, nằm ngoài nhiễm sắc thể', 'nhiều vi khuẩn'], ['Ribosome', 'loại 70S (30S + 50S), nằm trong tế bào chất', 'mọi tế bào nhân sơ'],
       ['Màng sinh chất', 'lớp kép phospholipid có protein', 'mọi tế bào nhân sơ'], ['Thành tế bào', 'peptidoglycan; ở vi khuẩn Gram âm không quá khoảng 4 nm', 'phần lớn vi khuẩn'], ['Màng ngoài', 'lớp kép lipid thứ hai, lá ngoài có lipopolysaccharide', 'vi khuẩn Gram âm'],
       ['Vỏ nhầy', 'lớp polysaccharide hoặc protein bọc ngoài thành', 'một số loài'], ['Lông (fimbriae)', 'ngắn, nhiều, giúp bám', 'một số loài'], ['Pilus', 'dài hơn, ít hơn; pilus F chuyển DNA sang tế bào khác', 'một số loài'], ['Roi', 'sợi flagellin, móc, thể gốc; E. coli có roi khắp mặt tế bào (chu mao)', 'một số loài']] } }));
   }
@@ -423,7 +423,7 @@
     K.legend(api, [[0xE8A33D, 'đầu phospholipid'], [0xC2410C, 'lipid A của LPS'], [0x4FA35A, 'sợi peptidoglycan'], [0xEC4899, 'teichoic acid'], [0x8B5CF6, 'lipoprotein'], [0x38BDF8, 'protein kênh']]);
     function upd() { gN.visible = kind === 'neg'; gP.visible = kind === 'pos'; LN.forEach(l => l.show(kind === 'neg')); LP.forEach(l => l.show(kind === 'pos')); note.set(info[kind]); }
     upd();
-    api.data(() => ({ title: 'Thành tế bào Gram âm và Gram dương', sub: 'Theo OpenStax Microbiology, mục 3.3. Màu nhuộm Gram theo một báo cáo thực hành nhuộm Gram.', table: { head: ['Đặc điểm', 'Gram âm (E. coli)', 'Gram dương (Bacillus subtilis)'], rows: [['Lớp peptidoglycan', 'mỏng, không quá khoảng 4 nm', 'nhiều lớp, 30–100 nm'], ['Màng ngoài', 'có; lá ngoài chứa lipopolysaccharide', 'không có'], ['Khoang chu chất', 'có, giữa hai màng', 'không nêu'], ['Teichoic acid', 'không có', 'có, cài trong peptidoglycan'], ['Màu sau khi nhuộm Gram', 'hồng', 'tím']] } }));
+    api.data(() => ({ title: 'Thành tế bào Gram âm và Gram dương', sub: 'Theo OpenStax Microbiology, mục 3.\u20603. Màu nhuộm Gram theo một báo cáo thực hành nhuộm Gram.', table: { head: ['Đặc điểm', 'Gram âm (E. coli)', 'Gram dương (Bacillus subtilis)'], rows: [['Lớp peptidoglycan', 'mỏng, không quá khoảng 4 nm', 'nhiều lớp, 30–100 nm'], ['Màng ngoài', 'có; lá ngoài chứa lipopolysaccharide', 'không có'], ['Khoang chu chất', 'có, giữa hai màng', 'không nêu'], ['Teichoic acid', 'không có', 'có, cài trong peptidoglycan'], ['Màu sau khi nhuộm Gram', 'hồng', 'tím']] } }));
   }
 
   // ---------- phân đôi: 1 đơn vị dựng = 0,1 µm ----------
@@ -487,12 +487,539 @@
     }
     ready = true; upd();
     api.onFrame(dt => { if (!run) return; p = Math.min(1, p + dt / 12); if (p >= 1) { run = false; NL.audio.play('ting'); } upd(); });
-    api.data(() => { const rows = [], pts = []; for (let n = 0; n <= 10; n++) { rows.push([n, n * GEN, M.th(vn(Math.pow(2, n), 0))]); pts.push([n * GEN, Math.pow(2, n)]); } return { title: 'Số tế bào E. coli theo thời gian (bắt đầu từ 1 tế bào)', sub: 'Số tính từ công thức N = N₀ × 2ⁿ với thời gian thế hệ 20 phút (ngắn nhất, ở điều kiện phòng thí nghiệm tối ưu; OpenStax Microbiology, mục 9.1).', table: { head: ['Thế hệ n', 'Thời gian (phút)', 'Số tế bào N'], rows },
+    api.data(() => { const rows = [], pts = []; for (let n = 0; n <= 10; n++) { rows.push([n, n * GEN, M.th(vn(Math.pow(2, n), 0))]); pts.push([n * GEN, Math.pow(2, n)]); } return { title: 'Số tế bào E. coli theo thời gian (bắt đầu từ 1 tế bào)', sub: 'Số tính từ công thức N = N₀ × 2ⁿ với thời gian thế hệ 20 phút (ngắn nhất, ở điều kiện phòng thí nghiệm tối ưu; OpenStax Microbiology, mục 9.\u20601).', table: { head: ['Thế hệ n', 'Thời gian (phút)', 'Số tế bào N'], rows },
       chart: { type: 'line', title: 'Một tế bào E. coli sau 200 phút', xMin: 0, xMax: 200, yMin: 0, yMax: 1100, xLabel: 'Thời gian (phút)', yLabel: 'Số tế bào', series: [{ name: 'N = 2ⁿ', color: '#16A34A', points: pts }] } }; });
   }
 
   reg('TBM22', { title: 'Tế bào nhân sơ (vi khuẩn)', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Cấu tạo', v: 'cell' }, { t: 'Thành tế bào', v: 'wall' }, { t: 'Phân đôi', v: 'fission' }],
     build(api, tab) { if (tab === 'wall') tbm22wall(api); else if (tab === 'fission') tbm22fission(api); else tbm22cell(api); } });
+
+  // ====================================================================================================
+  // TBM23 · 2.3 Tế bào nhân thực (động vật và thực vật) và các bào quan. 1 đơn vị dựng = 1 µm.
+  // Nguồn số đo:
+  //   Tế bào gan chuột: Weibel, Stäubli, Gnägi & Hess 1969, J Cell Biol 42:68–91 (đọc toàn văn): thể tích 4.940 µm³ (tính cho một nhân); nhân đường kính trung bình 7,93 µm, thể tích 277–299 µm³;
+  //     1.665 ti thể, chiếm 22% thể tích tế bào, mỗi ti thể trung bình 0,65 µm³, coi như hình trụ đường kính 0,6 µm; khoảng 370 peroxisome, chiếm khoảng 1,5% tế bào chất; lysosome dưới 1%;
+  //     các túi lưới nội chất (kể cả Golgi) khoảng 16% tế bào chất; màng lưới nội chất 63.000 µm² mỗi tế bào, gắn 12,7 triệu ribosome.
+  //   Tế bào thịt lá: Winter, Robinson & Heldt 1993, Planta 191:180–190 (lúa mạch; đọc tóm tắt): thể tích trung bình 31,3 pL; không bào 23 pL (73%); lục lạp 4,6 pL; bào tương 2,06 pL; ti thể 0,34 pL; nhân 107 fL.
+  //     Số lục lạp: Pyke & Leech 1994, Plant Physiol 104:201–207 (Arabidopsis kiểu dại; đọc tóm tắt): 121 lục lạp mỗi tế bào thịt lá.
+  //   Cấu tạo, chức năng bào quan và đường đi của protein tiết: OpenStax Biology 2e, mục 4.3 và 4.4 (đọc lại 01/01/2027).
+  // Hình minh hoạ (không có số đo): hình dạng hai tế bào, cách xếp lưới nội chất và Golgi, số lỗ nhân, số và cỡ ribosome, số lysosome, cỡ trung thể và hạch nhân, bề dày thành tế bào.
+  // ====================================================================================================
+  const HEP = { V: 4940, nucD: 7.93, nucV: 299, mito: 1665, mitoR: 0.3, mitoV: 0.65, perox: 370 };
+  const LEAF = { V: 31300, vacV: 23000, chlV: 4600, chl: 121, nucV: 107, mitoV: 340, R: 13 };
+  const ORG = { nuc: 0x7E5CC7, rer: 0x5B8DEF, ser: 0x2FB8AE, gol: 0xF2B632, mit: 0xC8452C, per: 0xA8D65C, lys: 0xD946A8, cen: 0x22D3EE, chl: 0x3FA34D, vac: 0x9FD8F0, wall: 0x9CBF5A };
+  const capsuleVolH = (V, r) => (V - 4 / 3 * Math.PI * r * r * r) / (Math.PI * r * r);   // chiều dài phần trụ của một «que hai đầu tròn» có thể tích V và bán kính r
+  function superGeo(api, a, n, seg) { const T = api.T, s0 = seg || 56, g = new T.SphereGeometry(1, s0, Math.round(s0 * 0.75)), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), s = a / Math.pow(Math.pow(Math.abs(x), n) + Math.pow(Math.abs(y), n) + Math.pow(Math.abs(z), n), 1 / n); p.setXYZ(i, x * s, y * s, z * s); } g.computeVertexNormals(); return g; }
+  const inSuper = (a, n, x, y, z) => a > 0 && Math.pow(Math.abs(x), n) + Math.pow(Math.abs(y), n) + Math.pow(Math.abs(z), n) < Math.pow(a, n);
+  const instRand = (api, geo, material, list, parent) => {   // list: [[x, y, z, sx, sy, sz, quaternion?]]
+    const T = api.T, im = new T.InstancedMesh(geo, material, Math.max(1, list.length)), d = new T.Object3D(); im.count = list.length;
+    list.forEach((p, i) => { d.position.set(p[0], p[1], p[2]); if (p[6]) d.quaternion.copy(p[6]); else d.quaternion.identity(); d.scale.set(p[3] || 1, p[4] || p[3] || 1, p[5] || p[3] || 1); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
+    im.instanceMatrix.needsUpdate = true; im.userData.noPick = true; im.frustumCulled = false; (parent || api.root).add(im); return im; };
+  const near3 = (list, t) => list.reduce((b, p) => (p[0] - t[0]) ** 2 + (p[1] - t[1]) ** 2 + (p[2] - t[2]) ** 2 < (b[0] - t[0]) ** 2 + (b[1] - t[1]) ** 2 + (b[2] - t[2]) ** 2 ? p : b, list[0]);
+  // lưới ô để các bào quan rải ngẫu nhiên không chồng tâm lên nhau
+  function packer(cell) {
+    const Hm = new Map(), f = v => Math.floor(v / cell);
+    return { ok(x, y, z, d) { const cx = f(x), cy = f(y), cz = f(z); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let k = -1; k <= 1; k++) { const a = Hm.get((cx + i) + ',' + (cy + j) + ',' + (cz + k)); if (a) for (const q of a) { const dd = d + q[3]; if ((q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2 < dd * dd) return false; } } return true; },
+      add(x, y, z, r) { const key = f(x) + ',' + f(y) + ',' + f(z); if (!Hm.has(key)) Hm.set(key, []); Hm.get(key).push([x, y, z, r]); } };
+  }
+  // một túi dẹt của Golgi: đĩa dẹt có bề dày, mép hơi phồng, cong về phía mặt trans (+y)
+  function cisternaGeo(api, r, t, bend, seg) {
+    const T = api.T, g = new T.SphereGeometry(1, seg || 26, 12), p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), q = Math.min(1, x * x + z * z), prof = Math.pow(Math.max(0, 1 - q), 0.25) * (0.5 + 1.1 * q * q); p.setXYZ(i, x * r, Math.sign(y) * t * prof + bend * q, z * r); }
+    g.computeVertexNormals(); return g;
+  }
+  // chồng túi dẹt của bộ máy Golgi, trục dọc theo dir: mặt cis ở phía gốc của dir (gần lưới nội chất), mặt trans ở phía ngọn; kèm các túi nhỏ ở hai phía
+  function golgiStack(api, parent, c, dir, o = {}) {
+    const T = api.T, g = api.group(parent, c), n = o.n || 5, R0 = o.r || 1.6, sp = o.sp || 0.3, geos = [], bend = R0 * 0.22, y0 = i => (i - (n - 1) / 2) * sp - bend * 0.5;
+    g.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), new T.Vector3(...dir).normalize());
+    for (let i = 0; i < n; i++) { const gg = cisternaGeo(api, R0 * (1 - 0.05 * i), sp * 0.3, bend, o.seg); gg.translate(0, y0(i), 0); geos.push(gg); }
+    api.mesh(M.mergeGeos(api, geos), api.mat(o.color || ORG.gol, { roughness: 0.45, side: T.DoubleSide, forceSinglePass: true }), [0, 0, 0], g).userData.noPick = true;
+    const ves = [], rnd = api.rand(o.seed || 3), nv = o.nv == null ? 12 : o.nv, zmax = o.zmax == null ? 9 : o.zmax;
+    for (let i = 0; i < nv; i++) { const cis = i < nv / 2, a = rnd() * 6.283, rr = R0 * (cis ? 0.15 + 0.7 * rnd() : 0.45 + 0.75 * rnd()); ves.push([Math.cos(a) * rr, cis ? y0(0) - 0.32 - rnd() * 0.5 : y0(n - 1) + bend * 0.7 + 0.3 + rnd() * 0.6, Math.min(zmax, Math.sin(a) * rr), 0.17 + rnd() * 0.07]); }
+    if (ves.length) instRand(api, new T.SphereGeometry(1, 10, 8), api.mat(o.vcolor || 0xF8D873, { roughness: 0.45, side: T.DoubleSide, forceSinglePass: true }), ves, g);
+    return { g, ves, y0, bend, n, sp, R0 };
+  }
+  // hình «sân vận động» (mặt cắt dọc của que hai đầu tròn), trục dài theo y
+  const stadiumPts = (R, H, x0, nArc, step) => { const pts = [], na = nArc || 28, st = step || 0.6, ns = Math.max(2, Math.round(H / st)); for (let i = 0; i <= na; i++) { const a = Math.PI * i / na; pts.push([x0 + R * Math.cos(a), H / 2 + R * Math.sin(a)]); } for (let i = 1; i < ns; i++) pts.push([x0 - R, H / 2 - H * i / ns]); for (let i = 0; i <= na; i++) { const a = Math.PI + Math.PI * i / na; pts.push([x0 + R * Math.cos(a), -H / 2 + R * Math.sin(a)]); } for (let i = 1; i < ns; i++) pts.push([x0 + R, -H / 2 + H * i / ns]); return pts; };
+  const shapeOf = (T, pts, hole) => { const s = new T.Shape(pts.map(p => new T.Vector2(p[0], p[1]))); if (hole) s.holes.push(new T.Path(hole.map(p => new T.Vector2(p[0], p[1])))); return s; };
+  // que hai đầu tròn có nhiều khoanh dọc thân (để còn nắn lõm được)
+  function capsuleLathe(T, R, H, capSeg, lenSeg, radSeg) { const pts = []; for (let i = 0; i <= capSeg; i++) { const a = -Math.PI / 2 + (Math.PI / 2) * i / capSeg; pts.push(new T.Vector2(Math.max(1e-4, R * Math.cos(a)), -H / 2 + R * Math.sin(a))); } for (let i = 1; i < lenSeg; i++) pts.push(new T.Vector2(R, -H / 2 + H * i / lenSeg)); for (let i = 0; i <= capSeg; i++) { const a = (Math.PI / 2) * i / capSeg; pts.push(new T.Vector2(Math.max(1e-4, R * Math.cos(a)), H / 2 + R * Math.sin(a))); } return new T.LatheGeometry(pts, radSeg); }
+
+  // ---------- tế bào gan chuột (nửa phía sau mặt cắt z = 0) ----------
+  function buildHep(api, parent, o = {}) {
+    const T = api.T, g = api.group(parent), G = {}, rnd = api.rand(o.seed || 5), k = o.k || 1, A = Math.cbrt(HEP.V / 6.482), NUC = [-1.2, 0.5, 0], NR = HEP.nucD / 2, up = new T.Vector3(0, 1, 0), zAx = new T.Vector3(0, 0, 1);
+    const rv = () => new T.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5), W = p => [NUC[0] + p[0], NUC[1] + p[1], NUC[2] + p[2]];
+    // 1. màng sinh chất: khối hộp bo tròn (hình minh hoạ) có thể tích 4.940 µm³
+    G.pm = api.group(g); api.mesh(superGeo(api, A, 4, 60), api.mat(0xEFA58F, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.62 }), [0, 0, 0], G.pm).userData.noPick = true;
+    // 2. nhân: hai lớp màng, lỗ nhân, chất nhiễm sắc, hạch nhân
+    G.nuc = api.group(g, NUC);
+    api.mesh(new T.SphereGeometry(NR, 48, 36), api.mat(ORG.nuc, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.5 }), [0, 0, 0], G.nuc).userData.noPick = true;
+    api.mesh(new T.SphereGeometry(NR - 0.16, 40, 30), api.mat(0xCDBDF0, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.7 }), [0, 0, 0], G.nuc).userData.noPick = true;
+    const pores = []; { let guard = 0; while (pores.length < Math.round(60 * k) && guard++ < 6000) { const u = rnd() * 2 - 1, a = rnd() * 6.283, s = Math.sqrt(1 - u * u), n = new T.Vector3(s * Math.cos(a), u, s * Math.sin(a)); if (n.z > -0.1) continue; const q = [n.x * (NR - 0.08), n.y * (NR - 0.08), n.z * (NR - 0.08)]; if (pores.some(e => (e[0] - q[0]) ** 2 + (e[1] - q[1]) ** 2 + (e[2] - q[2]) ** 2 < 0.42)) continue; pores.push([q[0], q[1], q[2], 1, 1, 1, new T.Quaternion().setFromUnitVectors(zAx, n)]); } }
+    instRand(api, new T.TorusGeometry(0.17, 0.085, 5, 10), api.mat(0x2E1F66, { roughness: 0.5 }), pores, G.nuc);
+    { const tmp = new T.Group(), chrM = api.mat(0x6A4FB5, { roughness: 0.85 }); for (let i = 0; i < 10; i++) { let n; do { const u = rnd() * 2 - 1, a = rnd() * 6.283, s = Math.sqrt(1 - u * u); n = [s * Math.cos(a), u, s * Math.sin(a)]; } while (n[2] > -0.45); const rb = 0.45 + rnd() * 0.35, rr = NR - 0.16 - rb * 0.6; M.blob(api, rb, chrM, [n[0] * rr, n[1] * rr, n[2] * rr], tmp, { detail: 2, k: 0.3, seed: 40 + i }); } M.bake(api, tmp, G.nuc); }
+    const NUCL = [0.8, 0.5, -1.35]; api.mesh(new T.SphereGeometry(1.0, 24, 18), api.mat(0x2E1F66, { roughness: 0.6 }), NUCL, G.nuc).userData.noPick = true;
+    // 3. lưới nội chất hạt: các túi dẹt (hai lớp màng, giữa là lòng túi) xếp lớp quanh nhân về phía bên phải, mặt ngoài bám ribosome
+    G.rer = api.group(g, NUC); const NLy = 6, PH0 = 0.62 * Math.PI, PH1 = 0.76 * Math.PI, TH0 = 0.27 * Math.PI, TH1 = 0.46 * Math.PI, LUM = 0.07, rerR = i => NR + 0.55 + i * 0.46, rg = [], ribs = [], ribOut = [];
+    const sph = (r, ph, th) => [-r * Math.cos(ph) * Math.sin(th), r * Math.cos(th), r * Math.sin(ph) * Math.sin(th)];   // toạ độ tính từ tâm nhân
+    for (let i = 0; i < NLy; i++) { const t0 = TH0 + i * 0.012, tl = TH1 - i * 0.024; rg.push(new T.SphereGeometry(rerR(i) - LUM, 32, 12, PH0, PH1, t0, tl), new T.SphereGeometry(rerR(i) + LUM, 32, 12, PH0, PH1, t0, tl));
+      const nd = Math.round(200 * k); for (let q = 0; q < nd; q++) { const sg = rnd() < 0.5 ? 1 : -1, p = sph(rerR(i) + sg * (LUM + 0.07), PH0 + rnd() * PH1, t0 + rnd() * tl); if (p[2] < -0.09) { ribs.push([p[0], p[1], p[2], 1]); if (i === NLy - 1 && sg > 0) ribOut.push(p); } } }
+    api.mesh(M.mergeGeos(api, rg), api.mat(ORG.rer, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.55 }), [0, 0, 0], G.rer).userData.noPick = true;
+    G.rib = api.group(g, NUC); instRand(api, new T.IcosahedronGeometry(0.075, 0), api.mat(0x1E3A8A, { roughness: 0.6, flatShading: true }), ribs, G.rib);
+    // 4. lưới nội chất trơn: mạng ống ở góc dưới bên trái
+    G.ser = api.group(g); const SERC = [-4.7, -5.0, -2.3]; { const tmp = new T.Group(), serM = api.mat(ORG.ser, { roughness: 0.5 });
+      for (let i = 0; i < Math.round(18 * k) + 4; i++) { const pts = []; let p = new T.Vector3((rnd() - 0.5) * 3.2, (rnd() - 0.5) * 3.2, (rnd() - 0.5) * 2.6), d = rv().normalize(); for (let s = 0; s < 6; s++) { pts.push([SERC[0] + p.x, SERC[1] + p.y, Math.min(-0.16, SERC[2] + p.z)]); d.add(rv().multiplyScalar(0.9)).normalize(); p = p.clone().addScaledVector(d, 0.9); if (p.length() > 2.4) p.multiplyScalar(2.4 / p.length()); } M.vtube(api, pts, 0.1, serM, tmp, { rs: 5 }); }
+      M.bake(api, tmp, G.ser); }
+    // 5. bộ máy Golgi: trục chồng túi nằm trong mặt phẳng hình, mặt cis quay về lưới nội chất
+    const GC = [6.6, 5.0, -1.0], gdv = new T.Vector3(GC[0] - NUC[0], GC[1] - NUC[1], 0).normalize(), gd = [gdv.x, gdv.y, 0]; G.gol = api.group(g);
+    const gol = golgiStack(api, G.gol, GC, gd, { r: 1.6, seed: 9, nv: Math.round(12 * k) + 2, zmax: 0.7 }), gq = new T.Quaternion().setFromUnitVectors(up, gdv), gp = v => { const q = new T.Vector3(...v).applyQuaternion(gq); return [GC[0] + q.x, GC[1] + q.y, GC[2] + q.z]; };
+    // 6. trung thể: hai trung tử vuông góc, nằm gần nhân
+    const CEN = [0.6, 5.9, -1.1]; G.cen = api.group(g, CEN); { const cm = api.mat(ORG.cen, { roughness: 0.4 }), cg = new T.CylinderGeometry(0.13, 0.13, 0.5, 10), a = api.mesh(cg, cm, [0, 0, 0], G.cen), b = api.mesh(cg, cm, [0.42, 0.05, 0], G.cen); b.rotation.z = Math.PI / 2; a.userData.noPick = b.userData.noPick = true; }
+    // 7. lysosome, peroxisome, ti thể: rải trong tế bào chất, tránh nhân và các bào quan lớn; không cái nào bị mặt cắt xén
+    const PK = packer(1.3), zone = (x, y, z, pad) => {
+      if (!inSuper(A - 0.5 - pad, 4, x, y, z)) return false;
+      const dx = x - NUC[0], dy = y - NUC[1], dz = z - NUC[2], dn = Math.hypot(dx, dy, dz); if (dn < NR + 0.3 + pad) return false;
+      if (dn < rerR(NLy - 1) + 0.3 + pad && Math.abs(dy) < dn * 0.75 && Math.atan2(-dz, dx) < 0.38 * Math.PI + 0.12) return false;
+      if (Math.hypot(x - GC[0], y - GC[1], z - GC[2]) < 2.4 + pad) return false;
+      if (Math.hypot(x - SERC[0], y - SERC[1], z - SERC[2]) < 2.6 + pad) return false;
+      if (Math.hypot(x - CEN[0], y - CEN[1], z - CEN[2]) < 0.75 + pad) return false;
+      return true; };
+    const scatter = (n, pad, rad, zmax, seeds) => { const out = []; (seeds || []).forEach(s => { if (out.length < n && zone(s[0], s[1], s[2], 0) && PK.ok(s[0], s[1], s[2], rad)) { PK.add(s[0], s[1], s[2], rad); out.push(s); } });
+      let guard = 0; while (out.length < n && guard++ < n * 700) { const x = (rnd() * 2 - 1) * A, y = (rnd() * 2 - 1) * A, z = zmax - rnd() * (A + zmax); if (!zone(x, y, z, pad) || !PK.ok(x, y, z, rad)) continue; PK.add(x, y, z, rad); out.push([x, y, z]); } return out; };
+    const lys = scatter(Math.round(20 * k) + 3, 0.1, 0.36, -0.45, [[2.2, -6.8, -0.62], [-6.4, -1.6, -0.7], [5.6, -3.4, -0.62]]);
+    const per = scatter(Math.round(HEP.perox / 2 * k), 0.1, 0.38, -0.47, [[-6.6, 2.4, -0.62]]);
+    const mit = scatter(Math.round(HEP.mito / 2 * k), 0.75, 0.42, -0.38, [[5.7, -5.7, -0.7]]);
+    const mh = capsuleVolH(HEP.mitoV, HEP.mitoR);   // phần trụ dài 1,9 µm: ti thể dài 2,5 µm, rộng 0,6 µm, thể tích 0,65 µm³
+    const mq = p => { const r = new T.Vector3(p[0] - NUC[0], p[1] - NUC[1], p[2] - NUC[2]); let ax;
+      if (r.length() < NR + 1.9) ax = p[2] > -1.4 ? new T.Vector3().crossVectors(r, zAx) : new T.Vector3().crossVectors(r, rv());
+      else if (p[2] > -1.4) { const t = rnd() * Math.PI; ax = new T.Vector3(Math.cos(t), Math.sin(t), 0); } else ax = rv();
+      if (ax.lengthSq() < 1e-6) ax.set(1, 0, 0); return new T.Quaternion().setFromUnitVectors(up, ax.normalize()); };
+    G.lys = api.group(g); instRand(api, new T.IcosahedronGeometry(0.34, 1), api.mat(ORG.lys, { roughness: 0.5 }), lys.map(p => [p[0], p[1], p[2], 1]), G.lys);
+    G.per = api.group(g); instRand(api, new T.IcosahedronGeometry(0.36, 1), api.mat(ORG.per, { roughness: 0.5 }), per.map(p => [p[0], p[1], p[2], 1]), G.per);
+    G.mit = api.group(g); instRand(api, new T.CapsuleGeometry(HEP.mitoR, mh, 2, 6), api.mat(ORG.mit, { roughness: 0.5 }), mit.map(p => [p[0], p[1], p[2], 1, 1, 1, mq(p)]), G.mit);
+    // các điểm mốc cho nhãn và cho «đường đi của protein tiết» (toạ độ trong nhóm g)
+    const LAST = NLy - 1, t5 = TH0 + LAST * 0.012, thG = Math.acos(gdv.y), thR = Math.max(t5 + 0.08, Math.min(t5 + TH1 - LAST * 0.024 - 0.08, thG + 0.3));
+    const ribP = ribOut.length ? near3(ribOut, sph(rerR(LAST) + LUM + 0.07, 1.012 * Math.PI, thR)) : sph(rerR(LAST) + LUM + 0.07, 1.012 * Math.PI, thR), thP = Math.acos(Math.max(-1, Math.min(1, ribP[1] / Math.hypot(ribP[0], ribP[1], ribP[2]))));
+    const edge = th => [NUC[0] + rerR(LAST) * Math.sin(th), NUC[1] + rerR(LAST) * Math.cos(th), 0.1];   // điểm trên mép cắt của túi lưới nội chất ngoài cùng
+    let tx = 0; while (inSuper(A, 4, GC[0] + gd[0] * tx, GC[1] + gd[1] * tx, 0) && tx < 14) tx += 0.02;
+    const yCis = gol.y0(0) + gol.bend * 0.45, yTr = gol.y0(gol.n - 1) + gol.bend * 0.45, ZC = 1.1, along = t => [GC[0] + gd[0] * t, GC[1] + gd[1] * t, 0.1];
+    const vesNear = gol.ves.filter(v => v[1] < 0 && v[2] > 0.1).map(v => gp(v)).sort((a, b) => b[2] - a[2])[0] || gp([0.2, yCis - 0.6, 0.5]);
+    return { g, G, A, NUC, NR, GC, count: { mit: mit.length, per: per.length, lys: lys.length, rib: ribs.length },
+      at: { nuc: W([-1.5, 1.7, -1.9]), env: W([-NR * 0.707, -NR * 0.707, 0]), nucl: W([NUCL[0], NUCL[1], NUCL[2] + 1.0]), pore: pores.length ? W(near3(pores, [-NR * 0.55, NR * 0.5, -NR * 0.67])) : W([0, 0, -NR]), rer: W([rerR(3), 0, 0]), rerLow: W([rerR(3) * Math.sin(2.0), rerR(3) * Math.cos(2.0), 0]), rerUp: W([rerR(2) * Math.sin(0.98), rerR(2) * Math.cos(0.98), 0]), nucUp: W([NR * 0.5, NR * 0.62, -NR * 0.6]), rib: W(ribP),
+        ser: [SERC[0] + 0.5, SERC[1] + 0.6, -0.5], gol: [GC[0], GC[1], 0], ves: vesNear, cen: CEN, pm: [-A * 0.99, -A * 0.45, 0], mit: mit[0], per: per[0], lys: lys[0], top: [0, A, 0] },
+      path: [W(ribP), edge(thP), edge(thG), gp([0, yCis - 0.28, ZC]), gp([0, yCis + 0.02, ZC]), gp([0, yTr + 0.02, ZC]), along(tx - 0.42), along(tx + 1.5)] };
+  }
+
+  // ---------- tế bào thịt lá: dựng với trục dài theo y, khi bày thì xoay nằm ngang ----------
+  function buildLeaf(api, parent, o = {}) {
+    const T = api.T, g = api.group(parent), G = {}, rnd = api.rand(o.seed || 8), k = o.k || 1, km = o.km || 1, R = LEAF.R, H = capsuleVolH(LEAF.V, R), L = H + 2 * R, Rv = 11.6, Hv = capsuleVolH(LEAF.vacV, Rv), VX = 0.25, up = new T.Vector3(0, 1, 0);
+    const pt = (Lr, Rr, u, a) => { const q = rodPoint(Lr, Rr, u, a); return { p: [q.p[1], q.p[0], q.p[2]], n: [q.n[1], q.n[0], q.n[2]] }; };   // điểm trên mặt que đứng: u ∈ [−1, 1] dọc trục y, a: góc quanh trục
+    const NR = Math.cbrt(LEAF.nucV * 6 / Math.PI) / 2, NUC = [-(R - NR - 0.35), 9, -1.2], DENT = NR + 0.4;
+    // nắn lõm không bào quanh nhân: điểm nằm trong vùng quanh nhân được đẩy về phía trục tế bào cho tới khi ra khỏi vùng đó
+    const dent = (x, y, z) => { const vx = x - NUC[0], vy = y - NUC[1], vz = z - NUC[2], c = vx * vx + vy * vy + vz * vz - DENT * DENT; if (c >= 0) return null; const ay = Math.max(-Hv / 2, Math.min(Hv / 2, y)); let dx = VX - x, dy = ay - y, dz = -z; const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl; const b = dx * vx + dy * vy + dz * vz, t = -b + Math.sqrt(Math.max(0, b * b - c)); return [x + dx * t, y + dy * t, z + dz * t]; };
+    G.wall = api.group(g); api.mesh(new T.CapsuleGeometry(R + 0.5, H, 12, 44), api.mat(ORG.wall, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.7 }), [0, 0, 0], G.wall).userData.noPick = true;
+    G.pm = api.group(g); api.mesh(new T.CapsuleGeometry(R + 0.1, H, 12, 44), api.mat(0xF1E3A6, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.6 }), [0, 0, 0], G.pm).userData.noPick = true;
+    G.vac = api.group(g); { const vg = capsuleLathe(T, Rv, Hv, 12, 48, 48), p = vg.attributes.position; for (let i = 0; i < p.count; i++) { const q = dent(p.getX(i) + VX, p.getY(i), p.getZ(i)); if (q) p.setXYZ(i, q[0] - VX, q[1], q[2]); } vg.computeVertexNormals();
+      const m = api.mesh(vg, api.mat(ORG.vac, { side: T.DoubleSide, roughness: 0.25, opacity: 0.24, depthWrite: false }), [VX, 0, 0], G.vac); m.renderOrder = 6; m.userData.noPick = true; }
+    // nhân (đường kính tính từ thể tích 107 fL), nằm trong lớp tế bào chất sát màng
+    G.nuc = api.group(g, NUC); api.mesh(new T.SphereGeometry(NR, 36, 26), api.mat(ORG.nuc, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.5 }), [0, 0, 0], G.nuc).userData.noPick = true;
+    api.mesh(new T.SphereGeometry(NR - 0.14, 30, 22), api.mat(0xCDBDF0, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.7 }), [0, 0, 0], G.nuc).userData.noPick = true; api.mesh(new T.SphereGeometry(NR * 0.3, 18, 12), api.mat(0x2E1F66), [0.3, 0.2, -0.7], G.nuc).userData.noPick = true;
+    // lưới nội chất: vài túi dẹt ôm theo màng, cạnh nhân (hình minh hoạ)
+    const ERY = [NUC[1] + NR + 1.2, NUC[1] + NR + 7.2], ERA = 0.42;
+    G.er = api.group(g); { const eg = [1.0, 1.14, 1.55, 1.69].map(d => { const c = new T.CylinderGeometry(R - d, R - d, ERY[1] - ERY[0], 14, 1, true, 1.5 * Math.PI - ERA, 2 * ERA); c.translate(0, (ERY[0] + ERY[1]) / 2, 0); return c; }); api.mesh(M.mergeGeos(api, eg), api.mat(ORG.rer, { side: T.DoubleSide, forceSinglePass: true, roughness: 0.55 }), [0, 0, 0], G.er).userData.noPick = true;
+      const rb = []; for (let i = 0; i < 90; i++) { const a = 1.5 * Math.PI + (rnd() * 2 - 1) * ERA, r = R - [0.9, 1.24, 1.45, 1.79][i % 4], z = r * Math.cos(a); if (z < -0.1) rb.push([r * Math.sin(a), ERY[0] + rnd() * (ERY[1] - ERY[0]), z, 1]); } instRand(api, new T.IcosahedronGeometry(0.075, 0), api.mat(0x1E3A8A, { roughness: 0.6, flatShading: true }), rb, G.er); }
+    // lục lạp: 121 cái, hình thấu kính, áp sát màng, lồi vào không bào; tránh nhân và vùng lưới nội chất
+    const a = Math.cbrt(LEAF.chlV / LEAF.chl / (4 / 3 * Math.PI) / 0.38), c = a * 0.38, Rc = R - c - 0.25, nC = Math.round(LEAF.chl * k); let chl = [];
+    const blocked = s => { if (Math.hypot(s.p[0] - NUC[0], s.p[1] - NUC[1], s.p[2] - NUC[2]) < NR + a * 0.95) return true; const an = Math.atan2(s.p[0], s.p[2]), da = Math.abs(((an - 1.5 * Math.PI) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI); return s.p[1] > ERY[0] - a && s.p[1] < ERY[1] + a && da < ERA + a / R; };
+    for (let extra = 0, tries = 0; tries < 12; tries++) { const nT = nC + extra; chl = []; for (let i = 0; i < nT && chl.length < nC; i++) { const u = -0.965 + 1.93 * (i + 0.5) / nT, an = i * 2.39996 + 0.7, s = pt(L - 2.6, Rc, u, an); if (blocked(s)) continue; chl.push([s.p[0], s.p[1], s.p[2], a, c, a, new T.Quaternion().setFromUnitVectors(up, new T.Vector3(...s.n)), s.n]); } if (chl.length >= nC) break; extra += nC - chl.length; }
+    G.chl = api.group(g); instRand(api, new T.SphereGeometry(1, 14, 9), api.mat(ORG.chl, { roughness: 0.55, side: T.DoubleSide, forceSinglePass: true }), chl, G.chl);
+    // ti thể (số tính: 0,34 pL chia cho 0,65 µm³ mỗi cái), peroxisome và Golgi (số lượng minh hoạ): nằm trong lớp tế bào chất sát màng, xen giữa các lục lạp
+    const PK = packer(1.6), nearChl = (p, d) => chl.some(q => (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2 + (q[2] - p[2]) ** 2 < (a + d) * (a + d)), nearNuc = (p, d) => Math.hypot(p[0] - NUC[0], p[1] - NUC[1], p[2] - NUC[2]) < NR + d;
+    const lay = (n, rr, rad, dC, zmin, seeds) => { const out = []; (seeds || []).forEach(s => { PK.add(s.p[0], s.p[1], s.p[2], rad); out.push(s); }); let guard = 0; while (out.length < n && guard++ < n * 260) { const s = pt(L - 1.4, rr, rnd() * 2 - 1, rnd() * 6.283); if (Math.abs(s.p[2]) < zmin || nearChl(s.p, dC) || nearNuc(s.p, 0.5) || !PK.ok(s.p[0], s.p[1], s.p[2], rad)) continue; PK.add(s.p[0], s.p[1], s.p[2], rad); out.push(s); } return out; };
+    const spot = (target, rr, dC, zmin) => { let best = null, bd = 1e9; for (let i = 0; i < 2600; i++) { const s = pt(L - 1.4, rr, rnd() * 2 - 1, rnd() * 6.283); if ((zmin && Math.abs(s.p[2]) < zmin) || nearChl(s.p, dC) || nearNuc(s.p, 1.2)) continue; const d = (s.p[0] - target[0]) ** 2 + (s.p[1] - target[1]) ** 2 + (s.p[2] - target[2]) ** 2; if (d < bd) { bd = d; best = s; } } return best || pt(L - 1.4, rr, 0, 0); };
+    const golS = [[-(R - 1.0), -22, -1.1], [R - 1.0, -9, -1.2], [0, 18, -(R - 1)], [6, -24, -11], [-7, 2, -10.5], [9, 24, -8]].slice(0, Math.max(2, Math.round(6 * k))).map(t => spot(t, R - 0.95, 0.75, 1.05));
+    G.gol = api.group(g); golS.forEach((s, i) => { PK.add(s.p[0], s.p[1], s.p[2], 1.0); golgiStack(api, G.gol, s.p, [-s.n[0], -s.n[1], -s.n[2]], { r: 0.72, n: 4, sp: 0.2, nv: 6, seed: 20 + i, seg: 16, zmax: i < 2 ? 0.55 : 9 }); });
+    const mh = capsuleVolH(HEP.mitoV, HEP.mitoR), nMit = Math.round(LEAF.mitoV / HEP.mitoV * km), mitS = lay(nMit, R - 0.5, 0.45, 0.35, 0.36, [spot([R - 0.5, -3, -0.9], R - 0.5, 0.45, 0.4)]), perS = lay(Math.round(60 * km), R - 0.62, 0.45, 0.45, 0.48, [spot([R - 0.6, 17, -1.0], R - 0.62, 0.5, 0.5)]);
+    const tq = s => { const n = new T.Vector3(...s.n), t = Math.abs(s.p[2]) < 1.5 ? new T.Vector3(0, 1, 0) : new T.Vector3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5); t.addScaledVector(n, -t.dot(n)); if (t.lengthSq() < 1e-6) t.set(0, 1, 0).addScaledVector(n, -n.y); return new T.Quaternion().setFromUnitVectors(up, t.normalize()); };
+    G.mit = api.group(g); instRand(api, new T.CapsuleGeometry(HEP.mitoR, mh, 2, 6), api.mat(ORG.mit, { roughness: 0.5 }), mitS.map(s => [s.p[0], s.p[1], s.p[2], 1, 1, 1, tq(s)]), G.mit);
+    G.per = api.group(g); instRand(api, new T.IcosahedronGeometry(0.42, 1), api.mat(ORG.per, { roughness: 0.5 }), perS.map(s => [s.p[0], s.p[1], s.p[2], 1]), G.per);
+    // các mặt cắt phẳng (chỉ hiện khi cắt mở): thành tế bào, dịch không bào, màng không bào, lục lạp bị cắt ngang với các chồng thylakoid (grana)
+    const flat = (geo, color, op, z, ord) => { const m = new T.Mesh(geo, api.mat(color, { side: T.DoubleSide, forceSinglePass: true, opacity: op, depthWrite: op >= 1, roughness: 0.85 })); m.position.z = z; m.userData.noClip = m.userData.noPick = true; m.material.clippingPlanes = null; m.renderOrder = ord; return m; };
+    G.cutWall = api.group(g); G.cutWall.add(flat(new T.ShapeGeometry(shapeOf(T, stadiumPts(R + 0.5, H, 0), stadiumPts(R + 0.1, H, 0)), 8), 0x7FA846, 1, 0.03, 7));
+    const d2 = Math.sqrt(Math.max(0.01, DENT * DENT - NUC[2] * NUC[2])), vOut = stadiumPts(Rv, Hv, VX, 30, 0.4).map(p => { const vx = p[0] - NUC[0], vy = p[1] - NUC[1], cc = vx * vx + vy * vy - d2 * d2; if (cc >= 0) return p; const ay = Math.max(-Hv / 2, Math.min(Hv / 2, p[1])); let dx = VX - p[0], dy = ay - p[1]; const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl; const b = dx * vx + dy * vy, t = -b + Math.sqrt(Math.max(0, b * b - cc)); return [p[0] + dx * t, p[1] + dy * t]; });
+    G.cutVac = api.group(g); G.cutVac.add(flat(new T.ShapeGeometry(shapeOf(T, vOut), 8), 0x8FD0F2, 0.22, 0.03, 7));
+    { const tono = M.vtube(api, vOut.concat([vOut[0]]).map(p => [p[0], p[1], 0.03]), 0.13, api.mat(0x1D8FD1, { roughness: 0.6 }), G.cutVac, { rs: 5, seg: vOut.length }); tono.userData.noClip = tono.userData.noPick = true; tono.material.clippingPlanes = null; tono.renderOrder = 8; }
+    G.cutChl = api.group(g); { const faces = [], bars = []; let front = null;
+      chl.forEach(q => { if (Math.abs(q[2]) > a * 0.8) return; const s = Math.sqrt(1 - (q[2] / a) ** 2), n = q[7], ps = Math.atan2(n[1], n[0]), cs = Math.cos(ps), sn = Math.sin(ps), e = new T.CircleGeometry(1, 22); e.scale(c * s, a * s, 1); e.rotateZ(ps); e.translate(q[0], q[1], 0); faces.push(e); if (!front || Math.abs(q[2]) < Math.abs(front[2])) front = q;
+        [-0.58, -0.2, 0.2, 0.58].forEach((f, j) => { const tt = f * a * s + (rnd() - 0.5) * 0.25, nn = (rnd() - 0.5) * 0.45 * c * s; for (let d = 0; d < 4; d++) { const b = new T.PlaneGeometry(0.085, 0.66), off = nn + (d - 1.5) * 0.16; b.rotateZ(ps); b.translate(q[0] + cs * off - sn * tt, q[1] + sn * off + cs * tt, 0); bars.push(b); } }); });
+      if (faces.length) { G.cutChl.add(flat(M.mergeGeos(api, faces), 0x7BD389, 1, 0.14, 9)); G.cutChl.add(flat(M.mergeGeos(api, bars), 0x14532D, 1, 0.16, 10)); } G.frontChl = front; }
+    const back = chl.filter(q => q[2] < -7).sort((p, q) => Math.hypot(p[0] + 3, p[1] + 2) - Math.hypot(q[0] + 3, q[1] + 2))[0] || chl[0], gra = chl.filter(q => Math.abs(q[2]) < a * 0.45 && q[0] > 0).sort((p, q) => Math.abs(p[1] - 8) - Math.abs(q[1] - 8))[0] || G.frontChl || chl[0];
+    return { g, G, R, L, H, Rv, Hv, NR, NUC, chlA: a, chlC: c, count: { chl: chl.length, mit: mitS.length, per: perS.length, gol: golS.length },
+      at: { wall: [R + 0.3, -20, 0], pm: [-(R + 0.1), -14, 0], vac: [1.5, -3, 0], chl: [back[0], back[1], back[2] + c], gra: [gra[0], gra[1], 0.2], nuc: [NUC[0] + 0.4, NUC[1], 0], er: [-(R - 1.3), (ERY[0] + ERY[1]) / 2, 0], mit: mitS[0].p, per: perS[0].p, gol: golS[0].p, end: [0, L / 2 + 0.5, 0], mid: [-(R + 0.5), 0, 0] } };
+  }
+
+  const cutPlane = api => new api.T.Plane(new api.T.Vector3(0, 0, -1), 0.02);
+  const layFlat = C => { C.g.rotation.z = -Math.PI / 2; return C; };   // xoay tế bào thịt lá nằm ngang: trục dài theo phương ngang của màn hình
+
+  function tbm23animal(api) {
+    const sm = small(api), tx = (a, b) => sm ? b : a;
+    api.view({ pos: [3, 5.6, 37], target: [0.5, 0.6, 0], min: 9, max: 130 }); api.homeView(true); api.camera.far = 2000; api.camera.updateProjectionMatrix();
+    const C = buildHep(api, null, {}), P = C.at, n = C.count, lb = (t, p, off, c) => api.label(t, p, { parent: C.g, off, lead: true, color: c });
+    const LB = { nuc: lb(tx('Nhân: đường kính 7,9 µm', 'Nhân'), P.nuc, [-10.6, 4.4, 0], '#5B21B6'), pore: lb('Lỗ nhân', P.pore, [-10.6, 3.2, 0], '#3B2A78'), per: lb('Peroxisome', P.per, [-7.2, -0.6, 0], '#4D7C0F'), nucl: lb('Hạch nhân', P.nucl, [-12.6, -2.2, 0], '#3B2A78'),
+      pm: lb('Màng sinh chất', P.pm, [-4.4, -0.4, 0], '#9A3412'), env: lb(tx('Màng nhân: hai lớp màng', 'Màng nhân'), P.env, [-9.4, -4.4, 0], '#5B21B6'), ser: lb('Lưới nội chất trơn', P.ser, [-8.4, -3.6, 0], '#0F766E'),
+      cen: lb(tx('Trung thể: hai trung tử', 'Trung thể'), P.cen, [11.4, 2.6, 0], '#0E7490'), gol: lb('Bộ máy Golgi', P.gol, [5.6, 1.4, 0], '#A16207'), ves: lb('Túi vận chuyển', P.ves, [6.4, -0.2, 0], '#A16207'), rer: lb('Lưới nội chất hạt', P.rer, [7.6, 0.6, 0], '#1D4ED8'), rib: lb('Ribosome', P.rib, [6.4, -1.4, 0], '#1E3A8A'),
+      mit: lb('Ti thể', P.mit, [6.2, 0.8, 0], '#B91C1C'), lys: lb('Lysosome', P.lys, [9.6, -0.8, 0], '#A21C7A') };
+    let cut = true; const plane = cutPlane(api), vis = { nuc: true, rer: true, rib: true, ser: true, gol: true, cen: true, mit: true, per: true, lys: true };
+    function upd() {
+      api.clip(cut ? plane : null); Object.keys(vis).forEach(q => { C.G[q].visible = vis[q]; });
+      ['nuc', 'env', 'pore', 'nucl'].forEach(q => LB[q].show(cut && vis.nuc)); LB.rer.show(cut && vis.rer); LB.rib.show(cut && vis.rib && vis.rer); LB.ser.show(cut && vis.ser); LB.gol.show(cut && vis.gol); LB.ves.show(cut && vis.gol); LB.cen.show(cut && vis.cen); LB.mit.show(cut && vis.mit); LB.per.show(cut && vis.per); LB.lys.show(cut && vis.lys);
+    }
+    api.section('🧫 Tế bào động vật: tế bào gan chuột');
+    api.toggle({ label: 'Cắt mở để nhìn bên trong', value: true, onChange: v => { cut = v; upd(); } });
+    api.checklist([{ k: 'nuc', label: 'Nhân' }, { k: 'rer', label: 'Lưới nội chất hạt' }, { k: 'rib', label: 'Ribosome' }, { k: 'ser', label: 'Lưới nội chất trơn' }, { k: 'gol', label: 'Bộ máy Golgi và các túi' }, { k: 'mit', label: 'Ti thể' }, { k: 'per', label: 'Peroxisome' }, { k: 'lys', label: 'Lysosome' }, { k: 'cen', label: 'Trung thể' }], (q, on) => { vis[q] = on; upd(); });
+    api.note(`<b>Vật thật:</b> một tế bào gan chuột, vẽ theo số đo trên kính hiển vi điện tử: thể tích 4.\u2060940 µm³ (trong hình tế bào rộng khoảng ${vn(2 * C.A, 0)} µm), nhân đường kính 7,9 µm, khoảng <b>1.\u2060665 ti thể</b> (chiếm 22% thể tích tế bào) và khoảng <b>370 peroxisome</b>. Mô hình cắt đôi tế bào nên trong hình có ${n.mit} ti thể và ${n.per} peroxisome của nửa phía sau. Bỏ dấu tích «Ti thể» để nhìn rõ các bào quan khác.`);
+    api.note('<b>Khác tế bào nhân sơ:</b> DNA nằm trong nhân có hai lớp màng bao bọc; tế bào chất có nhiều bào quan có màng, nên mỗi việc được làm ở một khu riêng.');
+    api.note('<b>Mỗi bào quan một việc:</b> nhân chứa DNA, hạch nhân ráp các tiểu phần ribosome · ribosome tổng hợp protein · lưới nội chất hạt nhận protein vào lòng túi để gập và gắn đường · lưới nội chất trơn tổng hợp lipid, khử độc · bộ máy Golgi phân loại, gắn nhãn, đóng gói và phân phối protein, lipid · ti thể tạo ATP nhờ hô hấp tế bào · peroxisome oxi hoá acid béo và amino acid, khử độc (peroxisome của tế bào gan khử độc rượu) · lysosome chứa enzyme phân giải các đại phân tử và bào quan già · trung thể là trung tâm tổ chức vi ống.');
+    api.note(`⚠️ Hình <b>minh hoạ</b>, không có số đo: hình dạng tế bào (khối hộp bo tròn có cùng thể tích với số đo); cách xếp của lưới nội chất và bộ máy Golgi; số lỗ nhân; số lysosome (${n.lys}); kích thước hạch nhân và trung thể; màu sắc. Ribosome vẽ to hơn thật rất nhiều để nhìn thấy được, và chỉ vẽ ${n.rib} cái: lưới nội chất thật dày đặc hơn nhiều, màng của nó rộng tới 63.\u2060000 µm² mỗi tế bào và mang 12,7 triệu ribosome.`);
+    K.source(api, 'Số đo tế bào gan chuột: Weibel, Stäubli, Gnägi & Hess 1969, J Cell Biol 42:68–91, doi:10.1083/jcb.42.1.68. Cấu tạo và chức năng các bào quan: OpenStax Biology 2e, mục 4.3 và 4.4.');
+    K.legend(api, [[ORG.nuc, 'nhân'], [ORG.rer, 'lưới nội chất hạt'], [ORG.ser, 'lưới nội chất trơn'], [ORG.gol, 'Golgi'], [ORG.mit, 'ti thể'], [ORG.per, 'peroxisome'], [ORG.lys, 'lysosome'], [ORG.cen, 'trung thể']]);
+    upd();
+    const cyt = HEP.V - HEP.nucV, pMit = 22, pNuc = HEP.nucV / HEP.V * 100, pEr = 16 * cyt / HEP.V, pPer = 1.5 * cyt / HEP.V;
+    api.data(() => ({ title: 'Tế bào gan chuột: số đo của các bào quan', sub: 'Số đo trên kính hiển vi điện tử của Weibel và cs. 1969 (tính cho phần tế bào ứng với một nhân). Chỗ ghi «số tính» là em tính lại từ các số đo đó.', table: { head: ['Thành phần', 'Số lượng mỗi tế bào', 'Kích thước', 'Phần thể tích tế bào'], rows: [
+      ['Cả tế bào', '1', '4.\u2060940 µm³ (số tính: khối cầu cùng thể tích có đường kính 21,1 µm)', '100%'], ['Nhân', '1', 'đường kính trung bình 7,93 µm (5–11 µm); thể tích 277–299 µm³', 'khoảng ' + vn(pNuc, 0) + '% (số tính)'],
+      ['Ti thể', '1.\u2060665', 'mỗi cái 0,65 µm³; coi như hình trụ đường kính 0,6 µm', '22%'], ['Peroxisome', 'khoảng 370', 'nguồn không nêu', 'khoảng ' + vn(pPer, 1) + '% (số tính từ 1,5% tế bào chất)'], ['Lysosome (thể đặc)', 'nguồn không nêu', 'nguồn không nêu', 'dưới 1%'],
+      ['Lưới nội chất (kể cả Golgi)', '–', 'màng rộng 63.\u2060000 µm², gắn 12,7 triệu ribosome', 'khoảng ' + vn(pEr, 0) + '% (số tính từ 16% tế bào chất)']] },
+      chart: { type: 'pie', title: 'Tế bào gan chuột: phần thể tích (%)', labels: ['Ti thể 22%', 'Lưới nội chất và Golgi khoảng ' + vn(pEr, 0) + '%', 'Nhân khoảng ' + vn(pNuc, 0) + '%', 'Peroxisome khoảng ' + vn(pPer, 1) + '%', 'Phần còn lại (bào tương và các thành phần khác)'], values: [pMit, pEr, pNuc, pPer, 100 - pMit - pEr - pNuc - pPer], colors: ['#C8452C', '#5B8DEF', '#7E5CC7', '#A8D65C', '#F3D9CF'] } }));
+  }
+
+  function tbm23plant(api) {
+    const sm = small(api), tx = (a, b) => sm ? b : a;
+    api.view({ pos: [0, 9, 96], target: [0, 0.5, 0], min: 20, max: 320 }); api.homeView(true); api.camera.far = 3000; api.camera.updateProjectionMatrix();
+    const C = layFlat(buildLeaf(api, null, {})), P = C.at, n = C.count, lb = (t, p, off, c) => api.label(t, p, { parent: C.g, off, lead: true, color: c });
+    const LB = { gol: lb('Bộ máy Golgi', P.gol, [-5, 6, 0], '#A16207'), pm: lb('Màng sinh chất', P.pm, [0, 9.4, 0], '#A16207'), chl: lb(tx('Lục lạp: 121 cái', 'Lục lạp'), P.chl, [2, 15.5, 0], '#15803D'), nuc: lb('Nhân', P.nuc, [2, 13.2, 0], '#5B21B6'), er: lb('Lưới nội chất', P.er, [7, 6.8, 0], '#1D4ED8'),
+      vac: lb(tx('Không bào trung tâm: 73% thể tích', 'Không bào trung tâm'), P.vac, [4, 1, 0], '#0369A1'), wall: lb(tx('Thành tế bào (cellulose)', 'Thành tế bào'), P.wall, [-7, -5.7, 0], '#3F6212'), mit: lb('Ti thể', P.mit, [-9, -10.5, 0], '#B91C1C'),
+      gra: lb(tx('Grana: các chồng thylakoid trong lục lạp', 'Grana'), P.gra, [-2, -7.3, 0], '#14532D'), per: lb('Peroxisome', P.per, [5, -10.6, 0], '#4D7C0F') };
+    let cut = true; const plane = cutPlane(api), vis = { wall: true, vac: true, chl: true, nuc: true, er: true, mit: true, per: true, gol: true };
+    function upd() { api.clip(cut ? plane : null); Object.keys(vis).forEach(q => { C.G[q].visible = vis[q]; }); C.G.cutWall.visible = cut && vis.wall; C.G.cutVac.visible = cut && vis.vac; C.G.cutChl.visible = cut && vis.chl;
+      LB.wall.show(vis.wall); LB.pm.show(cut); LB.vac.show(cut && vis.vac); LB.chl.show(cut && vis.chl); LB.gra.show(cut && vis.chl); LB.nuc.show(cut && vis.nuc); LB.er.show(cut && vis.er); LB.mit.show(cut && vis.mit); LB.per.show(cut && vis.per); LB.gol.show(cut && vis.gol); }
+    api.section('🌿 Tế bào thực vật: tế bào thịt lá');
+    api.toggle({ label: 'Cắt mở để nhìn bên trong', value: true, onChange: v => { cut = v; upd(); } });
+    api.checklist([{ k: 'wall', label: 'Thành tế bào' }, { k: 'vac', label: 'Không bào trung tâm' }, { k: 'chl', label: 'Lục lạp' }, { k: 'nuc', label: 'Nhân' }, { k: 'er', label: 'Lưới nội chất' }, { k: 'mit', label: 'Ti thể' }, { k: 'per', label: 'Peroxisome' }, { k: 'gol', label: 'Bộ máy Golgi' }], (q, on) => { vis[q] = on; upd(); });
+    api.note(`<b>Vật thật:</b> một tế bào thịt lá. Mô hình vẽ theo số đo ở lá <b>lúa mạch</b>: thể tích trung bình 31,3 pL (31.\u2060300 µm³), trong đó <b>không bào trung tâm 23 pL (73%)</b>, lục lạp 4,6 pL, ti thể 0,34 pL, nhân 0,107 pL. Tế bào trong hình dài ${vn(C.L, 0)} µm, rộng ${vn(2 * C.R, 0)} µm.`);
+    api.note('<b>Ba thứ tế bào động vật không có:</b> thành tế bào ở ngoài màng sinh chất, thành phần chính là cellulose, giúp bảo vệ, nâng đỡ và giữ hình dạng · lục lạp, nơi quang hợp: bên trong có các thylakoid xếp chồng thành grana (phản ứng sáng diễn ra ở màng thylakoid), bao quanh là chất nền, nơi tổng hợp đường · không bào trung tâm lớn, chiếm phần lớn thể tích, điều hoà lượng nước; khi không bào co lại thì thành tế bào mất chỗ tựa và cây héo.');
+    api.note('Không bào lớn ép tế bào chất thành một lớp mỏng sát màng; nhân, lục lạp và các bào quan khác đều nằm trong lớp đó. Trên mặt cắt, các lục lạp bị cắt ngang cho thấy những chồng thylakoid (grana) màu sẫm.');
+    api.note(`⚠️ Hình <b>minh hoạ</b>, không có số đo: hình dạng tế bào (que hai đầu tròn có cùng thể tích với số đo); bề dày thành tế bào; cách xếp lưới nội chất; số grana; số peroxisome (${n.per}), số chồng Golgi (${n.gol}); màu sắc. Số lục lạp (121) là số đo ở cây <i>Arabidopsis</i>, không phải lúa mạch. <b>Số tính</b>: kích thước mỗi lục lạp (khoảng ${vn(2 * C.chlA, 1)} × ${vn(2 * C.chlC, 1)} µm; lấy 4,6 pL chia cho 121, độ dẹt do em chọn); đường kính nhân ${vn(2 * C.NR, 1)} µm (từ thể tích 0,107 pL); số ti thể ${n.mit} (lấy 0,34 pL chia cho 0,65 µm³, thể tích một ti thể ở tế bào gan chuột, vì nguồn không cho số đếm).`);
+    K.source(api, 'Thể tích tế bào thịt lá và các khoang (lúa mạch): Winter, Robinson & Heldt 1993, Planta 191:180–190, doi:10.1007/BF00199748. Ở rau chân vịt không bào chiếm 79%: Winter, Robinson & Heldt 1994, Planta 193:530–535, doi:10.1007/BF02411558. Số lục lạp ở <i>Arabidopsis</i>: Pyke & Leech 1994, Plant Physiol 104:201–207, doi:10.1104/pp.104.1.201. Cấu tạo và chức năng: OpenStax Biology 2e, mục 4.3.');
+    K.legend(api, [[ORG.wall, 'thành tế bào'], [ORG.vac, 'không bào'], [ORG.chl, 'lục lạp'], [ORG.nuc, 'nhân'], [ORG.rer, 'lưới nội chất'], [ORG.mit, 'ti thể'], [ORG.per, 'peroxisome'], [ORG.gol, 'Golgi']]);
+    upd();
+    api.data(() => ({ title: 'Tế bào thịt lá: thể tích các khoang', sub: 'Số đo ở lá sơ cấp lúa mạch 21 ngày tuổi (Winter, Robinson & Heldt 1993). Phần trăm là em tính từ thể tích chia cho 31,3 pL.', table: { head: ['Khoang', 'Thể tích', 'Phần thể tích tế bào (số tính)'], rows: [['Cả tế bào', '31,3 pL', '100%'], ['Không bào', '23 pL', '73%'], ['Lục lạp', '4,6 pL', '15%'], ['Bào tương', '2,06 pL', '6,6%'], ['Ti thể', '0,34 pL', '1,1%'], ['Nhân', '0,107 pL', '0,3%']] },
+      chart: { type: 'pie', title: 'Tế bào thịt lá lúa mạch: phần thể tích (%)', labels: ['Không bào 73%', 'Lục lạp 15%', 'Bào tương 6,6%', 'Ti thể 1,1%', 'Nhân 0,3%', 'Phần tóm tắt bài báo không nêu'], values: [73.5, 14.7, 6.6, 1.1, 0.34, 3.76], colors: ['#9FD8F0', '#3FA34D', '#F1E3A6', '#C8452C', '#7E5CC7', '#E2E8F0'] } }));
+  }
+
+  function tbm23compare(api) {
+    const T = api.T, sm = small(api);
+    api.view({ pos: [-5, 5, 110], target: [-5, 0.5, 0], min: 24, max: 340 }); api.homeView(true); api.camera.far = 3000; api.camera.updateProjectionMatrix();
+    const A = buildHep(api, null, { k: 0.5 }), B = layFlat(buildLeaf(api, null, { km: 0.5 })); A.g.position.set(-43, 0, 0); B.g.position.set(9, 0, 0);
+    api.clip(cutPlane(api));
+    const la = (t, p, off, c) => api.label(t, p, { parent: A.g, off, lead: true, color: c }), lbb = (t, p, off, c) => api.label(t, p, { parent: B.g, off, lead: true, color: c });
+    la(sm ? 'Tế bào gan chuột' : 'Tế bào gan chuột · 4.\u2060940 µm³', A.at.top, [0, 15, 0], '#9A3412'); lbb(sm ? 'Tế bào thịt lá' : 'Tế bào thịt lá lúa mạch · 31.\u2060300 µm³', B.at.mid, [16, 12, 0], '#3F6212');
+    const only = [la('Trung thể', A.at.cen, [-9, 6, 0], '#0E7490'), la('Lysosome', A.at.lys, [-6, -10, 0], '#A21C7A'), lbb('Thành tế bào', B.at.wall, [-6, -9, 0], '#3F6212'), lbb('Lục lạp', B.at.chl, [-6, 18, 0], '#15803D'), lbb('Không bào trung tâm', B.at.vac, [6, -20, 0], '#0369A1')];
+    const both = [la('Nhân', A.at.nuc, [-11, 4, 0], '#5B21B6'), lbb('Nhân', B.at.nuc, [-3, 9.5, 0], '#5B21B6'), la('Ti thể', A.at.mit, [-8, -9, 0], '#B91C1C'), lbb('Ti thể', B.at.mit, [-3, -10, 0], '#B91C1C'), la('Bộ máy Golgi', A.at.gol, [2, 9, 0], '#A16207'), lbb('Bộ máy Golgi', B.at.gol, [-4, 7, 0], '#A16207'), la('Lưới nội chất', A.at.rerLow, [4, -16, 0], '#1D4ED8'), lbb('Lưới nội chất', B.at.er, [8, 7, 0], '#1D4ED8')];
+    // bào quan được làm nổi bật: sáng lên rồi dịu xuống theo nhịp
+    const mats = groups => { const out = []; groups.forEach(gr => gr.traverse(o => { if (o.material && o.material.emissive && !out.includes(o.material)) { o.material.emissive.copy(o.material.color); o.material.emissiveIntensity = 0; out.push(o.material); } })); return out; };
+    const mDiff = mats([A.G.cen, A.G.lys, B.G.wall, B.G.cutWall, B.G.chl, B.G.cutChl, B.G.vac, B.G.cutVac]), mSame = mats([A.G.nuc, B.G.nuc, A.G.mit, B.G.mit, A.G.gol, B.G.gol, A.G.rer, B.G.er, A.G.per, B.G.per]);
+    let mode = 'diff';
+    api.section('⚖️ So sánh hai tế bào, vẽ cùng một tỉ lệ');
+    api.choices({ label: 'Làm nổi bật', items: [{ t: 'Chỗ khác nhau', v: 'diff' }, { t: 'Chỗ giống nhau', v: 'same' }], value: 'diff', onPick: v => { mode = v; upd(); } });
+    const tab = api.note('');
+    api.note('Hai tế bào vẽ <b>cùng một tỉ lệ</b>: tế bào thịt lá có thể tích gấp khoảng 6 lần tế bào gan (31.\u2060300 so với 4.\u2060940 µm³), nhưng 73% thể tích của nó là không bào. Các bào quan đang sáng nhấp nháy là những thứ được làm nổi bật.');
+    api.note('⚠️ Hai tế bào lấy từ hai loài khác nhau (chuột và lúa mạch), dùng làm ví dụ cho tế bào động vật và tế bào thực vật. Phần lớn tế bào thực vật không có trung thể và lysosome; ở tế bào thực vật, việc tiêu hoá diễn ra trong không bào.');
+    K.source(api, 'OpenStax Biology 2e, mục 4.3: tế bào động vật có trung thể và lysosome, phần lớn tế bào thực vật không có; tế bào thực vật có thành tế bào, lục lạp và các lạp thể khác, không bào trung tâm lớn, tế bào động vật không có; cả hai đều có nhân, lưới nội chất, bộ máy Golgi, ti thể, peroxisome, ribosome, màng sinh chất. Số đo: Weibel và cs. 1969; Winter và cs. 1993.');
+    function upd() { only.forEach(l => l.show(mode === 'diff')); both.forEach(l => l.show(mode === 'same'));
+      tab.set(mode === 'diff' ? '<b>Chỉ tế bào động vật có:</b> trung thể (hai trung tử), lysosome.<br><b>Chỉ tế bào thực vật có:</b> thành tế bào, lục lạp, không bào trung tâm lớn.' : '<b>Cả hai đều có:</b> màng sinh chất, nhân có màng kép, lưới nội chất, bộ máy Golgi, ti thể, peroxisome, ribosome, tế bào chất.'); }
+    upd();
+    api.onFrame((dt, time) => { const v = 0.3 + 0.3 * Math.sin(time * 4.2), d = mode === 'diff'; mDiff.forEach(m => { m.emissiveIntensity = d ? v : 0; }); mSame.forEach(m => { m.emissiveIntensity = d ? 0 : v; }); });
+    api.data(() => ({ title: 'Tế bào động vật và tế bào thực vật', sub: 'Theo OpenStax Biology 2e, mục 4.\u20603.', table: { head: ['Cấu trúc', 'Tế bào động vật', 'Tế bào thực vật'], rows: [['Màng sinh chất', 'có', 'có'], ['Nhân có màng kép', 'có', 'có'], ['Lưới nội chất, bộ máy Golgi', 'có', 'có'], ['Ti thể', 'có', 'có'], ['Peroxisome', 'có', 'có'], ['Ribosome', 'có', 'có'], ['Thành tế bào (cellulose)', 'không', 'có'], ['Lục lạp', 'không', 'có'], ['Không bào trung tâm lớn', 'không', 'có'], ['Trung thể (hai trung tử)', 'có', 'phần lớn không có'], ['Lysosome', 'có', 'phần lớn không có; việc tiêu hoá diễn ra trong không bào']] } }));
+  }
+
+  function tbm23secrete(api) {
+    const T = api.T;
+    api.view({ pos: [7.4, 5.0, 15.5], target: [6.9, 4.1, 0], min: 4, max: 90 }); api.homeView(true); api.camera.far = 2000; api.camera.updateProjectionMatrix();
+    const C = buildHep(api, null, {}); api.clip(cutPlane(api)); C.G.mit.visible = false; C.G.per.visible = false; C.G.lys.visible = false; C.G.cen.visible = false;
+    const free = (m, ord) => { m.userData.noClip = m.userData.noPick = true; m.material.clippingPlanes = null; m.renderOrder = ord || 8; return m; };
+    const curve = new T.CatmullRomCurve3(C.path.map(p => new T.Vector3(p[0], p[1], p[2])), false, 'centripetal', 0.5), NS = C.path.length - 1;
+    free(api.mesh(new T.TubeGeometry(curve, 140, 0.035, 6, false), api.mat(0xFFFFFF, { opacity: 0.7, emissive: 0xFFFFFF, emissiveIntensity: 0.5, depthTest: false }), [0, 0, 0], C.g), 7);
+    const prot = free(api.mesh(new T.SphereGeometry(0.15, 16, 12), api.mat(0xFF2D95, { emissive: 0xFF2D95, emissiveIntensity: 0.8, depthTest: false }), [0, 0, 0], C.g), 10), ves = free(api.mesh(new T.SphereGeometry(0.3, 18, 14), api.mat(0xF8D873, { opacity: 0.55, depthWrite: false, depthTest: false }), [0, 0, 0], C.g), 9);
+    const sugM = api.mat(0x34D399, { emissive: 0x059669, emissiveIntensity: 0.6, depthTest: false }), sug = free(api.mesh(new T.SphereGeometry(0.08, 10, 8), sugM, [0, 0, 0], C.g), 11), sug2 = free(api.mesh(new T.SphereGeometry(0.08, 10, 8), sugM, [0, 0, 0], C.g), 11);
+    // 7 bước theo OpenStax Biology 2e, mục 4.4; mỗi bước ứng với một đoạn của đường đi
+    const ST = ['Ribosome bám trên lưới nội chất hạt tổng hợp protein; protein đi vào lòng túi lưới.', 'Trong lòng lưới nội chất, protein được gập lại và gắn thêm chuỗi đường.', 'Một túi vận chuyển nảy chồi từ màng lưới nội chất, mang protein đi.', 'Túi vận chuyển tới mặt cis của bộ máy Golgi, mặt ở gần lưới nội chất.', 'Protein đi qua các túi dẹt của Golgi, được gắn thêm đường và gắn nhãn để phân loại.', 'Protein rời mặt trans của Golgi trong một túi tiết.', 'Túi tiết hoà vào màng sinh chất; protein được nhả ra ngoài tế bào.'];
+    const names = ['Ribosome trên lưới nội chất hạt', 'Lòng lưới nội chất hạt', 'Túi vận chuyển', 'Mặt cis của Golgi', 'Các túi dẹt của Golgi', 'Túi tiết rời mặt trans', 'Màng sinh chất: nhả ra ngoài'];
+    const here = api.label('', prot, { off: [1.9, -1.5, 0], lead: true, color: '#BE185D' });
+    api.label('Lưới nội chất hạt', C.at.rerUp, { parent: C.g, off: [-2.2, 2.4, 0], lead: true, color: '#1D4ED8' }); api.label('Bộ máy Golgi', [C.GC[0] - 0.9, C.GC[1] + 1.5, 0], { parent: C.g, off: [-2.4, 1.3, 0], lead: true, color: '#A16207' }); api.label('Nhân', C.at.nucUp, { parent: C.g, off: [-1.6, 2.2, 0], lead: true, color: '#5B21B6' });
+    api.label('Màng sinh chất', C.path[NS - 1], { parent: C.g, off: [1.6, -1.7, 0], lead: true, color: '#9A3412' }); api.label('Ngoài tế bào', C.path[NS], { parent: C.g, off: [0.3, 1.1, 0], color: '#334155' });
+    let p = 0, run = false, ready = false;
+    api.section('🚚 Đường đi của một protein tiết');
+    api.button('▶ Chạy cả hành trình', () => { if (p >= 1) p = 0; run = true; NL.audio.play('click'); });
+    const sl = api.slider({ label: 'Vị trí trên đường đi', min: 0, max: 100, step: 1, value: 0, unit: '%', onInput: v => { p = v / 100; run = false; upd(); } });
+    const list = api.note('');
+    api.note('Tế bào gan tiết nhiều protein nên có lưới nội chất hạt phát triển. Chấm <b>hồng</b> là một phân tử protein tiết; chấm <b>xanh lục</b> nhỏ là các gốc đường được gắn thêm; quả cầu <b>vàng</b> trong là túi màng đang chở protein.');
+    api.note('Túi nảy chồi từ màng này rồi hoà vào màng kia, nên màng nhân, lưới nội chất, bộ máy Golgi, các túi, lysosome và màng sinh chất hợp thành một hệ thống: <b>hệ màng trong</b>. Ti thể và lục lạp không thuộc hệ này.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: đường đi vẽ thành một đường cong đơn giản trên mặt cắt; tốc độ, kích thước protein, túi và các gốc đường không theo tỉ lệ; hướng của chồng Golgi do em chọn. Trong hình đã ẩn ti thể, peroxisome, lysosome và trung thể cho dễ nhìn.');
+    K.source(api, 'OpenStax Biology 2e, mục 4.4: hệ màng trong; protein vào lòng lưới nội chất hạt, được gập và gắn chuỗi bên; túi vận chuyển nảy chồi từ lưới nội chất tới mặt cis của Golgi; trong Golgi protein được sửa tiếp (thường gắn chuỗi đường ngắn) và gắn nhãn; túi tiết rời mặt trans, hoà vào màng sinh chất và nhả chất ra ngoài; tế bào gan có nhiều lưới nội chất hạt. Số đo tế bào gan chuột: Weibel và cs. 1969.');
+    function upd() {
+      if (!ready) return;
+      const pp = Math.min(1, Math.max(0, p)), q = curve.getPoint(pp), st = Math.min(NS - 1, Math.floor(pp * NS + 1e-6)), f = pp * NS - st;
+      prot.position.copy(q); ves.position.copy(q); ves.visible = st === 2 || st === 5 || (st === 3 && f < 0.5) || (st === 6 && f < 0.45);
+      sug.visible = st >= 2 || (st === 1 && f > 0.5); sug.position.set(q.x + 0.15, q.y + 0.13, q.z); sug2.visible = st >= 5 || (st === 4 && f > 0.5); sug2.position.set(q.x - 0.14, q.y + 0.16, q.z);
+      here.set(`Bước ${st + 1}/7 · ${names[st]}`);
+      list.set('<b>Bảy bước</b>' + ST.map((s, i) => `<div style="margin-top:4px;padding:3px 7px;border-radius:8px;${i === st ? 'background:#FCE7F3;font-weight:800;color:#831843' : 'color:#475569'}">${i + 1}. ${s}</div>`).join(''));
+      if (Math.abs(sl.value - pp * 100) > 0.6) sl.set(Math.round(pp * 100), true);
+    }
+    ready = true; upd();
+    api.onFrame(dt => { if (!run) return; p = Math.min(1, p + dt / 24); if (p >= 1) { run = false; NL.audio.play('ting'); } upd(); });
+    api.data(() => ({ title: 'Đường đi của một protein tiết', sub: 'Theo OpenStax Biology 2e, mục 4.\u20604.', table: { head: ['Bước', 'Ở đâu', 'Việc xảy ra'], rows: ST.map((s, i) => [i + 1, names[i], s]) } }));
+  }
+
+  reg('TBM23', { title: 'Tế bào nhân thực và các bào quan', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Tế bào gan', v: 'animal' }, { t: 'Tế bào thịt lá', v: 'plant' }, { t: 'So sánh', v: 'compare' }, { t: 'Protein tiết', v: 'secrete' }],
+    build(api, tab) { if (tab === 'plant') tbm23plant(api); else if (tab === 'compare') tbm23compare(api); else if (tab === 'secrete') tbm23secrete(api); else tbm23animal(api); } });
+
+  // ====================================================================================================
+  // TBM24 · 2.4 Màng sinh chất theo mô hình khảm động
+  // Nguồn: OpenStax Biology 2e, mục 5.1 (màng dày 5–10 nm; lớp kép phospholipid; cholesterol; protein xuyên màng và protein ngoại vi; chuỗi đường 2–60 đơn phân chỉ ở mặt ngoài;
+  //   màng tế bào người điển hình: khoảng 50% protein, 40% lipid, 10% carbohydrate theo khối lượng; đuôi không no gập khoảng 30°; Singer & Nicolson 1972);
+  //   kênh K⁺ KcsA: toạ độ Cα từ PDB 1BL8 (Doyle và cs. 1998, Science 280:69–77: bốn tiểu phần giống nhau, bộ lọc chọn lọc ở đầu phía ngoài, chứa hai ion K⁺ cách nhau khoảng 7,5 Å);
+  //   spectrin là protein bộ khung của hồng cầu: OpenStax Anatomy & Physiology, mục 18.3; thí nghiệm dung hợp tế bào chuột và người: Frye & Edidin 1970, J Cell Sci 7:319–335.
+  //   Phân tử POPC và cholesterol: cấu trúc theo ChEBI (CHEBI:73001, CHEBI:16113), hình dạng 3D do Nhà Láp dựng bằng RDKit (đã dùng ở Lab Hóa sinh).
+  // ====================================================================================================
+  function helixTube(api, parent, p0, p1, material, o = {}) {   // một đoạn xoắn α vẽ thành ống xoắn lò xo từ p0 tới p1
+    const T = api.T, a = new T.Vector3(...p0), b = new T.Vector3(...p1), ax = b.clone().sub(a), len = ax.length(), turns = Math.max(2, Math.round(len / (o.pitch || 0.54))), n = turns * 10, pts = [];
+    ax.normalize(); const u = new T.Vector3(1, 0, 0).cross(ax).normalize(), v = ax.clone().cross(u), hr = o.hr || 0.23;
+    for (let i = 0; i <= n; i++) { const t = i / n, th = t * turns * Math.PI * 2 + (o.ph || 0); pts.push(a.clone().addScaledVector(ax, t * len).addScaledVector(u, Math.cos(th) * hr).addScaledVector(v, Math.sin(th) * hr)); }
+    const m = M.vtube(api, pts, o.r || 0.16, material, parent, { rs: 5, seg: n }); m.userData.noPick = true; return m;
+  }
+
+  function tbm24mosaic(api) {
+    if (!K.ready(api, ['kcsa'])) return;
+    const T = api.T, W = 20, HY = 2.1, rnd = api.rand(31), sm = small(api), kc = K.data.kcsa;
+    api.view({ pos: [9, 8.6, 40], target: [0, -1.5, 1], min: 8, max: 110 }); api.homeView(true); api.camera.far = 2000; api.camera.updateProjectionMatrix();
+    const root = api.group(), dummy = new T.Object3D();
+    // ----- protein: vị trí gốc, bán kính chiếm chỗ trong màng, cách trôi -----
+    const PR = [{ k: 'kcsa', x: -4.8, z: W / 2 - 1.3, r: 2.5, ax: 1.3, az: 0.45, w: 0.11 }, { k: 'gly', x: 4.6, z: W / 2 - 1.1, r: 1.75, ax: 1.2, az: 0.4, w: 0.09 }, { k: 'one', x: 0.2, z: W / 2 - 0.6, r: 0.75, ax: 0.9, az: 0.25, w: 0.16 }];
+    PR.forEach((p, i) => { p.g = api.group(root); p.ph = i * 2.1; p.cx = p.x; p.cz = p.z; });
+    // (1) kênh K⁺ KcsA: bốn chuỗi, vẽ theo toạ độ thật
+    { const cols = [0x14B8A6, 0x0EA5E9, 0x22C55E, 0x6366F1]; kc.chains.forEach((ch, i) => { K.tubeTrace(api, ch.ca, { s: 0.01, r: 0.15, parent: PR[0].g, sub: 1.5, rad: 5, color: () => cols[i], caps: true }); }); PR[0].g.traverse(o => { o.userData.noPick = true; });
+      kc.k.forEach(q => { api.mesh(new T.SphereGeometry(0.15, 14, 10), api.mat(0xA855F7, { emissive: 0x581C87, emissiveIntensity: 0.5 }), [q[0] * 0.01, q[1] * 0.01, q[2] * 0.01], PR[0].g); }); }
+    // (2) glycoprotein xuyên màng nhiều lần: bó 7 đoạn xoắn, phần ngoài mang chuỗi đường
+    const sugarM = api.mat(0x34D399, { roughness: 0.5 }), sugarG = new T.SphereGeometry(0.27, 10, 8);
+    const sugarChain = (parent, p, n, seed) => { const r = api.rand(seed), g = api.group(parent); let q = new T.Vector3(...p), d = new T.Vector3((r() - 0.5) * 0.6, 1, (r() - 0.5) * 0.6).normalize(); const out = [];
+      for (let i = 0; i < n; i++) { q = q.clone().addScaledVector(d, 0.5); d.x += (r() - 0.5) * 0.5; d.z += (r() - 0.5) * 0.5; d.normalize(); const m = api.mesh(sugarG, sugarM, [q.x, q.y, q.z], g); m.userData.noPick = true; out.push(q); if (i === Math.floor(n / 2) && n > 5) { let q2 = q.clone(), d2 = new T.Vector3(d.z, 0.6, -d.x).normalize(); for (let j = 0; j < 3; j++) { q2 = q2.clone().addScaledVector(d2, 0.5); const m2 = api.mesh(sugarG, sugarM, [q2.x, q2.y, q2.z], g); m2.userData.noPick = true; } } }
+      return out; };
+    { const g = new T.Group(), hm = api.mat(0xF59E0B, { roughness: 0.45 }), lm = api.mat(0xFBBF24, { roughness: 0.5 }), tops = [], bots = [];
+      for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, r = i === 0 ? 0 : 1.05, x = Math.cos(a) * r * (i ? 1 : 0), z = Math.sin(a) * r * (i ? 1 : 0), t = (i % 2 ? 1 : -1) * 0.22, p0 = [x - t * 0.5, -2.7, z + t * 0.4], p1 = [x + t * 0.5, 2.7, z - t * 0.4]; helixTube(api, g, p0, p1, hm, { ph: i }); tops.push(p1); bots.push(p0); }
+      for (let i = 0; i < 6; i++) { const A = (i % 2 ? bots : tops), a = A[i], b = A[i + 1], up = i % 2 ? -1 : 1; M.vtube(api, [a, [(a[0] + b[0]) / 2, a[1] + up * 0.7, (a[2] + b[2]) / 2], b], 0.11, lm, g, { rs: 5 }).userData.noPick = true; }
+      M.blob(api, 1.25, api.mat(0xF59E0B, { roughness: 0.55 }), [0.1, 3.9, 0], g, { detail: 2, k: 0.25, seed: 8, scale: [1.1, 0.8, 1] }).userData.noPick = true;
+      sugarChain(g, [0.6, 4.6, 0.3], 8, 3); sugarChain(g, [-0.7, 4.5, -0.4], 6, 5); sugarChain(g, [0.1, 4.6, -0.8], 5, 7);
+      PR[1].sugar = M.bake(api, g, PR[1].g).find(m => m.material === sugarM); }
+    // (3) protein xuyên màng một lần
+    { const g = PR[2].g, mm = api.mat(0xEF4444, { roughness: 0.45 }); helixTube(api, g, [0, -2.8, 0], [0, 2.8, 0], mm); M.blob(api, 0.85, mm, [0.15, 3.5, 0], g, { detail: 2, k: 0.22, seed: 12 }).userData.noPick = true; M.blob(api, 0.55, mm, [-0.1, -3.2, 0.1], g, { detail: 2, k: 0.2, seed: 14 }).userData.noPick = true; }
+    // ----- protein ngoại vi, bộ khung tế bào (đi theo lá trong), protein ngoại vi mặt ngoài (đi theo lá ngoài) -----
+    const gIn = api.group(root), gOut = api.group(root), perM = api.mat(0x8B5CF6, { roughness: 0.5 });
+    const perIn = [[-0.6, -3.35, -4.6], [6.5, -3.35, 3.4], [-7.2, -3.35, -5.8]]; perIn.forEach((p, i) => { M.blob(api, 0.95, perM, p, gIn, { detail: 2, k: 0.24, seed: 20 + i, scale: [1.2, 0.8, 1] }).userData.noPick = true; });
+    const skM = api.mat(0x64748B, { roughness: 0.6 });
+    [[[-11, -4.6, -7], perIn[2].map((v, k) => k === 1 ? v - 0.8 : v), perIn[0].map((v, k) => k === 1 ? v - 0.8 : v), [4, -4.9, -1], perIn[1].map((v, k) => k === 1 ? v - 0.8 : v), [11, -4.6, 6]], [[-10, -5.0, 6], [-4, -5.3, 2], perIn[0].map((v, k) => k === 1 ? v - 0.9 : v), [3, -5.2, -8], [9, -4.8, -10]]].forEach(pts => { M.vtube(api, pts, 0.22, skM, gIn, { rs: 6 }).userData.noPick = true; });
+    M.blob(api, 0.8, api.mat(0xEC4899, { roughness: 0.5 }), [-1.5, 3.25, 6.6], gOut, { detail: 2, k: 0.22, seed: 30, scale: [1.2, 0.75, 1] }).userData.noPick = true;
+    // ----- lipid: hai lá, mỗi lá là một lưới ô; phân tử đổi chỗ với hàng xóm (khuếch tán ngang) -----
+    const DX = 0.87, DZ = DX * 0.866, NXs = Math.floor(W / DX), NZs = Math.floor(W / DZ);
+    const headG = new T.OctahedronGeometry(0.37, 1), tailM = api.mat(0xFDE9A8, { roughness: 0.7 });
+    const cyl = (len, r) => { const g = new T.CylinderGeometry(r, r, len, 4, 1, true); g.translate(0, -len / 2, 0); return g; };
+    const tailG = (() => { const a = cyl(1.75, 0.075); a.translate(-0.15, -0.3, 0); const b1 = cyl(0.9, 0.075); b1.translate(0.15, -0.3, 0); const b2 = cyl(0.9, 0.075); b2.rotateZ(Math.PI / 6); b2.translate(0.15, -1.2, 0); return M.mergeGeos(api, [a, b1, b2]); })();
+    const cholG = (() => { const a = new T.BoxGeometry(0.42, 1.25, 0.16); a.translate(0, -0.95, 0); const b = new T.SphereGeometry(0.17, 8, 6); b.translate(0, -0.2, 0); const c = cyl(0.55, 0.06); c.translate(0, -1.55, 0); return M.mergeGeos(api, [a, b, c]); })();
+    const LF = [1, -1].map((side, li) => {
+      const sites = [], lip = [], at = [];
+      for (let j = 0; j < NZs; j++) for (let i = 0; i < NXs; i++) sites.push([-W / 2 + (i + 0.5 + (j % 2 ? 0.25 : -0.25)) * DX, -W / 2 + (j + 0.5) * DZ]);
+      sites.forEach((s, k) => { const ty = rnd() < 0.16 ? 1 : (side > 0 && rnd() < 0.055 ? 2 : 0); lip.push({ s: k, x: s[0], z: s[1], ty, ph: rnd() * 6.283, tr: false, n: 0 }); at.push(k); });
+      const pl = lip.filter(l => l.ty !== 1), ch = lip.filter(l => l.ty === 1), gl = lip.filter(l => l.ty === 2);
+      pl.forEach((l, i) => { l.n = i; }); ch.forEach((l, i) => { l.n = i; });
+      const g = api.group(root), hm = api.mat(0xffffff, { roughness: 0.45 }), heads = new T.InstancedMesh(headG, hm, pl.length), tails = new T.InstancedMesh(tailG, tailM, pl.length), chol = new T.InstancedMesh(cholG, api.mat(0xF97316, { roughness: 0.5 }), ch.length);
+      const c0 = new T.Color(side > 0 ? 0x3B82F6 : 0x60A5FA), cT = new T.Color(0xFACC15);
+      for (let t = 0; t < 7; t++) pl[Math.floor(rnd() * pl.length)].tr = true;
+      pl.forEach(l => heads.setColorAt(l.n, l.tr ? cT : c0)); heads.instanceColor.needsUpdate = true;
+      [heads, tails, chol].forEach(m => { m.userData.noPick = true; m.frustumCulled = false; g.add(m); });
+      const gGly = api.group(root), beads = new T.InstancedMesh(sugarG, sugarM, gl.length * 4); beads.userData.noPick = true; beads.frustumCulled = false; gGly.add(beads);
+      return { side, sites, lip, at, pl, ch, gl, g, heads, tails, chol, gGly, beads, q: new T.Quaternion().setFromEuler(new T.Euler(side > 0 ? 0 : Math.PI, 0, 0)) };
+    });
+    // ----- nhãn -----
+    const lb = (t, target, off, c, parent) => api.label(t, target, { parent: parent || root, off, lead: true, color: c });
+    const tx = (a, b) => sm ? b : a, hub = k => { const o = new T.Object3D(); (k || root).add(o); return o; };
+    const aHead = hub(), aTail = hub(), aChol = hub(), aGlyL = hub(), aSug = hub(PR[1].g), aK = hub(PR[0].g), aOne = hub(PR[2].g);
+    aSug.position.set(0.6, 7.0, 0.3); aK.position.set(0.4, -0.6, 2.3); aOne.position.set(0.25, 0.3, 0.3);
+    const LB = {
+      out: lb('Mặt ngoài tế bào', [-W / 2 + 2, HY + 0.4, -W / 2 + 2], [-1.5, 3.6, 0], '#0369A1'), inn: lb('Mặt trong (tế bào chất)', [-W / 2 + 2.5, -HY - 0.5, W / 2 - 0.5], [-2.5, -2.6, 0], '#0369A1'),
+      head: lb(tx('Đầu phospholipid: ưa nước', 'Đầu ưa nước'), aHead, [1.5, 4.4, 0], '#1D4ED8'), tail: lb(tx('Đuôi acid béo: kị nước', 'Đuôi kị nước'), aTail, [2.6, -4.4, 0], '#A16207'), chol: lb('Cholesterol', aChol, [3.4, -5.4, 0], '#C2410C'),
+      kcsa: lb(tx('Kênh K⁺ (KcsA): protein xuyên màng', 'Kênh K⁺'), aK, [-3.6, -4.0, 0], '#0F766E'), gly: lb(tx('Glycoprotein: chuỗi đường chỉ có ở mặt ngoài', 'Glycoprotein'), aSug, [0.5, 2.6, 0], '#047857'), one: lb(tx('Protein xuyên màng một lần', 'Protein xuyên màng'), aOne, [-0.6, -5.2, 0], '#B91C1C'),
+      glyl: lb('Glycolipid', aGlyL, [-2.6, 3.0, 0], '#047857'), pin: lb(tx('Protein ngoại vi (bám mặt trong)', 'Protein ngoại vi'), perIn[1], [3.6, -1.6, 0], '#6D28D9', gIn), sk: lb(tx('Bộ khung tế bào: các sợi dưới màng', 'Bộ khung tế bào'), [-10, -5.0, 6], [-1.2, -2.6, 0], '#334155', gIn),
+      core: lb('Lõi kị nước của màng', [W / 2 - 0.5, 0, W / 2 - 0.5], [2.2, 0.3, 0], '#92400E')
+    };
+    // ----- điều khiển -----
+    let run = true, sepT = 0, sep = 0, tclock = 0;
+    const vis = { out: true, inn: true, chol: true, prot: true, sug: true, sk: true };
+    api.section('🧬 Màng sinh chất: mô hình khảm động');
+    api.toggle({ label: 'Chạy: các phân tử trôi trong màng', value: true, onChange: v => { run = v; } });
+    api.toggle({ label: 'Tách hai lớp phospholipid', value: false, onChange: v => { sepT = v ? 1 : 0; } });
+    api.checklist([{ k: 'out', label: 'Lớp phospholipid ngoài' }, { k: 'inn', label: 'Lớp phospholipid trong' }, { k: 'chol', label: 'Cholesterol' }, { k: 'prot', label: 'Protein' }, { k: 'sug', label: 'Chuỗi đường (carbohydrate)' }, { k: 'sk', label: 'Bộ khung tế bào' }], (k, on) => { vis[k] = on; show(); });
+    api.note('<b>Vật thật:</b> một mảng màng sinh chất của tế bào động vật, rộng khoảng 20 nm. <b>«Khảm»</b>: protein nằm xen trong lớp kép phospholipid như các mảnh ghép. <b>«Động»</b>: các phân tử không đứng yên mà trôi ngang trong mặt phẳng màng. Em theo dõi các đầu phospholipid <b>màu vàng</b> để thấy chúng đổi chỗ.');
+    api.note('<b>Hai mặt khác nhau:</b> chuỗi đường của glycoprotein và glycolipid chỉ quay ra <b>mặt ngoài</b>; bộ khung tế bào bám ở <b>mặt trong</b>. Em xoay mô hình để nhìn từ dưới lên.');
+    api.note('<b>Số đo:</b> màng dày 5–10 nm, mỏng hơn đường kính hồng cầu khoảng 1.\u2060000 lần. Ở màng tế bào người điển hình, protein chiếm khoảng 50% khối lượng, lipid khoảng 40%, carbohydrate 10%. Đoạn xuyên màng của protein thường gồm 20–25 amino acid kị nước. Chuỗi đường dài 2–60 đơn phân. Cholesterol nằm xen giữa các phospholipid, giúp màng không quá cứng khi lạnh và không quá lỏng khi nóng.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: số lượng và cách xếp của phospholipid, tỉ lệ cholesterol, tốc độ trôi, hình dạng của glycoprotein, protein xuyên màng một lần, protein ngoại vi và sợi bộ khung; vị trí cao thấp của kênh K⁺ so với màng. Riêng kênh K⁺ vẽ theo toạ độ thật (PDB 1BL8, kênh KcsA của vi khuẩn <i>Streptomyces lividans</i>), ba quả cầu tím là ion K⁺ trong tệp toạ độ.');
+    K.source(api, 'OpenStax Biology 2e, mục 5.1: các thành phần của màng, bề dày 5–10 nm, tỉ lệ khối lượng, chuỗi đường chỉ ở mặt ngoài, vai trò của cholesterol, mô hình khảm động của Singer và Nicolson (1972). Kênh K⁺ KcsA: PDB 1BL8; Doyle và cs. 1998, Science 280:69–77. Spectrin, protein bộ khung của hồng cầu: OpenStax Anatomy & Physiology, mục 18.3.');
+    K.legend(api, [[0x3B82F6, 'đầu phospholipid'], [0xFACC15, 'phospholipid được đánh dấu'], [0xFDE9A8, 'đuôi acid béo'], [0xF97316, 'cholesterol'], [0x34D399, 'chuỗi đường'], [0x14B8A6, 'kênh K⁺'], [0xF59E0B, 'glycoprotein'], [0x8B5CF6, 'protein ngoại vi'], [0x64748B, 'bộ khung']]);
+    function show() {
+      LF[0].g.visible = vis.out; LF[1].g.visible = vis.inn; LF.forEach(f => { f.chol.visible = vis.chol; f.gGly.visible = vis.sug && vis.out && f.side > 0; });
+      PR.forEach(p => { p.g.visible = vis.prot; }); gOut.visible = vis.prot; gIn.visible = vis.prot || vis.sk;
+      gIn.children.forEach((c, i) => { c.visible = i < 3 ? vis.prot : vis.sk; });
+      if (PR[1].sugar) PR[1].sugar.visible = vis.sug;
+      LB.head.show(vis.out); LB.tail.show(vis.out); LB.chol.show(vis.chol && vis.out); LB.glyl.show(vis.sug && vis.out); LB.kcsa.show(vis.prot); LB.gly.show(vis.prot && vis.sug); LB.one.show(vis.prot); LB.pin.show(vis.prot); LB.sk.show(vis.sk); LB.inn.show(vis.inn); LB.out.show(vis.out);
+    }
+    // ----- chuyển động -----
+    const nbOf = (k, r) => { const i = k % NXs, j = Math.floor(k / NXs), c = [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1], [i + (j % 2 ? 1 : -1), j + 1], [i + (j % 2 ? 1 : -1), j - 1]][Math.floor(r * 6)]; return (c[0] < 0 || c[0] >= NXs || c[1] < 0 || c[1] >= NZs) ? -1 : c[1] * NXs + c[0]; };
+    let acc = 0, frame = 0;
+    const frontChol = f => { let best = null; for (let k = f.sites.length - 1; k >= f.sites.length - 2 * NXs && k >= 0; k--) { const l = f.lip[f.at[k]]; if (l.ty === 1 && l.x > 5.5 && (!best || l.z > best.z)) best = l; } return best || f.ch[f.ch.length - 1]; };
+    function place(time, dt) {
+      const sy = sep * 3.2;
+      PR.forEach(p => { p.cx = p.x + Math.sin(time * p.w + p.ph) * p.ax; p.cz = p.z + Math.cos(time * p.w * 0.8 + p.ph) * p.az; p.g.position.set(p.cx, 0, p.cz); p.g.rotation.y = Math.sin(time * p.w * 0.7 + p.ph) * 0.5; });
+      gIn.position.y = -sy; gOut.position.y = sy;
+      LF.forEach(f => {
+        const ease = Math.min(1, dt * 3.2), yH = f.side * (HY + sy); let gi = 0;
+        f.lip.forEach(l => {
+          const s = f.sites[l.s]; l.x += (s[0] - l.x) * ease; l.z += (s[1] - l.z) * ease;
+          let x = l.x + Math.sin(time * 1.7 + l.ph) * 0.07, z = l.z + Math.cos(time * 1.3 + l.ph * 1.7) * 0.07;
+          for (let q = 0; q < 3; q++) { const p = PR[q], dx = x - p.cx, dz = z - p.cz, d = Math.hypot(dx, dz), R = p.r + 0.35; if (d < R) { const k = (R + (d - R) * 0.18) / Math.max(d, 0.001); x = p.cx + dx * k; z = p.cz + dz * k; } }
+          const y = yH + Math.sin(time * 2.1 + l.ph * 2.3) * 0.06;
+          dummy.position.set(x, y, z); dummy.quaternion.copy(f.q); dummy.rotateY(l.ph + time * 0.25); dummy.scale.setScalar(1); dummy.updateMatrix();
+          if (l.ty === 1) f.chol.setMatrixAt(l.n, dummy.matrix); else { f.tails.setMatrixAt(l.n, dummy.matrix); dummy.scale.setScalar(l.tr ? 1.25 : 1); dummy.updateMatrix(); f.heads.setMatrixAt(l.n, dummy.matrix); }
+          if (l.ty === 2) for (let b = 0; b < 4; b++) { dummy.position.set(x + Math.sin(l.ph + b) * 0.16 * b, y + 0.5 + b * 0.46, z + Math.cos(l.ph * 2 + b) * 0.16 * b); dummy.scale.setScalar(0.85); dummy.updateMatrix(); f.beads.setMatrixAt(gi++, dummy.matrix); }
+        });
+        f.heads.instanceMatrix.needsUpdate = f.tails.instanceMatrix.needsUpdate = f.chol.instanceMatrix.needsUpdate = true; if (f.side > 0) f.beads.instanceMatrix.needsUpdate = true;
+      });
+      // điểm bám của các nhãn đi theo một phân tử cụ thể ở lá ngoài
+      const f = LF[0], a = f.lip[f.at[f.sites.length - 4]], c = frontChol(f), gl = f.gl[f.gl.length - 1], yy = HY + sy;
+      aHead.position.set(a.x, yy + 0.3, a.z); aTail.position.set(W / 2 - 3.2, yy - 1.3, W / 2 - 0.2); if (c) aChol.position.set(c.x, yy - 1.0, c.z + 0.2); if (gl) aGlyL.position.set(gl.x, yy + 2.2, gl.z);
+      LB.core.show(sep > 0.5);
+    }
+    show(); place(0, 1);
+    api.onFrame((dt, time) => {
+      sep += (sepT - sep) * Math.min(1, dt * 3);
+      if (run) {
+        tclock += dt; acc += dt * 26;   // khoảng 26 lượt đổi chỗ mỗi giây trên mỗi lá
+        while (acc >= 1) { acc -= 1; LF.forEach(f => { const a = Math.floor(rnd() * f.sites.length), b = nbOf(a, rnd()); if (b < 0) return; const la = f.lip[f.at[a]], lb2 = f.lip[f.at[b]]; la.s = b; lb2.s = a; const t = f.at[a]; f.at[a] = f.at[b]; f.at[b] = t; }); }
+        // phân tử được đánh dấu đổi chỗ thường xuyên hơn để dễ theo dõi
+        if (rnd() < dt * 5) LF.forEach(f => { const tr = f.pl.filter(l => l.tr), l = tr[Math.floor(rnd() * tr.length)], b = nbOf(l.s, rnd()); if (b < 0) return; const o = f.lip[f.at[b]], a = l.s; l.s = b; o.s = a; const t = f.at[a]; f.at[a] = f.at[b]; f.at[b] = t; });
+      }
+      if ((frame++ & 1) === 0 || Math.abs(sepT - sep) > 0.01) place(run ? tclock : tclock, dt * 2);
+    });
+    api.data(() => ({ title: 'Các thành phần của màng sinh chất', sub: 'Theo OpenStax Biology 2e, mục 5.\u20601. Tỉ lệ là phần trăm khối lượng ở màng của một tế bào người điển hình.', table: { head: ['Thành phần', 'Ở đâu trong màng', 'Ghi chú'], rows: [
+      ['Phospholipid', 'tạo thành lớp kép: đầu ưa nước quay ra hai mặt, đuôi kị nước quay vào trong', 'lipid chiếm khoảng 40% khối lượng màng'], ['Cholesterol', 'xen giữa các phospholipid', 'đệm ảnh hưởng của nhiệt độ lên độ lỏng của màng'],
+      ['Protein xuyên màng', 'cắm xuyên qua lớp kép; đoạn xuyên màng thường dài 20–25 amino acid kị nước', 'protein chiếm khoảng 50% khối lượng màng'], ['Protein ngoại vi', 'bám ở mặt trong hoặc mặt ngoài, gắn với protein xuyên màng hoặc với phospholipid', ''],
+      ['Carbohydrate', 'chuỗi 2–60 đơn phân gắn vào protein (glycoprotein) hoặc lipid (glycolipid), chỉ ở mặt ngoài', 'khoảng 10% khối lượng màng'], ['Bề dày màng', '5–10 nm', 'hồng cầu rộng khoảng 8 µm, gấp khoảng 1.\u2060000 lần']],
+      }, chart: { type: 'pie', title: 'Màng tế bào người điển hình (% khối lượng)', labels: ['Protein khoảng 50%', 'Lipid khoảng 40%', 'Carbohydrate 10%'], values: [50, 40, 10], colors: ['#14B8A6', '#3B82F6', '#34D399'] } }));
+  }
+
+  // ---------- hai phân tử thật của màng: phosphatidylcholine (POPC) và cholesterol; 1 đơn vị dựng = 1 Å ----------
+  function tbm24lipid(api) {
+    if (!K.ready(api, ['mol'])) return;
+    const T = api.T, D = K.data.mol;
+    api.view({ pos: [0, 1, 82], target: [0, 0, 0], min: 14, max: 160 }); api.homeView(true); api.camera.far = 2000; api.camera.updateProjectionMatrix();
+    // đặt phân tử đứng thẳng: trục dài nhất thẳng đứng, nguyên tử «đầu» ở phía trên
+    const stand = (m, headIdx, at) => {
+      const g = api.group(null, at), mol = K.molecule(api, m, { parent: g, k: 1 }), n = mol.pos.length, c = new T.Vector3(); mol.pos.forEach(p => c.add(p)); c.multiplyScalar(1 / n);
+      let ax = new T.Vector3(0.3, 1, 0.2).normalize(); for (let it = 0; it < 30; it++) { const v = new T.Vector3(); mol.pos.forEach(p => { const d = p.clone().sub(c); v.addScaledVector(d, d.dot(ax)); }); ax = v.normalize(); }
+      if (mol.pos[headIdx].clone().sub(c).dot(ax) < 0) ax.negate();
+      mol.g.quaternion.setFromUnitVectors(ax, new T.Vector3(0, 1, 0)); mol.g.position.copy(c.clone().applyQuaternion(mol.g.quaternion).negate());
+      return { g, mol, w: i => mol.atoms[i] };
+    };
+    const E = m => m.e.split(''), find = (m, el) => E(m).map((e, i) => e === el ? i : -1).filter(i => i >= 0);
+    const ccDouble = m => { const out = []; for (let q = 0; q < m.b.length; q += 3) if (m.b[q + 2] >= 20 && m.e[m.b[q]] === 'C' && m.e[m.b[q + 1]] === 'C') out.push([m.b[q], m.b[q + 1]]); return out; };
+    const pc = D.popc, ch = D.cholesterol, iP = find(pc, 'P')[0], iN = find(pc, 'N')[0], dbl = ccDouble(pc), iO = find(ch, 'O')[0], dblC = ccDouble(ch);
+    const A = stand(pc, iN, [-9, 0, 0]), B = stand(ch, iO, [11, 0, 0]);
+    const lb = (t, obj, off, c) => api.label(t, obj, { off, lead: true, color: c });
+    // đầu tận cùng của hai đuôi: hai nguyên tử carbon xa nguyên tử P nhất, nằm trên hai nhánh khác nhau
+    const G = K.graph(pc), dP = G.dist([iP]), far = dP.map((d, i) => [d, i]).filter(x => pc.e[x[1]] === 'C').sort((a, b) => b[0] - a[0]), t1 = far[0][1], dT = G.dist([t1]), t2 = far.find(x => dT[x[1]] > 10)[1];
+    const satEnd = dbl.length ? (G.dist([dbl[0][0]])[t1] < G.dist([dbl[0][0]])[t2] ? t2 : t1) : t1, unsEnd = satEnd === t1 ? t2 : t1;
+    lb('Đầu ưa nước: nhóm choline', A.w(iN), [-7.5, 3.5, 0], '#1D4ED8'); lb('Nhóm phosphate', A.w(iP), [-8.5, 0.5, 0], '#C2410C');
+    if (dbl.length) lb('Nối đôi C=C: chỗ đuôi không no bị gập', A.w(dbl[0][0]), [-10, -1.5, 0], '#B91C1C');
+    lb('Đuôi acid béo no: thẳng', A.w(satEnd), [-8, -3.5, 0], '#A16207'); lb('Đuôi acid béo không no', A.w(unsEnd), [7.5, -4.5, 0], '#A16207');
+    lb('Nhóm –OH: phần ưa nước của cholesterol', B.w(iO), [7.5, 4, 0], '#1D4ED8'); const ringC = K.graph(ch).ringBonds(); if (ringC.length) lb('Bốn vòng carbon gắn liền nhau: cứng, phẳng', B.w(ringC[Math.floor(ringC.length / 2)][0]), [10, 0.5, 0], '#C2410C');
+    api.section('🧪 Hai phân tử lipid của màng');
+    api.note(`<b>Phosphatidylcholine</b> (bên trái; ở đây là POPC, ${pc.f.replace(/(\d+)/g, '<sub>$1</sub>')}, ${pc.e.length} nguyên tử): một phospholipid. Phân tử có khung glycerol ba carbon, hai acid béo gắn vào carbon 1 và 2, nhóm phosphate gắn vào carbon 3. <b>Đầu</b> (phosphate và choline) ưa nước, <b>hai đuôi</b> acid béo kị nước. Trong nước, các phân tử tự xếp thành lớp kép: đuôi quay vào nhau, đầu quay ra ngoài.`);
+    api.note(`<b>Cholesterol</b> (bên phải; ${ch.f.replace(/(\d+)/g, '<sub>$1</sub>')}, ${ch.e.length} nguyên tử): có bốn vòng carbon gắn liền nhau. Trong màng, nó nằm xen giữa các phospholipid.`);
+    api.note('<b>Vì sao đuôi không no làm màng lỏng hơn?</b> Đuôi no thẳng nên xếp sít vào nhau, màng cứng. Đuôi không no có nối đôi làm đuôi gập một góc khoảng 30°, các phân tử không xếp sít được, màng giữ được độ lỏng khi trời lạnh.');
+    api.note('⚠️ Hình dạng 3D của hai phân tử do Nhà Láp dựng bằng phần mềm RDKit từ cấu trúc trong ChEBI: đây là một hình dạng hợp lí của từng phân tử riêng lẻ, không phải toạ độ đo, và không phải hình dạng của phân tử khi đang nằm trong màng (trong màng hai đuôi nằm gần song song với nhau).');
+    K.source(api, `Cấu trúc phân tử: ChEBI ${[pc.id, ch.id].map(K.chebi).join(', ')} (dữ liệu ChEBI, giấy phép CC BY 4.0). Hình dạng 3D do Nhà Láp dựng bằng RDKit rồi kiểm lại công thức và cấu hình không gian với ChEBI. Cấu tạo phospholipid, vai trò của nối đôi và của cholesterol: OpenStax Biology 2e, mục 5.1.`);
+    api.data(() => ({ title: 'Hai phân tử lipid của màng', sub: 'Công thức theo bản ghi ChEBI của từng phân tử (CHEBI:73001 và CHEBI:16113).', table: { head: ['Phân tử', 'Công thức', 'Số nguyên tử', 'Phần ưa nước', 'Phần kị nước'], rows: [['Phosphatidylcholine (POPC)', pc.f, pc.e.length, 'đầu: phosphate và choline', 'hai đuôi acid béo (một no, một không no)'], ['Cholesterol', ch.f, ch.e.length, 'nhóm –OH', 'bốn vòng carbon và đuôi hydrocarbon']] } }));
+  }
+
+  // ---------- thí nghiệm dung hợp tế bào chuột và tế bào người (Frye & Edidin 1970) ----------
+  function tbm24fusion(api) {
+    const T = api.T, rnd = api.rand(77), N = 240, R1 = 2.6, R2 = R1 * Math.cbrt(2), TMAX = 40;
+    api.view({ pos: [0, 2.2, 17], target: [0, 0, 0], min: 7, max: 50 }); api.homeView(true); api.camera.far = 2000; api.camera.updateProjectionMatrix();
+    const cellM = c => api.mat(c, { opacity: 0.3, roughness: 0.35, depthWrite: false }), nucM = api.mat(0x6D4BA3, { opacity: 0.75, roughness: 0.5 });
+    const gA = api.group(null, [-3.6, 0, 0]), gB = api.group(null, [3.6, 0, 0]), gH = api.group();
+    const sA = api.mesh(new T.SphereGeometry(R1, 48, 32), cellM(0xCBD5E1), [0, 0, 0], gA), sB = api.mesh(new T.SphereGeometry(R1, 48, 32), cellM(0xCBD5E1), [0, 0, 0], gB), sH = api.mesh(new T.SphereGeometry(R2, 56, 40), cellM(0xCBD5E1), [0, 0, 0], gH);
+    [sA, sB, sH].forEach(m => { m.renderOrder = 5; m.userData.noPick = true; });
+    api.mesh(new T.SphereGeometry(0.95, 24, 16), nucM, [0, 0, 0], gA); api.mesh(new T.SphereGeometry(0.95, 24, 16), nucM, [0, 0, 0], gB); api.mesh(new T.SphereGeometry(0.95, 24, 16), nucM, [-1.15, 0.1, 0], gH); api.mesh(new T.SphereGeometry(0.95, 24, 16), nucM, [1.15, -0.1, 0], gH);
+    const dotG = new T.IcosahedronGeometry(0.11, 0), mk = (c, em) => { const m = new T.InstancedMesh(dotG, api.mat(c, { emissive: em, emissiveIntensity: 0.7, roughness: 0.4 }), N); m.userData.noPick = true; m.frustumCulled = false; return m; };
+    const green = mk(0x22C55E, 0x166534), red = mk(0xEF4444, 0x991B1B); api.root.add(green); api.root.add(red);
+    const rndDir = () => { const u = rnd() * 2 - 1, a = rnd() * 6.283, s = Math.sqrt(1 - u * u); return new T.Vector3(s * Math.cos(a), u, s * Math.sin(a)); };
+    const P0 = { g: [], r: [] }; let P = { g: [], r: [] };
+    for (let i = 0; i < N; i++) { P0.g.push(rndDir()); P0.r.push(rndDir()); }
+    const d = new T.Object3D(), tmp = new T.Vector3();
+    let fused = 0, fuseT = 0, t = 0, run = false, ready = false;
+    const seed = () => { P = { g: [], r: [] }; for (let i = 0; i < N; i++) { let a = rndDir(); a.x = -Math.abs(a.x); P.g.push(a); let b = rndDir(); b.x = Math.abs(b.x); P.r.push(b); } };
+    seed();
+    const LB = { m: api.label('Tế bào chuột: protein màng hiện màu xanh lục', [0, R1, 0], { parent: gA, off: [-0.5, 1.5, 0], lead: true, color: '#15803D' }), h: api.label('Tế bào người: protein màng hiện màu đỏ', [0, R1, 0], { parent: gB, off: [0.5, 1.5, 0], lead: true, color: '#B91C1C' }), x: api.label('Tế bào lai: một màng chung, hai nhân', [R2 * 0.68, R2 * 0.68, 0.6], { parent: gH, off: [2.2, 1.2, 0], lead: true }) };
+    const clock = pillBox(api);
+    api.section('🔬 Thí nghiệm dung hợp tế bào (1970)');
+    api.button('① Dung hợp hai tế bào', () => { if (fused) return; fused = 1; fuseT = 0; t = 0; seed(); NL.audio.play('pop'); upd(); });
+    api.button('② ▶ Ủ ở 37 °C trong 40 phút (tua nhanh)', () => { if (!fused) { fused = 1; fuseT = 1; seed(); } if (t >= TMAX) { t = 0; seed(); } run = true; });
+    const sl = api.slider({ label: 'Thời gian sau dung hợp', min: 0, max: TMAX, step: 1, value: 0, unit: 'phút', onInput: v => { if (!fused) return; run = false; jump(v); } });
+    api.button('↺ Làm lại từ đầu', () => { fused = 0; fuseT = 0; t = 0; run = false; seed(); upd(); });
+    const stat = api.note('');
+    api.note('<b>Câu hỏi:</b> các phân tử trên màng đứng yên một chỗ, hay di chuyển được? <b>Cách làm:</b> dùng virus Sendai cho tế bào chuột dung hợp với tế bào người (hai dòng tế bào nuôi cấy), rồi theo dõi tế bào lai bằng kháng thể huỳnh quang: kháng nguyên trên màng của tế bào chuột hiện màu <b>xanh lục</b> (fluorescein), của tế bào người hiện màu <b>đỏ</b> (tetramethylrhodamine).');
+    api.note('<b>Kết quả của Frye và Edidin (1970):</b> 5 phút sau dung hợp, trên tế bào lai hai màu còn tách riêng. Tới 40 phút, hơn 90% tế bào lai đã có hai màu trộn lẫn hoàn toàn. Thêm chất ức chế tổng hợp protein hay chất ức chế tạo ATP, hai màu vẫn trộn; chỉ khi <b>hạ nhiệt độ</b> thì sự trộn mới bị ngăn lại. <b>Kết luận của tác giả:</b> bề mặt tế bào không phải một cấu trúc cứng mà «lỏng», đủ để các kháng nguyên bề mặt khuếch tán tự do. Đây là bằng chứng cho chữ «động» trong mô hình khảm động.');
+    api.note('⚠️ Hình <b>minh hoạ</b>: mô hình chỉ vẽ một tế bào lai và tô sẵn hai màu từ trước khi dung hợp cho dễ theo dõi (trong thí nghiệm thật, tế bào lai được nhuộm huỳnh quang sau khi dung hợp); số chấm, tốc độ trôi của từng chấm, kích thước tế bào và nhân do em chọn. Con số «chấm đã sang nửa bên kia» là số đếm trên mô hình, không phải số đo của bài báo. Con số «hơn 90%» của bài báo là tỉ lệ tế bào lai đã trộn màu hoàn toàn, tính trên cả quần thể tế bào.');
+    K.source(api, 'Frye & Edidin 1970, J Cell Sci 7:319–335, doi:10.1242/jcs.7.2.319: tế bào chuột (dòng cl 1D) và tế bào người (dòng VA-2) dung hợp bằng virus Sendai; kháng nguyên của chuột hiện bằng fluorescein (xanh lục), của người bằng tetramethylrhodamine (đỏ); 5 phút sau dung hợp hai màu còn tách riêng, tới 40 phút hơn 90% tế bào lai trộn màu hoàn toàn; các chất ức chế tổng hợp protein (puromycin, cycloheximide, chloramphenicol), ức chế tạo ATP (dinitrophenol, NaF) không ngăn được, chỉ hạ nhiệt độ mới ngăn được; giữ ở 37 °C. (Em đọc phần tóm tắt qua trang tổng hợp ScienceGate; chưa đọc toàn văn.)');
+    // bước ngẫu nhiên trên mặt cầu; hệ số do em chọn (hình minh hoạ): 5 phút còn rõ hai nửa, 40 phút đã lẫn khắp bề mặt
+    const SIG = 0.185;
+    const walk = (p, dtm) => { const s = SIG * Math.sqrt(dtm); tmp.set(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).multiplyScalar(2 * s * 1.7); p.add(tmp).normalize(); };
+    function jump(v) { seed(); t = 0; const n = Math.round(v * 2); for (let k = 0; k < n; k++) { P.g.forEach(p => walk(p, 0.5)); P.r.forEach(p => walk(p, 0.5)); } t = v; upd(); }
+    function mixed() { let w = 0; P.g.forEach(p => { if (p.x > 0) w++; }); P.r.forEach(p => { if (p.x < 0) w++; }); return w / (2 * N); }   // phần chấm đã sang nửa bên kia (trộn đều hoàn toàn: 0,5)
+    function upd() {
+      if (!ready) return;
+      const f = sstep(0, 1, fuseT);
+      gA.visible = gB.visible = f < 0.98; gH.visible = f > 0.02; gA.position.x = -3.6 * (1 - f) - 1.0 * f; gB.position.x = 3.6 * (1 - f) + 1.0 * f; gA.scale.setScalar(1 - 0.15 * f); gB.scale.setScalar(1 - 0.15 * f); gH.scale.setScalar(0.6 + 0.4 * f);
+      sH.material.opacity = 0.3 * f; LB.m.show(!fused); LB.h.show(!fused); LB.x.show(fused && f > 0.9);
+      for (let i = 0; i < N; i++) {
+        if (f < 0.5) { d.position.copy(P0.g[i]).multiplyScalar(R1 * gA.scale.x).add(gA.position); d.updateMatrix(); green.setMatrixAt(i, d.matrix); d.position.copy(P0.r[i]).multiplyScalar(R1 * gB.scale.x).add(gB.position); d.updateMatrix(); red.setMatrixAt(i, d.matrix); }
+        else { d.position.copy(P.g[i]).multiplyScalar(R2 * gH.scale.x); d.updateMatrix(); green.setMatrixAt(i, d.matrix); d.position.copy(P.r[i]).multiplyScalar(R2 * gH.scale.x); d.updateMatrix(); red.setMatrixAt(i, d.matrix); }
+      }
+      green.instanceMatrix.needsUpdate = red.instanceMatrix.needsUpdate = true;
+      const mx = fused ? mixed() : 0, pc = Math.round(mx * 100);
+      stat.set(!fused ? 'Hai tế bào còn riêng rẽ. Em bấm <b>①</b> để dung hợp.' : `<div style="font-size:15px;line-height:1.5">Sau dung hợp: <b>${Math.round(t)} phút</b><br>Chấm đã sang nửa bên kia: <b>${pc}%</b></div>` + barRow('0% = hai nửa riêng · 50% = trộn đều hoàn toàn', pc + '%', Math.min(1, mx / 0.5), '#F59E0B') + (t < 6 ? '<div style="margin-top:5px">Hai màu còn ở hai nửa riêng, mới lẫn vào nhau ở vùng giáp ranh.</div>' : t >= 39.5 ? '<div style="margin-top:5px">Hai màu đã lẫn vào nhau khắp bề mặt.</div>' : '<div style="margin-top:5px">Hai màu đang lấn dần sang nhau.</div>'));
+      clock.set(!fused ? '⏱ Chưa dung hợp' : `⏱ ${Math.round(t)} phút sau dung hợp · 37 °C${run ? ' · tua nhanh ×150' : ''}`);
+      if (Math.abs(sl.value - t) > 0.6) sl.set(Math.round(t), true);
+    }
+    ready = true; upd();
+    api.onFrame(dt => {
+      let ch = false;
+      if (fused && fuseT < 1) { fuseT = Math.min(1, fuseT + dt / 1.4); ch = true; }
+      if (run && fused && fuseT >= 1) { const dtm = dt * 2.5; P.g.forEach(p => walk(p, dtm)); P.r.forEach(p => walk(p, dtm)); t = Math.min(TMAX, t + dtm); if (t >= TMAX) { run = false; NL.audio.play('ting'); } ch = true; }
+      if (ch) upd();
+    });
+    api.data(() => ({ title: 'Thí nghiệm dung hợp tế bào chuột và tế bào người', sub: 'Theo phần tóm tắt của Frye & Edidin 1970, J Cell Sci 7:319–335 (chưa đọc toàn văn).', table: { head: ['Điều kiện', 'Quan sát trên tế bào lai'], rows: [['5 phút sau dung hợp', 'hai màu xanh lục và đỏ còn tách riêng'], ['40 phút sau dung hợp', 'hơn 90% tế bào lai có hai màu trộn lẫn hoàn toàn'], ['Thêm chất ức chế tổng hợp protein hoặc chất ức chế tạo ATP', 'hai màu vẫn trộn'], ['Hạ nhiệt độ', 'sự trộn màu bị ngăn lại']] } }));
+  }
+
+  reg('TBM24', { title: 'Màng sinh chất theo mô hình khảm động', hint: 'Kéo để xoay · cuộn hoặc chụm 2 ngón để phóng', tabs: [{ t: 'Khảm động', v: 'mosaic' }, { t: 'Phân tử lipid', v: 'lipid' }, { t: 'Dung hợp tế bào', v: 'fusion' }],
+    build(api, tab) { if (tab === 'lipid') tbm24lipid(api); else if (tab === 'fusion') tbm24fusion(api); else tbm24mosaic(api); } });
 
   // =====================================================================================================
   // «ẢNH THẬT», «THỬ TÀI» và 10 CÂU ÔN TẬP của các mô hình Khu 2 (Phòng mô hình Lab Tế bào học).
@@ -501,10 +1028,13 @@
   //   - «EscherichiaColi NIAID.jpg»: Rocky Mountain Laboratories, NIAID, NIH; phạm vi công cộng; E. coli nuôi cấy bám trên lamen, kính hiển vi điện tử quét.
   //   - «Gram stain 01.jpg»: Y tambe; CC BY-SA 3.0 (và GFDL); nhuộm Gram hỗn hợp Staphylococcus aureus ATCC 25923 (tím) và Escherichia coli ATCC 11775 (đỏ), phóng đại 1.000 lần.
   //   Cả ba ảnh đã xem bằng mắt lúc 19:22 ngày 01/01/2027 (tải qua đúng đường link mà web dùng): ảnh máu và ảnh E. coli là ảnh đen trắng; ảnh E. coli có dòng dữ liệu «X15.0K 2.00 µm»; ảnh nhuộm Gram có thước 10 µm.
-  //   CÒN THIẾU (chưa tìm được ảnh có giấy phép mở đọc được trang mô tả): trứng ếch Xenopus laevis, tế bào biểu bì vảy hành có thước, khối thạch ngấm thuốc màu, lát cắt hiển vi điện tử truyền qua của E. coli.
+  //   - «Plagiomnium affine laminazellen.jpeg»: Kristian Peters (Fabelfroh), 01/11/2006; GFDL 1.2 trở lên và CC BY-SA 3.0; tế bào phiến lá của rêu Plagiomnium affine (đọc trang mô tả qua bản sao, 20:05 ngày 01/01/2027).
+  //   - «Mitochondria, mammalian lung - TEM (2).jpg» (Louisa Howard, phạm vi công cộng) và «Phosphatidylcholine liposomes stained with acridine orange.jpg» (ArkhipovSergey, CC BY-SA 4.0): đã đọc trang mô tả và đã dùng ở Lab Hóa sinh (26/12/2026).
+  //   Ba ảnh này đã xem bằng mắt lúc 20:14 ngày 01/01/2027 (tải qua đúng đường link mà web dùng): ảnh rêu là các tế bào nhiều cạnh có thành rõ, chứa nhiều lục lạp tròn màu xanh lục; ảnh ti thể có thước 200 nm; ảnh liposome là các vòng sáng màu cam trên nền tối.
+  //   CÒN THIẾU (chưa tìm được ảnh có giấy phép mở đọc được trang mô tả): trứng ếch Xenopus laevis, tế bào biểu bì vảy hành có thước, khối thạch ngấm thuốc màu, lát cắt hiển vi điện tử truyền qua của E. coli, lát cắt tế bào gan, lát cắt lục lạp, ảnh màng tế bào (lát cắt hoặc bẻ lạnh).
   // CÂU ÔN TẬP: q câu hỏi; o bốn phương án; a vị trí đáp án đúng (0 = A); e lời giải thích; h gợi ý khi chọn sai. Chỉ hỏi điều mô hình cho thấy; nguồn của nội dung ghi ở đầu mã từng mô hình.
   // =====================================================================================================
-  const PD = 'Phạm vi công cộng', SA3 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.vi'];
+  const PD = 'Phạm vi công cộng', SA3 = ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/deed.vi'], SA4 = ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/deed.vi'];
   const P = (f, t, by, lic, n, x) => Object.assign({ f, t, by, lic: Array.isArray(lic) ? lic[0] : lic, lu: Array.isArray(lic) ? lic[1] : '', n }, x || {});
   const ECOLI_SEM = ['EscherichiaColi NIAID.jpg', 'Vi khuẩn <i>Escherichia coli</i> nuôi cấy, bám trên lamen, chụp bằng kính hiển vi điện tử quét', 'Rocky Mountain Laboratories, NIAID, NIH', PD];
 
@@ -581,6 +1111,81 @@
         e: '1 giờ = 60 phút = 3 thế hệ. Số tế bào N = N₀ × 2ⁿ = 1 × 2³ = 8.', h: 'Em mở tab «Phân đôi» và bấm «Chia tiếp» ba lần.' },
       { q: 'Cấu trúc nào KHÔNG có ở tế bào vi khuẩn E. coli?', o: ['Ribosome', 'Màng sinh chất', 'Thành tế bào', 'Nhân có màng bao'], a: 3,
         e: 'Vi khuẩn là tế bào nhân sơ: không có nhân và không có bào quan có màng. Chúng vẫn có ribosome, màng sinh chất và thành tế bào.', h: 'Em xem bảng ở nút «Số liệu» của tab «Cấu tạo».' }
+    ]
+  });
+
+  // ---------- mô hình 2.3 «Tế bào nhân thực và các bào quan» và 2.4 «Màng sinh chất theo mô hình khảm động» ----------
+  Object.assign(NL.PHOTOS, {
+    TBM23: [
+      P('Mitochondria, mammalian lung - TEM (2).jpg', 'Ti thể trong mô phổi động vật có vú dưới kính hiển vi điện tử truyền qua (thước 200 nm)', 'Louisa Howard', PD,
+        'Ảnh là một lát cắt rất mỏng nên thấy được bên trong ti thể: màng trong gấp thành nhiều nếp. Trên mô hình, mỗi ti thể là một que màu đỏ gạch; mô hình không vẽ các nếp gấp bên trong.', { tab: 'animal' }),
+      P('Plagiomnium affine laminazellen.jpeg', 'Tế bào phiến lá của rêu <i>Plagiomnium affine</i> dưới kính hiển vi quang học', 'Kristian Peters', SA3,
+        'Mỗi ô nhiều cạnh là một tế bào, có thành tế bào bao quanh; các hạt màu xanh lục bên trong là lục lạp. Em so với lục lạp và thành tế bào của mô hình. Đây là tế bào rêu, không phải tế bào thịt lá lúa mạch của mô hình.', { tab: 'plant' })
+    ],
+    TBM24: [
+      P('Phosphatidylcholine liposomes stained with acridine orange.jpg', 'Liposome phosphatidylcholine nhuộm huỳnh quang, phóng đại 1250 lần: mỗi vòng sáng là vỏ phospholipid của một túi', 'ArkhipovSergey', SA4,
+        'Trong nước, các phân tử phosphatidylcholine tự xếp thành lớp vỏ khép kín: đầu ưa nước quay ra nước, đuôi kị nước giấu vào trong. Nền của màng sinh chất cũng là một lớp kép phospholipid như vậy.', { tab: 'lipid' })
+    ]
+  });
+  Object.assign(NL.CHALLENGE, {
+    TBM23: {
+      spots: { tab: 'animal', items: [['Nhân', 'Nơi chứa DNA, có hai lớp màng bao bọc'], ['Hạch nhân', 'Vùng sẫm trong nhân, nơi ráp các tiểu phần ribosome'], ['Lỗ nhân', 'Cửa trên màng nhân cho RNA và nhiều phân tử đi qua'], ['Ribosome', 'Hạt nhỏ, nơi tổng hợp protein'],
+        ['Lưới nội chất hạt', 'Các túi dẹt có ribosome bám ở mặt ngoài'], ['Lưới nội chất trơn', 'Mạng ống không bám ribosome, tổng hợp lipid và khử độc'], ['Bộ máy Golgi', 'Chồng túi dẹt, nơi phân loại và đóng gói protein'], ['Ti thể', 'Bào quan tạo ATP nhờ hô hấp tế bào'],
+        ['Peroxisome', 'Túi nhỏ một lớp màng, oxi hoá acid béo và khử độc'], ['Lysosome', 'Túi chứa enzyme tiêu hoá của tế bào động vật'], ['Trung thể', 'Hai trung tử vuông góc nhau, nằm gần nhân'], ['Màng sinh chất', 'Lớp màng bao quanh cả tế bào']] },
+      steps: { t: 'Xếp các chặng đường đi của một protein tiết theo thứ tự', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ nơi protein được tổng hợp.', items: ['Ribosome trên lưới nội chất hạt tổng hợp protein', 'Protein gập lại, gắn đường trong lòng lưới nội chất', 'Túi vận chuyển nảy chồi từ lưới nội chất', 'Túi tới mặt cis của bộ máy Golgi', 'Protein đi qua các túi dẹt của Golgi', 'Túi tiết rời mặt trans của Golgi', 'Túi tiết hoà vào màng sinh chất, nhả protein ra ngoài'],
+        done: 'Đường đi của protein tiết: lưới nội chất hạt → bộ máy Golgi → màng sinh chất. Em xem lại ở tab «Protein tiết».' }
+    },
+    TBM24: {
+      spots: { tab: 'mosaic', items: [['Đầu', 'Phần ưa nước của phospholipid, quay ra phía có nước'], ['Đuôi', 'Hai chuỗi acid béo kị nước, quay vào giữa màng'], ['Cholesterol', 'Phân tử nằm xen giữa các phospholipid'], ['Kênh K⁺', 'Protein xuyên màng tạo lối đi cho ion K⁺'],
+        ['Glycoprotein', 'Protein có gắn chuỗi đường ở mặt ngoài màng'], ['Glycolipid', 'Lipid có gắn chuỗi đường ở mặt ngoài màng'], ['Protein ngoại vi', 'Protein bám trên bề mặt màng, không xuyên qua màng'], ['Bộ khung', 'Các sợi nằm dưới màng, phía tế bào chất'], ['Lõi kị nước', 'Vùng giữa màng, nơi các đuôi acid béo quay vào nhau']] },
+      steps: { t: 'Xếp các lớp của màng sinh chất từ NGOÀI tế bào vào TRONG', sub: 'Chạm vào các thẻ bên phải theo đúng thứ tự, bắt đầu từ phía ngoài tế bào.', items: ['Chuỗi đường của glycoprotein và glycolipid', 'Đầu ưa nước của lớp phospholipid ngoài', 'Đuôi kị nước của hai lớp phospholipid (lõi màng)', 'Đầu ưa nước của lớp phospholipid trong', 'Protein ngoại vi và bộ khung tế bào'],
+        done: 'Màng là một lớp kép: hai mặt ưa nước quay ra ngoài, lõi kị nước nằm giữa; chuỗi đường chỉ có ở mặt ngoài. Em xem lại ở tab «Khảm động», bật «Tách hai lớp phospholipid».' }
+    }
+  });
+  Object.assign(NL.QUIZ, {
+    TBM23: [
+      { q: 'Bào quan nào của tế bào nhân thực chứa DNA và được bao bọc bởi hai lớp màng có lỗ?', o: ['Lysosome', 'Nhân', 'Bộ máy Golgi', 'Peroxisome'], a: 1,
+        e: 'Nhân chứa DNA. Màng nhân gồm hai lớp màng, trên đó có các lỗ nhân cho RNA và nhiều phân tử đi qua.', h: 'Em tìm bào quan lớn nhất nằm giữa tế bào gan trong mô hình.' },
+      { q: 'Theo số đo ở tế bào gan chuột, một tế bào có khoảng bao nhiêu ti thể?', o: ['Khoảng 17', 'Khoảng 170', 'Khoảng 1.\u2060700', 'Khoảng 17.\u2060000'], a: 2,
+        e: 'Phép đo trên kính hiển vi điện tử cho khoảng 1.\u2060665 ti thể mỗi tế bào gan chuột, chiếm 22% thể tích tế bào.', h: 'Em đọc ô «Vật thật» ở tab «Tế bào gan».' },
+      { q: 'Bào quan nào tạo ra ATP nhờ hô hấp tế bào?', o: ['Ti thể', 'Ribosome', 'Trung thể', 'Lysosome'], a: 0,
+        e: 'Ti thể tạo ATP nhờ hô hấp tế bào. Ribosome tổng hợp protein, trung thể tổ chức vi ống, lysosome tiêu hoá.', h: 'Em tìm các que màu đỏ gạch, bào quan có nhiều nhất trong tế bào gan.' },
+      { q: 'Ribosome bám trên lưới nội chất hạt làm nhiệm vụ gì?', o: ['Phân giải bào quan già', 'Tổng hợp lipid', 'Tổng hợp protein', 'Tạo ra ATP'], a: 2,
+        e: 'Ribosome là nơi tổng hợp protein. Protein do ribosome trên lưới nội chất hạt tổng hợp sẽ đi vào lòng lưới để gập lại và gắn thêm đường.', h: 'Em xem bước 1 ở tab «Protein tiết».' },
+      { q: 'Một protein tiết đi qua các nơi nào, theo đúng thứ tự?', o: ['Bộ máy Golgi → lưới nội chất hạt → màng sinh chất', 'Lưới nội chất hạt → bộ máy Golgi → màng sinh chất', 'Màng sinh chất → bộ máy Golgi → lưới nội chất hạt', 'Lưới nội chất hạt → ti thể → màng sinh chất'], a: 1,
+        e: 'Protein được tổng hợp ở lưới nội chất hạt, theo túi vận chuyển tới bộ máy Golgi, rồi theo túi tiết tới màng sinh chất và được nhả ra ngoài.', h: 'Em bấm «Chạy cả hành trình» ở tab «Protein tiết».' },
+      { q: 'Ba cấu trúc nào có ở tế bào thịt lá nhưng không có ở tế bào gan?', o: ['Nhân, ti thể, ribosome', 'Trung thể, lysosome, ti thể', 'Lưới nội chất, bộ máy Golgi, peroxisome', 'Thành tế bào, lục lạp, không bào trung tâm lớn'], a: 3,
+        e: 'Tế bào thực vật có thành tế bào, lục lạp và không bào trung tâm lớn; tế bào động vật không có ba cấu trúc này.', h: 'Em mở tab «So sánh» và chọn «Chỗ khác nhau».' },
+      { q: 'Trong tế bào thịt lá lúa mạch, khoang nào chiếm khoảng 73% thể tích tế bào?', o: ['Không bào trung tâm', 'Lục lạp', 'Nhân', 'Ti thể'], a: 0,
+        e: 'Không bào trung tâm chiếm 23 pL trong 31,3 pL thể tích tế bào, tức khoảng 73%. Lục lạp chiếm khoảng 15%.', h: 'Em xem biểu đồ ở nút «Số liệu» của tab «Tế bào thịt lá».' },
+      { q: 'Bên trong lục lạp, các thylakoid xếp chồng lên nhau tạo thành cấu trúc gì?', o: ['Mào', 'Hạch nhân', 'Trung tử', 'Grana'], a: 3,
+        e: 'Các thylakoid xếp chồng thành grana. Mào là nếp gấp của màng trong ti thể, không phải của lục lạp.', h: 'Em nhìn các lục lạp bị cắt ngang ở mép tế bào thịt lá: những vạch sẫm xếp chồng.' },
+      { q: 'Bào quan nào của tế bào động vật chứa enzyme phân giải các đại phân tử và bào quan già?', o: ['Peroxisome', 'Ribosome', 'Lysosome', 'Trung thể'], a: 2,
+        e: 'Lysosome chứa enzyme phân giải protein, polysaccharide, lipid, acid nucleic và cả bào quan già. Phần lớn tế bào thực vật không có lysosome.', h: 'Em tìm các hạt màu hồng tím trong tế bào gan.' },
+      { q: 'Mặt nào của bộ máy Golgi nhận túi vận chuyển từ lưới nội chất tới?', o: ['Mặt trans', 'Mặt cis', 'Mặt ngoài của màng sinh chất', 'Mặt trong của màng nhân'], a: 1,
+        e: 'Mặt cis của Golgi nằm ở phía gần lưới nội chất và nhận túi vận chuyển. Protein rời Golgi ở mặt đối diện, mặt trans.', h: 'Em xem bước 4 ở tab «Protein tiết».' }
+    ],
+    TBM24: [
+      { q: 'Nền của màng sinh chất là gì?', o: ['Một lớp protein liền nhau', 'Một lớp cellulose', 'Hai lớp phospholipid', 'Ba lớp cholesterol'], a: 2,
+        e: 'Nền của màng là lớp kép phospholipid: hai lớp phân tử quay đuôi kị nước vào nhau, quay đầu ưa nước ra hai phía.', h: 'Em bật «Tách hai lớp phospholipid» ở tab «Khảm động».' },
+      { q: 'Trong lớp kép phospholipid, phần nào của phân tử quay vào giữa màng?', o: ['Hai đuôi acid béo kị nước', 'Đầu mang nhóm phosphate', 'Chuỗi đường', 'Nhóm choline'], a: 0,
+        e: 'Hai đuôi acid béo kị nước quay vào giữa, tránh nước. Đầu ưa nước mang nhóm phosphate quay ra hai phía có nước.', h: 'Em tìm nhãn «Lõi kị nước của màng».' },
+      { q: 'Vì sao mô hình màng được gọi là «khảm»?', o: ['Vì màng gồm nhiều lớp cứng xếp chồng lên nhau', 'Vì protein nằm xen trong lớp kép phospholipid như những mảnh ghép', 'Vì màng có nhiều màu sắc sặc sỡ', 'Vì màng chỉ gồm một loại phân tử duy nhất'], a: 1,
+        e: 'Màng gồm nhiều thành phần ghép lại: phospholipid, cholesterol, protein, chuỗi đường. Các protein nằm rải rác, xen trong lớp kép như những mảnh khảm.', h: 'Em đếm các loại phân tử ở ô «Ẩn / hiện» của tab «Khảm động».' },
+      { q: 'Vì sao mô hình màng được gọi là «động»?', o: ['Vì màng co bóp như một cơ', 'Vì màng luôn tan ra rồi liền lại', 'Vì tế bào luôn bơi trong nước', 'Vì các phân tử trong màng di chuyển được trong mặt phẳng màng'], a: 3,
+        e: 'Phospholipid và nhiều protein trôi được theo chiều ngang trong màng. Thí nghiệm dung hợp tế bào chuột với tế bào người cho thấy điều đó.', h: 'Em bật «Chạy: các phân tử trôi trong màng» và nhìn các đầu màu vàng.' },
+      { q: 'Trên màng sinh chất, chuỗi đường của glycoprotein và glycolipid nằm ở mặt nào?', o: ['Chỉ ở mặt ngoài tế bào', 'Chỉ ở mặt trong, phía tế bào chất', 'Ở cả hai mặt như nhau', 'Ở giữa hai lớp phospholipid'], a: 0,
+        e: 'Chuỗi đường chỉ có ở mặt ngoài của màng sinh chất.', h: 'Em tìm các chuỗi hạt màu xanh lục trên mô hình: chúng ở phía nào?' },
+      { q: 'Ở màng tế bào động vật, cholesterol nằm ở đâu?', o: ['Bám ngoài mặt màng như protein ngoại vi', 'Trong nhân tế bào', 'Xen giữa các phân tử phospholipid', 'Gắn ở đầu các chuỗi đường'], a: 2,
+        e: 'Cholesterol nằm xen giữa các phospholipid trong lớp kép, giúp màng không quá lỏng khi nóng và không quá cứng khi lạnh.', h: 'Em tìm các phân tử màu cam trong lớp kép.' },
+      { q: 'Nối đôi trong đuôi acid béo không no làm cho đuôi có đặc điểm gì?', o: ['Đuôi ngắn đi một nửa', 'Đuôi bị gập ở chỗ nối đôi', 'Đuôi trở nên ưa nước', 'Đuôi tách khỏi glycerol'], a: 1,
+        e: 'Ở chỗ nối đôi, đuôi acid béo không no bị gập một góc khoảng 30°, nên các phân tử không xếp khít vào nhau được.', h: 'Em mở tab «Phân tử lipid» và so hai đuôi của phosphatidylcholine.' },
+      { q: 'Kênh K⁺ trong mô hình thuộc loại protein màng nào?', o: ['Protein ngoại vi bám mặt trong', 'Glycolipid', 'Protein ngoại vi bám mặt ngoài', 'Protein xuyên màng'], a: 3,
+        e: 'Kênh K⁺ đi xuyên qua cả lớp kép phospholipid, nên là protein xuyên màng. Protein ngoại vi chỉ bám trên bề mặt màng.', h: 'Em xem kênh K⁺ có đi hết bề dày của màng không.' },
+      { q: 'Trong thí nghiệm dung hợp tế bào chuột với tế bào người, sau 40 phút hai màu huỳnh quang trên phần lớn tế bào lai như thế nào?', o: ['Vẫn tách riêng ở hai nửa', 'Biến mất hoàn toàn', 'Trộn lẫn khắp bề mặt', 'Chỉ còn lại màu đỏ'], a: 2,
+        e: 'Sau 40 phút, hơn 90% tế bào lai có hai màu trộn lẫn hoàn toàn: các kháng nguyên trên màng đã khuếch tán khắp bề mặt tế bào lai.', h: 'Em mở tab «Dung hợp tế bào» và chạy tới 40 phút.' },
+      { q: 'Trong thí nghiệm dung hợp tế bào, điều kiện nào ngăn được hai màu huỳnh quang trộn vào nhau?', o: ['Thêm chất ức chế tổng hợp protein', 'Hạ nhiệt độ', 'Thêm chất ức chế tạo ATP', 'Kéo dài thời gian tới 40 phút'], a: 1,
+        e: 'Chất ức chế tổng hợp protein và chất ức chế tạo ATP đều không ngăn được sự trộn màu; chỉ hạ nhiệt độ mới ngăn được. Điều đó phù hợp với việc các phân tử tự khuếch tán trong màng.', h: 'Em đọc ô «Kết quả của Frye và Edidin» ở tab «Dung hợp tế bào».' }
     ]
   });
 })();

@@ -497,7 +497,7 @@
   // Thước tỉ lệ trên màn hình được TÍNH từ kích thước dựng hình của từng cảnh, nên luôn khớp với hình; kích thước dựng của từng cảnh ghi ở đầu mỗi phần phía trên.
   // =====================================================================================================
   const LV = [
-    { n: 'Sinh quyển', ic: '🌍', def: 'Tập hợp mọi hệ sinh thái, tức là mọi vùng có sự sống trên Trái Đất: đất liền, nước và một phần khí quyển.', here: 'Trái Đất, đường kính khoảng 12.742 km.', add: 'Mọi hệ sinh thái của Trái Đất hợp lại.' },
+    { n: 'Sinh quyển', ic: '🌍', def: 'Tập hợp mọi hệ sinh thái, tức là mọi vùng có sự sống trên Trái Đất: đất liền, nước và một phần khí quyển.', here: 'Trái Đất, đường kính khoảng 12.\u2060742 km.', add: 'Mọi hệ sinh thái của Trái Đất hợp lại.' },
     { n: 'Hệ sinh thái', ic: '🏞️', def: 'Toàn bộ sinh vật của một khu vực cùng với các thành phần không sống ở đó, ví dụ nước mưa hay nitrogen trong đất.', here: 'Một khu rừng: cây, thú, chim, nấm cùng với ánh sáng, không khí, nước suối, đất và đá.', add: 'Sinh vật gắn với môi trường không sống: ánh sáng, nước, không khí, đất.' },
     { n: 'Quần xã', ic: '🌳', def: 'Tập hợp các quần thể thuộc nhiều loài cùng sống trong một khu vực.', here: 'Mọi sinh vật của khu rừng: cây gỗ, cỏ, hươu sao, chim, nấm.', add: 'Nhiều loài cùng sống và tác động lẫn nhau: hươu ăn cỏ và lá cây, nấm mọc trên gỗ mục.' },
     { n: 'Quần thể', ic: '🦌', def: 'Tất cả các cá thể cùng loài sống trong một khu vực.', here: 'Những con hươu sao của khu rừng này. Hươu đực đi lẻ; hươu cái và hươu con đi thành nhóm 2–3 con.', add: 'Nhiều cá thể cùng loài cùng sống trong một khu vực.' },
@@ -633,10 +633,10 @@
     zs.redraw();
     M.dbg = { zs, api };   // cho bộ kiểm tự động đọc và đặt mức phóng
     api.data(() => ({ title: 'Mười ba cấp độ tổ chức của thế giới sống', sub: 'Kích thước là kích thước của vật trong mô hình; cột cuối cho biết con số lấy từ đâu.', table: { head: ['Cấp', 'Tên cấp', 'Trong mô hình', 'Cỡ của vật', 'Con số lấy từ đâu'], rows: [
-      [1, 'Sinh quyển', 'Trái Đất', '12.742 km', 'NASA, Earth Fact Sheet (2 × bán kính trung bình 6.371 km)'], [2, 'Hệ sinh thái', 'Khu rừng', 'vài km', 'minh hoạ'], [3, 'Quần xã', 'Mọi sinh vật của khu rừng', 'vài trăm m', 'minh hoạ'], [4, 'Quần thể', 'Hươu sao của khu rừng', 'gần 100 m', 'minh hoạ'],
+      [1, 'Sinh quyển', 'Trái Đất', '12.\u2060742 km', 'NASA, Earth Fact Sheet (2 × bán kính trung bình 6.\u2060371 km)'], [2, 'Hệ sinh thái', 'Khu rừng', 'vài km', 'minh hoạ'], [3, 'Quần xã', 'Mọi sinh vật của khu rừng', 'vài trăm m', 'minh hoạ'], [4, 'Quần thể', 'Hươu sao của khu rừng', 'gần 100 m', 'minh hoạ'],
       [5, 'Cơ thể', 'Một con hươu sao đực', 'dài khoảng 1,8 m', 'đo trên mô hình; khoảng của loài 0,95–1,8 m (Animal Diversity Web)'], [6, 'Hệ cơ quan', 'Hệ tuần hoàn', 'khoảng 1,8 m', 'như trên'], [7, 'Cơ quan', 'Tim', 'khoảng 10 cm', 'minh hoạ (chưa có số đo tim hươu sao)'],
-      [8, 'Mô', 'Mô cơ tim', 'vài trăm µm', 'minh hoạ'], [9, 'Tế bào', 'Tế bào cơ tim', '100 µm × 20 µm', 'trong khoảng 50–250 µm và dưới 25 µm của tế bào cơ tim người (Histology Guide)'], [10, 'Bào quan', 'Ti thể', 'dài 1,8 µm', 'cỡ 1 µm (OpenStax Biology 2e, hình 4.6)'],
-      [11, 'Đại phân tử', 'ATP synthase', 'cao ' + Math.round(K.data.atps.meta.height / 10) + ' nm', 'tính từ toạ độ PDB 5ARA'], [12, 'Phân tử', 'ATP', 'khoảng 1,2 nm', 'tính từ toạ độ (hai tâm nguyên tử xa nhau nhất)'], [13, 'Nguyên tử', 'Phosphorus', 'cỡ 0,1 nm', 'OpenStax Biology 2e, hình 4.6']] } }));
+      [8, 'Mô', 'Mô cơ tim', 'vài trăm µm', 'minh hoạ'], [9, 'Tế bào', 'Tế bào cơ tim', '100 µm × 20 µm', 'trong khoảng 50–250 µm và dưới 25 µm của tế bào cơ tim người (Histology Guide)'], [10, 'Bào quan', 'Ti thể', 'dài 1,8 µm', 'cỡ 1 µm (OpenStax Biology 2e, hình 4.\u20606)'],
+      [11, 'Đại phân tử', 'ATP synthase', 'cao ' + Math.round(K.data.atps.meta.height / 10) + ' nm', 'tính từ toạ độ PDB 5ARA'], [12, 'Phân tử', 'ATP', 'khoảng 1,2 nm', 'tính từ toạ độ (hai tâm nguyên tử xa nhau nhất)'], [13, 'Nguyên tử', 'Phosphorus', 'cỡ 0,1 nm', 'OpenStax Biology 2e, hình 4.\u20606']] } }));
   }
   M.register('TBM11', { title: 'Thu phóng các cấp độ tổ chức sống', hint: 'Chụm 2 ngón hoặc cuộn chuột để phóng qua 13 cấp · kéo để xoay', build(api) { tbm11(api); } });
 

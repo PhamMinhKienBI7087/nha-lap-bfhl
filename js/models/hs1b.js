@@ -13,7 +13,7 @@
     N: ['Nitrogen', 3, 'body', 'Chiếm khoảng <b>3%</b> khối lượng cơ thể: có trong mọi amino acid (protein) và mọi nucleotide (DNA, RNA).'],
     Ca: ['Calcium', null, 'bone', 'Nguyên tố khoáng cần với lượng lớn, tập trung ở <b>xương</b>, làm xương cứng chắc.'],
     P: ['Phosphorus', null, 'bone', 'Cùng calcium tạo chất khoáng của <b>xương</b>; ngoài ra có trong DNA, RNA, ATP và phospholipid của màng.'],
-    Fe: ['Sắt (iron)', null, 'blood', 'Nguyên tố vi lượng: nằm ở giữa nhóm heme của <b>hemoglobin</b> trong hồng cầu, nơi gắn oxygen để máu chở đi (xem mô hình 5.2).'],
+    Fe: ['Sắt (iron)', null, 'blood', 'Nguyên tố vi lượng: nằm ở giữa nhóm heme của <b>hemoglobin</b> trong hồng cầu, nơi gắn oxygen để máu chở đi (xem mô hình 5.\u20602).'],
     I: ['Iodine', null, 'thy', 'Nguyên tố vi lượng: <b>tuyến giáp</b> dùng iodine để tạo hormone tuyến giáp.']
   };
   NL.m3d.register('HSM11', {
@@ -257,7 +257,7 @@
     api.note('<b>Điều mô hình mô tả:</b> lát cắt một ao nước vào mùa đông lạnh giá, có lớp băng, cá và cây thuỷ sinh. Hình cá, cây là sơ đồ.');
     api.toggle({ label: 'Thử giả định: «Nếu nước đá chìm»', value: false, onChange: v => { sunk = v; say(); } });
     info = api.note(''); say();
-    api.note('Vì sao nước đá nhẹ hơn: khi đóng băng, mỗi phân tử nước nối với bốn phân tử bên cạnh thành một mạng lưới có nhiều khoảng trống (xem mô hình 1.3, tab «Nước đá, nước lỏng, hơi nước»), nên cùng một thể tích chứa ít phân tử hơn nước lỏng.');
+    api.note('Vì sao nước đá nhẹ hơn: khi đóng băng, mỗi phân tử nước nối với bốn phân tử bên cạnh thành một mạng lưới có nhiều khoảng trống (xem mô hình 1.\u20603, tab «Nước đá, nước lỏng, hơi nước»), nên cùng một thể tích chứa ít phân tử hơn nước lỏng.');
     // hai kính lúp cùng cỡ: trong nước đá (mạng lục giác, thưa) và trong nước lỏng (sát nhau hơn)
     const LI = [-3.1, 3.75, 0.5], LW = [3.1, 3.75, 0.5], R0 = 1.25, gI = lens(api, LI, R0, 'Trong nước đá'), gW = lens(api, LW, R0, 'Trong nước lỏng');
     const hex = [], hp = []; for (let q = 0; q < 6; q++) { const a = q * Math.PI / 3 + Math.PI / 6, x = Math.cos(a) * 0.62, y = Math.sin(a) * 0.62; hex.push(new T.Vector3(x, y, 0.06)); w2d(api, gI, x, y, a + (q % 2 ? Math.PI : 0), 0.9); }

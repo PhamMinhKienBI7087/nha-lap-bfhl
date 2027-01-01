@@ -234,5 +234,44 @@
     return st;
   }
 
-  NL.mhKit = { register, vn, th, lenText, niceLen, noise3, fbm, vtube, blob, ellipsoid, paint, mergeGeos, bake, hex3, mix3, canvasTex, fader, scaleBar, zoomStack, K };
+  // ---------- bộ điều khiển dùng chung cho mô hình phóng nhiều cấp ----------
+  // Dựng ô tên cấp có nút − và + (nằm trên khung 3D), thước tỉ lệ, thanh kéo, hai nút «Lùi ra / Vào sâu», ô thông tin của cấp đang xem, rồi gọi zoomStack.
+  // cfg: { levels (như zoomStack), names: [{ ic, n, html }], word ('Cấp'), start, dist, wheel, onShow(i), onChange(z, V, i) }
+  function zoomUI(api, cfg) {
+    const N = cfg.levels.length, word = cfg.word || 'Cấp', small = (api.el.clientHeight || 600) < 500;
+    const pill = api.overlay('<button data-d="-1" aria-label="Lùi ra" title="Lùi ra">−</button><span></span><button data-d="1" aria-label="Vào sâu" title="Vào sâu">+</button>', 'hs-ov');
+    Object.assign(pill.style, { left: '14px', top: small ? '54px' : '66px', display: 'flex', alignItems: 'center', gap: '8px', background: 'rgba(15,23,42,.86)', color: '#F8FAFC', borderRadius: '999px', padding: '4px', fontWeight: '800', fontSize: small ? '14px' : '16px', pointerEvents: 'none', maxWidth: '78%' });
+    const pillT = pill.querySelector('span'), pillB = [...pill.querySelectorAll('button')]; pillT.style.whiteSpace = 'nowrap';
+    let zs = null, cur = -1;
+    const step = d => { if (!zs) return; const t = Math.max(0, Math.min(N - 1, Math.round(zs.target + d * 0.999 - (d > 0 ? 0.499 : -0.499)))); zs.go(Math.abs(t - zs.target) < 0.02 ? Math.max(0, Math.min(N - 1, t + d)) : t); };
+    pillB.forEach(b => { const w = small ? '34px' : '36px'; Object.assign(b.style, { pointerEvents: 'auto', width: w, height: w, flex: '0 0 auto', borderRadius: '50%', border: '0', padding: '0', background: '#38BDF8', color: '#0F172A', fontWeight: '900', fontSize: '22px', lineHeight: '1', cursor: 'pointer', fontFamily: 'inherit' }); b.onclick = e => { e.stopPropagation(); NL.audio.play('pop'); step(+b.dataset.d); }; });
+    const bar = api.overlay('<div style="display:flex;align-items:flex-end;gap:8px"><i style="display:block;height:9px;border:2px solid #F8FAFC;border-top:0;box-sizing:border-box;width:100px"></i><b></b></div>', 'hs-ov');
+    Object.assign(bar.style, { left: '14px', bottom: small ? '62px' : '74px', background: 'rgba(15,23,42,.86)', color: '#F8FAFC', borderRadius: '10px', padding: '5px 10px 6px', fontWeight: '800', fontSize: '14px', pointerEvents: 'none' });
+    const barI = bar.querySelector('i'), barB = bar.querySelector('b');
+    api.keepOut(pill); api.keepOut(bar, true);
+    const sl = api.slider({ label: word, min: 1, max: N, step: 0.01, value: (cfg.start || 0) + 1, unit: '', lazy: true, onInput(v) { if (zs) zs.go(v - 1, true); } });
+    sl.el.querySelector('.m3d-num').style.display = 'none';
+    const slName = sl.el.querySelector('.m3d-row span'); sl.el.querySelector('.m3d-row b').style.display = 'none';
+    const row = api.note('<div style="display:flex;gap:8px"><button class="btn small pop" data-d="-1" style="flex:1">◀ Lùi ra</button><button class="btn small pop" data-d="1" style="flex:1">Vào sâu ▶</button></div>');
+    row.el.style.background = 'none'; row.el.style.padding = '0'; row.el.style.boxShadow = 'none';
+    row.el.querySelectorAll('button').forEach(b => { b.onclick = () => { NL.audio.play('pop'); step(+b.dataset.d); }; });
+    const info = api.note('');
+    const show = i => {
+      const c = cfg.names[i];
+      pillT.innerHTML = `${c.ic} ${word} ${i + 1}/${N} · ${c.n}`; pillB[0].style.opacity = i === 0 ? '.35' : '1'; pillB[1].style.opacity = i === N - 1 ? '.35' : '1';
+      slName.textContent = `${word} ${i + 1}/${N}: ${c.n}`; info.set(th(c.html || '')); if (cfg.onShow) cfg.onShow(i);
+    };
+    zs = zoomStack(api, { levels: cfg.levels, dist: cfg.dist, start: cfg.start || 0, wheel: cfg.wheel || 2.4, onChange(z, V, i, changed) {
+      if (changed || cur !== i) { cur = i; show(i); }
+      if (Math.abs(sl.value - (z + 1)) > 0.006) sl.set(+(z + 1).toFixed(2), true);
+      const px = Math.max(70, Math.min(170, (api.el.clientWidth || 900) * 0.15)), mpp = zs ? zs.mpp : V / 500, len = niceLen(px * mpp);
+      barI.style.width = (len / mpp).toFixed(1) + 'px'; barB.textContent = lenText(len);
+      if (cfg.onChange) cfg.onChange(z, V, i);
+    } });
+    zs.redraw();
+    NL.mhKit.dbg = { zs, api };   // cho bộ kiểm tự động đọc và đặt mức phóng
+    return { zs, pill, bar, sl, info, step, show };
+  }
+
+  NL.mhKit = { register, vn, th, lenText, niceLen, noise3, fbm, vtube, blob, ellipsoid, paint, mergeGeos, bake, hex3, mix3, canvasTex, fader, scaleBar, zoomStack, zoomUI, K };
 })();

@@ -803,7 +803,8 @@
   // «ẢNH THẬT», «THỬ TÀI» và 10 CÂU ÔN TẬP của các mô hình Khu 1 (Phòng mô hình Lab Tế bào học).
   // ẢNH: lấy từ Wikimedia Commons, giấy phép mở, nhúng bằng link (không lưu trên máy chủ của Nhà Láp). Tên tệp, tác giả, giấy phép đọc ngày 01/01/2027:
   //   - «The Earth seen from Apollo 17.jpg»: đọc trang mô tả của tệp (NASA / phi hành đoàn Apollo 17; phạm vi công cộng vì do NASA tạo ra; chụp 07/12/1972, cách Trái Đất khoảng 29.400 km).
-  //   - «Sikahjort.jpg»: đọc bản sao trang mô tả của tệp (Malene Thyssen; CC BY-SA 3.0; hươu sao ở Skandinavisk Dyrepark, Đan Mạch, 10/9/2005). CHƯA xem được ảnh bằng mắt: lời mô tả chỉ ghi đúng điều trang ảnh ghi.
+  //   - «Sikahjort.jpg»: đọc bản sao trang mô tả của tệp (Malene Thyssen; CC BY-SA 3.0; hươu sao ở Skandinavisk Dyrepark, Đan Mạch, 10/9/2005). Đã xem ảnh lúc 18:42 ngày 01/01/2027: hai con hươu không có gạc đang gặm cỏ, lông có đốm trắng, thấy mảng mông trắng.
+  //     Ảnh Trái Đất cũng đã xem: mặt có châu Phi, bán đảo Ả Rập, châu Nam Cực, đúng như mô tả.
   //   - «Mitochondria, mammalian lung - TEM (2).jpg» và «Carbon atoms in graphene.jpg»: đã đọc và đã dùng ở Lab Hóa sinh (đọc ngày 26/12/2026).
   //   CÒN THIẾU (chưa tìm được ảnh có giấy phép mở đọc được trang mô tả): khu rừng (hệ sinh thái, quần xã), nhóm hươu sao (quần thể), quả tim, tiêu bản mô cơ tim, tế bào cơ tim.
   //   Mô hình 1.2 chưa có ảnh thật: còn thiếu ảnh nhiệt (hồng ngoại) của thú có giấy phép mở.
@@ -819,8 +820,8 @@
     TBM11: [
       P('The Earth seen from Apollo 17.jpg', 'Trái Đất chụp từ tàu Apollo 17 ngày 7/12/1972, khi tàu cách Trái Đất khoảng 29.\u2060400 km: thấy châu Phi, bán đảo Ả Rập và châu Nam Cực (theo mô tả của trang ảnh)', 'NASA / phi hành đoàn Apollo 17', PD,
         'Mô hình đang ở cấp 1, sinh quyển. Sinh quyển là lớp mỏng có sự sống phủ quanh quả cầu này: đất liền, nước và một phần khí quyển. Ảnh chụp mặt có châu Phi, còn quả cầu trong mô hình quay về phía Đông Nam Á.', { sl: ['Cấp', 1] }),
-      P('Sikahjort.jpg', 'Hươu sao (<i>Cervus nippon</i>) ở vườn thú Skandinavisk Dyrepark, Đan Mạch, tháng 9/2005 (theo mô tả của trang ảnh)', 'Malene Thyssen', SA3,
-        'Mô hình đang ở cấp 5, cơ thể. Em so con hươu trong ảnh với con hươu của mô hình: bộ lông, các đốm trắng, mảng mông trắng, cái đuôi ngắn.', { sl: ['Cấp', 5] }),
+      P('Sikahjort.jpg', 'Hai con hươu sao (<i>Cervus nippon</i>) đang gặm cỏ ở vườn thú Skandinavisk Dyrepark, Đan Mạch, tháng 9/2005', 'Malene Thyssen', SA3,
+        'Mô hình đang ở cấp 5, cơ thể. Hai con hươu trong ảnh không có gạc (chỉ hươu đực mới có gạc). Em so bộ lông có đốm trắng và mảng mông trắng của chúng với con hươu đực của mô hình.', { sl: ['Cấp', 5] }),
       P('Mitochondria, mammalian lung - TEM (2).jpg', 'Ti thể trong mô phổi động vật có vú dưới kính hiển vi điện tử truyền qua (thước 200 nm)', 'Louisa Howard', PD,
         'Mô hình đang ở cấp 10, bào quan. Em tìm trong ảnh: hai lớp màng bao ngoài và các nếp gấp bên trong (mào). Các mào là màng trong gấp lại; enzyme ATP synthase nằm trên màng này.', { sl: ['Cấp', 10] }),
       P('Carbon atoms in graphene.jpg', 'Graphene dưới kính hiển vi lực nguyên tử: các nguyên tử carbon xếp thành mạng ô sáu cạnh (thước 0,5 nm; theo mô tả của người chụp)', 'AFM real', CC0,

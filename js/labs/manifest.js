@@ -8,7 +8,7 @@ window.NL = window.NL || {};
   // lab → { 'mã bàn': 'tên gói' }
   NL.BUILT = {
     tb: { '1.1': 'tb-k1', '1.2': 'tb-k1', '1.3': 'tb-k1', '1.4': 'tb-k1', '1.5': 'tb-k1', '1.6': 'tb-k1', '2.1': 'tb-k2', '2.2': 'tb-k2', '2.3': 'tb-k2', '2.4': 'tb-k2', '3.1': 'tb-k3', '3.2': 'tb-k3', '3.3': 'tb-k3', '3.4': 'tb-k3', '4.1': 'tb-k4', '4.2': 'tb-k4', '4.3': 'tb-k4', '4.4': 'tb-k4' },
-    vsv: {},
+    vsv: { '1.1': 'vs-k1', '1.2': 'vs-k1', '1.3': 'vs-k1', '1.4': 'vs-k1' },
     sltv: {},
     sldv: {},
     dtth: {},
@@ -19,7 +19,8 @@ window.NL = window.NL || {};
   NL.BUNDLES = {
     'tb-k1': SCOPE, 'tb-k2': SCOPE,
     'tb-k3': SCOPE.concat(['js/lab-spec-k3.js']),   // Khu 3 có tệp mẫu vật riêng (đầu rễ hành, …), các khu khác không phải tải
-    'tb-k4': SCOPE
+    'tb-k4': SCOPE,
+    'vs-k1': SCOPE   // Lab Vi sinh vật học · Khu 1
   };
   // ----- mô hình 3D ở phòng mô hình của các lab tầng 4′ (ngoài Lab Hóa sinh, vốn nạp sẵn) -----
   // lab → { 'mã bục': 'tên gói' }; gói js/labs/<tên gói>.js chỉ nạp khi học sinh mở mô hình lần đầu.

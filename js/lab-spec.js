@@ -317,6 +317,8 @@ NL.spec = (function () {
   // Trong các khoảng đó, cỡ của từng tế bào vẽ ở đây là SỐ MINH HOẠ, lấy là bội số của 0,8 µm (một vạch thước thị kính ở vật kính 100×) để bài đo đọc được chẵn vạch.
   // Mẫu trải rộng nên tế bào được sinh theo ô lưới bằng số giả ngẫu nhiên (không lưu cả danh sách). Mỗi mẫu có một «tế bào để đo» nằm ngang, đứng riêng, ở tâm mẫu.
   // opt: { kind, seed }. Trả về mẫu có thêm: info, target { a, b, y, L } (hai mép của tế bào để đo), pick(x, y, tol) → nhóm tế bào gần điểm chạm, find(k, V).
+  // Thêm cho các bài nhuộm khác (Lab Vi sinh vật học, 02/01/2027), mặc định giữ nguyên như cũ: opt.pal { fill, edge, smear, big, spore } màu thuốc nhuộm; opt.p mật độ tế bào;
+  //   opt.noTarget bỏ «tế bào để đo» ở tâm; opt.noSmear không tô lớp nền vết bôi (khi vẽ chồng hai mẫu bằng mix()); opt.ghost vẽ tế bào không bắt màu (chỉ còn viền rất nhạt).
   // =====================================================================================================
   const MICROBE = {
     lactic: { name: 'Trực khuẩn lactic trong nước dưa', obj: 100, T: 12, p: 0.95 },
@@ -334,9 +336,9 @@ NL.spec = (function () {
   };
   function microbe(opt) {
     opt = opt || {};
-    const kind = opt.kind || 'lactic', M = MICROBE[kind], seed = opt.seed || 11, RX = 1500, RY = 1000;
+    const kind = opt.kind || 'lactic', M = MICROBE[kind], seed = opt.seed || 11, RX = 1500, RY = 1000, pal = opt.pal || {}, dens = opt.p || M.p;
     if (kind === 'amoeba') return amoebaSpec(seed, M);
-    const T = M.T, cache = new Map(), tg = M.target || null;
+    const T = M.T, cache = new Map(), tg = opt.noTarget ? null : (M.target || null);
     const inSmear = (x, y) => (x * x) / (RX * RX) + (y * y) / (RY * RY) <= 1;
     const clearX = tg ? Math.max(9, tg.L * 1.2 + 6) : 0, clearY = tg ? 7 : 0;
     // ---- sinh một nhóm tế bào quanh (0, 0); toạ độ các phần tính theo µm ----
@@ -395,7 +397,7 @@ NL.spec = (function () {
       const cx = (ix + 0.5) * T, cy = (iy + 0.5) * T;
       if (inSmear(cx, cy) && !(tg && Math.abs(cx) < clearX && Math.abs(cy) < clearY)) {
         const R = rng(((ix * 73856093) ^ (iy * 19349663) ^ (seed * 83492791)) >>> 0);
-        if (R() < M.p) { g = gen(R); const j = Math.max(0, T / 2 - Math.min(g.r, T / 2)); g.x = cx + (R() - 0.5) * 2 * j; g.y = cy + (R() - 0.5) * 2 * j; }
+        if (R() < dens) { g = gen(R); const j = Math.max(0, T / 2 - Math.min(g.r, T / 2)); g.x = cx + (R() - 0.5) * 2 * j; g.y = cy + (R() - 0.5) * 2 * j; }
       }
       if (cache.size > 6000) cache.clear();
       cache.set(key, g); return g;
@@ -415,11 +417,11 @@ NL.spec = (function () {
     const S = {
       w: RX * 2, h: RY * 2, bg: '#F3F5F1', kind, info: M, target: tg ? { a: tg.L / 2, b: -tg.L / 2, y: 0, L: tg.L } : null,
       draw(c, v) {
-        const k = v.k, dark = !!v.dark, ghost = kind === 'treponema' && !dark;
+        const k = v.k, dark = !!v.dark, ghost = (kind === 'treponema' || !!opt.ghost) && !dark;
         // vết bôi khô: một lớp màu rất nhạt, hơi loang
-        if (!dark) {
+        if (!dark && !opt.noSmear) {
           c.save(); c.beginPath(); c.ellipse(0, 0, RX, RY, 0, 0, TAU); c.clip();
-          c.fillStyle = ghost ? 'rgba(120,130,140,.035)' : 'rgba(70,120,205,.075)'; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+          c.fillStyle = pal.smear || (ghost ? 'rgba(120,130,140,.035)' : 'rgba(70,120,205,.075)'); c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
           if (k < 0.4) { c.fillStyle = SC.noise(c, 31, 520, 26, 9); c.globalAlpha = ghost ? 0.02 : 0.03; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); c.globalAlpha = 1; }
           c.restore();
           SC.speck(c, v, 17, 1, 'rgba(90,100,110,.16)');
@@ -430,7 +432,7 @@ NL.spec = (function () {
           if (!dark && !ghost) { c.save(); c.beginPath(); c.ellipse(0, 0, RX, RY, 0, 0, TAU); c.clip(); c.fillStyle = SC.noise(c, 5, 90, 60, 1.6); c.globalAlpha = 0.16; c.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); c.restore(); c.globalAlpha = 1; }
           return;
         }
-        const fill = dark ? '#F6F3E4' : ghost ? 'rgba(120,130,150,.10)' : '#2F63C8', edge = dark ? '#FFFFFF' : ghost ? 'rgba(120,130,150,.10)' : '#1D3F8F';
+        const fill = dark ? '#F6F3E4' : ghost ? 'rgba(120,130,150,.10)' : pal.fill || '#2F63C8', edge = dark ? '#FFFFFF' : ghost ? 'rgba(120,130,150,.10)' : pal.edge || '#1D3F8F';
         const lw = w => Math.max(w, 1.15 / k), fine = k >= 3.2;
         c.lineCap = 'round'; c.lineJoin = 'round';
         const two = (path, W) => { c.strokeStyle = fine ? edge : fill; c.lineWidth = lw(W); path(); c.stroke(); if (fine && !ghost) { c.strokeStyle = fill; c.lineWidth = W * 0.74; path(); c.stroke(); } };
@@ -441,12 +443,12 @@ NL.spec = (function () {
             if (q.t === 'rod') {
               const h = Math.max(0.01, (q.L - q.W) / 2), ca = Math.cos(q.a) * h, sa = Math.sin(q.a) * h;
               two(() => { c.beginPath(); c.moveTo(x - ca, y - sa); c.lineTo(x + ca, y + sa); }, q.W);
-              if (q.sp && fine) { const u = (q.sp - 0.5) * (q.L - q.W * 1.6); c.fillStyle = '#EAF1FB'; c.strokeStyle = edge; c.lineWidth = 0.07; c.beginPath(); c.ellipse(x + Math.cos(q.a) * u, y + Math.sin(q.a) * u, q.W * 0.62, q.W * 0.36, q.a, 0, TAU); c.fill(); c.stroke(); }
+              if (q.sp && fine) { const u = (q.sp - 0.5) * (q.L - q.W * 1.6); c.fillStyle = pal.spore || '#EAF1FB'; c.strokeStyle = edge; c.lineWidth = 0.07; c.beginPath(); c.ellipse(x + Math.cos(q.a) * u, y + Math.sin(q.a) * u, q.W * 0.62, q.W * 0.36, q.a, 0, TAU); c.fill(); c.stroke(); }
             } else if (q.t === 'coc') {
               const r = Math.max(q.r, 0.62 / k); c.fillStyle = fill; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill();
               if (fine) { c.strokeStyle = edge; c.lineWidth = 0.1; c.beginPath(); c.arc(x, y, q.r - 0.05, 0, TAU); c.stroke(); }
             } else if (q.t === 'ell') {
-              const m = Math.max(1, 0.62 / (k * q.ry)); c.fillStyle = q.big && !dark ? '#5E8BDD' : fill; c.beginPath(); c.ellipse(x, y, q.rx * m, q.ry * m, q.a, 0, TAU); c.fill();
+              const m = Math.max(1, 0.62 / (k * q.ry)); c.fillStyle = q.big && !dark ? (pal.big || '#5E8BDD') : fill; c.beginPath(); c.ellipse(x, y, q.rx * m, q.ry * m, q.a, 0, TAU); c.fill();
               if (fine || (q.big && k > 0.9)) { c.strokeStyle = edge; c.lineWidth = q.big ? Math.max(0.16, 0.9 / k) : 0.1; c.beginPath(); c.ellipse(x, y, q.rx - (q.big ? 0.08 : 0.05), q.ry - (q.big ? 0.08 : 0.05), q.a, 0, TAU); c.stroke(); }
               if (q.big && k > 2.2 && q.rx > 1.2) { c.fillStyle = 'rgba(29,63,143,.34)'; c.beginPath(); c.arc(x + Math.cos(q.a + 2.2) * q.rx * 0.34, y + Math.sin(q.a + 2.2) * q.rx * 0.34, q.rx * 0.3, 0, TAU); c.fill(); }
             } else if (q.t === 'arc') {
@@ -474,6 +476,20 @@ NL.spec = (function () {
         each(cx - 60, cx + 60, cy - 60, cy + 60, g => { if (g.k !== kk || g.target) return; const d = Math.hypot(g.x - cx, g.y - cy); if (d < bd) { bd = d; best = g; } });
         return best ? [best.x, best.y] : null;
       }
+    };
+    return S;
+  }
+  // Vẽ chồng nhiều mẫu vi sinh vật lên cùng một vết bôi (ví dụ vết bôi hỗn hợp hai loài sau khi nhuộm Gram). list: [{ s: mẫu tạo bằng microbe(), tag: 'tên nhóm' }].
+  // pick/hit/test/find trả về và nhận «tag» của mẫu con (không phải kiểu xếp của từng nhóm tế bào), nên dùng được cho câu «chạm vào một tế bào của nhóm …».
+  function mix(list) {
+    const a = list[0].s;
+    const S = {
+      w: a.w, h: a.h, bg: a.bg, kind: 'mix', list,
+      draw(c, v) { list.forEach(q => { c.save(); q.s.draw(c, v); c.restore(); }); },
+      pick(x, y, tol) { let best = null, bd = 1e9; list.forEach(q => { const h = q.s.pick(x, y, tol); if (!h) return; const d = Math.hypot(h.x - x, h.y - y) - h.g.r; if (d < bd) { bd = d; best = { k: q.tag, x: h.x, y: h.y, g: h.g }; } }); return best; },
+      hit(x, y, V) { return S.pick(x, y, 7 / kpx(V)); },
+      test(kk, x, y, V) { const h = S.hit(x, y, V); return !!(h && h.k === kk); },
+      find(kk, V) { const q = list.find(z => z.tag === kk); if (!q) return null; return q.s.find('single', V) || q.s.find('chain', V) || q.s.find('cluster', V) || q.s.find('pair', V) || q.s.find('tetrad', V) || q.s.find('bud', V); }
     };
     return S;
   }
@@ -957,5 +973,5 @@ NL.spec = (function () {
 
   // ---- hết phần mẫu vật của Khu 2 ----
 
-  return { onion, cheek, micrometer, pollen, POLLEN, microbe, MICROBE, thailai, sprout, paramecium };
+  return { onion, cheek, micrometer, pollen, POLLEN, microbe, MICROBE, mix, thailai, sprout, paramecium };
 })();
